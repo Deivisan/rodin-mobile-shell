@@ -13,3 +13,9 @@ Ambiente: runner `ubuntu-24.04-arm` + container `menci/archlinuxarm:base-devel` 
 Cada artefato traz `BUILDINFO` (refs e commits), `NEEDED.txt` e `PACKAGES.txt`. Retenção: 7 dias.
 
 O status vivo está na aba Actions (badges no README). Build verde **não** prova funcionamento no aparelho.
+
+## Primeira rodada (2026-12-25, ~12:10 UTC-3)
+
+Os cinco workflows foram aceitos e disparados em paralelo, mas nenhum job iniciou: o GitHub recusou por **cobrança/limite de gastos da conta** (Actions em repositório privado consome cota). Nenhum passo de compilação rodou; não há erros de build conhecidos ainda.
+
+Checado fora do CI: todos os pacotes de dependência existem no índice do Arch Linux ARM e as opções Meson usadas existem nas fontes de phoc, stevia, phosh, mutter-mobile e gnome-shell-mobile.
