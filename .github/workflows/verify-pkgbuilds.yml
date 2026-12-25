@@ -107,8 +107,11 @@ jobs:
           echo "-- pacman -Q (pilha)"
           pacman -Q rodin-libglvnd mesa-kbase-provider wlroots0.20 rodin-umbriel-bin rodin-noctalia-bin rodin-mobile-session
           fail=0
+          # pacman -Q <nome> também casa provides (mesa-kbase-provider fornece "mesa",
+          # rodin-libglvnd fornece "libglvnd"), então compara só nomes de pacotes instalados.
+          pacman -Qq | sort > /tmp/installed.txt
           for bad in mesa llvm-libs xorg-xwayland libglvnd; do
-            if pacman -Q "$bad" >/dev/null 2>&1; then echo "erro: $bad instalado: $(pacman -Q $bad)" >&2; fail=1; fi
+            if grep -qx "$bad" /tmp/installed.txt; then echo "erro: $bad instalado" >&2; fail=1; fi
             for f in /tmp/print-wlroots.txt /tmp/print-rodin.txt; do
               if grep -qx "$bad" "$f"; then echo "erro: $bad resolvido em $f" >&2; fail=1; fi
             done
