@@ -14,8 +14,20 @@ Cada artefato traz `BUILDINFO` (refs e commits), `NEEDED.txt` e `PACKAGES.txt`. 
 
 O status vivo está na aba Actions (badges no README). Build verde **não** prova funcionamento no aparelho.
 
-## Primeira rodada (2026-12-25, ~12:10 UTC-3)
+## Status da CI (2026-12-25, horários UTC-3)
 
-Os cinco workflows foram aceitos e disparados em paralelo, mas nenhum job iniciou: o GitHub recusou por **cobrança/limite de gastos da conta** (Actions em repositório privado consome cota). Nenhum passo de compilação rodou; não há erros de build conhecidos ainda.
+Os 5 workflows passaram em mode=pinned:
 
-Checado fora do CI: todos os pacotes de dependência existem no índice do Arch Linux ARM e as opções Meson usadas existem nas fontes de phoc, stevia, phosh, mutter-mobile e gnome-shell-mobile.
+| Workflow | Run | Duração do job | Artefato (zip do run) |
+|---|---|---|---|
+| build-umbriel | 51805858409 | 3m53s | 2,6 MB |
+| build-noctalia (+ greeter, luciole) | 51805862159 | 18m07s | 27,7 MB |
+| build-phosh-stack | 51806156200 | 3m21s | 3,2 MB |
+| build-plasma-mobile | 51806160299 | 8m31s | 7,1 MB |
+| build-gnome-mobile | 51805873702 | 4m03s | 7,2 MB |
+
+Correções aplicadas:
+- phoc: -Dwlroots:werror=false (o libinput 1.33 traz um switch que o wlroots embutido não trata).
+- plasma-mobile: fonte no espelho oficial github.com/KDE/plasma-mobile (invent.kde.org respondeu 403 aos runners).
+
+Pendências: `noctalia config validate` passa com 2 avisos (plugin notoxus/media-island não carregado). Artefatos expiram em 7 dias. Nada foi testado no aparelho.
