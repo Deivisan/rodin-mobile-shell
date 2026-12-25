@@ -67,7 +67,8 @@ jobs:
           su builder -c /tmp/build-pkgs.sh
           ls -la pkgbuilds/*/*.pkg.tar.*
           for d in rodin-libglvnd mesa-kbase-provider rodin-umbriel-bin rodin-noctalia-bin rodin-mobile-session; do
-            p=$(ls pkgbuilds/$d/*.pkg.tar.* | head -n1)
+            # só o pacote gerado (<pkgname>-<pkgver>-...), não a fonte baixada libglvnd-*.pkg.tar.xz
+            p=$(ls pkgbuilds/$d/$d-*.pkg.tar.* | head -n1)
             echo "== $p"
             bsdtar -xOf "$p" .PKGINFO | grep -E '^(pkgname|pkgver|depend|provides|conflict|optdepend)'
             if bsdtar -xOf "$p" .PKGINFO | grep -E '^depend = (mesa|llvm-libs|libglvnd|xorg-xwayland)([<>=]|$)' ; then
@@ -87,7 +88,7 @@ jobs:
       - name: Transação simulada com provedores primeiro
         run: |
           cd pkgbuilds
-          pacman -U --print --print-format '%n' rodin-libglvnd/*.pkg.tar.* mesa-kbase-provider/*.pkg.tar.* | tee /tmp/print1.txt
+          pacman -U --print --print-format '%n' rodin-libglvnd/rodin-libglvnd-*.pkg.tar.* mesa-kbase-provider/mesa-kbase-provider-*.pkg.tar.* | tee /tmp/print1.txt
           # wlroots0.20 e os pacotes rodin-* dependem dos provedores; simula com os provedores já "presentes"
           # via instalação real no passo seguinte. Aqui só garante que os provedores não puxam mesa.
           for bad in mesa llvm-libs xorg-xwayland libglvnd; do
@@ -97,12 +98,12 @@ jobs:
       - name: Instalação real em container limpo (provedores primeiro)
         run: |
           cd pkgbuilds
-          pacman -U --noconfirm rodin-libglvnd/*.pkg.tar.*
-          pacman -U --noconfirm mesa-kbase-provider/*.pkg.tar.*
+          pacman -U --noconfirm rodin-libglvnd/rodin-libglvnd-*.pkg.tar.*
+          pacman -U --noconfirm mesa-kbase-provider/mesa-kbase-provider-*.pkg.tar.*
           pacman -S --noconfirm --print --print-format '%n' wlroots0.20 | tee /tmp/print-wlroots.txt
           pacman -S --noconfirm wlroots0.20
-          pacman -U --noconfirm --print --print-format '%n' rodin-umbriel-bin/*.pkg.tar.* rodin-noctalia-bin/*.pkg.tar.* rodin-mobile-session/*.pkg.tar.* | tee /tmp/print-rodin.txt
-          pacman -U --noconfirm rodin-umbriel-bin/*.pkg.tar.* rodin-noctalia-bin/*.pkg.tar.* rodin-mobile-session/*.pkg.tar.*
+          pacman -U --noconfirm --print --print-format '%n' rodin-umbriel-bin/rodin-umbriel-bin-*.pkg.tar.* rodin-noctalia-bin/rodin-noctalia-bin-*.pkg.tar.* rodin-mobile-session/rodin-mobile-session-*.pkg.tar.* | tee /tmp/print-rodin.txt
+          pacman -U --noconfirm rodin-umbriel-bin/rodin-umbriel-bin-*.pkg.tar.* rodin-noctalia-bin/rodin-noctalia-bin-*.pkg.tar.* rodin-mobile-session/rodin-mobile-session-*.pkg.tar.*
           echo "-- pacman -Q (pilha)"
           pacman -Q rodin-libglvnd mesa-kbase-provider wlroots0.20 rodin-umbriel-bin rodin-noctalia-bin rodin-mobile-session
           fail=0
