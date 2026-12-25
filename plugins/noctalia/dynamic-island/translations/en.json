@@ -1,0 +1,13 @@
+{
+  "settings.scale.label": "Output scale",
+  "settings.scale.description": "Scale used to convert the physical camera cutout pixels to logical pixels. 0 = detect from the output (scaleFactor).",
+  "settings.cutout-left.label": "Cutout left edge (physical px)",
+  "settings.cutout-right.label": "Cutout right edge (physical px)",
+  "settings.cutout-bottom.label": "Cutout bottom edge (physical px)",
+  "settings.auto-expand.label": "Expand on track change",
+  "settings.auto-expand.description": "Briefly expand the island when playback starts or the track changes.",
+  "settings.preview-seconds.label": "Track-change preview (seconds)",
+  "settings.expanded-seconds.label": "Auto-collapse after tap (seconds)",
+  "settings.expanded-seconds.description": "How long the island stays expanded after the user taps it.",
+  "settings.show-artwork.label": "Show cover art (file:// only)"
+}

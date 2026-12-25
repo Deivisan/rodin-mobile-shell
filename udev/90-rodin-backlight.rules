@@ -1,0 +1,23 @@
+# 90-rodin-backlight.rules — POCO X7 Pro (rodin)
+# O brilho do painel é exposto como LED: /sys/class/leds/lcd-backlight (max_brightness 16383),
+# e não em /sys/class/backlight.
+#
+# Instalar em /etc/udev/rules.d/90-rodin-backlight.rules e recarregar:
+#   sudo udevadm control --reload-rules
+#   sudo udevadm trigger --subsystem-match=leds --action=add
+#
+# Por que RUN e não GROUP=/MODE=: em SUBSYSTEM=="leds" o nó do dispositivo udev é o próprio
+# diretório /sys/class/leds/lcd-backlight (não há /dev correspondente); GROUP/MODE agiriam sobre
+# esse diretório, não sobre o atributo "brightness". Por isso ajustamos o atributo explicitamente.
+# $sys$devpath expande para /sys/class/leds/lcd-backlight.
+#
+# O usuário precisa pertencer ao grupo "video":  sudo usermod -aG video <usuario>  (relogin).
+#
+# Observação: com systemd-logind ativo e sessão no seat, o Noctalia (com o patch
+# 0001-brightness-led-fallback) grava via logind SetBrightness("leds", "lcd-backlight", N),
+# que roda privilegiado e dispensa esta regra. A regra cobre o fallback de escrita direta
+# no sysfs (sem logind/seatd-only, sessão sem seat) e ferramentas como brightnessctl.
+
+ACTION=="add", SUBSYSTEM=="leds", KERNEL=="lcd-backlight", TEST=="$sys$devpath/brightness", \
+  RUN+="/bin/chgrp video $sys$devpath/brightness", \
+  RUN+="/bin/chmod g+w $sys$devpath/brightness"

@@ -1,0 +1,254 @@
+--- a/src/system/brightness_service.cpp
++++ b/src/system/brightness_service.cpp
+@@ -69,6 +69,8 @@
+     int maxRaw = 0;
+     std::string backlightName;
+     std::string sysfsPath;
++    // logind SetBrightness subsystem: "backlight" (/sys/class/backlight) or "leds" (/sys/class/leds).
++    std::string logindSubsystem = "backlight";
+     std::string connectorName;
+     int inotifyWd = -1;
+ 
+@@ -243,6 +245,57 @@
+     return deviceSpec;
+   }
+ 
++  constexpr const char* kBacklightClassDir = "/sys/class/backlight";
++  constexpr const char* kLedClassDir = "/sys/class/leds";
++  // Phone panels (e.g. Xiaomi/MediaTek) commonly expose panel brightness as this LED.
++  constexpr const char* kDefaultLedBacklight = "lcd-backlight";
++
++  struct LedBrightnessDevice {
++    std::string name;
++    std::string path;
++  };
++
++  // Resolves a device spec to a /sys/class/leds device. Accepts a bare name ("lcd-backlight") or a
++  // path. Returns nullopt when the spec names a /sys/class/backlight device or nothing readable.
++  std::optional<LedBrightnessDevice> resolveLedBrightnessDevice(std::string_view spec) {
++    spec = StringUtils::trim(spec);
++    while (spec.size() > 1 && spec.ends_with('/')) {
++      spec.remove_suffix(1);
++    }
++    if (spec.empty()) {
++      return std::nullopt;
++    }
++    const std::string name(extractBacklightDeviceName(spec));
++    if (name.empty() || name == "." || name == "..") {
++      return std::nullopt;
++    }
++    if (spec.contains('/')) {
++      const fs::path parent = fs::path(std::string(spec)).parent_path();
++      if (parent.filename() != "leds") {
++        return std::nullopt;
++      }
++    } else {
++      std::error_code ec;
++      if (fs::exists(fs::path(kBacklightClassDir) / name, ec)) {
++        return std::nullopt; // a real backlight with this name keeps priority
++      }
++    }
++    const std::string path = std::format("{}/{}", kLedClassDir, name);
++    if (readSysfsInt(path + "/max_brightness") <= 0) {
++      return std::nullopt;
++    }
++    return LedBrightnessDevice{.name = name, .path = path};
++  }
++
++  // Global fallback spec: NOCTALIA_BACKLIGHT_DEVICE (bare name or path), when set.
++  std::optional<std::string> envBacklightDevice() {
++    const char* value = std::getenv("NOCTALIA_BACKLIGHT_DEVICE");
++    if (value == nullptr || value[0] == '\0') {
++      return std::nullopt;
++    }
++    return std::string(value);
++  }
++
+   void applyOutputMetadata(BrightnessDisplay& display, const WaylandOutput& output) {
+     display.label = output.description.empty() ? output.connectorName : output.description;
+     display.physicalWidth = output.width;
+@@ -983,11 +1036,14 @@
+     DIR* dir = ::opendir(backlightDir.c_str());
+     if (dir == nullptr) {
+       kLog.debug("no /sys/class/backlight directory");
+-      return;
+     }
+ 
+     std::unordered_map<std::string, BacklightCandidate> bestByConnector;
+-    while (auto* entry = ::readdir(dir)) {
++    while (dir != nullptr) {
++      auto* entry = ::readdir(dir);
++      if (entry == nullptr) {
++        break;
++      }
+       const std::string name = entry->d_name;
+       if (name == "." || name == "..") {
+         continue;
+@@ -1095,7 +1151,9 @@
+       }
+     }
+ 
+-    ::closedir(dir);
++    if (dir != nullptr) {
++      ::closedir(dir);
++    }
+ 
+     for (auto& [connector, candidate] : bestByConnector) {
+       if (m_inotify.fd() >= 0) {
+@@ -1113,6 +1171,105 @@
+       );
+       internals.push_back(std::move(candidate.display));
+     }
++
++    enumerateLedBacklights();
++  }
++
++  // LED-class fallback for panels whose brightness is a /sys/class/leds device.
++  // Per output, in priority order:
++  //   1. [brightness.monitor.<match>] backlight_device pointing at /sys/class/leds/<name>
++  //      (or a bare name that only exists under /sys/class/leds);
++  //   2. NOCTALIA_BACKLIGHT_DEVICE (same syntax), for outputs without an explicit device;
++  //   3. automatic: /sys/class/leds/lcd-backlight, only when no /sys/class/backlight device was
++  //      selected at all and the output connector is a DSI panel.
++  // Outputs that already have a kernel backlight keep it unless 1 or 2 names an LED.
++  void enumerateLedBacklights() {
++    const auto envDevice = envBacklightDevice();
++    bool anyKernelBacklight = false;
++    for (const auto& display : internals) {
++      if (display.backend == RuntimeBackend::Backlight && display.logindSubsystem == "backlight") {
++        anyKernelBacklight = true;
++        break;
++      }
++    }
++
++    for (const auto& output : wayland.outputs()) {
++      if (!output.done || output.connectorName.empty()) {
++        continue;
++      }
++      const BrightnessBackendPreference preference = backendPreferenceForOutput(activeConfig, &output);
++      if (preference == BrightnessBackendPreference::None || preference == BrightnessBackendPreference::Ddcutil) {
++        continue;
++      }
++
++      const bool hasBacklight = std::ranges::any_of(internals, [&output](const DisplayInternal& display) {
++        return display.backend == RuntimeBackend::Backlight && display.connectorName == output.connectorName;
++      });
++
++      std::optional<std::string> spec = backlightDeviceForOutput(activeConfig, &output);
++      const char* origin = "backlight_device";
++      if (!spec.has_value() && envDevice.has_value()) {
++        spec = envDevice;
++        origin = "NOCTALIA_BACKLIGHT_DEVICE";
++      }
++
++      std::optional<LedBrightnessDevice> led;
++      if (spec.has_value()) {
++        led = resolveLedBrightnessDevice(*spec);
++        if (!led.has_value()) {
++          continue; // explicit device is a real backlight (handled above) or does not exist
++        }
++      } else {
++        if (hasBacklight || anyKernelBacklight || !output.connectorName.starts_with("DSI")) {
++          continue;
++        }
++        led = resolveLedBrightnessDevice(kDefaultLedBacklight);
++        origin = "auto";
++        if (!led.has_value()) {
++          continue;
++        }
++      }
++
++      if (hasBacklight) {
++        for (auto& existing : internals) {
++          if (existing.backend == RuntimeBackend::Backlight && existing.connectorName == output.connectorName
++              && existing.inotifyWd >= 0 && m_inotify.fd() >= 0) {
++            m_inotify.unwatch(existing.inotifyWd);
++            existing.inotifyWd = -1;
++          }
++        }
++        std::erase_if(internals, [&output](const DisplayInternal& display) {
++          return display.backend == RuntimeBackend::Backlight && display.connectorName == output.connectorName;
++        });
++      }
++
++      DisplayInternal display;
++      display.backend = RuntimeBackend::Backlight;
++      display.logindSubsystem = "leds";
++      display.maxRaw = readSysfsInt(led->path + "/max_brightness");
++      display.backlightName = led->name;
++      display.sysfsPath = led->path;
++      display.connectorName = output.connectorName;
++      display.pub.id = output.connectorName;
++      display.pub.brightness = readBacklightBrightness(led->path, display.maxRaw);
++      applyOutputMetadata(display.pub, output);
++      if (display.pub.label.empty()) {
++        display.pub.label = output.connectorName;
++      }
++      if (m_inotify.fd() >= 0) {
++        const std::string watchPath = display.sysfsPath + "/brightness";
++        if (const auto wd = m_inotify.watch(watchPath.c_str(), IN_MODIFY); wd.has_value()) {
++          display.inotifyWd = wd.value();
++        } else {
++          kLog.debug("inotify_add_watch failed for {}", watchPath);
++        }
++      }
++      kLog.info(
++          "selected LED brightness '{}' ({}) for connector {} current={:.0F}% max={}", led->name, origin,
++          output.connectorName, display.pub.brightness * 100.0F, display.maxRaw
++      );
++      internals.push_back(std::move(display));
++    }
+   }
+ 
+   std::set<std::string> ddcConnectors() const {
+@@ -1488,7 +1645,7 @@
+       try {
+         sessionProxy->callMethod("SetBrightness")
+             .onInterface(kLogindSessionInterface)
+-            .withArguments(std::string("backlight"), backlightName, rawValue);
++            .withArguments(display.logindSubsystem, backlightName, rawValue);
+         display.pub.brightness = static_cast<float>(rawValue) / static_cast<float>(display.maxRaw);
+         syncPublicDisplay(display);
+         if (changeCallback) {
+@@ -2203,20 +2360,29 @@
+   ipc.bind(
+       noctalia::cli::msg::brightnessListBacklightDevices,
+       [](const std::string& /*args*/) -> std::string {
+-        const std::string backlightDir = "/sys/class/backlight";
+-        DIR* dir = ::opendir(backlightDir.c_str());
+-        if (dir == nullptr) {
+-          return "error: no backlight devices available\n";
+-        }
+         std::string result;
+-        while (auto* entry = ::readdir(dir)) {
+-          const std::string name = entry->d_name;
+-          if (name == "." || name == "..") {
+-            continue;
++        const auto appendClass = [&result](const char* classDir, std::string_view prefix) {
++          DIR* dir = ::opendir(classDir);
++          if (dir == nullptr) {
++            return;
+           }
+-          result += name + "\n";
+-        }
+-        ::closedir(dir);
++          while (auto* entry = ::readdir(dir)) {
++            const std::string name = entry->d_name;
++            if (name == "." || name == "..") {
++              continue;
++            }
++            if (!prefix.empty() && readSysfsInt(std::format("{}/{}/max_brightness", classDir, name)) <= 0) {
++              continue;
++            }
++            result += prefix;
++            result += name;
++            result += "\n";
++          }
++          ::closedir(dir);
++        };
++        appendClass("/sys/class/backlight", "");
++        // LED-class devices are listed as paths so they can be pasted into backlight_device.
++        appendClass("/sys/class/leds", "/sys/class/leds/");
+         return result.empty() ? "error: no backlight devices available\n" : result;
+       },
+       IpcService::HandlerOptions{.actionEditorVisibility = IpcService::ActionEditorVisibility::Hidden}

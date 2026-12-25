@@ -77,17 +77,22 @@ background_opacity = 0.95
 border = true
 
 # Brilho do rodin é exposto como LED lcd-backlight (não /sys/class/backlight).
-# Se o Noctalia não achar backlight, fixar depois de medir:
-# [brightness.monitor.DSI-1]
-# backend = "backlight"
-# backlight_device = "/sys/class/leds/lcd-backlight"
+# Requer o Noctalia com patches/noctalia/0001-brightness-led-fallback.patch.
+# Com o patch, backlight_device aceita caminho em /sys/class/leds; sem configuração,
+# o patch também usa /sys/class/leds/lcd-backlight automaticamente quando não há
+# nenhum /sys/class/backlight e o conector é DSI-*.
+[brightness.monitor.DSI-1]
+backend = "backlight"
+backlight_device = "/sys/class/leds/lcd-backlight"
 
 [bar]
 order = ["main"]
 
 [bar.main]
 position = "top"
-thickness = 32
+# Cutout da câmera frontal: x 571..649, y 0..102 físicos. Em scale 2.0, 102 físicos = 51 lógicos:
+# a barra precisa ter thickness >= 51 para o furo não invadir a área dos apps.
+thickness = 51
 background_opacity = 1.0
 compositor_blur = false
 border = "outline_variant"
@@ -95,18 +100,19 @@ border_width = 0.5
 shadow = false
 radius = 0
 concave_edge_corners = false
+# Cantos arredondados (r=106 físicos, estimativa do overlay Android): com padding 8 e margin_ends 0
+# launcher/session ficam parcialmente fora do vidro. padding + margin_ends >= 33 lógicos em scale 2.0.
 margin_ends = 0
 margin_edge = 0
-padding = 8
+padding = 33
 widget_spacing = 6
 reserve_space = true
 # Barra estreita: sysmon_ram/sysmon_temp saem da barra (continuam no control center).
 start = ["launcher", "workspaces", "clock"]
-center = ["media_island"]
+# Centro vazio: o centro da barra fica sob o cutout, e a Dynamic Island (rodin/dynamic-island)
+# desenha a pill em layer overlay ancorada no topo, sobre o furo.
+center = []
 end = ["battery", "volume", "notifications", "session"]
-
-[widget.media_island]
-type = "notoxus/media-island:now-playing"
 
 [widget.workspaces]
 type = "workspaces"
@@ -123,16 +129,39 @@ compositor_blur = false
 shadow = false
 magnification = false
 
-[plugin_settings."notoxus/media-island"]
-auto_show = true
-preview_seconds = 4
-show_hours = false
-title_limit = 24
-click_action = "island"
-# Visualizador anima continuamente: desligado para poupar GPU.
-audio_visualizer = false
+# notoxus/media-island 1.0.2 continua versionado em plugins/noctalia/media-island (opcional),
+# mas não é habilitado: o widget dele vive no centro da barra, sob o cutout.
 
 # fel/ocr removido (depende de tesseract e atalhos de desktop).
 
 [plugins]
 auto_update = "none"
+# Plugins são opt-in: só ids listados aqui são carregados (plugin_manager.cpp).
+# Arquivos esperados em $NOCTALIA_DATA_HOME/noctalia/plugins/<dir>/plugin.toml
+# (ou ~/.local/share/noctalia/plugins/), instalados por packaging/bundle-noctalia-plugins.sh.
+enabled = ["rodin/dynamic-island"]
+
+[plugin_settings."rodin/dynamic-island"]
+# 0 = detectar scaleFactor do output. Fixar 2.0 ou 2.5 se a detecção divergir.
+scale = 0.0
+auto_expand = true
+preview_seconds = 4
+expanded_seconds = 8
+
+# Lockscreen: a login_box padrão fica embaixo (panelY = sh - altura - 84) e cobre o leitor de
+# digital sob a tela (FOD físico (505, 2339) 210x210 = y lógico 1169.5..1274.5 em scale 2.0).
+# A posição é configurável por [lockscreen_widgets.widget.<id>] com type = "login_box"
+# (docs/user/lockscreen/widgets.mdx; lock_surface.cpp usa cx/cy do widget encontrado para o output).
+# layout compact: o regular tem largura mínima nominal de 720 lógicos, acima dos 610 disponíveis.
+# cy 1110 -> caixa compacta (altura 70) em y 1075..1145 lógicos, base ~49 px físicos acima do FOD.
+[lockscreen_widgets]
+enabled = true
+
+[lockscreen_widgets.widget."lockscreen-login-box@DSI-1"]
+type = "login_box"
+output = "DSI-1"
+cx = 305.0
+cy = 1110.0
+
+[lockscreen_widgets.widget."lockscreen-login-box@DSI-1".settings]
+layout = "compact"

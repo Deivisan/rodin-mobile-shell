@@ -1,0 +1,55 @@
+# Maintainer: Rodin mobile packaging (local, nao publicado)
+# rodin-libglvnd — reempacota o libglvnd 1.7.1-1 oficial do ALARM aarch64
+# SEM as dependencias "mesa" e "opengl-driver".
+#
+# Motivo (medido em 2026-12-25, extra.db do ALARM aarch64 e .PKGINFO do pacote):
+#   libglvnd 1.7.1-1
+#     depend = libxext
+#     depend = mesa            <-- dependencia DIRETA pelo nome do pacote
+#     depend = opengl-driver   <-- virtual; provedores: mesa, mesa-amber, nvidia-utils
+#   Comentario do PKGBUILD upstream: "libglvnd needs mesa for indirect rendering"
+#   (GLX indireto; irrelevante para EGL/GLES2 via Wayland).
+# Os ELF do libglvnd nao ligam nada do mesa:
+#   libEGL.so.1     NEEDED libGLdispatch.so.0 libc.so.6
+#   libGLESv2.so.2  NEEDED libGLdispatch.so.0 libc.so.6
+#   libGLX.so.0     NEEDED libGLdispatch.so.0 libX11.so.6 libc.so.6
+# O vendor EGL e carregado em runtime via /usr/share/glvnd/egl_vendor.d/*.json.
+#
+# Os arquivos instalados sao identicos aos do pacote oficial (mesmo SHA256 de origem).
+
+pkgname=rodin-libglvnd
+_upstream=libglvnd
+pkgver=1.7.1
+pkgrel=1
+pkgdesc="GL Vendor-Neutral Dispatch library (ALARM aarch64 reempacotado sem depends em mesa/opengl-driver)"
+arch=('aarch64')
+url="https://gitlab.freedesktop.org/glvnd/libglvnd"
+license=('custom:BSD-like')
+
+depends=('libxext')
+provides=(
+  'libglvnd=1.7.1'
+  'libgl'
+  'libegl'
+  'libgles'
+  'libEGL.so=1-64'
+  'libGL.so=1-64'
+  'libGLESv2.so=2-64'
+  'libGLX.so=0-64'
+  'libGLdispatch.so=0-64'
+  'libOpenGL.so=0-64'
+)
+conflicts=('libglvnd')
+# Sem "replaces": a troca do libglvnd oficial, se um dia estiver instalado,
+# deve ser uma decisao explicita (pacman -U pergunta pela substituicao via conflicts).
+
+options=('!strip' '!debug')
+
+# Espelho oficial do Arch Linux ARM (redireciona para um mirror regional); SHA256 conferido em 2026-12-25.
+source=("${_upstream}-${pkgver}-${pkgrel}-aarch64.pkg.tar.xz::http://mirror.archlinuxarm.org/aarch64/extra/${_upstream}-${pkgver}-${pkgrel}-aarch64.pkg.tar.xz")
+sha256sums=('15c792ef5fa3c937693f8a581f8ced9d9b60710a4fa61bdaa5e5a16b434bee6b')
+
+package() {
+  # makepkg extrai o .pkg.tar.xz em srcdir.
+  cp -a "${srcdir}/usr" "${pkgdir}/"
+}

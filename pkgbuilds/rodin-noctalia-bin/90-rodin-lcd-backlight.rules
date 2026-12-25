@@ -1,0 +1,5 @@
+# Rodin (POCO X7 Pro): o brilho do painel e o LED /sys/class/leds/lcd-backlight
+# (max_brightness 16383), nao /sys/class/backlight.
+# Da permissao de escrita ao grupo "video" no atributo brightness.
+# Nao resolve sozinho o backend do Noctalia v5.8.0, que enumera /sys/class/backlight.
+ACTION=="add", SUBSYSTEM=="leds", KERNEL=="lcd-backlight", RUN+="/usr/bin/chgrp video /sys/class/leds/lcd-backlight/brightness", RUN+="/usr/bin/chmod g+w /sys/class/leds/lcd-backlight/brightness"

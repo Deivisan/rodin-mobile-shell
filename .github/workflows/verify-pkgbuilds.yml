@@ -1,0 +1,133 @@
+name: PKGBUILDs (mesa-kbase)
+
+# Constrói os 5 pacotes de pkgbuilds/ e prova, em container Arch Linux ARM limpo,
+# que a pilha Umbriel + Noctalia resolve sem mesa stock, llvm-libs e xorg-xwayland.
+# Checklist de referência: pkgbuilds/VERIFY.md.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "pkgbuilds/**"
+      - ".github/workflows/verify-pkgbuilds.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-pkgbuilds-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: PKGBUILDs + transação pacman (aarch64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    container:
+      image: menci/archlinuxarm:base-devel
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preparar pacman (Arch Linux ARM)
+        run: |
+          grep -q '^DisableSandbox' /etc/pacman.conf || sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
+          sed -i 's/^CheckSpace/#CheckSpace/' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed git
+
+      - uses: actions/checkout@v7
+
+      - name: Sintaxe dos PKGBUILDs e scripts
+        run: |
+          cd pkgbuilds
+          for f in */PKGBUILD */*.install rodin-mobile-session/rodin-umbriel-session; do
+            bash -n "$f" && echo "bash -n OK $f"
+          done
+          if [ -f rodin-mobile-session/rodin-umbriel-session ]; then sh -n rodin-mobile-session/rodin-umbriel-session; fi
+          if find . -type f \( -name '*.tar.*' -o -name '*.pkg.*' \) | grep -q .; then
+            echo "erro: binário versionado em pkgbuilds/" >&2
+            exit 1
+          fi
+
+      - name: Construir os 5 pacotes (usuário builder)
+        run: |
+          useradd -m builder
+          chown -R builder:builder pkgbuilds
+          printf '%s\n' \
+            'set -euo pipefail' \
+            'cd pkgbuilds' \
+            'export MAKEFLAGS="-j$(nproc)"' \
+            'for d in rodin-libglvnd mesa-kbase-provider rodin-umbriel-bin rodin-noctalia-bin rodin-mobile-session; do' \
+            '  echo "::group::makepkg $d"' \
+            '  (cd "$d" && makepkg -f --noconfirm --nodeps)' \
+            '  echo "::endgroup::"' \
+            'done' > /tmp/build-pkgs.sh
+          chmod 755 /tmp/build-pkgs.sh
+          su builder -c /tmp/build-pkgs.sh
+          ls -la pkgbuilds/*/*.pkg.tar.*
+          for d in rodin-libglvnd mesa-kbase-provider rodin-umbriel-bin rodin-noctalia-bin rodin-mobile-session; do
+            p=$(ls pkgbuilds/$d/*.pkg.tar.* | head -n1)
+            echo "== $p"
+            bsdtar -xOf "$p" .PKGINFO | grep -E '^(pkgname|pkgver|depend|provides|conflict|optdepend)'
+            if bsdtar -xOf "$p" .PKGINFO | grep -E '^depend = (mesa|llvm-libs|libglvnd|xorg-xwayland)([<>=]|$)' ; then
+              echo "erro: $d declara dependência proibida" >&2
+              exit 1
+            fi
+          done
+
+      - name: Bancos e armadilha conhecida (comparação negativa)
+        run: |
+          pacman -Sy --noconfirm
+          pacman -Si libglvnd mesa wlroots0.20 | grep -E '^(Name|Version|Depends On|Provides)' || true
+          echo "-- pacman -S --print wlroots0.20 antes dos provedores (esperado: libglvnd oficial + mesa)"
+          pacman -S --print --print-format '%n' wlroots0.20 | tee /tmp/negative.txt
+          grep -qx mesa /tmp/negative.txt || echo "aviso: mesa não apareceu na resolução padrão de wlroots0.20 (bancos mudaram?)"
+
+      - name: Transação simulada com provedores primeiro
+        run: |
+          cd pkgbuilds
+          pacman -U --print --print-format '%n' rodin-libglvnd/*.pkg.tar.* mesa-kbase-provider/*.pkg.tar.* | tee /tmp/print1.txt
+          # wlroots0.20 e os pacotes rodin-* dependem dos provedores; simula com os provedores já "presentes"
+          # via instalação real no passo seguinte. Aqui só garante que os provedores não puxam mesa.
+          for bad in mesa llvm-libs xorg-xwayland libglvnd; do
+            if grep -qx "$bad" /tmp/print1.txt; then echo "erro: $bad na transação dos provedores" >&2; exit 1; fi
+          done
+
+      - name: Instalação real em container limpo (provedores primeiro)
+        run: |
+          cd pkgbuilds
+          pacman -U --noconfirm rodin-libglvnd/*.pkg.tar.*
+          pacman -U --noconfirm mesa-kbase-provider/*.pkg.tar.*
+          pacman -S --noconfirm --print --print-format '%n' wlroots0.20 | tee /tmp/print-wlroots.txt
+          pacman -S --noconfirm wlroots0.20
+          pacman -U --noconfirm --print --print-format '%n' rodin-umbriel-bin/*.pkg.tar.* rodin-noctalia-bin/*.pkg.tar.* rodin-mobile-session/*.pkg.tar.* | tee /tmp/print-rodin.txt
+          pacman -U --noconfirm rodin-umbriel-bin/*.pkg.tar.* rodin-noctalia-bin/*.pkg.tar.* rodin-mobile-session/*.pkg.tar.*
+          echo "-- pacman -Q (pilha)"
+          pacman -Q rodin-libglvnd mesa-kbase-provider wlroots0.20 rodin-umbriel-bin rodin-noctalia-bin rodin-mobile-session
+          fail=0
+          for bad in mesa llvm-libs xorg-xwayland libglvnd; do
+            if pacman -Q "$bad" >/dev/null 2>&1; then echo "erro: $bad instalado: $(pacman -Q $bad)" >&2; fail=1; fi
+            for f in /tmp/print-wlroots.txt /tmp/print-rodin.txt; do
+              if grep -qx "$bad" "$f"; then echo "erro: $bad resolvido em $f" >&2; fail=1; fi
+            done
+          done
+          [ "$fail" -eq 0 ] || exit 1
+          echo "OK: mesa stock, llvm-libs, xorg-xwayland e libglvnd oficial ausentes"
+
+      - name: Arquivos instalados e sessão
+        run: |
+          pacman -Ql rodin-libglvnd | grep -E 'libEGL\.so\.1$|libGLESv2\.so\.2$'
+          cat /usr/share/glvnd/egl_vendor.d/50_mesa-kbase.json
+          cat /usr/share/vulkan/icd.d/panfrost_kbase_icd.aarch64.json
+          cat /etc/ld.so.conf.d/rodin-mesa-kbase.conf
+          ls -l /usr/share/rodin-mobile/umbriel/config.mobile.toml /usr/share/rodin-mobile/noctalia/config.mobile.toml
+          grep -n '^scale' /usr/share/rodin-mobile/umbriel/config.mobile.toml
+          grep -nE '^(thickness|padding)' /usr/share/rodin-mobile/noctalia/config.mobile.toml
+          sh -n /usr/bin/rodin-umbriel-session
+          grep -q 'vt = "none"' /usr/share/rodin-mobile/greetd/config.mobile.toml
+          test ! -e /etc/greetd/config.toml
+          grep -E '^User=' /usr/lib/systemd/system/rodin-umbriel-autologin.service
+          echo "-- ldd (sem /opt/mesa-kbase, libgbm.so.1 ausente é esperado)"
+          for b in /usr/bin/umbriel /usr/bin/noctalia; do echo "== $b"; ldd "$b" | grep -E 'not found|libgbm|libEGL|libGLESv2' || true; done
+          pacman -Qkk rodin-umbriel-bin rodin-noctalia-bin rodin-mobile-session || true

@@ -1,0 +1,13 @@
+# Scriptlet do rodin-mobile-session. Nao habilita servicos.
+post_install() {
+  cat <<'EOF'
+rodin-mobile-session: nada foi habilitado.
+  - Troque User=RODIN_USER por drop-in antes de habilitar o autologin.
+  - Nao pare rodin-archcon.service sem autorizacao explicita.
+  - greetd de exemplo: /usr/share/rodin-mobile/greetd/config.mobile.toml (inativo).
+EOF
+}
+
+post_upgrade() {
+  post_install
+}

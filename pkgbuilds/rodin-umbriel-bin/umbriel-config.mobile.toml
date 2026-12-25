@@ -1,0 +1,315 @@
+# Umbriel v1.1.0 — configuração MOBILE para o POCO X7 Pro (rodin-arch)
+# Destino: ~/.config/umbriel/config.toml do usuário RODIN_USER.
+# Todas as chaves foram conferidas contra o registro de campos de src/config/fields_*.cpp
+# e docs/user/*.md da tag exata v1.1.0 (commit a4db2d7e). Não usar chaves de main.
+# Validar no aparelho/host com o binário fixado: umbriel config validate -c <arquivo>
+# Hot-reload: o Umbriel v1.1.0 observa o arquivo e aplica alterações válidas ao salvar
+# (docs/user/configuration.md). Exceções que exigem reinício: general.autostart,
+# general.xwayland (tabela de configuration.md).
+
+# ------------------------------------------------------------------------------
+# Includes
+# REMOVIDOS em relação ao desktop: reveal/squash (animation), cursor trail e a borda
+# de áudio (effects/audio/effect.toml + glass.glsl). Nenhum preset é incluído, então
+# nenhum efeito pode ser selecionado por engano. include.optional noctalia-shaders.toml
+# também removido (shaders de desktop).
+
+# ------------------------------------------------------------------------------
+# General
+[general]
+autostart = ["noctalia"]
+# XWayland desligado: libGLX_mesa.so do mesa-kbase depende de libXext/libXxf86vm e
+# libglvnd puxaria mesa stock + llvm-libs no rodin-arch.
+xwayland = false
+
+# Variáveis para processos iniciados pelo Umbriel (spawn/autostart).
+# As envs do mesa-kbase já são exportadas pelo wrapper rodin-umbriel-session e
+# herdadas; aqui ficam só reforços inofensivos para clientes.
+[environment]
+MOZ_ENABLE_WAYLAND = "1"
+
+# ------------------------------------------------------------------------------
+# Output: painel interno DSI-1, 1220x2712, nativo em retrato (sem transform).
+[output.DSI-1]
+enabled = true
+mode = "1220x2712"
+position = [0, 0]
+# scale: float 0.25..4.0 na v1.1.0 (fractional suportado; docs citam 1.25 e 2.5).
+# scale = 2   -> área lógica 610x1356 (exato: o Umbriel usa ceil(físico / escala), output.cpp:1876)
+# scale = 2.5 -> área lógica 488x1085, sobra 0,5 px físico; scale = 3.0 -> 407x904, sobra 1 px.
+# Padrão mobile do rodin: 2.0 (ver visual-qa/RODIN-HARDWARE-PUZZLE.md).
+scale = 2.0
+transform = "normal"
+# Sem VRR no painel DSI do rodin (desktop usava vrr = "fullscreen" no monitor).
+
+# ------------------------------------------------------------------------------
+# Input
+[input]
+window_drag_toggle = "floating"
+
+[input.keyboard]
+layout = "br"
+numlock_toggle = true
+
+# Touchscreen Goodix (10 slots). A v1.1.0 só tem enabled e map_to_output aqui;
+# não há gestos de touchscreen nativos (gestos ficam para lisgd/fork).
+[input.touch]
+enabled = true
+map_to_output = "DSI-1"
+
+[input.cursor]
+# default da v1.1.0 é true: esconde o cursor quando o último evento veio do touch.
+hide_on_touch = true
+
+# ------------------------------------------------------------------------------
+# Appearance — economia de GPU na Mali-G720 (3,3 Mpx)
+[appearance]
+prefer_no_csd = true
+border_width = 2
+outer_border_width = 1
+corner_radius = 14
+drag_opacity = 0.8
+opaque_fullscreen = true
+
+[appearance.blur]
+enabled = false
+client_requests = false
+optimized = false
+
+[appearance.shadow]
+enabled = false
+
+# Barras de título mantidas: dão alvo de toque para minimizar/maximizar/fechar.
+[appearance.title_bar]
+mode = "on"
+height = 32
+font = "sans 10"
+title_align = "left"
+button_position = "right"
+buttons = ["minimize", "maximize", "close"]
+button_glyph = "hover"
+button_background = false
+button_corner_radius = 4
+button_gap = 6
+button_size = 32
+
+# ------------------------------------------------------------------------------
+# Effects — tudo desligado (sem presets incluídos). Desktop: border = "audio",
+# cursor = "trail", preset glass.
+# [effects] omitido: sem preset selecionado, todo efeito fica desligado (default).
+
+# ------------------------------------------------------------------------------
+# Layout
+[layout]
+mode = "dwindle"
+gap = 4
+struts = { left = 0, right = 0, top = 0, bottom = 0 }
+extent_presets = [0.25, 0.333, 0.5, 0.667]
+
+# ------------------------------------------------------------------------------
+# Overview
+[overview]
+titles = true
+close_buttons = true
+
+[overview.spread]
+all_workspaces = true
+all_outputs = true
+workspace_strip = true
+
+# ------------------------------------------------------------------------------
+# Hot corners desligados no touch (desktop: top_left -> overview-open).
+[hot_corners.top_left]
+enabled = false
+
+# ------------------------------------------------------------------------------
+# Animações: mantidas, porém sem os efeitos reveal/squash e com scratchpad sem blur.
+# Para economizar ainda mais GPU: [animation] enabled = false.
+[animation]
+enabled = true
+duration_ms = 260
+curve = "easeout"
+
+[animation.windows_in]
+enabled = true
+curve = "spring:1,900"
+style = "popin"
+scale = 0.85
+
+[animation.windows_out]
+enabled = true
+curve = "spring:1,1200"
+style = "popin"
+scale = 0.9
+
+[animation.windows_move]
+enabled = true
+curve = "spring:1,900"
+
+[animation.windows_resize]
+enabled = true
+curve = "spring:1,1000"
+
+[animation.scratchpad]
+enabled = true
+curve = "spring:1,900"
+dim = 0.7
+blur = false
+
+[animation.layers]
+enabled = false
+
+# ------------------------------------------------------------------------------
+# Keybinds (sintaxe conferida em src/config/fields_keybinds.cpp e keybind_parse.cpp v1.1.0)
+# Sem teclado físico no uso normal: estes binds servem para teclado BT/USB e como
+# referência para gestos futuros (lisgd pode chamar `umbriel msg <ação>`).
+[keybinds]
+# Terminal: foot é o fallback instalado no rodin-arch (1.29.0). ghostty só no desktop.
+"Mod+Return" = { action = "spawn foot", repeat = false }
+"Mod+Shift+Return" = { action = "spawn-floating foot", repeat = false }
+
+"Mod+S" = "spawn noctalia msg panel-toggle control-center"
+"Mod+Comma" = "spawn noctalia msg settings-toggle"
+"Mod+Shift+L" = "spawn noctalia msg session lock"
+"Mod+D" = "spawn noctalia msg panel-toggle launcher"
+"Alt+Tab" = "spawn noctalia msg window-switcher hold"
+"Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse"
+"Print" = "spawn noctalia msg screenshot-region"
+"Shift+Print" = "spawn noctalia msg screenshot-fullscreen"
+
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+Escape" = "session-quit"
+"Mod+Shift+R" = "config-reload"
+
+# DPMS (ações nativas da v1.1.0; sem zwlr_output_power_management).
+"Mod+Shift+P" = { action = "dpms-off", repeat = false }
+"Mod+Ctrl+P" = { action = "dpms-on", repeat = false }
+# Botão power: só chega ao compositor se logind não o consumir (HandlePowerKey).
+"XF86PowerOff" = { action = "dpms-off", allow_when_locked = true, repeat = false }
+
+# Teclas de volume/brilho do aparelho (via Noctalia).
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+
+# Foco / janelas
+"Mod+Left" = "window-focus-left"
+"Mod+Right" = "window-focus-right"
+"Mod+Down" = "window-focus-or-workspace-down"
+"Mod+Up" = "window-focus-or-workspace-up"
+"Mod+H" = "window-focus-left"
+"Mod+J" = "window-focus-down"
+"Mod+K" = "window-focus-up"
+"Mod+L" = "window-focus-right"
+"Mod+T" = { action = "window-toggle-floating", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+O" = { action = "overview-toggle", repeat = false }
+"Mod+Shift+O" = { action = "overview-toggle spread", repeat = false }
+
+# Workspaces
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+"Mod+Shift+3" = "window-move-to-workspace --index 3"
+"Mod+Shift+4" = "window-move-to-workspace --index 4"
+"Mod+Shift+5" = "window-move-to-workspace --index 5"
+"Mod+Space" = "scratchpad-toggle"
+"Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }
+
+# REMOVIDOS do desktop: binds que chamam scripts locais do perfil desktop
+# (windows-snap, window-move-smart, window-minimize-smart, show-desktop-toggle) —
+# esses scripts não existem no rodin-arch. Também OCR/plugins de desktop
+# (fel/ocr, umbriel-settings, umbriel-shaders, umbriel-keybinds) e "Mod" sozinho
+# abrindo o launcher (modifier-only; conflitaria com toque? manter só Mod+D).
+
+# ------------------------------------------------------------------------------
+# Window rules
+# Sem regra global blur = true (desktop tinha).
+[[window_rule]]
+match.app_id = "^dev.noctalia.Noctalia$"
+default_floating = true
+# Fração da área útil, para caber em 610 (scale 2) ou 488 (scale 2.5) de largura lógica.
+default_floating_size = { width = 0.92, height = 0.8 }
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielSharePicker$"
+default_floating = true
+default_floating_size = { width = 0.92, height = 0.6 }
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielShortcuts$"
+default_floating = true
+default_floating_size = { width = 0.92, height = 0.7 }
+
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_floating = true
+default_maximize = false
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+# Regras Liquid Glass do desktop (ghostty, MissionCenter, luciole, telegram,
+# qbittorrent) removidas: dependem do preset glass e de blur.
+
+# ------------------------------------------------------------------------------
+# Layer rules do Noctalia sem blur (desktop: blur = true, blur_optimized = false).
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
+blur = false
+
+[[layer_rule]]
+match.namespace = "^noctalia-plugin:"
+blur = false
+
+# ------------------------------------------------------------------------------
+# Cores Dracula
+[colors]
+background = "#141419FF"
+shadow = "#00000099"
+accent_primary = "#BD93F9FF"
+accent_secondary = "#FF79C6FF"
+insert_hint = "#BD93F999"
+warning = "#FFB86CFF"
+error = "#FF5555FF"
+
+[colors.overview]
+badge = "#BD93F9FF"
+
+[colors.tab_bar]
+active = "#BD93F9FF"
+active_text = "#141419FF"
+active_unfocused = "#2B2B36FF"
+active_unfocused_text = "#E8E8EAFF"
+background = "#1A1A1FFF"
+text = "#8A8A92FF"
+urgent = "#FF5555FF"
+urgent_text = "#141419FF"
+
+[colors.border]
+focused = "#BD93F9FF"
+unfocused = "#2B2B36FF"
+outer = "#FFFFFF18"
+
+[colors.title_bar]
+background = "#23232EFF"
+background_unfocused = "#191922FF"
+text = "#EDEDF2FF"
+text_unfocused = "#8A8A92FF"
+close = "#E81123FF"
+close_glyph = "#FFFFFFFF"
+close_glyph_hover = "#FFFFFFFF"
+maximize = "#3A4152FF"
+maximize_glyph = "#E8E8EAFF"
+maximize_glyph_hover = "#FFFFFFFF"
+minimize = "#3A4152FF"
+minimize_glyph = "#E8E8EAFF"
+minimize_glyph_hover = "#FFFFFFFF"

@@ -1,0 +1,110 @@
+# Maintainer: Rodin mobile packaging (local, nao publicado)
+# rodin-noctalia-bin — Noctalia v5.8.0 + noctalia-greeter v1.7.3 + luciole v1.3.0
+# (aarch64) a partir do tarball do CI Deivisan/rodin-mobile-shell,
+# release v0.1.0-rodin-pinned-20261225.
+#
+# DT_NEEDED reais (readelf -d, 2026-12-25), uniao dos ELF do tarball:
+#   noctalia, noctalia-greeter, noctalia-greeter-compositor,
+#   noctalia-greeter-apply-appearance, luciole, noctalia-pam-helper.
+#   libEGL.so.1 e libGLESv2.so.2 (Noctalia, greeter, luciole) -> rodin-libglvnd
+#   libwayland-egl.so.1 -> wayland
+#   libwlroots-0.20.so (greeter-compositor) -> wlroots0.20
+#   Nenhum ELF liga libgbm diretamente; o compositor do greeter usa wlroots,
+#   que liga libgbm.so.1 e libEGL.so.1.
+#   noctalia e luciole exigem GLIBC_2.43.
+# PAM: o helper usa o servico "login" (default meson -Dpam_service=login;
+#   string "login" presente em noctalia-pam-helper). Nenhum /etc/pam.d extra.
+
+pkgname=rodin-noctalia-bin
+pkgver=5.8.0
+pkgrel=1
+_greeter_ver=1.7.3
+_luciole_ver=1.3.0
+pkgdesc="Noctalia v5.8.0 + noctalia-greeter v1.7.3 + luciole v1.3.0 (binarios aarch64 do CI) para mesa-kbase"
+arch=('aarch64')
+url="https://github.com/noctalia-dev/noctalia"
+license=('MIT')
+
+depends=(
+  'glibc>=2.43'
+  'libgcc'
+  'libstdc++'
+  'rodin-libglvnd'        # libEGL.so.1, libGLESv2.so.2
+  'mesa-kbase-provider'   # vendor EGL/GBM do mesa-kbase (via wlroots do greeter)
+  'wlroots0.20'           # noctalia-greeter-compositor
+  'wayland'
+  'libinput'
+  'libxkbcommon'
+  'cairo'
+  'pango'
+  'harfbuzz'
+  'fontconfig'
+  'freetype2'
+  'glib2'
+  'gdk-pixbuf2'
+  'librsvg'
+  'libpng'
+  'libwebp'
+  'libjxl'
+  'curl'
+  'libxml2'
+  'libarchive'
+  'xz'                    # liblzma.so.5
+  'acl'
+  'libical'
+  'md4c'
+  'libqalculate'
+  'libsndfile'
+  'libsodium'
+  'libsecret'
+  'sdbus-cpp'
+  'libpipewire'
+  'libwireplumber'
+  'pam'
+  'polkit'
+  'jemalloc'
+  'tomlplusplus'
+  'hicolor-icon-theme'
+)
+optdepends=(
+  'rodin-umbriel-bin: compositor da sessao'
+  'rodin-mobile-session: wrapper, autologin e env mesa-kbase'
+  'greetd: login grafico com noctalia-greeter (vt = "none")'
+  'dbus: dbus-run-session usado por noctalia-greeter-session'
+  'upower: bateria'
+  'wireplumber: controle de audio'
+  'gvfs: lixeira/montagens no luciole'
+  'adwaita-icon-theme: icones do luciole'
+)
+conflicts=('noctalia' 'noctalia-greeter' 'luciole')
+provides=(
+  "noctalia=${pkgver}"
+  "noctalia-greeter=${_greeter_ver}"
+  "luciole=${_luciole_ver}"
+  'greetd-greeter'
+)
+
+options=('!strip' '!debug')
+
+source=(
+  'noctalia-aarch64-alarm.tar.zst::https://github.com/Deivisan/rodin-mobile-shell/releases/download/v0.1.0-rodin-pinned-20261225/noctalia-aarch64-alarm.tar.zst'
+  'noctalia-config.mobile.toml'
+  '90-rodin-lcd-backlight.rules'
+)
+sha256sums=(
+  '2c25f4b59360da55337022da2baab1680f58cc574672f519889bed590406b04f'
+  '114ab2196594b120312d7805cc4758673bc2a11ce53c3de299cf770d96882a0d'
+  '7b1dd63b548901e8ad208af44323bafee99bf553317ccc380135e58728f294ae'
+)
+
+package() {
+  bsdtar -xpf "${srcdir}/noctalia-aarch64-alarm.tar.zst" -C "${pkgdir}"
+
+  install -Dm644 "${srcdir}/noctalia-config.mobile.toml" \
+    "${pkgdir}/usr/share/rodin-mobile/noctalia/config.mobile.toml"
+
+  # Permite ao grupo video escrever o brilho do LED lcd-backlight.
+  # O Noctalia v5.8.0 procura /sys/class/backlight; ver README.md.
+  install -Dm644 "${srcdir}/90-rodin-lcd-backlight.rules" \
+    "${pkgdir}/usr/lib/udev/rules.d/90-rodin-lcd-backlight.rules"
+}

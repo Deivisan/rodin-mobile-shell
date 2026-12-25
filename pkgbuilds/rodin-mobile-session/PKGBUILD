@@ -1,0 +1,67 @@
+# Maintainer: Rodin mobile packaging (local, nao publicado)
+# rodin-mobile-session — wrapper de sessao, autologin systemd VT-less,
+# env mesa-kbase e config greetd (vt = "none") preparada em paralelo.
+#
+# Nada e habilitado na instalacao. Nenhuma senha e armazenada.
+# O servico mantem "User=RODIN_USER" (placeholder) e NAO declara
+# Conflicts=rodin-archcon.service ativo: a linha segue comentada.
+# O wrapper aborta (fail-closed) se rodin-archcon.service estiver ativo,
+# salvo RODIN_ARCHCON_POLICY=warn.
+
+pkgname=rodin-mobile-session
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Sessao Umbriel + Noctalia mobile no rodin-arch: wrapper, autologin VT-less, session.env mesa-kbase, greetd vt=none (desabilitado)"
+arch=('any')
+url="https://github.com/Deivisan/rodin-mobile-shell"
+license=('MIT')
+
+depends=(
+  'rodin-umbriel-bin'
+  'rodin-noctalia-bin'
+  'mesa-kbase-provider'
+  'systemd'
+)
+optdepends=(
+  'greetd: alternativa de login (config de exemplo instalada, nao ativada)'
+  'seatd: backend libseat'
+  'foot: terminal de fallback citado pelo wrapper'
+)
+
+backup=('etc/rodin-mobile/session.env')
+install=rodin-mobile-session.install
+
+source=(
+  'rodin-umbriel-session'
+  'rodin-umbriel-autologin.service'
+  'greetd-config.mobile.toml'
+  'session.env'
+  'README.md'
+)
+sha256sums=(
+  '1fdace1679f61a6d433865eb8b4d64274de81938b971f6ecdd72f67569a77fde'
+  '0dc7e1b6eb33e6fafa978b1feb2e9bd1eada229a6911e891a41eb7564206a48b'
+  '21ac186e18f8594f6f1c9a95b76f6bd2dcf538b8f0dfbc44d0a6dd9fd733ea63'
+  '2405bc08985de2c4db8fa18ce3a21d4f6f8e8b6eb58b40188db46660f0315168'
+  '1f5ef9ebca90b305d3104680ebe78a6e6ef62baa483d6dbdbd0ce637235c7eaa'
+)
+
+package() {
+  install -Dm755 "${srcdir}/rodin-umbriel-session" \
+    "${pkgdir}/usr/bin/rodin-umbriel-session"
+
+  # Unidade instalada, porem desabilitada. User=RODIN_USER precisa ser
+  # trocado por drop-in antes de qualquer enable.
+  install -Dm644 "${srcdir}/rodin-umbriel-autologin.service" \
+    "${pkgdir}/usr/lib/systemd/system/rodin-umbriel-autologin.service"
+
+  install -Dm644 "${srcdir}/session.env" \
+    "${pkgdir}/etc/rodin-mobile/session.env"
+
+  # greetd: exemplo fora de /etc/greetd, portanto inativo.
+  install -Dm644 "${srcdir}/greetd-config.mobile.toml" \
+    "${pkgdir}/usr/share/rodin-mobile/greetd/config.mobile.toml"
+
+  install -Dm644 "${srcdir}/README.md" \
+    "${pkgdir}/usr/share/doc/rodin-mobile-session/README.md"
+}

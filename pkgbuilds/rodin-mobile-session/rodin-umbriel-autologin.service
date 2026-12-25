@@ -1,0 +1,52 @@
+# /etc/systemd/system/rodin-umbriel-autologin.service
+# Autologin systemd da sessão Umbriel v1.1.0 + Noctalia v5.8.0 no rodin-arch.
+# Exemplo: revise antes de instalar; substitua RODIN_USER pelo usuário local.
+# Sem TTYPath=/dev/tty1: o kernel do rodin não tem CONFIG_VT (não existe tty1).
+# Nenhuma credencial é gravada aqui.
+
+[Unit]
+Description=Rodin Umbriel mobile session (autologin)
+Documentation=file:///usr/share/doc/rodin-mobile-session/README.md
+After=systemd-user-sessions.service systemd-logind.service seatd.service
+Wants=seatd.service
+# seatd.service só existe se seatd for o backend escolhido.
+# Wants não falha se a unidade não existir.
+
+# ATENÇÃO — DRM master: rodin-archcon.service é o master hoje.
+# Descomentar Conflicts/After abaixo SOMENTE após autorização explícita do dono do aparelho para
+# entregar o DRM master ao compositor. Conflicts faz o systemd PARAR o archcon
+# quando esta unidade iniciar.
+# Conflicts=rodin-archcon.service
+# After=rodin-archcon.service
+
+# Nunca rodar junto com greetd.
+Conflicts=greetd.service
+
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=RODIN_USER
+# PAMName=login abre sessão PAM (pam_systemd registra sessão logind e cria
+# /run/user/<uid>). Sem TTY, não usar pam_securetty no stack "login".
+# Com seatd puro (sem logind), PAMName pode ser removido; aí XDG_RUNTIME_DIR
+# precisa vir de systemd-tmpfiles / pam_rundir.
+PAMName=login
+
+# Sem terminal: stdin nulo, saída no journal (o wrapper também grava session.log).
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+
+EnvironmentFile=-/etc/rodin-mobile/session.env
+Environment=XDG_SESSION_TYPE=wayland
+Environment=XDG_CURRENT_DESKTOP=umbriel
+
+ExecStart=/usr/bin/rodin-umbriel-session
+
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

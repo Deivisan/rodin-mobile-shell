@@ -1,0 +1,98 @@
+id          = "rodin/dynamic-island"
+name        = "Rodin Dynamic Island"
+version     = "0.1.0"
+plugin_api  = 51          # noctalia.mediaPlayer() = API 51; [[layer]] = API 36; alvo: Noctalia v5.8.0 (API 63)
+author      = "rodin"
+license     = "MIT"
+icon        = "music"
+tags        = ["layer", "media", "mobile", "service"]
+description = "Dynamic Island em layer-shell centrada no furo da câmera frontal do POCO X7 Pro (1220x2712)."
+
+# scale = 0 -> usa outputs()[].scaleFactor do output da layer (fallback 2.5).
+[[setting]]
+key         = "scale"
+type        = "double"
+label_key   = "settings.scale.label"
+description_key = "settings.scale.description"
+default     = 0.0
+min         = 0.0
+max         = 4.0
+step        = 0.25
+
+# Geometria física do furo (px do painel 1220x2712), conforme pesquisa de paridade Android.
+[[setting]]
+key       = "cutout_left"
+type      = "int"
+label_key = "settings.cutout-left.label"
+default   = 571
+min       = 0
+max       = 2712
+
+[[setting]]
+key       = "cutout_right"
+type      = "int"
+label_key = "settings.cutout-right.label"
+default   = 649
+min       = 0
+max       = 2712
+
+[[setting]]
+key       = "cutout_bottom"
+type      = "int"
+label_key = "settings.cutout-bottom.label"
+default   = 102
+min       = 0
+max       = 2712
+
+[[setting]]
+key       = "auto_expand"
+type      = "bool"
+label_key = "settings.auto-expand.label"
+description_key = "settings.auto-expand.description"
+default   = true
+
+[[setting]]
+key       = "preview_seconds"
+type      = "int"
+label_key = "settings.preview-seconds.label"
+default   = 4
+min       = 1
+max       = 30
+step      = 1
+
+[[setting]]
+key       = "expanded_seconds"
+type      = "int"
+label_key = "settings.expanded-seconds.label"
+description_key = "settings.expanded-seconds.description"
+default   = 8
+min       = 2
+max       = 60
+step      = 1
+
+[[setting]]
+key       = "show_artwork"
+type      = "bool"
+label_key = "settings.show-artwork.label"
+default   = true
+
+[[service]]
+id    = "island-state"
+entry = "service.luau"
+
+# Superfície do tamanho do conteúdo (width/height = 0 e sem par left+right / top+bottom),
+# ancorada só no topo => centralizada horizontalmente pelo layer-shell.
+# exclusive_zone = 0 => não reserva espaço. click_through = false => a pill recebe toque,
+# mas só a área da própria superfície (do tamanho da pill) intercepta toques.
+[[layer]]
+id             = "island"
+entry          = "layer.luau"
+layer          = "overlay"
+anchors        = ["top"]
+width          = 0
+height         = 0
+exclusive_zone = 0
+keyboard       = "none"
+click_through  = false
+output         = "all"
+visible        = true

@@ -1,0 +1,83 @@
+# Maintainer: Rodin mobile packaging (local, nao publicado)
+# rodin-umbriel-bin — Umbriel v1.1.0 (aarch64) a partir do tarball do CI
+# Deivisan/rodin-mobile-shell, release v0.1.0-rodin-pinned-20261225.
+#
+# DT_NEEDED reais (readelf -d em usr/bin/umbriel do tarball, 2026-12-25):
+#   libeis.so.1 libdrm.so.2 libpixman-1.so.0 libEGL.so.1 libgbm.so.1
+#   libGLESv2.so.2 libwayland-server.so.0 libwlroots-0.20.so liblcms2.so.2
+#   libxkbcommon.so.0 libinput.so.10 libtomlplusplus.so.3 libcairo.so.2
+#   libpangocairo-1.0.so.0 libpango-1.0.so.0 libgobject-2.0.so.0
+#   libglib-2.0.so.0 libdisplay-info.so.4 libudev.so.1 libxcb.so.1
+#   libxcb-icccm.so.4 libxcb-shape.so.0 libxcb-randr.so.0 libjemalloc.so.2
+#   libstdc++.so.6 libm.so.6 libgcc_s.so.1 libc.so.6 ld-linux-aarch64.so.1
+# Simbolos GLIBC maximos: GLIBC_2.38 (glibc do build: 2.43+r22).
+#
+# Diferenca para o pacote oficial "umbriel 1.1.0-2" do ALARM:
+#   oficial depends inclui "mesa" e "xorg-xwayland".
+#   Aqui: sem mesa (mesa-kbase-provider fornece opengl-driver/libgbm),
+#   sem xorg-xwayland (config mobile usa general.xwayland = false),
+#   sem xdg-desktop-portal-umbriel (esse depende de "mesa"); fica em optdepends.
+
+pkgname=rodin-umbriel-bin
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Umbriel v1.1.0 (binario aarch64 do CI rodin-mobile-shell) para mesa-kbase, sem mesa stock"
+arch=('aarch64')
+url="https://github.com/noctalia-dev/umbriel"
+license=('MIT')
+
+depends=(
+  'glibc'
+  'libgcc'
+  'libstdc++'
+  'mesa-kbase-provider'   # libgbm.so.1 + opengl-driver, sem mesa/llvm-libs
+  'rodin-libglvnd'        # libEGL.so.1, libGLESv2.so.2
+  'wlroots0.20'
+  'wayland'
+  'libdrm'
+  'libinput'
+  'libei'                 # libeis.so.1
+  'libdisplay-info'
+  'liblcms2.so'
+  'libpixman-1.so'
+  'libxkbcommon'
+  'libxcb'
+  'xcb-util-wm'           # libxcb-icccm.so.4
+  'systemd-libs'          # libudev.so.1
+  'cairo'
+  'pango'
+  'glib2'
+  'jemalloc'
+  'tomlplusplus'
+  'bash'                  # start-umbriel e /bin/sh
+  'dbus'                  # start-umbriel: dbus-run-session / dbus-update-activation-environment
+  'systemd'               # start-umbriel usa systemctl --user por padrao quando disponivel
+)
+optdepends=(
+  'rodin-noctalia-bin: shell iniciado por general.autostart da config mobile'
+  'rodin-mobile-session: wrapper de sessao, autologin e env mesa-kbase'
+  'seatd: backend libseat sem logind'
+  'xdg-desktop-portal-umbriel: portal de captura (depende de "mesa" no ALARM; evitar ate haver provider)'
+)
+conflicts=('umbriel')
+provides=("umbriel=${pkgver}")
+
+options=('!strip' '!debug')
+
+source=(
+  'umbriel-aarch64-alarm.tar.zst::https://github.com/Deivisan/rodin-mobile-shell/releases/download/v0.1.0-rodin-pinned-20261225/umbriel-aarch64-alarm.tar.zst'
+  'umbriel-config.mobile.toml'
+)
+sha256sums=(
+  '173871d73866ef311be4494f54b7e6eb96cb6b976e91f7a2a388b98c566670d1'
+  'd7d3bf398a614ff6bba245429dae5c618433372379f03f5afd843732ebf94dc8'
+)
+
+package() {
+  # O tarball ja tem a arvore ./usr/...
+  bsdtar -xpf "${srcdir}/umbriel-aarch64-alarm.tar.zst" -C "${pkgdir}"
+
+  # Config mobile de referencia (nao sobrescreve ~/.config do usuario).
+  install -Dm644 "${srcdir}/umbriel-config.mobile.toml" \
+    "${pkgdir}/usr/share/rodin-mobile/umbriel/config.mobile.toml"
+}

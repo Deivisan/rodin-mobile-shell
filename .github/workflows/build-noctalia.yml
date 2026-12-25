@@ -69,8 +69,13 @@ jobs:
           retention-days: 7
           compression-level: 0
 
-      - name: Validar config mobile com o binário compilado
-        run: work/stage/usr/bin/noctalia config validate configs/noctalia/config.mobile.toml
+      - name: Validar config mobile com o binário compilado e os plugins locais
+        run: |
+          data="$RUNNER_TEMP/noctalia-data"
+          packaging/bundle-noctalia-plugins.sh "$data"
+          test -f work/stage/usr/share/rodin-mobile-shell/noctalia-plugins/dynamic-island/plugin.toml
+          grep -E '^PATCH_BRIGHTNESS_LED=' dist/BUILDINFO
+          NOCTALIA_DATA_HOME="$data"             work/stage/usr/bin/noctalia config validate configs/noctalia/config.mobile.toml
 
       - name: Salvar ccache
         if: always()

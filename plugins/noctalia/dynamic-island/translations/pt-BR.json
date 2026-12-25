@@ -1,0 +1,13 @@
+{
+  "settings.scale.label": "Escala do output",
+  "settings.scale.description": "Escala usada para converter os pixels físicos do furo da câmera em pixels lógicos. 0 = detectar pelo output (scaleFactor).",
+  "settings.cutout-left.label": "Borda esquerda do furo (px físicos)",
+  "settings.cutout-right.label": "Borda direita do furo (px físicos)",
+  "settings.cutout-bottom.label": "Borda inferior do furo (px físicos)",
+  "settings.auto-expand.label": "Expandir ao trocar de faixa",
+  "settings.auto-expand.description": "Expande a ilha por alguns segundos quando a reprodução começa ou a faixa muda.",
+  "settings.preview-seconds.label": "Prévia de troca de faixa (segundos)",
+  "settings.expanded-seconds.label": "Recolher após toque (segundos)",
+  "settings.expanded-seconds.description": "Tempo que a ilha fica expandida depois de um toque.",
+  "settings.show-artwork.label": "Mostrar capa (somente file://)"
+}

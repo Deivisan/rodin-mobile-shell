@@ -35,8 +35,9 @@ enabled = true
 mode = "1220x2712"
 position = [0, 0]
 # scale: float 0.25..4.0 na v1.1.0 (fractional suportado; docs citam 1.25 e 2.5).
-# scale = 2   -> área lógica 610x1356
-# scale = 2.5 -> área lógica 488x1084,8
+# scale = 2   -> área lógica 610x1356 (exato: o Umbriel usa ceil(físico / escala), output.cpp:1876)
+# scale = 2.5 -> área lógica 488x1085, sobra 0,5 px físico; scale = 3.0 -> 407x904, sobra 1 px.
+# Padrão mobile do rodin: 2.0 (ver visual-qa/RODIN-HARDWARE-PUZZLE.md).
 scale = 2.0
 transform = "normal"
 # Sem VRR no painel DSI do rodin (desktop usava vrr = "fullscreen" no monitor).

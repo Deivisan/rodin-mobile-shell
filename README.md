@@ -44,5 +44,10 @@ O `tar.zst` é a árvore `/usr/…` instalada. **Não extraia por cima do sistem
 | `configs/` | configs mobile de Umbriel, Noctalia, greetd, sessão e systemd |
 | `docs/` | arquitetura, medições, matriz |
 | `research/` | acompanhamento de upstreams |
+| `patches/noctalia/` | patch de brilho por LED `lcd-backlight` (aplicado no build do Noctalia) |
+| `plugins/noctalia/` | `dynamic-island` (`rodin/dynamic-island`) e `media-island` (`notoxus/media-island` 1.0.2, opcional) |
+| `udev/` | regra para o grupo `video` escrever no LED `lcd-backlight` |
+| `visual-qa/` | auditoria geométrica 1220×2712 (`check_layout_1220x2712.py`, aceita `--umbriel-config/--noctalia-config`) |
+| `pkgbuilds/` | PKGBUILDs ALARM aarch64 sem `mesa`/`llvm-libs` stock (verificados por `verify-pkgbuilds.yml`) |
 
 Versões upstream agora: `packaging/resolve-upstream-refs.sh --all`.

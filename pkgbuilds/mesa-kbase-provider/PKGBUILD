@@ -1,0 +1,79 @@
+# Maintainer: Rodin mobile packaging (local, nao publicado)
+# mesa-kbase-provider — provedor virtual da stack GL/EGL/GBM/Vulkan do
+# mesa-kbase (/opt/mesa-kbase) para o POCO X7 Pro (rodin, Mali-G720, kbase).
+#
+# NAO contem binarios do mesa-kbase: apenas registra os "provides" que o
+# pacman precisa para resolver wlroots0.20 / libglvnd sem instalar o pacote
+# "mesa" stock (que depende de llvm-libs), e registra os vendors GLVND/Vulkan
+# do mesa-kbase nos diretorios padrao.
+#
+# Medido em 2026-12-25 nos bancos sync do ALARM aarch64 (core.db/extra.db):
+#   libglvnd 1.7.1-1  depends: libxext, mesa, opengl-driver
+#   wlroots0.20 0.20.3-2 depends: libglvnd, opengl-driver, libvulkan.so=1-64, ...
+#   mesa 1:26.3.3-1   provides: opengl-driver, libva-driver, mesa-libgl, libva-mesa-driver
+#                     depends: ..., llvm-libs, libglvnd
+#   "mesa" tambem e dependencia DIRETA (por nome) de 68 pacotes, entre eles
+#   o pacote oficial "umbriel" e "xdg-desktop-portal-umbriel".
+# Por isso este pacote fornece "mesa" (nome do pacote) E "opengl-driver".
+# Ver README.md neste diretorio para riscos e rollback.
+
+pkgname=mesa-kbase-provider
+pkgver=26.3.0
+pkgrel=1
+pkgdesc="Provedor virtual (mesa, opengl-driver, vulkan-driver, libgbm.so) para o mesa-kbase em /opt/mesa-kbase, sem mesa/llvm-libs stock"
+arch=('aarch64')
+url="https://github.com/Deivisan/rodin-mobile-shell"
+license=('MIT')
+
+depends=(
+  'rodin-libglvnd'          # dispatcher GLVND sem depends em mesa/opengl-driver
+  'libdrm'
+  'expat'
+  'libwayland-client.so'
+  'libxcb'
+  'libx11'
+  'libxshmfence'
+  'zlib'
+  'zstd'
+  'libdisplay-info'
+  'libstdc++'
+  'libgcc'
+  'glibc'
+)
+
+provides=(
+  'mesa=1:26.3.0'           # satisfaz "depend = mesa" de libglvnd stock, umbriel oficial etc.
+  'opengl-driver'           # exigido por libglvnd e wlroots0.20
+  'vulkan-driver'           # PanVK do mesa-kbase (nenhum pacote da pilha exige hoje)
+  'libgbm.so=1-64'          # soname de libgbm.so.1 (vem de /opt/mesa-kbase/lib)
+)
+conflicts=('mesa' 'mesa-amber')
+
+install=mesa-kbase-provider.install
+options=('!strip' '!debug')
+
+source=(
+  '50_mesa-kbase.json'
+  'panfrost_kbase_icd.aarch64.json'
+  'rodin-mesa-kbase.conf'
+)
+sha256sums=(
+  '5398e0e94cf94d22ddec2250cf141670567ee840659188745f0576331bf9b331'
+  '4a0ce0a018b61deca48b50316743a1e5349a41413ba79098c13097b8f54da2bd'
+  '916bf8f2232f4a26c8ccfd4fd1f7e56e8c80edddb7d8bfa6cf9aa80c1e5ea1c0'
+)
+
+package() {
+  # Vendor EGL do GLVND: diretorio padrao /usr/share/glvnd/egl_vendor.d
+  # (confirmado nas strings de libEGL.so.1.1.0 do libglvnd 1.7.1-1).
+  install -Dm644 "${srcdir}/50_mesa-kbase.json" \
+    "${pkgdir}/usr/share/glvnd/egl_vendor.d/50_mesa-kbase.json"
+
+  # ICD Vulkan (PanVK) com caminho absoluto para /opt/mesa-kbase/lib.
+  install -Dm644 "${srcdir}/panfrost_kbase_icd.aarch64.json" \
+    "${pkgdir}/usr/share/vulkan/icd.d/panfrost_kbase_icd.aarch64.json"
+
+  # ldconfig: torna libgbm.so.1 (e libEGL_mesa.so.0) visiveis sem LD_LIBRARY_PATH.
+  install -Dm644 "${srcdir}/rodin-mesa-kbase.conf" \
+    "${pkgdir}/etc/ld.so.conf.d/rodin-mesa-kbase.conf"
+}

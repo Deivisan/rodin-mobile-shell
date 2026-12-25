@@ -3,3 +3,14 @@ dist/
 .ccache/
 *.log
 .env
+
+# Binários e saídas geradas: nunca versionar
+_src/
+*.tar.zst
+*.tar.xz
+*.pkg.tar.*
+renders/
+visual-qa/report.json
+visual-qa/report.txt
+__pycache__/
+pkgbuilds/*/{src,pkg}/
