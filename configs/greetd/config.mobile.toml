@@ -1,0 +1,37 @@
+# greetd 0.10.3 — exemplo MOBILE para o rodin-arch (sem CONFIG_VT)
+# exemplo, 2026-12-25. Destino previsto: /etc/greetd/config.toml
+# Chaves conferidas no código do greetd 0.10.3:
+#   greetd/src/config/mod.rs: vt aceita "none" | "current" | "next" | número
+#   greetd/src/server.rs: VtSelection::None -> TerminalMode::Stdin (não abre tty0/ttyN)
+#   man/greetd-5.scd: [terminal] vt/switch, [general] source_profile/runfile,
+#                    [default_session] command/user, [initial_session] command/user
+# Nenhuma credencial é gravada aqui.
+
+[terminal]
+# "none": greetd não abre /dev/tty0 nem /dev/ttyN e não faz troca de VT.
+vt = "none"
+# switch só vale para VT específico/next; irrelevante com "none".
+switch = false
+
+[general]
+# Não herdar ~/.profile / /etc/profile (evita sobrescrever LD_LIBRARY_PATH etc.).
+source_profile = false
+
+# Greeter (default_session): noctalia-greeter (traz compositor wlroots próprio).
+# ATENÇÃO: precisa de DRM master; ver README.md (armadilha sem renderD*).
+[default_session]
+command = "/usr/bin/noctalia-greeter-session"
+user = "greeter"
+
+# Fallback textual (agreety) — só se houver um terminal utilizável no stdin do
+# greetd (ex.: console serial). Com vt = "none" o greetd usa stdin; num serviço
+# systemd comum stdin é /dev/null, então agreety NÃO funciona sem console.
+# [default_session]
+# command = "agreety --cmd /usr/local/bin/rodin-umbriel-session"
+# user = "greeter"
+
+# Autologin via greetd (alternativa ao autologin systemd; NÃO ativar os dois).
+# initial_session roda só uma vez por boot (controlado por /run/greetd.run).
+# [initial_session]
+# command = "/usr/local/bin/rodin-umbriel-session"
+# user = "RODIN_USER"

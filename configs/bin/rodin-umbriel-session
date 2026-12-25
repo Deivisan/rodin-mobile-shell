@@ -1,0 +1,155 @@
+#!/bin/sh
+# rodin-umbriel-session — wrapper de sessão Umbriel v1.1.0 (+ Noctalia v5.8.0)
+# para o POCO X7 Pro (rodin-arch). exemplo, 2026-12-25, POSIX sh.
+#
+# Uso:
+#   rodin-umbriel-session [--check] [--nested|--headless] [--direct] [--egl-fix] [-- args do umbriel]
+#     --check     só executa as checagens e sai (não inicia compositor)
+#     --nested    não exige DRM master; roda dentro de outro compositor Wayland
+#     --headless  usa WLR_BACKENDS=headless (sem scanout)
+#     --direct    executa o binário umbriel direto, sem start-umbriel
+#     --egl-fix   equivale a RODIN_EGL_FIX=1
+#
+# Variáveis de controle:
+#   RODIN_EGL_FIX=1                 carrega rodin-egl-fix.so via LD_PRELOAD
+#   RODIN_EGL_FIX_LIB=<caminho>     caminho do shim (default /usr/local/lib/rodin-egl-fix.so)
+#   RODIN_ARCHCON_POLICY=fail|warn  padrão fail: aborta se rodin-archcon.service estiver ativo
+#   RODIN_SESSION_LOG=<arquivo>     log alternativo
+#   LIBSEAT_BACKEND=seatd|logind    repassado ao libseat
+#   UMBRIEL_BIN / START_UMBRIEL_BIN caminho alternativo dos binários
+
+set -u
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/rodin-umbriel"
+LOG="${RODIN_SESSION_LOG:-$STATE_DIR/session.log}"
+mkdir -p "$STATE_DIR" 2>/dev/null || true
+
+log() {
+    _msg="$(date '+%Y-%m-%dT%H:%M:%S%z') [rodin-umbriel-session] $*"
+    printf '%s\n' "$_msg" >&2
+    printf '%s\n' "$_msg" >>"$LOG" 2>/dev/null || true
+}
+die() { log "ERRO: $*"; exit 1; }
+
+CHECK_ONLY=0
+MODE=drm
+DIRECT=0
+EGL_FIX="${RODIN_EGL_FIX:-0}"
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --check) CHECK_ONLY=1 ;;
+        --nested) MODE=nested ;;
+        --headless) MODE=headless ;;
+        --direct) DIRECT=1 ;;
+        --egl-fix) EGL_FIX=1 ;;
+        --) shift; break ;;
+        -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+        *) die "opção desconhecida: $1" ;;
+    esac
+    shift
+done
+
+log "início (modo=$MODE, check_only=$CHECK_ONLY, uid=$(id -u), user=$(id -un))"
+
+# --- Envs mínimas validadas no rodin-arch (2026-12-25 11:41 UTC-3) -------------
+MESA_KBASE_LIB=/opt/mesa-kbase/lib
+case ":${LD_LIBRARY_PATH:-}:" in
+    *":$MESA_KBASE_LIB:"*) ;;
+    *) LD_LIBRARY_PATH="$MESA_KBASE_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;;
+esac
+export LD_LIBRARY_PATH
+export PAN_KMOD_RESTRICT_TO_BACKENDS=kbase
+export PANFROST_KBASE_DEVICE=/dev/mali0
+export PANFROST_KBASE_GL_DEFAULT=panfrost
+# Só para clientes Vulkan (PanVK); EGL/GBM não precisa.
+export PANVK_KBASE_DEVICE=/dev/mali0
+# WLR_RENDERER: o umbrielfx da v1.1.0 NÃO lê WLR_RENDERER (só
+# WLR_RENDERER_FORCE_SOFTWARE / WLR_RENDERER_ALLOW_SOFTWARE). O renderer é
+# sempre GLES2 (fx_renderer). Exportado apenas como documentação de intenção.
+export WLR_RENDERER=gles2
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=umbriel
+
+# --- Checagens fail-closed ----------------------------------------------------
+fail=0
+need_rw() {
+    if [ ! -e "$1" ]; then log "FALTA: $1"; fail=1
+    elif [ ! -r "$1" ] || [ ! -w "$1" ]; then log "SEM ACESSO rw: $1 (grupos: $(id -nG))"; fail=1
+    else log "ok: $1"; fi
+}
+need_rw /dev/mali0
+if [ "$MODE" = drm ]; then
+    need_rw /dev/dri/card0
+fi
+if [ -r "$MESA_KBASE_LIB/libEGL_mesa.so.0" ]; then
+    log "ok: $MESA_KBASE_LIB/libEGL_mesa.so.0"
+else
+    log "FALTA: $MESA_KBASE_LIB/libEGL_mesa.so.0"; fail=1
+fi
+
+# DRM master: nunca disputar com o archcon por acidente.
+if [ "$MODE" = drm ]; then
+    archcon=unknown
+    if command -v systemctl >/dev/null 2>&1; then
+        if systemctl is-active --quiet rodin-archcon.service 2>/dev/null; then archcon=active; else archcon=inactive; fi
+    fi
+    case "$archcon" in
+        active)
+            if [ "${RODIN_ARCHCON_POLICY:-fail}" = warn ]; then
+                log "AVISO: rodin-archcon.service ATIVO (DRM master do archcon). Prosseguindo só porque RODIN_ARCHCON_POLICY=warn."
+            else
+                log "BLOQUEADO: rodin-archcon.service ATIVO — o DRM master pertence ao archcon. Não parar sem autorização explícita do dono do aparelho."
+                fail=1
+            fi ;;
+        inactive) log "ok: rodin-archcon.service inativo" ;;
+        *) log "AVISO: não foi possível consultar rodin-archcon.service (systemctl ausente?)" ;;
+    esac
+fi
+
+# Shim EGL opcional (só se o wlroots do Umbriel falhar em eglQueryDevicesEXT).
+if [ "$EGL_FIX" = 1 ]; then
+    shim="${RODIN_EGL_FIX_LIB:-/usr/local/lib/rodin-egl-fix.so}"
+    if [ -r "$shim" ]; then
+        export LD_PRELOAD="$shim${LD_PRELOAD:+:$LD_PRELOAD}"
+        log "rodin-egl-fix ativado: $shim"
+    else
+        log "FALTA: shim EGL $shim (RODIN_EGL_FIX=1)"; fail=1
+    fi
+fi
+
+if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -d "${XDG_RUNTIME_DIR:-/nonexistent}" ]; then
+    log "AVISO: XDG_RUNTIME_DIR ausente/inexistente (pam_systemd ou tmpfiles precisam criá-lo)"
+    [ "$MODE" = drm ] && fail=1
+fi
+
+case "$MODE" in
+    nested)
+        [ -n "${WAYLAND_DISPLAY:-}" ] || { log "--nested exige WAYLAND_DISPLAY"; fail=1; } ;;
+    headless)
+        export WLR_BACKENDS=headless ;;
+esac
+
+UMBRIEL_BIN="${UMBRIEL_BIN:-$(command -v umbriel 2>/dev/null || true)}"
+START_UMBRIEL_BIN="${START_UMBRIEL_BIN:-$(command -v start-umbriel 2>/dev/null || true)}"
+if [ -z "$UMBRIEL_BIN" ] && [ "$DIRECT" = 1 ]; then log "FALTA: binário umbriel"; fail=1; fi
+if [ -z "$UMBRIEL_BIN" ] && [ -z "$START_UMBRIEL_BIN" ]; then log "FALTA: umbriel/start-umbriel"; fail=1; fi
+command -v noctalia >/dev/null 2>&1 || log "AVISO: noctalia não encontrado no PATH (autostart falhará)"
+command -v foot >/dev/null 2>&1 || log "AVISO: foot não encontrado no PATH (terminal fallback)"
+
+if [ "$fail" -ne 0 ]; then
+    die "checagens falharam; sessão não iniciada"
+fi
+log "checagens OK; LD_LIBRARY_PATH=$LD_LIBRARY_PATH LIBSEAT_BACKEND=${LIBSEAT_BACKEND:-<auto>}"
+
+if [ "$CHECK_ONLY" = 1 ]; then
+    exit 0
+fi
+
+# Log do compositor junto ao log da sessão.
+if [ "$DIRECT" = 1 ] || [ -z "$START_UMBRIEL_BIN" ]; then
+    log "exec: $UMBRIEL_BIN $*"
+    exec "$UMBRIEL_BIN" "$@" >>"$LOG" 2>&1
+else
+    log "exec: $START_UMBRIEL_BIN $*"
+    exec "$START_UMBRIEL_BIN" "$@" >>"$LOG" 2>&1
+fi

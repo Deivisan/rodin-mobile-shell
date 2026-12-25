@@ -1,0 +1,72 @@
+name: Plasma Mobile
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "pinned (packaging/versions.env) ou latest (última tag/branch)"
+        type: choice
+        options: [pinned, latest]
+        default: pinned
+      custom_ref:
+        description: "tag, branch ou SHA do componente principal (sobrepõe mode)"
+        type: string
+        required: false
+        default: ""
+  schedule:
+    - cron: "17 8 * * 4" # semanal, escalonado; execuções agendadas usam mode=latest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-plasma-mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Plasma Mobile (aarch64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    container:
+      image: menci/archlinuxarm:base-devel
+    defaults:
+      run:
+        shell: bash
+    env:
+      MODE: ${{ github.event_name == 'schedule' && 'latest' || inputs.mode }}
+      CUSTOM_REF: ${{ inputs.custom_ref }}
+    steps:
+      - name: Preparar pacman (Arch Linux ARM)
+        run: |
+          grep -q '^DisableSandbox' /etc/pacman.conf || sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
+          sed -i 's/^CheckSpace/#CheckSpace/' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed git ccache zstd
+
+      - uses: actions/checkout@v7
+
+      - name: Restaurar ccache
+        uses: actions/cache/restore@v6
+        with:
+          path: .ccache
+          key: ccache-build-plasma-mobile-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-build-plasma-mobile-
+
+      - name: Compilar
+        run: packaging/ci/build-plasma-mobile.sh
+
+      - name: Publicar artefato
+        uses: actions/upload-artifact@v7
+        with:
+          name: plasma-mobile-aarch64-alarm-${{ github.run_number }}
+          path: |
+            dist/
+          retention-days: 7
+          compression-level: 0
+
+      - name: Salvar ccache
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: .ccache
+          key: ccache-build-plasma-mobile-${{ github.run_id }}-${{ github.run_attempt }}

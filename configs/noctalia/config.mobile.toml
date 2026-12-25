@@ -1,0 +1,138 @@
+# Noctalia v5.8.0 — configuração MOBILE para o POCO X7 Pro (rodin-arch, DSI-1 1220x2712)
+# Destino: ~/.config/noctalia/config.toml do usuário RODIN_USER.
+# Chaves conferidas contra src/config/schema/*.cpp, config_sections.cpp e
+# src/shell/bar/widgets/*_definition.cpp da tag exata v5.8.0 (commit 4b6485d0).
+# Validar com o binário fixado: noctalia config validate <arquivo>
+
+[shell]
+corner_radius_scale = 1.4
+# Desktop: true. Translúcido depende de blur do compositor, desligado no mobile.
+settings_window_translucent = false
+# Desktop: true. Só alimenta a borda de áudio do Umbriel, removida no mobile.
+umbriel_audio_provider_enabled = false
+polkit_agent = true
+telemetry_enabled = false
+# Evita o assistente de primeira execução ocupar a tela pequena antes do ajuste.
+setup_wizard_enabled = false
+
+[shell.animation]
+enabled = true
+speed = 1.15
+
+[shell.shadow]
+direction = "down"
+alpha = 0.5
+
+[shell.panel]
+# Desktop: "glass". Painéis sólidos no mobile (sem blur).
+transparency_mode = "solid"
+borders = true
+border_color = "outline_variant"
+border_width = 1.0
+shadow = true
+launcher_placement = "floating"
+launcher_position = "center"
+clipboard_placement = "floating"
+clipboard_position = "center"
+control_center_placement = "floating"
+control_center_position = "center"
+
+[shell.window_switcher]
+style = "carousel"
+mru = true
+show_caption = true
+
+# ui_scale: faixa 0.5..2.5 na v5.8.0. Multiplica sobre a escala do output
+# (scale 2 -> 610x1356 lógicos). Começar em 1.0 e subir se o toque ficar pequeno.
+[accessibility]
+ui_scale = 1.0
+font_scale = 1.0
+
+[theme]
+mode = "dark"
+source = "builtin"
+builtin = "Dracula"
+pure_black_dark = false
+
+[wallpaper]
+# Transições pesadas do desktop reduzidas a fade.
+transition = ["fade"]
+transition_duration = 400
+
+[lockscreen]
+enabled = true
+lock_before_suspend = true
+transition = ["fade"]
+transition_duration = 400
+# Blur do lockscreen é do próprio shell; reduzir custo.
+blur_intensity = 0.0
+tint_intensity = 0.35
+
+[notification]
+background_opacity = 0.95
+border = true
+
+[osd]
+background_opacity = 0.95
+border = true
+
+# Brilho do rodin é exposto como LED lcd-backlight (não /sys/class/backlight).
+# Se o Noctalia não achar backlight, fixar depois de medir:
+# [brightness.monitor.DSI-1]
+# backend = "backlight"
+# backlight_device = "/sys/class/leds/lcd-backlight"
+
+[bar]
+order = ["main"]
+
+[bar.main]
+position = "top"
+thickness = 32
+background_opacity = 1.0
+compositor_blur = false
+border = "outline_variant"
+border_width = 0.5
+shadow = false
+radius = 0
+concave_edge_corners = false
+margin_ends = 0
+margin_edge = 0
+padding = 8
+widget_spacing = 6
+reserve_space = true
+# Barra estreita: sysmon_ram/sysmon_temp saem da barra (continuam no control center).
+start = ["launcher", "workspaces", "clock"]
+center = ["media_island"]
+end = ["battery", "volume", "notifications", "session"]
+
+[widget.media_island]
+type = "notoxus/media-island:now-playing"
+
+[widget.workspaces]
+type = "workspaces"
+hide_when_empty = true
+
+# Removidos da barra: start_gap (32 px), umbriel_companion, tray (poucos apps
+# StatusNotifier em mobile), sysmon_cpu/ram/temp.
+
+# Dock desligado (ocupa a borda inferior, onde ficará o OSK).
+[dock]
+enabled = false
+auto_hide = true
+compositor_blur = false
+shadow = false
+magnification = false
+
+[plugin_settings."notoxus/media-island"]
+auto_show = true
+preview_seconds = 4
+show_hours = false
+title_limit = 24
+click_action = "island"
+# Visualizador anima continuamente: desligado para poupar GPU.
+audio_visualizer = false
+
+# fel/ocr removido (depende de tesseract e atalhos de desktop).
+
+[plugins]
+auto_update = "none"
