@@ -18,7 +18,7 @@ url_of() {
     case "$1" in
         umbriel|noctalia|noctalia-greeter|luciole) echo "https://github.com/noctalia-dev/$1.git" ;;
         phosh|phoc|stevia) echo "https://gitlab.gnome.org/World/Phosh/$1.git" ;;
-        plasma-mobile) echo "https://invent.kde.org/plasma/plasma-mobile.git" ;;
+        plasma-mobile) echo "https://github.com/KDE/plasma-mobile.git" ;;   # espelho oficial: invent.kde.org responde 403 aos runners
         mutter-mobile|gnome-shell-mobile) echo "https://gitlab.gnome.org/World/MobileShell/$1.git" ;;
         *) echo "componente desconhecido: $1" >&2; return 1 ;;
     esac

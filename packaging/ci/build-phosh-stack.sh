@@ -7,7 +7,8 @@ fetch phoc
 fetch stevia
 fetch phosh
 # phoc embute o próprio wlroots (subprojeto estático), como no PKGBUILD do Arch.
-meson_build phoc -Dwlroots:default_library=static
+# libinput 1.33 adiciona um switch que o wlroots embutido não trata (-Werror=switch).
+meson_build phoc -Dwlroots:default_library=static -Dwlroots:werror=false
 meson_build stevia -Duim=disabled -Dgovarnam=disabled
 meson_build phosh --libexecdir=/usr/lib/phosh -Dphoc_tests=disabled
 package phosh-stack
