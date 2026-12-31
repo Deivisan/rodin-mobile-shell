@@ -22,4 +22,4 @@ for n in ('bms','battery'):
   battery={'available':True,'capacity':cap,'status':'Read-only snapshot; charge state unverified','temperature_c':gettemp('battery')}
   break
 if not battery:battery={'available':False,'status':'Unavailable'}
-out.write_text(json.dumps({'battery':battery,'soc_temp':gettemp('soc_max'),'about':{'available':True,'hostname':'Rodin virtual QA','os':'Arch Linux ARM (isolated runtime)','kernel':platform.release(),'model':'POCO X7 Pro / Rodin'}})+'\n')
+out.write_text(json.dumps({'battery':battery,'soc_temp':gettemp('soc_max'),'about':{'available':True,'source':'rodin-private-virtual','hostname':None,'os':None,'kernel':platform.release(),'model':None,'slot':None,'rodin_proven':False}})+'\n')

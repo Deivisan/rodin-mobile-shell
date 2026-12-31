@@ -1,0 +1,51 @@
+diff --git a/overlay/mobile/shell.qml b/overlay/mobile/shell.qml
+index b4aa03f..6d85839 100644
+--- a/overlay/mobile/shell.qml
++++ b/overlay/mobile/shell.qml
+@@ -33,35 +33,23 @@ ShellRoot {
+     property string keyboardError: ""
+     property var keyboardQueue: []
+     property var keyboardLayer: null
+-    // Alphabetical, so an app stays where it was found. Android apps
+-    // (Waydroid's waydroid.PACKAGE entries) only once chosen in Settings >
+-    // Apps, which marks the entry; Waydroid's own full-Android window is left
+-    // out, since each Android app opens as its own window.
+-    // Desktop tools installed with libraries the phone needs (avahi,
+-    // v4l-utils): of no use in a phone's drawer.
+-    // Same list feeds Home, drawer and search. Match exact IDs, never launch a
+-    // guessed desktop file. Group aliases to suppress duplicate package entries.
+-    readonly property var rodinApps: [
+-        ["firefox", "org.mozilla.firefox", "firefox-esr"],
+-        ["google-chrome", "com.google.chrome"], ["org.ladybird.ladybird"],
+-        ["ai.opencode.desktop.dev", "opencode-dev", "opencode", "ai.opencode.desktop", "ai.opencode"],
+-        ["org.telegram.desktop", "telegramdesktop", "telegram-desktop"],
+-        ["vlc", "org.videolan.vlc"]]
+-    property var apps: {
+-        const entries = DesktopEntries.applications.values;
++    // Filled at prepare time from the same pinned catalog that seeds Home.
++    readonly property var rodinApps: /* RODIN_DAILY_IDS */ []
++    function rodinEntries(entries, groups) {
+         const result = [];
+-        for (const group of rodinApps) {
++        for (const group of groups) {
+             for (const id of group) {
+-                const entry = entries.find(e => !e.noDisplay && e.command.length
+-                    && String(e.id).replace(/\.desktop$/i, "").toLowerCase() === id);
+-                // org.telegram.desktop is itself an ID; don't strip its suffix blindly.
+-                const exact = entries.find(e => !e.noDisplay && e.command.length
+-                    && String(e.id).toLowerCase() === id) || entry;
+-                if (exact) { result.push(exact); break; }
++                // Quickshell already strips the final filename extension.
++                // "org.telegram.desktop" itself is a valid, case-sensitive ID.
++                const found = entries.find(e => e.id === id && !e.noDisplay
++                    && (typeof e.execString === "string" ? e.execString.trim().length > 0
++                                                         : e.command && e.command.length > 0));
++                if (found) { result.push(found); break; }
+             }
+         }
+         return result;
+     }
++    property var apps: rodinEntries(DesktopEntries.applications.values, rodinApps)
+     // The drawer's search (omalauncher's bar filters apps the same way): by
+     // name or id, words in any order.
+     property string appQuery: ""

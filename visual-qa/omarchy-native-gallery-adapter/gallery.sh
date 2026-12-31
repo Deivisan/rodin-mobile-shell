@@ -64,13 +64,14 @@ while kill -0 "$qpid" && kill -0 "$cpid"; do
    picker-close) settings qaClosePicker;;
    close-settings) [[ -z ${spid:-} ]]||kill "$spid" 2>/dev/null||true; spid='';;
    files) mobile dismiss; dolphin "$HOME/Documents" >"$result/dolphin.log" 2>&1 & dolphin_pid=$!;;
-   terminal) mobile dismiss; konsole -e /bin/bash -lc 'printf "Arch Linux ARM · Rodin virtual QA\n"; uname -m; uname -r; printf "\nPrivate native Wayland session\n"; exec bash --noprofile --norc' >"$result/konsole.log" 2>&1 & terminal_pid=$!;;
+   terminal) mobile dismiss; rm -f -- "$result/terminal-uname.txt"; konsole -e /bin/bash -lc 'printf "Galeria virtual · sem prova de tela física\n"; if arch=$(uname -m) && release=$(uname -r); then printf "uname -m: %s\nuname -r: %s\n" "$arch" "$release" | tee /tmp/omarchy-result/terminal-uname.txt; fi; exec bash --noprofile --norc' >"$result/konsole.log" 2>&1 & terminal_pid=$!;;
    tile) kwin_script || ok=1;;
    lock-status) mobile lock; mobile lockState >"$result/lock-probe.json";;
    *) ok=1;;
    esac >"$result/$step-ipc.txt" 2>&1 || ok=1
    sleep 2
    state >"$result/$step-state.json" 2>&1 || true
+   if [[ $step == terminal && ! -s $result/terminal-uname.txt ]]; then ok=1; fi
    printf '%s\n' "$ok" >"$result/$step-ready"
  fi
  sleep .2

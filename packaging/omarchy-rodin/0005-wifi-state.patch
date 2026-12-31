@@ -1,0 +1,181 @@
+diff --git a/overlay/mobile/settings/shell.qml b/overlay/mobile/settings/shell.qml
+index 9b5e259..7169351 100644
+--- a/overlay/mobile/settings/shell.qml
++++ b/overlay/mobile/settings/shell.qml
+@@ -22,6 +22,29 @@ ShellRoot {
+         ipGatewayField.text = root.wifi.gateway || "";
+         ipDnsField.text = (root.wifi.dns || []).filter(d => d.indexOf(":") < 0).join(" ");
+     }
++    // Capability follows the most recent helper response; never just an UUID,
++    // cached BSSID or the user's last toggle. Keep status readable while offline.
++    function wifiAllows(w, action, values) {
++        if (action === "status") return true;
++        if (!w || w.available !== true || typeof w.radio !== "boolean") return false;
++        if (action === "radio") return true;
++        if (!w.radio || typeof w.interface !== "string" || !w.interface.trim()) return false;
++        if (values && values.interface !== undefined && values.interface !== w.interface) return false;
++        if (action === "scan" || action === "connect") return true;
++        if (w.connected !== true) return false;
++        if (action === "speed" || action === "disconnect") return true;
++        return ["dns", "ipv4", "forget"].includes(action) && typeof w.uuid === "string" && !!w.uuid
++                && (!values || values.uuid === w.uuid);
++    }
++    function updateWifi(next) {
++        const previous = wifi;
++        wifi = next && next.available === true ? next : {available: false};
++        if (!wifiAllows(wifi, "scan") || wifi.interface !== previous.interface) networks = [];
++        if (!wifiAllows(wifi, "speed")) speedOpen = false;
++        if (!wifiAllows(wifi, "ipv4")) {
++            ipEditing = ""; dnsEditing = false; ipAuto = true; dnsAuto = true;
++        }
++    }
+     property var wifi: ({available: false})
+     property var networks: []
+     // The device's own Wi-Fi switches (omarchy-mobile-wifi device, from its
+@@ -177,8 +200,10 @@ ShellRoot {
+         property string payload: ""
+         command: [Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-wifi"]
+         stdout: StdioCollector {}
++        property string requested: "status"
+         function run(action, values) {
+-            if (running) return;
++            if (running || !root.wifiAllows(root.wifi, action, values)) return;
++            requested = action;
+             payload = values ? JSON.stringify(values) + "\n" : "";
+             stdinEnabled = !!values;
+             command = action && action !== "status"
+@@ -196,9 +221,14 @@ ShellRoot {
+             try {
+                 const result = JSON.parse(stdout.text);
+                 root.networkMessage = result.error || "";
+-                if (result.networks) root.networks = result.networks;
+-                if (result.available !== undefined && result.networks === undefined) {
+-                    root.wifi = result;
++                if (!result || result.ok === false || (requested === "status" && typeof result.available !== "boolean")) {
++                    root.updateWifi(null);
++                    return;
++                }
++                if (Array.isArray(result.networks) && root.wifiAllows(root.wifi, "scan")) root.networks = result.networks;
++                if (typeof result.available === "boolean" && result.networks === undefined) {
++                    root.updateWifi(result);
++                    if (result.available !== true) return;
+                     if (!root.dnsEditing) root.dnsAuto = result.dns_auto !== false;
+                     if (!root.ipEditing) {
+                         root.ipAuto = result.ipv4_method !== "manual";
+@@ -211,12 +241,12 @@ ShellRoot {
+                     }
+                     if (dnsField && !root.dnsEditing)
+                         dnsField.text = (result.dns_static || []).join(" ");
+-                    if (root.panel === "wifi" && result.interface)
++                    if (root.panel === "wifi" && root.wifiAllows(root.wifi, "scan"))
+                         Qt.callLater(() => { if (!net.running) net.run("scan", {interface: result.interface}); });
+-                } else if (result.ok && !result.networks && root.panel === "wifi") {
++                } else if (requested !== "status" && result.ok && !result.networks && root.panel === "wifi") {
+                     Qt.callLater(() => net.run("status"));
+                 }
+-            } catch (e) { root.networkMessage = "Network request failed"; }
++            } catch (e) { root.updateWifi(null); root.networkMessage = "Não foi possível ler o estado do Wi-Fi."; }
+         }
+     }
+     AppBack {
+@@ -579,7 +609,16 @@ ShellRoot {
+                     }
+                     Text {
+                         width: parent.width
+-                        visible: root.wifi.connected === true
++                        visible: !root.wifiAllows(root.wifi, "speed")
++                        text: root.wifi.available !== true ? "Adaptador Wi-Fi indisponível"
++                              : root.wifi.radio !== true ? "Wi-Fi desligado" : "Nenhuma rede conectada"
++                        color: MobileTheme.secondary
++                        font.family: MobileTheme.fontFamily
++                        wrapMode: Text.WordWrap
++                    }
++                    Text {
++                        width: parent.width
++                        visible: root.wifiAllows(root.wifi, "speed")
+                         text: root.wifi.ssid || root.wifi.connection || "Connected"
+                         color: MobileTheme.accent
+                         font.family: MobileTheme.fontFamily
+@@ -587,17 +626,18 @@ ShellRoot {
+                         font.bold: true
+                         elide: Text.ElideRight
+                     }
+-                    DetailRow { width: parent.width; visible: root.wifi.connected === true; label: "IPv4"; value: (root.wifi.ipv4 || []).join("\n") || "—" }
+-                    DetailRow { width: parent.width; visible: root.wifi.connected === true; label: "IPv6"; value: (root.wifi.ipv6 || []).join("\n") || "—" }
+-                    DetailRow { width: parent.width; visible: root.wifi.connected === true; label: "Gateway"; value: root.wifi.gateway || "—" }
+-                    DetailRow { width: parent.width; visible: root.wifi.connected === true; label: "DNS in use"; value: (root.wifi.dns || []).join("\n") || "—" }
+-                    TouchButton { width: parent.width; label: "Speed test"; enabled: root.wifi.available === true && root.wifi.connected === true; onClicked: root.speedOpen = true }
++                    DetailRow { width: parent.width; visible: root.wifiAllows(root.wifi, "speed"); label: "IPv4"; value: (root.wifi.ipv4 || []).join("\n") || "—" }
++                    DetailRow { width: parent.width; visible: root.wifiAllows(root.wifi, "speed"); label: "IPv6"; value: (root.wifi.ipv6 || []).join("\n") || "—" }
++                    DetailRow { width: parent.width; visible: root.wifiAllows(root.wifi, "speed"); label: "Gateway"; value: root.wifi.gateway || "—" }
++                    DetailRow { width: parent.width; visible: root.wifiAllows(root.wifi, "speed"); label: "DNS in use"; value: (root.wifi.dns || []).join("\n") || "—" }
++                    TouchButton { width: parent.width; label: "Speed test"; enabled: root.wifiAllows(root.wifi, "speed") && !net.running; onClicked: root.speedOpen = true }
+                     Text { width: parent.width; text: "IP address"; color: MobileTheme.foreground; font.family: MobileTheme.fontFamily; font.pixelSize: 19; font.bold: true }
+                     SettingsRow {
+                         width: parent.width
+                         label: "Automatic (DHCP)"
+-                        value: root.ipAuto ? "On" : "Off"
+-                        selected: root.ipAuto
++                        enabled: root.wifiAllows(root.wifi, "ipv4") && !net.running
++                        value: !enabled ? "Sem conexão" : root.ipAuto ? "On" : "Off"
++                        selected: enabled && root.ipAuto
+                         onClicked: {
+                             root.ipAuto = !root.ipAuto;
+                             if (!root.ipAuto && !ipAddressField.text) root.fillCurrentIp();
+@@ -664,7 +704,7 @@ ShellRoot {
+                         TouchButton {
+                             width: root.ipAuto ? parent.width : (parent.width - 10) / 2
+                             label: "Apply IP settings"
+-                            enabled: !!root.wifi.uuid && !net.running
++                            enabled: root.wifiAllows(root.wifi, "ipv4") && !net.running
+                             onClicked: {
+                                 root.ipEditing = "";
+                                 net.run("ipv4", root.ipAuto ? {uuid: root.wifi.uuid, auto: true}
+@@ -677,8 +717,9 @@ ShellRoot {
+                     SettingsRow {
+                         width: parent.width
+                         label: "Automatic DNS"
+-                        value: root.dnsAuto ? "On" : "Off"
+-                        selected: root.dnsAuto
++                        enabled: root.wifiAllows(root.wifi, "dns") && !net.running
++                        value: !enabled ? "Sem conexão" : root.dnsAuto ? "On" : "Off"
++                        selected: enabled && root.dnsAuto
+                         onClicked: root.dnsAuto = !root.dnsAuto
+                     }
+                     TouchTextField {
+@@ -696,7 +737,7 @@ ShellRoot {
+                     TouchButton {
+                         width: parent.width
+                         label: "Apply DNS"
+-                        enabled: !!root.wifi.uuid && !net.running
++                        enabled: root.wifiAllows(root.wifi, "dns") && !net.running
+                         onClicked: {
+                             root.dnsEditing = false;
+                             net.run("dns", {uuid: root.wifi.uuid, auto: root.dnsAuto, servers: dnsField.text});
+@@ -705,14 +746,14 @@ ShellRoot {
+                     TouchButton {
+                         width: parent.width
+                         label: "Forget this network"
+-                        enabled: !!root.wifi.uuid && !net.running
++                        enabled: root.wifiAllows(root.wifi, "forget") && !net.running
+                         onClicked: net.run("forget", {uuid: root.wifi.uuid})
+                     }
+                     Row {
+                         width: parent.width
+                         spacing: 10
+-                        TouchButton { width: (parent.width - 10) / 2; label: "Refresh"; enabled: !net.running; onClicked: net.run("scan", {interface: root.wifi.interface}) }
+-                        TouchButton { width: (parent.width - 10) / 2; label: "Disconnect"; enabled: root.wifi.available === true && root.wifi.connected === true && !net.running; onClicked: net.run("disconnect", {interface: root.wifi.interface}) }
++                        TouchButton { width: (parent.width - 10) / 2; label: root.wifiAllows(root.wifi, "scan") ? "Buscar redes" : "Atualizar estado"; enabled: !net.running; onClicked: root.wifiAllows(root.wifi, "scan") ? net.run("scan", {interface: root.wifi.interface}) : net.run("status") }
++                        TouchButton { width: (parent.width - 10) / 2; label: "Disconnect"; enabled: root.wifiAllows(root.wifi, "disconnect") && !net.running; onClicked: net.run("disconnect", {interface: root.wifi.interface}) }
+                     }
+                     Text {
+                         width: parent.width
+@@ -724,7 +765,7 @@ ShellRoot {
+                         font.pixelSize: 13
+                     }
+                     Repeater {
+-                        model: root.networks
++                        model: root.wifiAllows(root.wifi, "scan") ? root.networks : []
+                         TouchButton {
+                             required property var modelData
+                             width: wifiPage.width

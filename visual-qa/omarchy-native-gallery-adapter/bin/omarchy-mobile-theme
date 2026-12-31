@@ -16,7 +16,10 @@ if name not in names:name=names[0]
 files=sorted(p for p in (themes/name/'backgrounds').glob('*') if p.is_file())
 def ref(p):return {'name':p.name,'path':str(p),'url':p.as_uri()}
 sel=old.get('wallpaper',{}).get('name','') if old.get('name')==name else ''
-if len(a)==3 and a[:2]==['background','set'] and any(p.name==a[2] for p in files):sel=a[2]
+if len(a)==3 and a[:2]==['background','set']:
+ chosen=next((p for p in files if a[2] in (p.name,str(p))),None)
+ if chosen is None:sys.exit("Unknown gallery wallpaper")
+ sel=chosen.name
 if a==['background','next'] and files:sel=files[(next((i for i,p in enumerate(files) if p.name==sel),-1)+1)%len(files)].name
 wall=next((p for p in files if p.name==sel),files[0] if files else None)
 colors=tomllib.loads((themes/name/'colors.toml').read_text())

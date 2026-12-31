@@ -141,3 +141,11 @@ O binário ARM64 de [CI 52890187492](https://github.com/Deivisan/rodin-mobile-sh
 **Candidate de correção de geometria:** o código upstream de Aquamarine responde a um xdg_toplevel.configure sem dimensões com 1280×720, inclusive quando o pai é uma saída móvel; isso explica uma hipótese concreta do deslocamento após trocar o modo. Novo opt-in RODIN_NESTED_SIZE escolhe a geometria desde o primeiro configure sem dimensões, e recusa tamanho inválido (17/17 casos de parser PASS). O caminho padrão e as dimensões explícitas do compositor pai permanecem intactos. O CI recompila apenas Aquamarine: Hyprland reutilizado byte a byte do run aprovado 52890187492, com hash pinado. Próxima prova física usará 500×1112 como proporção lógica aproximada da tela 1220×2712, sem screencopy próprio/forçar fullscreen. A correção física ainda está NOT_TESTED.
 
 **Retificação cronológica (#40, #43):** os resultados FAIL/pendente anteriores são históricos e usam outras revisões. O shell não estava em Hyprland na galeria de 36 capturas sobre KWin. Depois, Hyprland abriu; a primeira sessão retrato tinha deslocamento/corte. Com Aquamarine corrigido, o [recibo de primeiro configure](../visual-qa/evidence/omarchy-hyprland-rodin-20261231/portrait-first-configure/) prova Home e gaveta na saída nativa **390×868** do compositor filho. A escala 1 pertence à saída lógica; não prova DSI nem Mali. Settings mapeou mas a imagem dessa rodada não mostra a página solicitada. Não marcar como 100%.
+
+**Como ler Gallery3 / Sobre e Konsole (#42):** os títulos “Kernel e identidade
+nativa” / “Terminal ARM64 e kernel reais” não são atestados do boot físico.
+“Rodin virtual QA”, nome do SO e modelo eram etiquetas da captura; em Sobre
+apenas a release do kernel vinha de uma consulta do host. O script do Konsole
+imprimia os cabeçalhos e chamava uname dentro da sessão isolada. Só o novo
+adaptador gera um recibo individual dessas chamadas. Nem esse recibo prova
+DSI, OSK ou toque. A imagem de arquivo permanece a mesma.

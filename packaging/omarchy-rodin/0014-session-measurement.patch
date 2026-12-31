@@ -1,0 +1,218 @@
+diff --git a/overlay/mobile/NotificationShade.qml b/overlay/mobile/NotificationShade.qml
+index 3fac6c3..1c1cb81 100644
+--- a/overlay/mobile/NotificationShade.qml
++++ b/overlay/mobile/NotificationShade.qml
+@@ -721 +721,6 @@ PanelWindow {
+-                    Kit.SpeedTestView { Layout.fillWidth: true }
++                    Kit.SpeedTestView {
++                        Layout.fillWidth: true
++                        linkKey: linkReady ? JSON.stringify([shade.wifi.interface, shade.wifi.uuid, shade.wifi.ssid]) : ""
++                        linkReady: shade.opened && shade.detail === "speedtest" && shade.wifi.available === true
++                                   && shade.wifi.radio === true && shade.wifi.connected === true && !!shade.wifi.interface
++                    }
+diff --git a/overlay/mobile/PowerMenu.qml b/overlay/mobile/PowerMenu.qml
+index 0791544..c16e828 100644
+--- a/overlay/mobile/PowerMenu.qml
++++ b/overlay/mobile/PowerMenu.qml
+@@ -10,4 +9,0 @@ PanelWindow {
+-    property var available: ({restart: false, bootloader: false})
+-    property string error: ""
+-    property string destination: ""
+-    property bool restarting: false
+@@ -19,16 +15,4 @@ PanelWindow {
+-    readonly property string helper: Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-power-menu"
+-    function show() {
+-        if (restarting) return;
+-        error = "";
+-        opened = true;
+-        capabilities.running = true;
+-    }
+-    function close() { if (!restarting) opened = false; }
+-    function restart(target) {
+-        if (restarting || !available[target]) return;
+-        error = "";
+-        destination = target;
+-        restarting = true;
+-        reboot.command = [helper, target];
+-        reboot.running = true;
+-    }
++    // This profile has no verified Rodin reboot adapter. Menu discovery and
++    // opening are local UI operations; neither executes any power helper.
++    function show() { opened = true; }
++    function close() { opened = false; }
+@@ -63 +47 @@ PanelWindow {
+-                text: menu.restarting ? "Restarting…" : "Power menu"
++                text: "Ações da sessão"
+@@ -70,4 +54 @@ PanelWindow {
+-                visible: menu.restarting || menu.error !== ""
+-                text: menu.restarting ? (menu.destination === "bootloader"
+-                    ? "Opening the bootloader. This can take about 30 seconds."
+-                    : "Restarting your phone. This can take about 30 seconds.") : menu.error
++                text: "Reinício e bootloader não estão habilitados neste perfil."
+@@ -80 +61 @@ PanelWindow {
+-                label: menu.recording ? "\u{F04DB}  Stop recording" : "\u{F044A}  Record the screen"
++                label: menu.recording ? "\u{F04DB}  Parar gravação" : "\u{F044A}  Gravar a tela"
+@@ -82 +62,0 @@ PanelWindow {
+-                visible: !menu.restarting
+@@ -87,2 +67,2 @@ PanelWindow {
+-                label: "\u{F0E51}  Screenshot"
+-                visible: !menu.restarting && !menu.recording
++                label: "\u{F0E51}  Capturar tela"
++                visible: !menu.recording
+@@ -95,2 +75,2 @@ PanelWindow {
+-                label: "\u{F0026}  Report a problem"
+-                visible: !menu.restarting && !report.running
++                label: "\u{F0026}  Salvar diagnóstico"
++                visible: !report.running
+@@ -101,16 +81 @@ PanelWindow {
+-                label: "Reiniciar"
+-                visible: !menu.restarting && menu.available.restart === true
+-                enabled: menu.available.restart
+-                opacity: enabled ? 1 : 0.4
+-                onClicked: menu.restart("restart")
+-            }
+-            TouchButton {
+-                Layout.fillWidth: true
+-                label: "Restart to bootloader"
+-                visible: !menu.restarting && menu.available.bootloader
+-                onClicked: menu.restart("bootloader")
+-            }
+-            TouchButton {
+-                Layout.fillWidth: true
+-                label: "Cancel"
+-                visible: !menu.restarting
++                label: "Fechar"
+@@ -125,23 +89,0 @@ PanelWindow {
+-    Process {
+-        id: capabilities
+-        command: [menu.helper, "status"]
+-        stdout: StdioCollector {}
+-        onExited: (code, status) => {
+-            try {
+-                menu.available = code === 0 ? JSON.parse(stdout.text) : ({});
+-            } catch (e) { menu.available = ({}); }
+-            if (!menu.available.restart) menu.error = "Restart is not available on this device.";
+-        }
+-    }
+-    Process {
+-        id: reboot
+-        stdout: StdioCollector {}
+-        stderr: StdioCollector {}
+-        onExited: (code, status) => {
+-            if (code !== 0) {
+-                menu.restarting = false;
+-                menu.error = "Could not restart safely. Please try again.";
+-                console.warn("MOBILE_REBOOT_FAILED " + stderr.text.trim());
+-            }
+-        }
+-    }
+diff --git a/overlay/mobile/kit/SpeedGauge.qml b/overlay/mobile/kit/SpeedGauge.qml
+index df4742d..b474616 100644
+--- a/overlay/mobile/kit/SpeedGauge.qml
++++ b/overlay/mobile/kit/SpeedGauge.qml
+@@ -5 +5 @@ Item {
+-    property real value: 0
++    property real value: -1
+@@ -42 +42 @@ Item {
+-            text: gauge.value ? Number(gauge.value).toFixed(gauge.unit === "ms" ? 0 : 1) : "—"
++            text: Number.isFinite(gauge.value) && gauge.value >= 0 ? gauge.value.toFixed(gauge.unit === "ms" ? 0 : 1) : "—"
+diff --git a/overlay/mobile/kit/SpeedTestView.qml b/overlay/mobile/kit/SpeedTestView.qml
+index 22bfe50..9e026b4 100644
+--- a/overlay/mobile/kit/SpeedTestView.qml
++++ b/overlay/mobile/kit/SpeedTestView.qml
+@@ -11,3 +11,7 @@ ColumnLayout {
+-    property real pingMs: 0
+-    property real downMbps: 0
+-    property real upMbps: 0
++    property real pingMs: -1
++    property real downMbps: -1
++    property real upMbps: -1
++    property bool linkReady: false
++    property string linkKey: ""
++    property bool collecting: false
++    property bool finished: false
+@@ -14,0 +19 @@ ColumnLayout {
++    function clearReadings() { pingMs = -1; downMbps = -1; upMbps = -1; }
+@@ -16,6 +21,3 @@ ColumnLayout {
+-        if (proc.running) return;
+-        phase = "start";
+-        message = "";
+-        pingMs = 0;
+-        downMbps = 0;
+-        upMbps = 0;
++        if (!linkReady || !visible || proc.running || collecting) return;
++        clearReadings(); phase = "start"; message = ""; finished = false;
++        collecting = true;
+@@ -23,0 +26,10 @@ ColumnLayout {
++    function cancelRun() {
++        const wasRunning = collecting;
++        collecting = false; finished = false;
++        clearReadings(); phase = ""; message = wasRunning ? "Teste interrompido." : "";
++        if (wasRunning) proc.running = false;
++    }
++    onLinkReadyChanged: if (!linkReady) cancelRun()
++    onLinkKeyChanged: cancelRun()
++    onVisibleChanged: if (!visible) cancelRun()
++    function measurement(v) { return Number.isFinite(v) && v >= 0 ? v : -1; }
+@@ -24,0 +37 @@ ColumnLayout {
++        if (!collecting || !linkReady || finished || phase === "error") return;
+@@ -26,10 +39,13 @@ ColumnLayout {
+-        try { row = JSON.parse(line); }
+-        catch (e) { return; }
+-        phase = row.phase || phase;
+-        if (row.ms !== undefined) pingMs = row.ms;
+-        if (row.phase === "download" && row.mbps !== undefined) downMbps = row.mbps;
+-        if (row.phase === "upload" && row.mbps !== undefined) upMbps = row.mbps;
+-        if (row.phase === "done") {
+-            pingMs = row.ping_ms || pingMs;
+-            downMbps = row.download_mbps || downMbps;
+-            upMbps = row.upload_mbps || upMbps;
++        try { row = JSON.parse(line); } catch (e) { return; }
++        if (!row || !["start", "ping", "download", "upload", "done", "error"].includes(row.phase)) return;
++        phase = row.phase;
++        if (phase === "error") {
++            clearReadings(); message = "Não foi possível concluir a medição."; return;
++        }
++        if (phase === "ping" && row.ms !== undefined) pingMs = measurement(row.ms);
++        if (phase === "download" && row.mbps !== undefined) downMbps = measurement(row.mbps);
++        if (phase === "upload" && row.mbps !== undefined) upMbps = measurement(row.mbps);
++        if (phase === "done") {
++            pingMs = measurement(row.ping_ms); downMbps = measurement(row.download_mbps); upMbps = measurement(row.upload_mbps);
++            finished = pingMs >= 0 && downMbps >= 0 && upMbps >= 0;
++            if (!finished) { clearReadings(); message = "Amostra incompleta."; }
+@@ -37 +53,8 @@ ColumnLayout {
+-        if (row.error) message = row.error;
++    }
++    function endRun(code) {
++        if (!collecting) return;
++        collecting = false;
++        if (code !== 0 || !finished) {
++            clearReadings(); finished = false;
++            if (!message) message = "Teste sem resultado completo.";
++        } else message = "Medição HTTP concluída · Cloudflare.";
+@@ -43,4 +66 @@ ColumnLayout {
+-        onExited: code => {
+-            if (code !== 0 && !test.message)
+-                test.message = "Speed test failed. Check the connection and try again.";
+-        }
++        onExited: code => test.endRun(code)
+@@ -51 +71,3 @@ ColumnLayout {
+-        text: test.message || (test.running ? (test.phase === "ping" ? "Measuring latency…" : test.phase === "download" ? "Downloading…" : test.phase === "upload" ? "Uploading…" : "Starting…") : "Measures HTTP throughput to Cloudflare. Not ICMP ping, and not an ISP plan number.")
++        text: !test.linkReady ? "Wi-Fi não conectado nesta sessão."
++              : test.message || (test.running ? "Medindo por HTTP…"
++              : "Não executado. Usa a rota atual até a Cloudflare: até 25 MiB de download e 8 MiB de upload, além da latência.")
+@@ -58 +80 @@ ColumnLayout {
+-        SpeedGauge { Layout.fillWidth: true; title: "Latency"; unit: "ms"; ceiling: 200; value: test.pingMs }
++        SpeedGauge { Layout.fillWidth: true; title: "Latência"; unit: "ms"; ceiling: 200; value: test.pingMs }
+@@ -65,2 +87,2 @@ ColumnLayout {
+-        label: test.running ? "Running…" : "Start speed test"
+-        enabled: !test.running
++        label: test.running ? "Medindo…" : "Iniciar teste"
++        enabled: test.linkReady && !test.running && !test.collecting
+diff --git a/overlay/mobile/settings/shell.qml b/overlay/mobile/settings/shell.qml
+index 0614384..d5f65ee 100644
+--- a/overlay/mobile/settings/shell.qml
++++ b/overlay/mobile/settings/shell.qml
+@@ -837,0 +838,2 @@ ShellRoot {
++                linkKey: linkReady ? JSON.stringify([root.wifi.interface, root.wifi.uuid, root.wifi.ssid]) : ""
++                linkReady: root.speedOpen && root.wifiAllows(root.wifi, "speed")

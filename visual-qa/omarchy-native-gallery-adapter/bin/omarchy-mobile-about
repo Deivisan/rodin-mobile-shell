@@ -1,4 +1,26 @@
 #!/usr/bin/python3
 import json
+import sys
 from pathlib import Path
-print(json.dumps(json.loads(Path('/tmp/omarchy-result/readout.json').read_text())['about']))
+
+
+def export(data, report=False):
+    # Don't leak labels from pre-provenance captures into today's UI/report.
+    version = data.get('kernel')
+    if data.get('source') != 'rodin-private-virtual' or not isinstance(version, str) or not version.strip():
+        return {'available': False}
+    if report:
+        return {'available': True, 'text': f'Galeria virtual\nKernel do host (uname): {version}\nSlot: não observado\nSaída física: não testada'}
+    return {'available': True, 'source': 'rodin-private-virtual',
+            'kernel': version, 'slot': None, 'rodin_proven': False}
+
+
+if __name__ == '__main__':
+    try:
+        about = json.loads(Path('/tmp/omarchy-result/readout.json').read_text())['about']
+        if not isinstance(about, dict):
+            raise ValueError('invalid capture')
+        result = export(about, sys.argv[1:] == ['report'])
+    except (OSError, KeyError, TypeError, ValueError):
+        result = {'available': False}
+    print(json.dumps(result))

@@ -1,0 +1,21 @@
+const fs=require("node:fs"), vm=require("node:vm"), assert=require("node:assert/strict");
+const p=process.argv[2], theme=fs.readFileSync(p+"/MobileTheme.qml","utf8"), shade=fs.readFileSync(p+"/NotificationShade.qml","utf8");
+const scope={watchesLight:false,lightEpoch:0,ledPercent:-1,ledRead:{running:false,epoch:-1}};
+vm.createContext(scope);
+for(const n of ["brightnessReading","requestLight","finishLight"])
+  vm.runInContext(theme.match(new RegExp("    function "+n+"\\([\\s\\S]*?\\n    \\}"))[0],scope);
+const msg=JSON.stringify({schema:"org.rodin.host-capabilities/1",scope:"host-readonly",view:"snapshot",allows_actions:false,epoch:"fresh",capabilities:{"display.brightness_read":{state:"measured",visible:true,source:"leds:lcd-backlight/brightness,max_brightness",unit:"%",value:0}}});
+scope.requestLight(); assert.equal(scope.ledRead.running,false);
+scope.watchesLight=true; scope.lightEpoch=1; scope.requestLight(); assert.equal(scope.ledRead.epoch,1);
+scope.ledRead.running=false;scope.finishLight(0,1,msg);assert.equal(scope.ledPercent,0);
+scope.watchesLight=false;scope.lightEpoch=2;scope.ledPercent=-1;
+scope.finishLight(0,1,msg);assert.equal(scope.ledPercent,-1);assert.equal(scope.ledRead.running,false);
+scope.watchesLight=true;scope.lightEpoch=3;
+scope.finishLight(0,1,msg);assert.equal(scope.ledRead.epoch,3);assert.equal(scope.ledRead.running,true);assert.equal(scope.ledPercent,-1);
+scope.ledRead.running=false; scope.finishLight(1,3,msg);assert.equal(scope.ledPercent,-1);
+scope.finishLight(0,3,"{bad");assert.equal(scope.ledPercent,-1);
+assert.match(theme,/watchesLight: shadeWantsLight \|\| settingsWantLight/);
+assert.match(shade,/onOpenedChanged: Kit.MobileTheme.shadeWantsLight = opened/);
+assert.equal((theme.match(/"--only", "display.brightness_read"/g)||[]).length,1);
+assert.doesNotMatch(shade,/export\.py|id: ledRead/);
+console.log("PASS one visibility-bound read per engine; late/missing samples dropped; zero retained");
