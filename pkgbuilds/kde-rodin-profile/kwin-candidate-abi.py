@@ -1,0 +1,1 @@
+../../tools/kwin-candidate-abi.py

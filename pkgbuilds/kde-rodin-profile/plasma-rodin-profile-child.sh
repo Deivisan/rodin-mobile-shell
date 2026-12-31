@@ -1,0 +1,1 @@
+../../tools/plasma-rodin-profile-child.sh

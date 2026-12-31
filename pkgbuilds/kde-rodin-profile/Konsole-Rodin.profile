@@ -1,0 +1,1 @@
+../../configs/plasma-rodin-profile/Konsole-Rodin.profile
