@@ -1,0 +1,168 @@
+{
+  "curated": [
+    {
+      "file": "home.png",
+      "state": "Home, real clock/widget and installed apps"
+    },
+    {
+      "file": "drawer.png",
+      "state": "Drawer actual desktop entries"
+    },
+    {
+      "file": "search-terminal.png",
+      "state": "Search terminal apps"
+    },
+    {
+      "file": "search-file.png",
+      "state": "Search file managers"
+    },
+    {
+      "file": "search-calculator.png",
+      "state": "Search calculator"
+    },
+    {
+      "file": "home-edit.png",
+      "state": "Home edit mode actual"
+    },
+    {
+      "file": "edit-apps.png",
+      "state": "App picker actual"
+    },
+    {
+      "file": "edit-widgets.png",
+      "state": "Widget picker actual"
+    },
+    {
+      "file": "edit-layout.png",
+      "state": "Layout settings actual"
+    },
+    {
+      "file": "shade.png",
+      "state": "Quick controls visual only"
+    },
+    {
+      "file": "detail-battery.png",
+      "state": "Read-only actual battery capacity/temp, charge unverified"
+    },
+    {
+      "file": "detail-calendar.png",
+      "state": "Calendar UI actual current date"
+    },
+    {
+      "file": "detail-stats.png",
+      "state": "Actual proc CPU/memory telemetry"
+    },
+    {
+      "file": "detail-wifi.png",
+      "state": "Wi-Fi panel visual; no real network control"
+    },
+    {
+      "file": "detail-clipboard.png",
+      "state": "Clipboard panel visual; private store empty"
+    },
+    {
+      "file": "detail-speedtest.png",
+      "state": "Speed test panel visual; no network test"
+    },
+    {
+      "file": "notifications.png",
+      "state": "Genuine local D-Bus notification in shade"
+    },
+    {
+      "file": "power-menu.png",
+      "state": "Power menu visual only; no actions"
+    },
+    {
+      "file": "settings-home.png",
+      "state": "Actual upstream mobile Settings app"
+    },
+    {
+      "file": "settings-appearance.png",
+      "state": "Appearance settings actual theme data"
+    },
+    {
+      "file": "picker-theme.png",
+      "state": "Actual palette picker"
+    },
+    {
+      "file": "picker-wallpaper.png",
+      "state": "Actual wallpaper picker"
+    },
+    {
+      "file": "picker-font.png",
+      "state": "Actual installed font picker"
+    },
+    {
+      "file": "settings-network.png",
+      "state": "Network settings UI, hardware blocked"
+    },
+    {
+      "file": "settings-wifi.png",
+      "state": "Wi-Fi settings UI, hardware blocked"
+    },
+    {
+      "file": "settings-battery.png",
+      "state": "Battery settings actual snapshot only"
+    },
+    {
+      "file": "settings-display.png",
+      "state": "Display settings UI, hardware blocked"
+    },
+    {
+      "file": "settings-about.png",
+      "state": "About with actual kernel/virtual identity"
+    },
+    {
+      "file": "settings-keyboard.png",
+      "state": "Keyboard settings/voice typing UI, actual OSK untested"
+    },
+    {
+      "file": "settings-security.png",
+      "state": "Security settings UI, fingerprint service missing"
+    },
+    {
+      "file": "files.png",
+      "state": "Dolphin real isolated sample document"
+    },
+    {
+      "file": "terminal.png",
+      "state": "Konsole actual ARM64/kernel"
+    },
+    {
+      "file": "tile.png",
+      "state": "KWin adapter actual top/bottom split, not Hyprland"
+    }
+  ],
+  "negative": [
+    {
+      "file": "negative/settings-storage.png",
+      "reason": "No storage backend in private environment"
+    },
+    {
+      "file": "negative/settings-apps.png",
+      "reason": "Mobile app manager helper not staged"
+    },
+    {
+      "file": "negative/settings-sound.png",
+      "reason": "Audio output unavailable in sandbox"
+    },
+    {
+      "file": "negative/settings-bluetooth.png",
+      "reason": "Bluetooth unavailable"
+    },
+    {
+      "file": "negative/settings-activity.png",
+      "reason": "Sensor hub helper not staged"
+    },
+    {
+      "file": "negative/detail-weather.png",
+      "reason": "Weather not configured; no network"
+    }
+  ],
+  "rejected": {
+    "notify": "duplicate underlying speedtest panel; local notification visible only in notifications.png",
+    "wallpaper-arch": "apps obscure wallpaper; later targeted retest",
+    "theme-light": "apps obscure light palette; later targeted retest"
+  },
+  "note": "All originals 540x1200, native hardware isolated virtual KWin; category means visual state, not hardware PASS. Early Settings backgrounds show QA editing state; corrected during session; no personal HOME."
+}

@@ -1,0 +1,1 @@
+{"battery": {"available": true, "capacity": 69, "status": "Read-only snapshot; charge state unverified", "temperature_c": 35.2}, "soc_temp": 46.882, "about": {"available": true, "hostname": "Rodin virtual QA", "os": "Arch Linux ARM (isolated runtime)", "kernel": "6.6.166-android15-8-maybe-dirty-rodin-arch1", "model": "POCO X7 Pro / Rodin"}}

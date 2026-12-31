@@ -46,8 +46,8 @@ while kill -0 "$qpid" && kill -0 "$cpid"; do
    drawer) mobile apps;;
    search-*) mobile search "${step#search-}";;
    home-edit) mobile dismiss; mobile qaHomeEdit true;;
-   edit-*) mobile qaHomeSheet "${step#edit-}";;
    edit-done) mobile qaHomeSheet ''; mobile qaHomeEdit false;;
+   edit-*) mobile qaHomeSheet "${step#edit-}";;
    shade) mobile dismiss; mobile controls;;
    detail-*) mobile detail "${step#detail-}";;
    notify)
