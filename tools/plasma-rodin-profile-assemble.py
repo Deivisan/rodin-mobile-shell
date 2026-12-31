@@ -40,6 +40,8 @@ def verify(root, usr=None, mesa=None):
     for name, meta in lock['artifacts'].items(): checked(root/name,meta['sha256'],meta.get('bytes'))
     if (root/'config/kde-rodin.enabled').exists():
         for name,h in lock['kde_rodin']['qrc_overlay'].items(): checked(root/'qrc'/name,h)
+        if 'battery_tile' in lock['kde_rodin']:
+            bm=lock['kde_rodin']['battery_tile']; checked(root/'kde-overlays'/bm['path'],bm['patched'])
         if not (root/'locales/pt_BR.utf8/LC_CTYPE').is_file(): raise ValueError('missing pt_BR locale')
     seen=set()
     for line in (root/'SHA256SUMS').read_text().splitlines():
@@ -105,6 +107,11 @@ def assemble(a):
             # Compile ONLY locale data on the build host with the target libc and localedef.
             # The Rodin does not need a compiler, writable /usr or locale-gen.
             target=a.target_rootfs.resolve();checked(target/'usr/bin/localedef',lock['kde_rodin']['localedef_sha256'])
+            bm=lock['kde_rodin']['battery_tile']
+            battery=checked(target/bm['path'],bm['baseline']); dest=stage/'kde-overlays'/bm['path'];dest.parent.mkdir(parents=True)
+            with (repo/'patches/plasma-mobile/0004-quicksetting-battery-unknown.patch').open('rb') as diff:
+                subprocess.run(['patch','--quiet','--batch','--fuzz=0','-o',str(dest),str(battery)],stdin=diff,check=True)
+            checked(dest,bm['patched'])
             if not (target/'usr/share/plasma/keyboard/layouts/pt_BR/main.qml').is_file(): raise ValueError('missing pt_BR keyboard')
             loc=stage/'locales/pt_BR.utf8';loc.mkdir(parents=True)
             cmd=['bwrap','--unshare-all','--ro-bind',str(target),'/','--proc','/proc','--dev','/dev','--tmpfs','/tmp',

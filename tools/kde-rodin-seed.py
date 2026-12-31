@@ -19,7 +19,7 @@ def desktop_visible(d):
 
 def role(name,d):
     # No guessed launch commands or providers. Preserve browsers as a category.
-    if 'WebBrowser' in d.get('Categories','').split(';'): return 'browser'
+    if name in ('firefox.desktop','google-chrome.desktop','org.ladybird.Ladybird.desktop') or 'WebBrowser' in d.get('Categories','').split(';'): return 'browser'
     if name in ('org.telegram.desktop.desktop','telegramdesktop.desktop','telegram-desktop.desktop'): return 'telegram'
     if name in ('vlc.desktop','org.videolan.VLC.desktop'): return 'vlc'
     if 'opencode' in name.casefold() or d.get('Name','').casefold() in ('opencode','opencode dev','opencode desktop'): return 'opencode'

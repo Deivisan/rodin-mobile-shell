@@ -112,6 +112,11 @@
       "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/actiondrawer/private/NotificationDrawer.qml": "9b18f21b61051d727ba0875f2f723f8aa43a6587de06170436c32d5dbabc3f37",
       "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/libmobileshellplugin.so": "d422bfc576da12e0d4788ce6ec31d7d9b53cbdae77b642daa9ab04a6568bfa8c"
     },
-    "localedef_sha256": "6f6747e2dce722859e34b539a0137821b5acace9238fe1c884e75568142ea7ca"
+    "localedef_sha256": "6f6747e2dce722859e34b539a0137821b5acace9238fe1c884e75568142ea7ca",
+    "battery_tile": {
+      "path": "usr/share/plasma/quicksettings/org.kde.plasma.quicksetting.battery/contents/ui/main.qml",
+      "baseline": "047c40b14be2464b5917c1398da32bcddc096fdb0556d78d7882d1f75e2a5cc7",
+      "patched": "7442572d8ccd569cc28b11251587a737e14d177c528190d6945addff367e7d63"
+    }
   }
 }
