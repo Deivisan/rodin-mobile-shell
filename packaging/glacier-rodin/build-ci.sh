@@ -25,6 +25,8 @@ cd /tmp/glacier-src
 test "$(git rev-parse HEAD)" = "$pin"
 git apply --check "$p/glacier-2.1-rodin-panel.patch"
 git apply "$p/glacier-2.1-rodin-panel.patch"
+git apply --check "$p/glacier-2.1-rodin-cards.patch"
+git apply "$p/glacier-2.1-rodin-cards.patch"
 cmake -S . -B /tmp/glacier-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_SYSTEMD=OFF -DBUILD_TESTS=OFF -DUSE_GEOCLUE2=ON
 cmake --build /tmp/glacier-build --parallel 4
 DESTDIR=/tmp/glacier-install cmake --install /tmp/glacier-build
@@ -32,6 +34,7 @@ readelf -h /tmp/glacier-install/usr/bin/lipstick | grep -F AArch64
 readelf -d /tmp/glacier-install/usr/bin/lipstick > "$artifact/elf-needed.txt"
 grep -q liblipstick-qt6 "$artifact/elf-needed.txt"
 test -f /tmp/glacier-install/usr/share/glacier-home/qml/RodinPanel.js
+test -f /tmp/glacier-install/usr/share/glacier-home/qml/appswitcher/RodinOverviewCard.qml
 # No global service files, machine profiles, obex, systemd, dconf or MCE writes.
 (
   cd /tmp/glacier-install

@@ -17,9 +17,33 @@
 | Procedência | Chave da [API do projeto OBS](https://api.opensuse.org/public/source/devel:NemoMobile/_pubkey) com fingerprint `98F6048B3769B3BF5D746F141BCCAE7626E28283`, mesmo fingerprint na distribuição. Assinatura do índice via GPG, SHA-512 do primary e dos quatro RPMs e assinaturas individuais RPM verificadas em keyring temporário. [Lista e hashes](evidence/upstream-lock.json), [repomd](evidence/repomd.xml), [assinatura](evidence/repomd.xml.asc). Isso é verificação de proveniência, não teste do telefone. |
 | Componentes abertos verificados (não instalados no host) | `lipstick-glacier-home 2.1-1.2`, `glacier-settings 0.11.4-1.1`, `lipstick-qt6 1.8.0-1.1`, `qtquickcontrols-nemo 6.7.7-1.1`, todos AArch64. O ELF do compositor depende de `liblipstick-qt6.so.1.1`, Qt6Quick, Qt6WaylandCompositor etc. Não há garantia de compatibilidade entre estes RPMs do Tumbleweed e a base do Arch. |
 | Geometria | QtTest real, em bancada Qt 6.12.1 x86: três grupos de casos afirmativos/negativos, cinco resultados com init/cleanup, sem falha. Testa projeção em escalas fracionárias, bordas inclusive/exclusiva e não aplicação a saídas externas. **Não** é captura da DSI. |
-| Build da variante inteira | [CI AArch64](https://github.com/Deivisan/rodin-mobile-shell/actions/runs/52924736548), upstream congelado, imagem Tumbleweed ARM64 por digest. O job gera `glacier-rodin-2.1-aarch64` (binário e recursos da variante para um runtime separado). O log e a conclusão do job, não o mero link, determinam se compilou. |
+| Build da variante inteira | [CI AArch64](https://github.com/Deivisan/rodin-mobile-shell/actions/runs/52924736548), upstream congelado, imagem Tumbleweed ARM64 por digest. O job gera `glacier-rodin-2.1-aarch64` (binário e recursos da variante para um runtime separado). O GitHub registra `completed/success` para o commit `f2844c1`. É o build **anterior** ao patch de cartões; não comprova este incremento nem um boot. |
 | Teste no POCO | **NOT_TESTED** para esse shell. Sem prova de composição acelerada, toque, aplicativos reais, gestos, painel físico ou redes e travamento pelo backend do Rodin. Nada aqui vale como captura do Sailfish ou como prova de Android. |
 
 Para reproduzir a parte geométrica: aplicar `glacier-2.1-rodin-panel.patch` sobre o commit exato, copiar `src/qml/RodinPanel.js` e `qa/tst_rodin.qml` para a mesma pasta temporária e executar `QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input PASTA`. O build pesado fica no CI. A [adaptação de upstream](https://nemomobile.net/pages/nemomobile-2025-june-to-december/) aponta o projeto OBS do Nemo, não o runtime fechado da Jolla.
 
 **Próxima prova física:** primeiro sessão Wayland privada no Rodin real e locale pt_BR (a tradução upstream existe, precisa medir cobertura); abrir Home e Settings e retornar por gesto; depois DSI, capturar relógio e shade respeitando a câmera, teclado e janelas de dois apps. Validar bateria e rede contra o host antes de expor indicadores. Remover apenas a camada privada para reverter.
+
+## Cartões de janelas · incremento de 31/12
+
+O Glacier já tinha carrossel horizontal, toque para trazer uma janela à frente e gesto para dispensá-la. Não era necessário recriar uma Home. O defeito estava no delegado: em 90° trocava largura e altura **antes** de girar novamente; o botão de fechar e o ícone eram filhos dessa textura escalada, e o gesto media a distância no próprio elemento que se movia. Em uma janela de vídeo horizontal isso podia cortar a prévia e girar/encolher o alvo.
+
+O segundo patch troca a moldura do delegado Qt6 real: preserva as dimensões do cliente, gira a superfície uma vez e calcula o retângulo clicável a partir dela. Título, ícone e fechar ficam em uma faixa fixa, usando as cores do tema. O botão mede `Theme.dp(48)` e aceita toque, Espaço, Enter e ação de acessibilidade; em pt-BR há “Fechar %1”, “Fechar todos” e “Aplicativo”. O swipe usa coordenadas da cena, não do cartão arrastado. Um fechamento atrasado não é enviado a uma janela que tomou o lugar da anterior no modelo. A adaptação vale também para saídas externas do *fork*, sem aplicar o recorte da câmera a elas.
+
+**Não há capa fictícia.** O conteúdo continua vindo de `WindowPixmapItem` do Lipstick e só existe se a sessão publicar uma janela. A [organização do Lipstick](https://docs.sailfishos.org/Reference/Core_Areas_and_APIs/Apps_and_MW/Lipstick/) e os [gestos do Sailfish](https://docs.sailfishos.org/Develop/Apps/UI/) inspiram janelas reais, não uma cópia da Home da Jolla. [Android AppSupport](https://docs.sailfishos.org/Reference/Android_Compatibility/) não é parte deste pacote. No [checkpoint Waydroid](https://github.com/Deivisan/rodin-mobile-shell/commit/8264719) havia Binder/LXC/init, **não um app visível**. Sem lançar um APK e observar sua superfície no compositor, não vender como integração.
+
+**Provas deste incremento:** Qt 6.12.1 / x86_64 / offscreen / software. O teste com o QML distribuído (`SwitcherItem` e moldura), tema e cliente substitutos passou **6/6**, incluindo 30 combinações de tamanho e rotação, pixel renderizado, toque, teclado, swipe, cancelamento de movimento curto e reatribuição de linha. Também passaram os grupos QtTest do próprio upstream `app_switcher` (10 resultados), `switcher_empty_tap` (5) e `switcher_close_all` (3), **incluindo init e cleanup**, com mocks de compositor/estilo; o grupo de toque foi atualizado para localizar a nova posição do botão. O catálogo pt_BR compilou com lrelease. Não houve novo build binário AArch64 nem teste físico deste patch.
+
+**Reproduzir** a partir deste checkout e de uma cópia limpa do Glacier 2.1 (não no aparelho):
+```sh
+P="$PWD/packaging/glacier-rodin"
+G=/caminho/glacier-home
+test "$(git -C "$G" rev-parse HEAD)" = d155aeaefae6724adc5818a5560adfaf3af5b6fe || exit 1
+for patch in "$P/glacier-2.1-rodin-panel.patch" "$P/glacier-2.1-rodin-cards.patch"; do
+    git -C "$G" apply --check "$patch" && git -C "$G" apply "$patch" || exit 1
+done
+# Em ambiente privado com PySide6-Essentials:
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software python "$P/qa/test-overview.py" "$G" -v
+```
+
+**Próximo aceite:** dentro da sessão nativa isolada, abrir duas janelas reais (navegador e VLC), alternar por gesto, girar a janela de vídeo, fechar só a selecionada e confirmar que a outra continua viva. Confirmar tamanho físico do toque, leitura do título e ausência de prévias ao bloquear. Depois, se Waydroid entregar a primeira janela Android, repetir com ela. Uma janela que não apareceu não conta como capa ou app funcional.
