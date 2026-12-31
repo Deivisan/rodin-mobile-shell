@@ -12,7 +12,7 @@ De um checkout normal deste repositório:
 
     python3 -m unittest discover -s packaging/omarchy-rodin/tests -v
     python3 packaging/omarchy-rodin/prepare.py /caminho/do/omarchy-mobile-na-revisao-fixada /novo/diretorio-omarchy-rodin
-    (cd pkgbuilds/omarchy-rodin && makepkg)
+    (cd pkgbuilds/omarchy-rodin && ./prepare-source.sh ../.. . && makepkg)
 
 O preparador rejeita destino já existente e verifica cada fonte registrada em sources.json pelo SHA-256 **antes e depois** da série de patches. A saída é um **overlay**, não é para substituir /usr no telefone. Um integrador usa o runtime Quickshell/Hyprland já validado, a disposição de módulos correspondente à revisão e as mudanças rodin.lua no contexto isolado. O teste nativo comparou os arquivos na mesma revisão, mantendo os ganchos IPC de medição apenas no harness. Para rollback, encerre a sessão privada e volte à sessão anterior: nenhum arquivo global foi trocado. Gate físico DSI e Mali pendentes.
 
@@ -287,3 +287,7 @@ em conjunto. O consumidor requer identidade completa, epoch do mesmo boot,
 recibo de leitura recente e sem ações. Não exige bateria presente ou SKU global.
 Sem produtor ou prova, não lê slot nem desenha recorte. Mesmo com prova, a
 saída precisa ser DSI/DRM direto; nunca cria um recorte em saída virtual.
+
+### Fonte reproduzível do pacote
+
+A partir de 0.1.0-17, o PKGBUILD consome somente uma distfile local com SHA-256 fixo; não lê o checkout durante o build. Gere-a com o comando acima ou obtenha o srcpkg completo. O [procedimento de reconstrução](../../pkgbuilds/omarchy-rodin/README.md) funciona sem a árvore de desenvolvimento. O conteúdo instalado do perfil continua igual ao -16. Não substitui o runtime Hyprland/Quickshell nem inicia uma sessão.

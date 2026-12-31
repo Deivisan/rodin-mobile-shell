@@ -1,0 +1,14 @@
+pkgbase = omarchy-rodin
+	pkgdesc = Omarchy-Rodin: perfil móvel e preparador verificado para o POCO X7 Pro
+	pkgver = 0.1.0
+	pkgrel = 17
+	url = https://github.com/Deivisan/rodin-mobile-shell
+	arch = any
+	license = MIT
+	depends = python
+	depends = patch
+	optdepends = rodin-host-capabilities>=0.1.0: identidade da coorte e indicadores verificados ao executar o shell
+	source = omarchy-rodin-eef047526d18df644509294cb4da592cb7b25af6.tar
+	sha256sums = b7dc3955510d2266e3c24705b2890eaa3af2f089932b38a67bded30b92daa1c7
+
+pkgname = omarchy-rodin
