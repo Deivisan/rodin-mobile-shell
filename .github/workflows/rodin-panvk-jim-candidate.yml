@@ -1,0 +1,47 @@
+name: Rodin PanVK Jim glibc comparator (isolated)
+on:
+  push:
+    branches: [feat/rodin-panvk-userspace-only-20261231]
+    paths:
+      - '.github/workflows/rodin-panvk-jim-candidate.yml'
+      - 'packaging/experimental/panvk-jim/build.sh'
+      - 'packaging/experimental/panvk-jim/audit-elf.py'
+permissions:
+  contents: read
+concurrency:
+  group: rodin-panvk-jim-candidate
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    container:
+      image: debian:trixie@sha256:419b787bd9e8f8f0228a16dfcac9bf92cdeb73516777577dd78d8d2525af146c
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: ARM64 toolchain
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ca-certificates curl git pkg-config patchelf build-essential ninja-build meson bison flex cmake python3 python3-mako python3-yaml python3-ply python3-packaging glslang-tools spirv-tools llvm-19-dev libclang-19-dev libclang-cpp19-dev libclc-19-dev libllvmspirvlib-19-dev clang-19 libdrm-dev libelf-dev libexpat1-dev zlib1g-dev libzstd-dev libudev-dev libvulkan-dev libwayland-dev wayland-protocols libwayland-egl-backend-dev
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build one native ICD without install
+        run: packaging/experimental/panvk-jim/build.sh
+      - name: Retain rejection metadata, never a rejected binary
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rodin-panvk-jim-rejected-${{ github.run_id }}
+          path: dist/receipts/*.json
+          if-no-files-found: ignore
+          retention-days: 5
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rodin-panvk-jim-f434375-wayland-arm64-${{ github.run_id }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 5
