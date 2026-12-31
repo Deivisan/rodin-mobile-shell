@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Candidate reusable launcher. Explicit bounded nested diagnostic only.
+# No mounts, reboot, driver changes, global bus, device scale or seat changes.
+set -euo pipefail
+bundle=$(realpath "$(dirname "$0")/..")
+if [[ ${1:-} == --verify ]]; then
+    exec python3 "$bundle/tools/plasma-rodin-profile-assemble.py" verify "$bundle" "${@:2}"
+fi
+[[ $# == 1 && $1 == --diagnostic && ${RODIN_COORDINATED_TRIAL:-} == 1 ]] || { echo 'Manual coordinator-managed --diagnostic required; no autostart/release mode.' >&2; exit 64; }
+[[ $(id -u) != 0 && $(uname -m) == aarch64 && $(uname -r) == 6.6.166*rodin* ]] || exit 65
+root=${RODIN_RUNTIME_ROOT:?read-only EROFS mount}; usr=${RODIN_RUNTIME_USR:?read-only verified usr union}
+mesa=${RODIN_MESA_PREFIX:?validated private Mesa-kbase prefix}; parent=${RODIN_PARENT_WAYLAND:?parent Wayland socket}
+pscale=${RODIN_PARENT_SCALE:?measured parent scale}; cscale=${RODIN_KSCREEN_SCALE:?measured child KScreen scale}
+width=${RODIN_LOGICAL_WIDTH:?measured child width};height=${RODIN_LOGICAL_HEIGHT:?measured child height}
+[[ $width =~ ^[0-9]+$ && $height =~ ^[0-9]+$ && -S $parent && -d $mesa/lib && -c /dev/dri/card0 && -c /dev/mali0 && -c /dev/dma_heap/system ]] || exit 66
+for p in "$root" "$usr"; do mountpoint -q "$p"; findmnt -n -o OPTIONS --target "$p" | grep -Eq '(^|,)ro(,|$)'; done
+python3 "$bundle/tools/plasma-rodin-profile-assemble.py" verify "$bundle" --baseline-usr "$usr" --mesa-lib "$mesa/lib"
+# The external coordinator still owns hardware lease, parent focus, thermal/fault
+# stop and rollback. This passive local check is secondary, never a thermal policy change.
+read_thermal(){
+  soc= bat=
+  for z in /sys/class/thermal/thermal_zone*; do
+    [[ -r $z/type && -r $z/temp ]] || continue
+    read -r tag <"$z/type" || continue
+    case $tag in soc_max) read -r soc <"$z/temp";; battery) read -r bat <"$z/temp";; esac
+  done
+  [[ $soc =~ ^[0-9]+$ && $bat =~ ^[0-9]+$ ]] && ((soc>0 && soc<120000 && bat>0 && bat<120000))
+}
+read_thermal; ((soc<50000 && bat<39000))
+[[ ${XDG_RUNTIME_DIR:-} == /run/user/$(id -u) && -d $XDG_RUNTIME_DIR && $(stat -c %u "$XDG_RUNTIME_DIR") == $(id -u) ]] || exit 67
+session=$(mktemp -d "$XDG_RUNTIME_DIR/rodin-plasma-qa.XXXXXX"); chmod 700 "$session"
+proxy_pid= child=
+cleanup(){
+  [[ -z $child ]] || { kill "$child" 2>/dev/null || :; wait "$child" 2>/dev/null || :; }
+  [[ -z $proxy_pid ]] || { kill "$proxy_pid" 2>/dev/null || :; wait "$proxy_pid" 2>/dev/null || :; }
+  # Only this freshly-created private laboratory directory.
+  [[ $session == "$XDG_RUNTIME_DIR"/rodin-plasma-qa.* ]] && rm -rf -- "$session"
+}
+trap cleanup EXIT; trap 'exit 143' TERM INT HUP
+rt="$session/runtime"; h="$session/home"; preset="$session/presets"; mkdir -m700 "$rt" "$h" "$preset"
+cp -a "$usr/share/plasma-mobile-device-presets/." "$preset/"
+python3 "$bundle/tools/plasma-device-preset-normalize.py" "$bundle/configs/plasma-mobile-device-presets/xiaomi,rodin.conf" --nested --parent-scale "$pscale" --kscreen-scale "$cscale" > "$preset/xiaomi,rodin.conf"
+args=()
+if [[ ${RODIN_NM_STATUS_ONLY:-0} == 1 ]]; then
+    mapfile -t active_profiles < <(python3 "$bundle/tools/plasma-nm-active-profiles.py")
+    (( ${#active_profiles[@]}>=1 && ${#active_profiles[@]}<=8 ))
+    proxy="$session/nm-bus"; (( ${#proxy}<100 ))
+    "$bundle/tools/plasma-nm-readonly-proxy.sh" "$bundle/bin/xdg-dbus-proxy" unix:path=/run/dbus/system_bus_socket "$proxy" "${active_profiles[@]}" >"$session/nm-proxy.log" 2>&1 & proxy_pid=$!
+    for _ in {1..20}; do [[ -S $proxy ]] && break; kill -0 "$proxy_pid"; sleep .2; done
+    [[ -S $proxy ]]
+    args+=(--ro-bind "$proxy" /lab-runtime/nm-system-bus --setenv DBUS_SYSTEM_BUS_ADDRESS unix:path=/lab-runtime/nm-system-bus)
+fi
+if [[ ${RODIN_NETWORK_ACCESS:-0} == 1 ]]; then
+    # Existing routing only; profile explicitly opts in to sharing network namespace.
+    args+=(--share-net --ro-bind "$(realpath /etc/resolv.conf)" /etc/resolv.conf)
+fi
+# Source only the pinned profile env after verification, in this child command.
+# No changes are exported to parent's session or global environment.
+while IFS='=' read -r key val; do [[ $key =~ ^[A-Z_][A-Z0-9_]*$ ]] && args+=(--setenv "$key" "$val"); done < "$bundle/config/gpu-diagnostic.env"
+# The outer timeout is independent of systemd. Never change Umbriel focus/scale/DPMS.
+timeout -k 5 150 taskset -c 0-7 bwrap --unshare-all --die-with-parent --new-session --uid "$(id -u)" --gid "$(id -g)" \
+    --ro-bind "$root" / --ro-bind "$usr" /usr --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --ro-bind /sys /sys \
+    --ro-bind "$bundle/candidate/usr/bin/kwin_wayland" /usr/bin/kwin_wayland --ro-bind "$bundle/candidate/usr/lib/libkwin.so.6.8.4" /usr/lib/libkwin.so.6.8.4 \
+    --ro-bind "$bundle/overlays/TaskList.qml" /usr/share/kwin/effects/mobiletaskswitcher/contents/ui/TaskList.qml \
+    --ro-bind "$preset" /usr/share/plasma-mobile-device-presets \
+    --dir /dev/dri --dev-bind /dev/dri/card0 /dev/dri/card0 --dev-bind /dev/mali0 /dev/mali0 --dir /dev/dma_heap --dev-bind /dev/dma_heap/system /dev/dma_heap/system \
+    --ro-bind "$mesa" /run/mesa-kbase --ro-bind "$bundle/config/mesa-kbase-vendor.json" /run/mesa-kbase-vendor.json \
+    --bind "$rt" /lab-runtime --ro-bind "$parent" /lab-runtime/parent-wayland --bind "$h" /home/lab \
+    --ro-bind "$bundle/config" /lab-profile-config --ro-bind "$bundle/tools/plasma-rodin-profile-child.sh" /lab-session-native.sh \
+    --ro-bind "$bundle/tools/plasma-private-activation-env.sh" /lab-activate-env.sh \
+    --chdir /home/lab --clearenv --setenv HOME /home/lab --setenv USER "$(id -un)" --setenv PATH /usr/bin:/bin \
+    --setenv XDG_RUNTIME_DIR /lab-runtime --setenv XDG_CONFIG_HOME /home/lab/.config --setenv XDG_CACHE_HOME /home/lab/.cache --setenv XDG_DATA_HOME /home/lab/.local/share \
+    --setenv XDG_CONFIG_DIRS /home/lab/.config/plasma-mobile:/etc/xdg --setenv XDG_DATA_DIRS /usr/share --setenv XDG_MENU_PREFIX plasma- \
+    --setenv XDG_CURRENT_DESKTOP KDE --setenv KDE_FULL_SESSION true --setenv XDG_SESSION_TYPE wayland --setenv PLASMA_PLATFORM phone:handset \
+    --setenv PLASMA_DEFAULT_SHELL org.kde.plasma.mobileshell --setenv QT_QPA_PLATFORMTHEME KDE --setenv QT_QPA_PLATFORM offscreen \
+    --setenv QML_DISABLE_DISK_CACHE 1 --setenv QT_QUICK_CONTROLS_MOBILE true --setenv QT_QUICK_CONTROLS_STYLE org.kde.breeze \
+    --setenv RODIN_LOGICAL_WIDTH "$width" --setenv RODIN_LOGICAL_HEIGHT "$height" --setenv LC_ALL C.UTF-8 \
+    "${args[@]}" -- /usr/bin/bash /lab-session-native.sh & child=$!
+while kill -0 "$child" 2>/dev/null; do
+    read_thermal || { echo thermal_source_invalid >&2; exit 9; }
+    (( soc<90000 && bat<39000 )) || { echo thermal_trial_stop >&2; exit 9; }
+    sleep 2
+done
+rc=0; wait "$child" || rc=$?; child=; exit "$rc"

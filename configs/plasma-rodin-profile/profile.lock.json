@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "scope": "Rodin nested Plasma Mobile profile, experimental diagnostic only; not direct DRM or a global install",
+  "architecture": "aarch64",
+  "kernel_family": "6.6.166-rodin",
+  "source_versions": {
+    "plasma_mobile": "6.8.4-1",
+    "plasma_mobile_source": "31aaf38d87cf34b01a59773b3a8fcb2da9a5efa0",
+    "plasma_workspace": "6.8.4-1",
+    "kwin_alarm": "6.8.4-3",
+    "kwin_source": "0fc378024a1bc85c6105a347cba626e2e9051bb6",
+    "qt6_base": "6.12.1-2",
+    "qt6_declarative": "6.12.1-1",
+    "plasma_keyboard": "6.8.4-1",
+    "plasma_nm": "6.8.4-1",
+    "networkmanager_qt": "6.33.0-1",
+    "mesa_kbase": "26.3.0-devel git-2f7cea2a59",
+    "xdg_dbus_proxy": "0.1.9-1-aarch64"
+  },
+  "artifacts": {
+    "runtime.erofs": {
+      "sha256": "4b39545b680aa2821ee03d27cfa3ad4d4daed5aef98257faad90103fdac8cc66",
+      "bytes": 381071360,
+      "kind": "EROFS lz4 delta over compatible native /usr; not a full rootfs or ROM"
+    },
+    "candidate/usr/bin/kwin_wayland": {
+      "sha256": "4a1618f5a36c4580550741af2e46b1a07a2223bb82883e52723c2a3c475d3d31"
+    },
+    "candidate/usr/lib/libkwin.so.6.8.4": {
+      "sha256": "486f9b9340777bb154c419d2f1e3a704ab43012d139b0561b73ea94b944e0828"
+    },
+    "overlays/TaskList.qml": {
+      "sha256": "bc47ed80daa1052e9dca0780394404cad5581376c0b2b1c974a135a935ad0b9f"
+    },
+    "bin/xdg-dbus-proxy": {
+      "sha256": "03881440c8ba43700cb449330e4b9737b2d89e5ebc514c96281230dc8a4b8ffb"
+    }
+  },
+  "provenance": {
+    "plasma_shell_artifact_sha256": "7dd79ab77f2a914101b29b3ddddbe05a143f1ba7c50d7866eef878b14c142c08",
+    "kwin_ci_run": 52890062671,
+    "kwin_ci_artifact": 18298614737,
+    "kwin_ci_head": "089650a9c8b4dcf67a16cb09a281657f40fffd72",
+    "kwin_ci_tar_sha256": "fd4ba6a5e9645ec985cf08bed225d77cb269a3c03105d38a2502e78055cb936a",
+    "recents_baseline_sha256": "d64c29d4af10c4aa1f0fdbfcfcc79c04790b2061ad8d8ce14568bd9a3a3f45b5",
+    "nm_proxy_signed_package_sha256": "e757b530b6a388c94c4b1e249c9a57e2914a25dc08e3196fa0404aa73e278cdf",
+    "optional_actiondrawer_qrc_candidate": {
+      "run_id": 52900380417,
+      "artifact_id": 18303806665,
+      "zip_sha256": "543a91756dfcc83a14a2c309f4a8a374dce47af777efb0706b44755e79c84b35",
+      "tar_sha256": "4af95de5110b3d6bea660efb048edfd2275776f52db7677de36451b8558addd4",
+      "module_sha256": "d422bfc576da12e0d4788ce6ec31d7d9b53cbdae77b642daa9ab04a6568bfa8c",
+      "offline_abi": "PASS",
+      "native_loading": "NOT_TESTED",
+      "default_enabled": false
+    }
+  },
+  "baseline_usr": {
+    "bin/kwin_wayland": "4670728ac878b2d9b6dbbb48baea1b75b1b0cbdd2df9c60344014ac74c734a6b",
+    "lib/libkwin.so.6.8.4": "3c827d6b5300a909ff67236f81f819a85e45e758d446d5cc7faee670426309f7",
+    "bin/plasmashell": "1b69bbabccbd287ef2aa67ca1fedda65844bb2882c58a7944201a3472cce5400",
+    "bin/plasma-mobile-envmanager": "bd700b89fd693b7238402f1bbb3aee1b2776b22055d7c9bb7edbe434c16a3422",
+    "bin/plasma-keyboard": "59fa07e16bda13c707fd356435218d15794119079b088c1d8ee07ce6419e55d6",
+    "lib/libEGL.so.1": "6ad72bbdc4ea54d4b259e56adc713856f871067e3033c1e713077c9a2cf0cdba",
+    "lib/libGLESv2.so.2": "8171906ce230087d0a6c37137544a909f669a8e948948d95c470f22ab8e61a99",
+    "lib/libGLdispatch.so.0": "dd68f02d53949f1bcfc75f6ee5700305960d17903726769116d7a83f942136e5",
+    "lib/libdrm.so.2": "cd771d2c85a933b66874255b66edbf845b00519262b12d5994930ade3a56b48d",
+    "lib/libwayland-client.so.0": "ccae8b4a09ec07ce893cf276697bab766d7e406efe4c42e0149680c755b96437",
+    "share/kwin/effects/mobiletaskswitcher/contents/ui/TaskList.qml": "d64c29d4af10c4aa1f0fdbfcfcc79c04790b2061ad8d8ce14568bd9a3a3f45b5"
+  },
+  "mesa_kbase_lib": {
+    "libEGL_mesa.so.0": "b60e1f25aaf62897e749420996a3db3a224c803931e5ce465ad48a18b339a755",
+    "libgbm.so.1": "b7a468b7ae355e02c7d6f36dd5b84094e1eb75d9fec7f67664b40d1ab4794233",
+    "libgallium-26.3.0-devel.so": "02ce34e43063fbd560a64e6ff78cdfafeb9ce3e65d2f6cb69e38721e1e515be0",
+    "dri/panfrost_dri.so": "ddcd66327bab89221f052bd8da620448b2e2896635bbf00d21fab119a8c2c729",
+    "gbm/dri_gbm.so": "c12981cfb6d3e6a23b6070c8a757833623cfb049e9b4891c8de6f2ef47f1e9ac"
+  },
+  "mobile_contract": {
+    "physical_size": [
+      1220,
+      2712
+    ],
+    "physical_preset": [
+      102,
+      56,
+      56,
+      78
+    ],
+    "nested_proven_parent_scale": 3.125,
+    "nested_proven_kscreen_scale": 1,
+    "viewport": [
+      390,
+      867
+    ],
+    "logical_statusbar_height": 32.64,
+    "logical_side_padding": 17.92,
+    "logical_center_spacing": 24.96
+  },
+  "release_policy": {
+    "auto_start_enabled": false,
+    "gpu_sync_debug": "PAN_MESA_DEBUG=sync only for explicit experimental diagnostic, no release default",
+    "network": "status-only active profile non-secret reads; no scan, secrets, mutation, or global bus",
+    "direct_drm": "NOT_TESTED",
+    "persistent_release": "BLOCKED pending no-debug synchronization, cutout full icons, battery/energy/SNI, OSK/orientation and native session rollback"
+  }
+}

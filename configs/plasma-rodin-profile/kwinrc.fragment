@@ -1,0 +1,11 @@
+[Plugins]
+mobiletaskswitcherEnabled=true
+blurEnabled=false
+backgroundcontrastEnabled=false
+translucencyEnabled=false
+wobblywindowsEnabled=false
+slideEnabled=false
+fadedesktopEnabled=false
+slidingpopupsEnabled=false
+scaleEnabled=false
+windowapertureEnabled=false

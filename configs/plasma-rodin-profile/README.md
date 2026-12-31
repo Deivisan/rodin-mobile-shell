@@ -1,0 +1,52 @@
+# Plasma Mobile 6.8.4 · Rodin · perfil experimental preservado
+
+**Não é uma ROM final, não é sessão DRM direta, nem configuração global.** É o conjunto de artefatos e ajustes que funcionou no Rodin real, com KWin nested sobre Umbriel, Mali/Panfrost acelerado, Recents funcional, Telegram/Firefox e status bar alinhada. O renderer validado usa `PAN_MESA_DEBUG=sync` **somente como diagnóstico**, e `KWIN_EFFECTS_FORCE_ANIMATIONS=1` isolado. Sem sync diagnóstico, desempenho sustentado e sincronização ainda precisam de prova. O NM é status-only: nenhuma alteração de conexão, scan, senha ou serviço global. DSI/DRM master continua com o pai.
+
+## Material já produzido
+
+- [`profile.lock.json`](profile.lock.json): versions/SHAs do runtime EROFS, CI KWin, Recents e proxy; pinos do `/usr` compatível e Mesa-kbase. EROFS é delta sobre `/usr` nativo compatível, **não** uma imagem bootável independente; não instalar em outro ROM sem verificar ABI/pinos.
+- O preset de [medidas físicas](../plasma-mobile-device-presets/xiaomi,rodin.conf) fica imutável. Configuração derivada só para nested: `physical * (kscreen_scale / parent_scale)`. A prova foi 3.125/1, viewport390×867, altura 32.64 e paddings17.92; outros ROM/shell devem medir seus próprios valores. Não ajustar DPI Qt por cima.
+- [`Plasma privados`](../../tools/plasma-private-activation-env.sh): o env D-Bus é atualizado depois do socket real; fix Telegram e apps, não tocar o bus do usuário. [`NM proxy`](../../tools/plasma-nm-readonly-proxy.sh) permite estados e APs reais, GetSettings sem segredos somente perfis ativos pinados ao iniciar. Cache do backend tinha um AP no host e no proxy; scan real pendente.
+- [`ActionDrawer QRC`](../../patches/plasma-mobile/0003-actiondrawer-self-enum-compat.patch): CI somente `mobileshellplugin`, sem recompilar KWin nem a stack. O CI ARM64 [52900380417](https://github.com/Deivisan/rodin-mobile-shell/actions/runs/52900380417) terminou e o [gate ABI estático](../../visual-qa/plasma-native-20261231/plasma-actiondrawer-qrc-abi.json) passou (134 dependências, 480 imports versionados/fortes, exports preservados). O base bundle **não injeta automaticamente** esse módulo: candidato preservado separado, quatro arquivos, validação QRC real ainda faltante. Não montar o diretório inteiro sobre o módulo: os 50 arquivos dos subplugins adjacentes não estão no artefato parcial e devem ficar intactos. O antigo patch filesystem `0001-rodin-handset-portrait-drawer.patch` não é aplicado (prefer qrc e warnings). Recents mantém overlay mínimo `0002` já comprovado.
+- [Recibos físicos + desenhos de gates](../../docs/kwin-native-linear-fallback-20261231.md). **Não repetir os testes já provados** a menos que algum pino mude, salvo os gates faltantes.
+
+## Reconstituir o pacote sem recompilar
+
+Os inputs são os arquivos já preservados. O assembler não usa rede, monta ou escreve no aparelho, não sobrescreve saída existente. Por default faz hardlink da EROFS grande para evitar cópias; use `--copy-runtime` somente quando desejar atravessar filesystem. O diretório final é auto-contido em runtime EROFS + KWin + TaskList + proxy + arquivo de configuração e ferramentas. O Mesa-kbase e a base `/usr` compatíveis permanecem requisitos externos, não duplica/copía drivers.
+
+```sh
+python tools/plasma-rodin-profile-assemble.py assemble \
+  --runtime /path/plasma-runtime-delta-lz4.erofs \
+  --kwin-candidate /path/candidate-ci-52890062671 \
+  --recents-base /path/rootfs/usr/share/kwin/effects/mobiletaskswitcher/contents/ui/TaskList.qml \
+  --nm-proxy /path/verified/xdg-dbus-proxy \
+  --output /path/new-profile-bundle
+
+python /path/new-profile-bundle/tools/plasma-rodin-profile-assemble.py verify /path/new-profile-bundle
+# Before physical trial (inside appropriately isolated mount namespace):
+python /path/new-profile-bundle/tools/plasma-rodin-profile-assemble.py verify /path/new-profile-bundle \
+  --baseline-usr /path/read-only/usr-union --mesa-lib /path/mesa-kbase/lib
+```
+
+A verificação re-hash do EROFS detecta alterações no hardlink; mover/copiar artefato não altera o conteúdo esperado. Não deixar o bundle autoritativo no aparelho sem validar pinos. Para transportar de forma totalmente offline, copiar o diretório inteiro incluindo `runtime.erofs`, manter `SHA256SUMS`, verificar no destino. Não versionar binários de 381 MB nem credenciais; preserve o runtime na máquina e a prova por hash. [Código do assembler](../../tools/plasma-rodin-profile-assemble.py).
+
+## Próximo trial e autostart (não habilitados)
+
+O launcher genérico [`plasma-rodin-profile-session.sh`](../../tools/plasma-rodin-profile-session.sh) **é preparação offline, não executado no Rodin**. Mantém as etapas já validadas em scripts de laboratório (Bwrap, mount externo RO, parent Wayland, KWin/Mali, DBus e profile), mas a nova embalagem precisa de smoke real sob coordenação. Não transfere foco/escala/DPMS ou o DRM master. Requer usuário não root, kernel 6.6.166 Rodin e valores medidos. Limite de duração e check térmico secundário; **o coordenador externo continua responsável pelo lease rodin-bus, proteção térmica, GPU fault, parent focus/scale/cafeína e rollback**. Não execute sozinho nem faça `systemctl enable`. O exemplo `.service` não contém `Install`, exige `RODIN_COORDINATED_TRIAL=1`, não é startup automático nem uma sessão daily-driver. Preservar sessão anterior por padrão.
+
+Para uma janela física futura, supervisor prepara runtime RO e união `/usr` verificada, seleciona o parent físico/virtual esperado, mede escala, preflight real, e só então fornece os parâmetros do `lab.env.example` ao launcher manual `--diagnostic`. Pode optar pelo proxy `RODIN_NM_STATUS_ONLY=1` e rede compartilhada explicitamente `RODIN_NETWORK_ACCESS=1` (rota existente, sem modificações). O proxy não permite scan ativo ou escrita. A prova original do Firefox usou compartilhamento de rede; o ensaio de status bar/NM apenas o proxy. Não confundir os dois.
+
+### Gates pendentes antes de uma sessão persistente
+
+| Gate | Situação |
+|---|---|
+| KWin próprio Mali, Qt Quick GLES e movimento físico | PASS diagnóstico sync; no-debug sync/fences, FPS sustentado PENDENTE |
+| Recents e ativação D-Bus | PASS em sessão privada; gestos globais e multitarefa física não exaustivos |
+| ActionDrawer QRC | fonte/bytecode/fixture Qt, CI ARM64 e ABI estática PASS; runtime QRC/gestos no Rodin NOT_TESTED |
+| Densidade e barra status | PASS y≈52→17 confirmado humano; exclusão central com ícones cheios, rotação/docked e teclado/escala integral pendentes |
+| Wi-Fi | indicador PASS real NM; mais APs/scan backend, configuração/roaming, perfis novos, guards upstream null pendentes |
+| Energia, bateria, SNI e serviços | Não integrar host bus inteiro. Contrato de hardware Rodin deve fornecer valores reais e unknown; power/reboot, BMS, status notifier não provados no Plasma |
+| Autostart/session main direta | BLOQUEADO; nested DSI comprovado, não inferir KMS/seat/input direto; retorno, recuperação e perfil persistente precisam teste |
+| Rollback | PASS no ensaio anterior; qualquer novo wrapper/gate exige reaplicar o supervisor e comprovar cleanup |
+
+**Sequência:** verificar pinos e artefatos, manter rootfs/driver reais intactos, testar QRC candidato isolado só após ABI, no-debug sync com método de frame/present-release, status center/OSK/rotação, serviços de hardware do catálogo independente, só então escolher autostart (greetd/systemd) em nova autorização. Para voltar: parar somente serviço/escopo privado, desmontar overlay/EROFS privado, restaurar DSI/Virtual/cafeína e não tocar os serviços globais. Nenhum watchdog ou limite térmico real do kernel é desabilitado.
