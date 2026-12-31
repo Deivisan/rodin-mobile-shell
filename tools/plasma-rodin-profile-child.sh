@@ -38,6 +38,11 @@ if [[ -f /lab-profile-config/kde-rodin.enabled ]]; then
         bash /lab-profile-config/kde-rodin-konsole-seed.sh
     fi
     python3 /lab-kde-rodin-seed.py --ephemeral-home "$HOME" --applications /usr/share/applications
+    if [[ ${RODIN_THEME_FOLLOW_BREEZE:-0} == 1 ]]; then
+        python3 /lab-kde-rodin-theme.py --follow-breeze
+    else
+        python3 /lab-kde-rodin-theme.py || echo '{"pairing":"unknown","panel_pixels":"NOT_TESTED"}'
+    fi
 fi
 /usr/lib/kactivitymanagerd & manager=$!
 QT_QPA_PLATFORM=wayland kwin_wayland --wayland-display /lab-runtime/parent-wayland --fullscreen \

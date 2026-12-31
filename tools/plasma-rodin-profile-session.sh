@@ -43,6 +43,11 @@ python3 "$bundle/tools/plasma-device-preset-normalize.py" "$bundle/configs/plasm
 args=()
 # Flavor is selected at assembly; never bind an arbitrary driver or directory.
 if [[ -f $bundle/config/kde-rodin.enabled ]]; then
+    # Read pairing by default; only an explicit diagnostic opt-in changes
+    # a fixed Breeze theme in the fresh lab HOME, before launching the shell.
+    [[ ${RODIN_THEME_FOLLOW_BREEZE:-0} =~ ^[01]$ ]]
+    args+=(--ro-bind "$bundle/tools/kde-rodin-theme.py" /lab-kde-rodin-theme.py
+           --setenv RODIN_THEME_FOLLOW_BREEZE "${RODIN_THEME_FOLLOW_BREEZE:-0}")
     if [[ ${RODIN_CONFIRMED_PARENT_OUTPUT:-} == DSI-1 ]]; then
         # Never apply an internal camera hole to a virtual, docked or external output.
         # These checks apply only to this already-coordinated private DSI diagnostic.
