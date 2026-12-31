@@ -68,3 +68,13 @@ com a lista de caminhos compilados, sem instalar nada:
 
 Ou defina `RODIN_OMARCHY_UPSTREAM` e `RODIN_QMLCACHEGEN` e execute a suíte
 acima. O pacote de perfil não precisa do compilador em tempo de execução.
+
+### #35 · Wi-Fi sem estado obsoleto
+
+Sem adaptador a tela oferece **Atualizar estado**, não uma varredura, e explica
+se o adaptador está ausente, o rádio desligado ou não há associação. Com o rádio
+e uma interface confirmados é possível buscar redes; só com associação se
+habilitam Disconnect e Speed test. DNS/IP/esquecimento exigem o perfil ativo.
+A falha de leitura invalida a antiga lista e fecha o teste de velocidade.
+O mesmo predicado governa os botões e o despacho, inclusive a rejeição de
+callbacks de outra interface ou UUID. Isso não mede a rede nem prova throughput.

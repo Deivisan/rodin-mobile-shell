@@ -15,7 +15,7 @@ def build(upstream,out):
             b=p.read_bytes()
             if hashlib.sha256(b).hexdigest()!=hashes['upstream_sha256']:raise ValueError('Different upstream source: '+name)
             dest=stage/name; dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(b)
-        for patch in ('0001-mobile-profile.patch', '0002-voice-locale.patch', '0003-network-proof.patch', '0004-qt6-qml.patch'):
+        for patch in ('0001-mobile-profile.patch', '0002-voice-locale.patch', '0003-network-proof.patch', '0004-qt6-qml.patch', '0005-wifi-state.patch'):
             subprocess.run(['patch','--posix','--batch','--forward','--fuzz=0','-p1','-i',str(HERE/patch)],cwd=stage,check=True,stdout=subprocess.DEVNULL)
         for name, hashes in pin['files'].items():
             if hashlib.sha256((stage/name).read_bytes()).hexdigest()!=hashes['profile_sha256']:raise ValueError('Wrong patched source: '+name)

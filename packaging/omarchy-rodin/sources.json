@@ -60,7 +60,7 @@
     },
     "overlay/mobile/settings/shell.qml": {
       "upstream_sha256": "19742c6fa30748cf2452c9916fac3d36e1cfe90374307bab933519252520a72a",
-      "profile_sha256": "72e2646c733cdc328f2fe136decd76e36f7a307cd2c1e6847d939a9ce054d7c4"
+      "profile_sha256": "9032f5a9551d0910bc2773310261b4f7d994060eb9571bf016548c183d4578ba"
     },
     "overlay/mobile/shell.qml": {
       "upstream_sha256": "26c92ac4d286b2c088440cfabb66c314955034c9b4416bd51ce295c100171be3",
