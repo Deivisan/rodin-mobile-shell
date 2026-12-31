@@ -9,7 +9,7 @@ on:
         options: [pinned, latest]
         default: pinned
       custom_ref:
-        description: "tag, branch ou SHA; kde-rodin-components = cinco targets pinados"
+        description: "tag, branch ou SHA; kde-rodin-components = cinco targets; kde-rodin-components-linker = Settings/Colors somente"
         type: string
         required: false
         default: ""
@@ -37,14 +37,14 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     container:
-      image: ${{ inputs.custom_ref == 'kde-rodin-components' && 'menci/archlinuxarm@sha256:b987697b6c21c9dd1ae4918ab7e71ce3e6e7ba727b213f4e6bdd22415c9bf031' || 'menci/archlinuxarm:base-devel' }}
+      image: ${{ (inputs.custom_ref == 'kde-rodin-components' || inputs.custom_ref == 'kde-rodin-components-linker') && 'menci/archlinuxarm@sha256:b987697b6c21c9dd1ae4918ab7e71ce3e6e7ba727b213f4e6bdd22415c9bf031' || 'menci/archlinuxarm:base-devel' }}
     defaults:
       run:
         shell: bash
     env:
       MODE: ${{ github.event_name == 'schedule' && 'latest' || inputs.mode }}
       CUSTOM_REF: ${{ inputs.custom_ref }}
-      BUILD_VARIANT: ${{ inputs.custom_ref == 'kde-rodin-components' && 'kde-rodin-components' || (inputs.build_actiondrawer_qrc || inputs.custom_ref == 'plasma-actiondrawer-qrc') && 'plasma-actiondrawer-qrc' || (inputs.build_kwin_linear_fallback || inputs.custom_ref == 'kwin-linear-udmabuf') && 'kwin-linear-fallback' || 'plasma-mobile' }}
+      BUILD_VARIANT: ${{ inputs.custom_ref == 'kde-rodin-components-linker' && 'kde-rodin-components-linker' || inputs.custom_ref == 'kde-rodin-components' && 'kde-rodin-components' || (inputs.build_actiondrawer_qrc || inputs.custom_ref == 'plasma-actiondrawer-qrc') && 'plasma-actiondrawer-qrc' || (inputs.build_kwin_linear_fallback || inputs.custom_ref == 'kwin-linear-udmabuf') && 'kwin-linear-fallback' || 'plasma-mobile' }}
     steps:
       - name: Preparar pacman (Arch Linux ARM)
         run: |
@@ -64,7 +64,7 @@ jobs:
       - name: Compilar
         run: |
           case "$BUILD_VARIANT" in
-            kde-rodin-components) packaging/ci/build-kde-rodin-components.sh ;;
+            kde-rodin-components|kde-rodin-components-linker) packaging/ci/build-kde-rodin-components.sh ;;
             kwin-linear-fallback) packaging/ci/build-kwin-linear-fallback.sh ;;
             plasma-actiondrawer-qrc) packaging/ci/build-plasma-actiondrawer-qrc.sh ;;
             plasma-mobile) packaging/ci/build-plasma-mobile.sh ;;
@@ -72,7 +72,7 @@ jobs:
           esac
 
       - name: Publicar artefato
-        if: ${{ success() || (failure() && env.BUILD_VARIANT == 'kde-rodin-components') }}
+        if: ${{ success() || (failure() && (env.BUILD_VARIANT == 'kde-rodin-components' || env.BUILD_VARIANT == 'kde-rodin-components-linker')) }}
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.BUILD_VARIANT }}-aarch64-alarm-${{ github.run_number }}
