@@ -65,3 +65,12 @@ O mesmo arquivo app-only de 32 MiB acima foi transferido e teve SHA-256 verifica
 | PPSSPP SDL 1.20.4-4 | BLOCKED inicialmente: SONAME `libGLEW.so.2.3` ausente | NOT_TESTED |
 
 O prefixo app-only está no dispositivo; o menu global não foi registrado. Nenhuma taxa de quadros de jogo ou GPU foi medida. Após o stage, o lease de hardware foi liberado.
+
+## Nova prova funcional no aparelho, sem QEMU
+
+No Rodin físico com o Arch ARM64 .166, o complemento de 334.201 bytes de bibliotecas ALARM foi verificado e instalado somente no prefixo de emulação. Os quatro SONAMEs ausentes (GLEW, libzip, miniupnpc e SDL2_ttf) agora resolvem no carregador do PPSSPP; o sistema e os drivers não foram substituídos.
+
+- **PPSSPP 1.20.4-4:** iniciou o EBOOT GE v1 original e produziu três frames diferentes. Também executou **Sky Hopper v0.2**, um jogo homebrew MIT; entrada virtual iniciou a partida e a captura mostra o robô pulando. Outro frame mostra tela de resultados com 94 pontos, não FPS.
+- **RetroArch 1.22.2-6 e mGBA:** o canário original exibiu as três faixas esperadas no telefone (36.992 pixels por cor) em uma saída virtual própria do Phoc. O primeiro erro GTK vinha da sandbox; incluir metadados e decoração Cairo resolveu.
+- **Backend:** Wayland nativo no telefone, llvmpipe / OpenGL por software; sem dispositivo Mali/DRI ou som físico. Não é prova da GPU do Rodin, tela física, duração de bateria ou suporte geral a jogos. Sem uma série válida, FPS sustentado continua NÃO MEDIDO.
+- [Capturas, hashes, limites e receita reproduzível](https://github.com/Deivisan/Rodin-Benchmarks/blob/feat/native-emulation-rodin-20261231/gaming/evidence/native/README.md) · [primeiro commit físico](https://github.com/Deivisan/Rodin-Benchmarks/commit/3989250472d30f2fae00f376222954a4cf20ae3d).
