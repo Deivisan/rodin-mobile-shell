@@ -602,6 +602,30 @@
       "version": "7.4-1",
       "file": "linux-api-headers-7.4-1-aarch64.pkg.tar.xz",
       "sha256": "5d5caa15b8c0fce1e57399aaf31be77d60c002db244152cd5ddd2b03b290cb68"
+    },
+    "zlib": {
+      "repo": "core",
+      "version": "1:1.4-1",
+      "file": "zlib-1:1.4-1-aarch64.pkg.tar.xz",
+      "sha256": "41599dc1681537721b80178a567fe11ea93eb45fc025417fb63e6efc6ed2f7d9"
+    },
+    "bzip2": {
+      "repo": "core",
+      "version": "1.0.8-6",
+      "file": "bzip2-1.0.8-6-aarch64.pkg.tar.xz",
+      "sha256": "b11f21c0bc3d1193dd02040644cd604d49cc89184db1b7bc76a623532fcb0dcb"
+    },
+    "xz": {
+      "repo": "core",
+      "version": "5.8.5-1",
+      "file": "xz-5.8.5-1-aarch64.pkg.tar.xz",
+      "sha256": "7c4813b7681ee46a7b2d4af4c360069b884f7814b8c8378e828ce3c0f63c2e9f"
+    },
+    "zstd": {
+      "repo": "core",
+      "version": "1.6.0-1",
+      "file": "zstd-1.6.0-1-aarch64.pkg.tar.xz",
+      "sha256": "5868e065483ccee3f35fd8c79fa4dfb385c8c3883b30c2af311a29efd5118d0e"
     }
   },
   "absent_exact_names": [
@@ -715,6 +739,10 @@
     "fontconfig",
     "libgcc",
     "libstdc++",
-    "libatomic"
+    "libatomic",
+    "zlib",
+    "bzip2",
+    "xz",
+    "zstd"
   ]
 }

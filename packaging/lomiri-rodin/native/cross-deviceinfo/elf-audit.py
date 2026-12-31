@@ -44,9 +44,17 @@ def versions(path):
     return required, provided
 
 
-def audit(stage, sysroot):
+def audit(stage, sysroot, relative=None):
     prefix = stage / "opt/lomiri-rodin"
-    paths = [prefix / "bin/device-info", prefix / "lib/libdeviceinfo.so.0.2.0"]
+    relative = relative or ["bin/device-info", "lib/libdeviceinfo.so.0.2.0"]
+    paths = []
+    for entry in relative:
+        path = prefix / entry
+        try:
+            path.resolve().relative_to(prefix.resolve())
+        except ValueError:
+            raise ValueError("audit path outside private prefix")
+        paths.append(path)
     providers = [prefix / "lib", sysroot / "usr/lib"]
     result = []
     seen = {}
@@ -105,5 +113,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", type=Path)
     p.add_argument("sysroot", type=Path)
+    p.add_argument("--file", action="append", help="relative path inside private prefix (default DeviceInfo)")
     a = p.parse_args()
-    print(json.dumps(audit(a.stage.resolve(), a.sysroot.resolve()), indent=2))
+    print(json.dumps(audit(a.stage.resolve(), a.sysroot.resolve(), a.file), indent=2))
