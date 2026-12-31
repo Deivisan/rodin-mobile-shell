@@ -82,11 +82,10 @@ de configuração e GNOME schemas compatíveis. A montagem percorreu 596
 objetos ELF e estruturas de módulos; isso é verificação estática,
 **não** um boot ou validação de renderização.
 
-Uma janela futura depende do responsável pelo Rodin confirmar que o aparelho
-está estável e reservado. Transmitir tar sem compressão pela conexão já
-validada em baixa taxa, extrair como usuário sem privilégios, em laboratório
-separado, com limite de tempo e observação térmica. Não usar o painel
-físico, nem iniciar mais de um ambiente de prova por vez.
+A transferência inicial requer lease exclusivo de staging para evitar concorrência
+de extração. Após a confirmação térmica e autorização posterior do usuário,
+as sessões virtuais podem operar em paralelo somente em saídas, HOME, barramentos,
+cgroups e leases independentes. O painel físico permanece preservado.
 
 ## Resultado nativo — 31/12/2026 UTC
 
