@@ -1,0 +1,45 @@
+[
+  {
+    "name": "Valhall-PanVK 4.6 (Android)",
+    "archive_sha256": "b1c2b745c493fe2a47c36e999ec0eff23d146ce4ac39d3b2ae15488cf07fc3f0",
+    "elf_sha256": "b35693f3a9efa3dba371c298f3a9eb10e19b5531131fcd8c917fb8ddee92d419",
+    "needed": [
+      "libhardware.so",
+      "liblog.so",
+      "libnativewindow.so",
+      "libsync.so",
+      "libm.so",
+      "libc++.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "api_label_not_physical": "Vulkan 1.3.370",
+    "android_hardware_buffer_import": true,
+    "archive_executed": false
+  },
+  {
+    "name": "JimVulkan 1.7.0 (glibc)",
+    "archive_sha256": "43870eb5c6ec0ec22627ccb41f77fdce77c1f0ab3d19b0dd2fb87ecf6906ff40",
+    "elf_sha256": "b310bde222de2795527321d30383aa7af252069a32de26c3117257270f0e3e70",
+    "needed": [
+      "libdl.so.2",
+      "libm.so.6",
+      "libwayland-client.so.0",
+      "libxcb.so.1",
+      "libX11-xcb.so.1",
+      "libxcb-dri3.so.0",
+      "libxcb-present.so.0",
+      "libxcb-xfixes.so.0",
+      "libxcb-sync.so.1",
+      "libxcb-randr.so.0",
+      "libxcb-shm.so.0",
+      "libxshmfence.so.1",
+      "libstdc++.so.6",
+      "libpthread.so.0",
+      "libc.so.6"
+    ],
+    "api_label_not_physical": "1.3.370",
+    "android_hardware_buffer_import": false,
+    "archive_executed": false
+  }
+]
