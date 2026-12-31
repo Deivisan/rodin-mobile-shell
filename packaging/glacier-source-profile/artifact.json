@@ -1,0 +1,10 @@
+{
+  "name": "glacier-rodin-2.1-source-profile.tar.gz",
+  "bytes": 4778403,
+  "sha256": "383c31ab17e9e29e2c2ab4dd9bddcd800c216be3a82c2c97e53fe9caf2cead1e",
+  "status": "SOURCE_ONLY_RUNTIME_NOT_BUILT",
+  "data_stage_files": 48,
+  "makepkg_archive": "NOT_BUILT",
+  "owned_prefix": "/usr/share/rodin-source-profiles/glacier-rodin",
+  "runtime_launch_allowed": false
+}
