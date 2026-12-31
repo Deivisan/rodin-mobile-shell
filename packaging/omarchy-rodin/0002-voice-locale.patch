@@ -1,0 +1,116 @@
+diff --git a/overlay/mobile/MobileTheme.qml b/overlay/mobile/MobileTheme.qml
+index 6e9523d..b7bec82 100644
+--- a/overlay/mobile/MobileTheme.qml
++++ b/overlay/mobile/MobileTheme.qml
+@@ -5,6 +5,9 @@ import Quickshell.Io
+ 
+ Singleton {
+     id: palette
++    // Match the dictate helper, independent of the host's installed Qt locale data.
++    readonly property string speechLocale: Quickshell.env("LC_ALL") || Quickshell.env("LC_MESSAGES") || Quickshell.env("LANG") || "C"
++    readonly property bool portugueseSpeech: /^pt(?:[-_.@]|$)/i.test(speechLocale)
+     readonly property string fontFamily: state.fontFamily || "JetBrainsMono Nerd Font"
+     FileView {
+         id: cachedTheme
+diff --git a/overlay/mobile/apps/wisp/shell.qml b/overlay/mobile/apps/wisp/shell.qml
+index 7e950b9..5697c4d 100644
+--- a/overlay/mobile/apps/wisp/shell.qml
++++ b/overlay/mobile/apps/wisp/shell.qml
+@@ -176,6 +176,7 @@ ShellRoot {
+         if (piece) speak(piece);
+     }
+     function startListening() {
++        if (MobileTheme.portugueseSpeech) return;
+         if (!micAllowed) { askMic = true; return; }
+         if (busy) return;
+         stopSpeaking();
+@@ -828,6 +829,8 @@ ShellRoot {
+                 IconButton {
+                     readonly property bool typed: compose.text.trim().length > 0 || root.picture !== ""
+                     readonly property bool stops: root.busy || root.listening || (root.speaking && !typed)
++                    enabled: stops || typed || !MobileTheme.portugueseSpeech
++                    opacity: enabled ? 1 : 0.4
+                     glyph: stops ? "\u{F04DB}" : typed ? "\u{F048A}" : "\u{F036C}"
+                     tint: root.listening ? MobileTheme.danger : MobileTheme.accent
+                     ink: MobileTheme.background
+diff --git a/overlay/mobile/dictate.py b/overlay/mobile/dictate.py
+index d0b77f2..f37d3e7 100644
+--- a/overlay/mobile/dictate.py
++++ b/overlay/mobile/dictate.py
+@@ -321,6 +321,19 @@ def listen(path=None):
+ 
+ def main(argv):
+     command = argv[0] if argv else 'status'
++    # Both models in this pinned release are English. Cover direct invocations
++    # from other apps as well as the keyboard, before any venv exec or capture.
++    speech_locale = (os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES")
++                     or os.environ.get("LANG") or "C")
++    if re.match(r"^pt(?:[-_.@]|$)", speech_locale, re.IGNORECASE):
++        reason = "Ditado em português indisponível: os modelos deste perfil são em inglês."
++        if command == "status" and len(argv) <= 1:
++            emit(ok=True, available=False, installed=False, model=None, models={}, reason=reason)
++            return 0
++        if command in {"listen", "install", "fetch", "use"}:
++            emit(ok=False, available=False, error=reason)
++            return 1
++        # Removing a previously installed model is still legitimate.
+     # The engine's own Python runs what needs Moonshine.
+     if command in ('listen', 'fetch') and not in_engine():
+         python = engine_python()
+diff --git a/overlay/mobile/keyboard/shell.qml b/overlay/mobile/keyboard/shell.qml
+index 96ae95f..4e7e8d2 100644
+--- a/overlay/mobile/keyboard/shell.qml
++++ b/overlay/mobile/keyboard/shell.qml
+@@ -65,7 +65,7 @@ ShellRoot {
+     property bool micLive: false
+     property string spoken: ""
+     property string dictationMessage: ""
+-    readonly property real micW: 56
++    readonly property real micW: MobileTheme.portugueseSpeech ? 0 : 56
+     readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
+     readonly property string home: Quickshell.env("HOME")
+     readonly property int keysHeight: {
+@@ -473,7 +473,7 @@ ShellRoot {
+             dictation.write("stop\n");
+             return;
+         }
+-        if (dictation.running) return;
++        if (MobileTheme.portugueseSpeech || dictation.running) return;
+         learnPending();
+         endTappedWord();
+         swiped = "";
+@@ -725,6 +725,7 @@ ShellRoot {
+             }
+             // The microphone; lit while starting, with a pulse once it hears.
+             Item {
++                visible: !MobileTheme.portugueseSpeech
+                 x: panel.width - root.micW; y: 0
+                 width: root.micW; height: root.stripHeight
+                 Rectangle {
+@@ -921,7 +922,7 @@ ShellRoot {
+                         if (!f) continue;
+                         if (f.strip) {
+                             if (p.y >= root.stripHeight) continue;
+-                            if (f.x0 >= panel.width - root.micW && p.x >= panel.width - root.micW - 12) {
++                            if (root.micW > 0 && f.x0 >= panel.width - root.micW && p.x >= panel.width - root.micW - 12) {
+                                 root.toggleDictation();
+                                 continue;
+                             }
+diff --git a/overlay/mobile/kit/KeyboardPage.qml b/overlay/mobile/kit/KeyboardPage.qml
+index 6b44558..09620f1 100644
+--- a/overlay/mobile/kit/KeyboardPage.qml
++++ b/overlay/mobile/kit/KeyboardPage.qml
+@@ -13,10 +13,10 @@ Flickable {
+     property string working: ""         // the model being downloaded or removed
+     property string message: ""
+     readonly property string helper: Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-dictate"
+-    readonly property bool portuguese: Qt.locale().name.toLowerCase().startsWith("pt") || Quickshell.env("LANG").toLowerCase().startsWith("pt")
++    readonly property bool portuguese: MobileTheme.portugueseSpeech
+     readonly property var choices: portuguese ? [] : [
+-        { name: "tiny", label: "Fast" },
+-        { name: "small", label: "Accurate" }
++        { name: "tiny", label: "Fast · English" },
++        { name: "small", label: "Accurate · English" }
+     ]
+     function run(args, model) {
+         if (tool.running || portuguese) return;

@@ -14,4 +14,23 @@ De um checkout normal deste repositório:
     python3 packaging/omarchy-rodin/prepare.py /caminho/do/omarchy-mobile-na-revisao-fixada /novo/diretorio-omarchy-rodin
     (cd pkgbuilds/omarchy-rodin && makepkg)
 
-O preparador rejeita destino já existente e verifica cada uma das 12 fontes pelo SHA-256 **antes e depois** do patch. A saída é um **overlay**, não é para substituir /usr no telefone. Um integrador usa o runtime Quickshell/Hyprland já validado, a disposição de módulos correspondente à revisão e as mudanças rodin.lua no contexto isolado. O teste nativo comparou os arquivos na mesma revisão, mantendo os ganchos IPC de medição apenas no harness. Para rollback, encerre a sessão privada e volte à sessão anterior: nenhum arquivo global foi trocado. Gate físico DSI e Mali pendentes.
+O preparador rejeita destino já existente e verifica cada fonte registrada em sources.json pelo SHA-256 **antes e depois** da série de patches. A saída é um **overlay**, não é para substituir /usr no telefone. Um integrador usa o runtime Quickshell/Hyprland já validado, a disposição de módulos correspondente à revisão e as mudanças rodin.lua no contexto isolado. O teste nativo comparou os arquivos na mesma revisão, mantendo os ganchos IPC de medição apenas no harness. Para rollback, encerre a sessão privada e volte à sessão anterior: nenhum arquivo global foi trocado. Gate físico DSI e Mali pendentes.
+
+### #62 · Ditado pt-BR
+
+O perfil anterior já escondia o download em Settings, mas o teclado ainda abria o
+microfone e outros clientes podiam chamar o helper diretamente. Esta revisão
+retira o alvo de toque da barra do teclado (as sugestões recuperam a largura),
+desativa a captura no Wisp sem desativar a escrita e recusa captura/instalação
+antes de iniciar o ambiente do modelo, inclusive pela linha de comando.
+`LC_ALL` tem precedência sobre `LC_MESSAGES`, depois `LANG`. A limpeza de
+um modelo antigo continua possível. Isso **não implementa ASR português**:
+o [helper fixado](https://github.com/Cube-Oakley/omarchy-mobile/blob/3887f8cd7439cd27974d2e0999fe1da9c1183869/overlay/mobile/dictate.py)
+seleciona modelos streaming `en`; suporte a síntese de voz não é reconhecimento.
+
+Para testar o comportamento real do helper sem rede, modelo ou microfone:
+
+    RODIN_OMARCHY_UPSTREAM=/checkout/pinado python3 -m unittest discover -s packaging/omarchy-rodin/tests -v
+
+Integração no aparelho pendente: confirmar a área de sugestões, acentos no
+teclado, texto em Settings e ausência do microfone no perfil da sessão real.
