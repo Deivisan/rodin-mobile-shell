@@ -20,7 +20,7 @@ ds=['DSI-1','_','_','_']
 mode=['full',1220,2712,60,3,[3],{'is-current':True}]
 display=[1,[[ds,[mode],{'is-builtin':True}]],[[0,0,3,0,True,[ds],{}]],{'layout-mode':1}]
 session=dict(schema=gate.SCHEMA,kind='session',qualifies_physical=True,session_tag='1'*24,
-    artifact_sha256='2'*64,display=dict(native_px=[1220,2712],scale=3),
+    artifact_sha256='2'*64,display=gate.display_evidence(display),
     checks={**{k:True for k in gate.REQUIRED},'gdm_owner':True},utc='2026-12-31T01:02:03+00:00')
 after={**session,'utc':'2026-12-31T01:12:30+00:00'}
 mark=lambda k,s='pass':k+':'+s+':'+'3'*64
@@ -39,6 +39,28 @@ class TestGate(unittest.TestCase):
             if change=='notinternal': st[1][0][2]['is-builtin']=False
             if change=='unselected': st[1][0][1][0][6].clear()
             self.assertIsNone(gate.display_evidence(st),change)
+
+    def test_announced_scale_and_geometry(self):
+        for bad in (.25,999,3.125,True,float('nan'),float('inf')):
+            st=copy.deepcopy(display); st[2][0][2]=bad
+            self.assertIsNone(gate.display_evidence(st),bad)
+        st=copy.deepcopy(display); st[2][0][2]=3.125; st[1][0][1][0][5]=[3,3.125]
+        self.assertEqual(gate.display_evidence(st)['logical'],[390,868])
+        for bad in (None,{},dict(session['display'],logical=[1,3]),
+                    dict(session['display'],scale=True),dict(session['display'],native_px=[1080,2400]),
+                    dict(session['display'],announced_scales=[4]),dict(session['display'],announced_scales=None)):
+            with self.assertRaises(ValueError):
+                gate.review(dict(session,display=bad),dict(after,display=bad,lock_hint_cycle=True),
+                            [mark(k) for k in gate.CASES])
+
+    def test_owner_and_caller_logind_binding(self):
+        self.assertEqual(gate.bound_session(lambda pid:'/session/c17',3,7),'/session/c17')
+        self.assertIsNone(gate.bound_session({3:'/session/c17',7:'/session/c18'}.get,3,7))
+        self.assertIsNone(gate.bound_session({3:'/session/c17'}.get,3,7))
+        self.assertIsNone(gate.bound_session(lambda pid:'/',3,7))
+        # Unknown owner binding is not inferred from the caller's active seat.
+        wrong=dict(after,checks={**after['checks'],'same_logind_session':False})
+        with self.assertRaises(ValueError): gate.review(session,wrong,[])
 
     def test_wrong_session_does_not_probe(self):
         with patch.dict(os.environ,{'XDG_CURRENT_DESKTOP':'KDE'},clear=True):

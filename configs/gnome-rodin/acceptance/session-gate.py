@@ -13,7 +13,7 @@ import sys
 import tarfile
 import time
 
-SCHEMA = 'org.rodin.gnome-session-gate/1'
+SCHEMA = 'org.rodin.gnome-session-gate/2'
 FILES = ('usr/bin/gnome-shell', 'usr/lib/gnome-shell/libshell-51.so',
          'usr/lib/libmutter-51.so.0.0.0', 'usr/share/gnome-shell/gnome-shell-osk-layouts.gresource',
          'usr/share/wayland-sessions/gnome-rodin.desktop', 'usr/bin/gnome-rodin-display',
@@ -22,7 +22,7 @@ FILES = ('usr/bin/gnome-shell', 'usr/lib/gnome-shell/libshell-51.so',
          *('usr/share/gnome-rodin/host-capabilities/' + n
            for n in ('export.py', 'presentation.py', 'catalog.json')))
 REQUIRED=('profile','loaded_shell_inode','payload_hashes_match','single_builtin_dsi','same_compositor_owner',
-          'local_active_wayland_seat','native_host_cohort')
+          'local_active_wayland_seat','same_logind_session','native_host_cohort')
 CASES = ('home-and-grid', 'osk-text-in-gtk-and-terminal', 'qs-and-bms', 'panel-light-dark', 'physical-touch', 'lock-and-return')
 
 
@@ -67,12 +67,40 @@ def validate_ref(ref):
         raise ValueError('expected a complete candidate fingerprint, not the previous unpatched build')
 
 
+def valid_scale(s):
+    # Mutter reports doubles, but a boolean is not a scale in a saved JSON receipt.
+    return type(s) in (int, float) and 1 <= s <= 5 and math.isfinite(s)
+
+
+def valid_display(value):
+    if not isinstance(value, dict):
+        return False
+    s = value.get('scale')
+    choices = value.get('announced_scales')
+    native = value.get('native_px')
+    logical = value.get('logical')
+    return (valid_scale(s) and isinstance(choices, list) and 0 < len(choices) <= 128
+            and all(valid_scale(n) for n in choices) and choices == sorted(set(choices))
+            and any(math.isclose(s, n, rel_tol=0, abs_tol=1e-6) for n in choices)
+            and isinstance(native, list) and all(type(n) is int for n in native)
+            and native == [1220, 2712] and isinstance(logical, list)
+            and all(type(n) is int for n in logical)
+            and logical == [round(n/s) for n in native])
+
+
+def bound_session(lookup, caller, compositor):
+    # The user's D-Bus (and UID) may be shared by several graphical sessions.
+    # No binding for a systemd user service/SSH client -> insufficient evidence.
+    first, second = lookup(caller), lookup(compositor)
+    return first if first and first != '/' and first == second else None
+
+
 def display_evidence(state):
     _, monitors, logical, props = state
     if len(logical) != 1 or props.get('layout-mode',1) != 1:
         return None
     _,_,scale,transform,primary,specs,_ = logical[0]
-    if not primary or transform != 0 or len(specs) != 1 or not math.isfinite(scale) or scale<=0:
+    if not primary or transform != 0 or len(specs) != 1 or not valid_scale(scale):
         return None
     spec = specs[0]
     if len(spec) != 4 or not re.fullmatch(r'DSI(-[0-9]+)?',spec[0]):
@@ -84,7 +112,10 @@ def display_evidence(state):
     if len(modes)!=1 or tuple(modes[0][1:3])!=(1220,2712):
         return None
     # No display serial, model, manufacturer or other connectors in the output.
-    return dict(native_px=[1220,2712],scale=scale,logical=[round(1220/scale),round(2712/scale)])
+    choices=sorted({s for s in modes[0][5] if valid_scale(s)})
+    evidence=dict(native_px=[1220,2712],scale=scale,announced_scales=choices,
+                  logical=[round(1220/scale),round(2712/scale)])
+    return evidence if valid_display(evidence) else None
 
 
 def same_mappings(proc):
@@ -145,7 +176,12 @@ def capture(ref, wait_seconds=0):
         checks['same_compositor_owner']=dbus(sb,'GetNameOwner',dname)==owner
         logname='org.freedesktop.login1'
         logp='/org/freedesktop/login1'
-        session=call(sy,logname,logp,logname+'.Manager','GetSessionByPID','(u)',(os.getpid(),))[0]
+        def lookup(request_pid):
+            return call(sy,logname,logp,logname+'.Manager','GetSessionByPID','(u)',(request_pid,))[0]
+        session=bound_session(lookup, os.getpid(), pid)
+        checks['same_logind_session']=session is not None
+        if not session:
+            return r
         def prop(key):
             return call(sy,logname,session,'org.freedesktop.DBus.Properties','Get',
                         '(ss)',(logname+'.Session',key))[0]
@@ -197,7 +233,7 @@ def capture(ref, wait_seconds=0):
 def review(first, last, marks):
     def valid(session):
         return (session.get('schema')==SCHEMA and session.get('kind')=='session'
-                and session.get('qualifies_physical') is True
+                and session.get('qualifies_physical') is True and valid_display(session.get('display'))
                 and all(session.get('checks',{}).get(k) is True for k in REQUIRED)
                 and re.fullmatch('[0-9a-f]{24}', session.get('session_tag','')) is not None
                 and re.fullmatch('[0-9a-f]{64}', session.get('artifact_sha256','')) is not None)
