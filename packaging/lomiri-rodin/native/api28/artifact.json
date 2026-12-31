@@ -1,0 +1,7 @@
+{
+  "name": "lomiri-rodin-api28-arm64.tar.gz",
+  "bytes": 392926,
+  "sha256": "47425eaab79d0e5c15c8239b793132700e917d7b639d9b2bd52071898a7da39d",
+  "status": "CROSS_ELF_ONLY_RUNTIME_NOT_TESTED",
+  "alpm": "package() staging PASS; makepkg archive NOT_BUILT"
+}
