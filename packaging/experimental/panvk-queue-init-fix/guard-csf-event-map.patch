@@ -1,0 +1,26 @@
+--- a/src/panfrost/vulkan/csf/panvk_kbase_compute_queue.inc
++++ b/src/panfrost/vulkan/csf/panvk_kbase_compute_queue.inc
+@@ -938,11 +938,19 @@
+    if (!panvk_priv_mem_check_alloc(queue->syncobjs))
+       return panvk_catch_indirect_alloc_failure(VK_ERROR_OUT_OF_DEVICE_MEMORY);
+
++   /* A non-NULL BO does not prove a valid CPU mapping.  In particular,
++    * adding a nonzero offset to NULL in panvk_priv_mem_write_start() is
++    * undefined, and the resulting pointer can pass the macro's loop guard.
++    * syncobjs is the dedicated BO with offset zero; fail before any write. */
++   struct panvk_cs_sync64 *cells = sync_bo->addr.host;
++   if (!cells || !sync_bo->bo ||
++       (uintptr_t)cells % alignof(struct panvk_cs_sync64) != 0 ||
++       pan_kmod_bo_size(sync_bo->bo) < sizeof(*cells) * PANVK_SUBQUEUE_COUNT)
++      return VK_ERROR_MEMORY_MAP_FAILED;
++
+    for (unsigned i = 0; i < PANVK_SUBQUEUE_COUNT; i++) {
+-      panvk_priv_mem_write(queue->syncobjs, i * sizeof(struct panvk_cs_sync64),
+-                           struct panvk_cs_sync64, cell) {
+-         *cell = (struct panvk_cs_sync64){.seqno = 1};
+-      }
++      cells[i] = (struct panvk_cs_sync64){.seqno = 1};
++      panvk_priv_mem_write_end(queue->syncobjs, i * sizeof(*cells), sizeof(*cells));
+    }
+    result = panvk_priv_bo_create(dev, 4096 * (PANVK_SUBQUEUE_COUNT + 1),
+                                  PAN_KMOD_BO_FLAG_WB_MMAP,
