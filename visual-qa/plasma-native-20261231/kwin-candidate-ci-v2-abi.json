@@ -1,0 +1,45 @@
+{
+  "result": "PASS",
+  "scope": "static candidate/ABI gate only; not a run or a physical DSI proof",
+  "dependency_closure": 164,
+  "ELF": {
+    "usr/bin/kwin_wayland": {
+      "baseline": {
+        "build_id": "7a1fdd0d2cd8377c27d32092ba63605006c161ff",
+        "sha256": "4670728ac878b2d9b6dbbb48baea1b75b1b0cbdd2df9c60344014ac74c734a6b",
+        "SONAME": [],
+        "marker": false
+      },
+      "candidate": {
+        "build_id": "51ce38e19cca5a8471dbaeadb6387cfde355e02c",
+        "sha256": "4a1618f5a36c4580550741af2e46b1a07a2223bb82883e52723c2a3c475d3d31",
+        "SONAME": [],
+        "marker": false
+      }
+    },
+    "usr/lib/libkwin.so.6.8.4": {
+      "baseline": {
+        "build_id": "860c71893d32740ed1288908892c6f123bab0713",
+        "sha256": "3c827d6b5300a909ff67236f81f819a85e45e758d446d5cc7faee670426309f7",
+        "SONAME": [
+          "libkwin.so.6"
+        ],
+        "marker": false
+      },
+      "candidate": {
+        "build_id": "86f0a295a8481fb9b07fb0ed321c4bf3657720ab",
+        "sha256": "486f9b9340777bb154c419d2f1e3a704ab43012d139b0561b73ea94b944e0828",
+        "SONAME": [
+          "libkwin.so.6"
+        ],
+        "marker": true
+      }
+    }
+  },
+  "repository": "Deivisan/rodin-mobile-shell",
+  "run_id": 52890062671,
+  "head_sha": "089650a9c8b4dcf67a16cb09a281657f40fffd72",
+  "artifact_id": 18298614737,
+  "zip_sha256": "b5659a2555b93ccf9eb726f8d24a59f142d87addff227e1233e93745eea61280",
+  "tar_sha256": "fd4ba6a5e9645ec985cf08bed225d77cb269a3c03105d38a2502e78055cb936a"
+}
