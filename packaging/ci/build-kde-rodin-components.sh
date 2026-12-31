@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One public, manual AArch64 CI job, five bounded targets. No rootfs/EROFS,
+# One public, manual AArch64 CI job, bounded pinned targets (five or two linker-only retry). No rootfs/EROFS,
 # driver, device, runtime-provider publish or install. Existing KWin/QRC reused.
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(uname -m) == aarch64 ]] || {
@@ -7,12 +7,30 @@ set -euo pipefail
 }
 PRIMARY=kde-rodin-components
 . "$(dirname "$0")/lib.sh"
-[[ "$MODE" == pinned && "$CUSTOM_REF" == kde-rodin-components ]]
+[[ "$MODE" == pinned ]]
+case "$CUSTOM_REF" in
+    kde-rodin-components)
+        labels=(settings navigation folio colors about)
+        linker_retry=0
+        ;;
+    kde-rodin-components-linker)
+        labels=(settings colors)
+        linker_retry=1
+        ;;
+    *) exit 64 ;;
+esac
 jobs=${RODIN_BUILD_JOBS:-4}
 [[ "$jobs" =~ ^[1-4]$ ]]
 root="$WORK/kde-rodin-components"
 [[ ! -e "$root" ]]; mkdir -p "$root"
-note "scope=KDE_Rodin_five_elf_candidates_ONLY source_commit=$(git -C "$ROOT" rev-parse HEAD) builder_image=menci/archlinuxarm@sha256:b987697b6c21c9dd1ae4918ab7e71ce3e6e7ba727b213f4e6bdd22415c9bf031"
+# CI checkout can have a different owner in the container. Scoped read-only
+# safe.directory override, never a global config change.
+checkout_sha=$(git -c safe.directory="$ROOT" -C "$ROOT" rev-parse HEAD)
+[[ "$checkout_sha" =~ ^[0-9a-f]{40}$ && "$checkout_sha" == "${GITHUB_SHA:?CI checkout pin}" ]]
+note "scope=KDE_Rodin_elf_candidates_ONLY selected=${labels[*]} source_commit=$checkout_sha builder_image=menci/archlinuxarm@sha256:b987697b6c21c9dd1ae4918ab7e71ce3e6e7ba727b213f4e6bdd22415c9bf031"
+if ((linker_retry)); then
+    note 'linker_retry=explicit_-Wl,--as-needed; settings_and_colors_only; run_52981647505_other_targets_not_rebuilt'
+fi
 note 'runtime=NOT_BUILT; dsi=NOT_TESTED; no rebuild of KWin, mobileshellplugin, Qt or KDE frameworks'
 # Preserve complete per-component artifacts and version diagnostics if a
 # later target fails. A partial job never claims the five-target result.
@@ -21,7 +39,7 @@ report_exit() {
     local label
     { printf 'exit_code=%s\n' "$rc"
       if ((rc == 0)); then echo status=COMPLETE_COMPILED_CANDIDATES; else echo status=INCOMPLETE; fi
-      for label in settings navigation folio colors about; do
+      for label in "${labels[@]}"; do
           if [[ -s "$DIST/$label/$label-aarch64-alarm.tar.zst" && -s "$DIST/$label/SHA256SUMS" ]]; then
               printf '%s=COMPILED_CANDIDATE_ONLY\n' "$label"
           else
@@ -96,11 +114,19 @@ apply_exact() {
 
 configure() {
     local src=$1 build=$2; shift 2
-    cmake -S "$src" -B "$build" -G Ninja         -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr         -DKDE_INSTALL_LIBEXECDIR=lib -DBUILD_TESTING=OFF         -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache         "$@"
+    local -a link_flags=()
+    if ((linker_retry)); then
+        link_flags+=('-DCMAKE_EXE_LINKER_FLAGS=-Wl,--as-needed'
+                     '-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--as-needed'
+                     '-DCMAKE_MODULE_LINKER_FLAGS=-Wl,--as-needed')
+    fi
+    cmake -S "$src" -B "$build" -G Ninja         -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr         -DKDE_INSTALL_LIBEXECDIR=lib -DBUILD_TESTING=OFF         -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache         "${link_flags[@]}" "$@"
 }
 compile() {
     local build=$1; shift
-    cmake --build "$build" --parallel "$jobs" --target "$@"
+    local -a verbose=()
+    if ((linker_retry)); then verbose+=(--verbose); fi
+    cmake --build "$build" --parallel "$jobs" "${verbose[@]}" --target "$@"
 }
 
 # Existing QML registration embeds each modified UI in its component ELF.
@@ -118,6 +144,9 @@ component() {
     install -Dm755 "${matches[0]}" "$stage/$dest"
     (cd "$stage"; sha256sum "$dest") > "$out/FILES.sha256"
     readelf -WhdV --dyn-syms "$stage/$dest" > "$out/ELF.txt"
+    if ((linker_retry)); then
+        readelf -Wd "$stage/$dest" | sed -n 's/.*(NEEDED).*\[\([^]]*\)\].*/\1/p' | LC_ALL=C sort > "$out/NEEDED.txt"
+    fi
     printf 'source=https://github.com/KDE/%s.git\nsource_commit=%s\npatch=%s\npatch_sha256=%s\npackages_sha256=%s\nelf=%s\nscope=COMPILED_CANDIDATE_ONLY\nabi=NOT_TESTED_ON_TARGET\ndsi=NOT_TESTED\n'         "$name" "$pin" "$patch_file" "$(sha256sum "$ROOT/$patch_file" | cut -d' ' -f1)" "$packages_sha" "$dest" > "$out/BUILDINFO"
     if [[ "$label" == navigation ]]; then
         mkdir "$out/licenses"
@@ -154,6 +183,7 @@ compile "$root/settings-build" plasma-settings
 component settings plasma-settings "$settings_pin" "$root/settings-build" plasma-settings usr/bin/plasma-settings "$settings_patch"
 endgroup
 
+if ((! linker_retry)); then
 group 'Navigation + Folio (one configure, two targets, #8 and #4)'
 fetch_exact plasma-mobile "$mobile_pin"
 apply_exact "$root/plasma-mobile" "$nav_patch"
@@ -164,6 +194,8 @@ component navigation plasma-mobile "$mobile_pin" "$root/mobile-build" kcm_naviga
 component folio plasma-mobile "$mobile_pin" "$root/mobile-build" org.kde.plasma.mobile.homescreen.folio.so usr/lib/qt6/plugins/plasma/applets/org.kde.plasma.mobile.homescreen.folio.so "$folio_patch"
 endgroup
 
+fi
+
 group 'Colors (workspace KCM only, #49 / #132)'
 fetch_exact plasma-workspace "$workspace_pin"
 apply_exact "$root/plasma-workspace" "$colors_patch"
@@ -172,6 +204,7 @@ compile "$root/workspace-build" kcm_colors
 component colors plasma-workspace "$workspace_pin" "$root/workspace-build" kcm_colors.so usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_colors.so "$colors_patch"
 endgroup
 
+if ((! linker_retry)); then
 group 'About device (KInfoCenter KCM only, #14 / #140)'
 fetch_exact kinfocenter "$info_pin"
 apply_exact "$root/kinfocenter" "$info_patch"
@@ -180,6 +213,24 @@ compile "$root/info-build" kcm_about-distro
 component about kinfocenter "$info_pin" "$root/info-build" kcm_about-distro.so usr/lib/qt6/plugins/plasma/kcms/kcm_about-distro.so "$info_patch"
 endgroup
 
-for label in settings navigation folio colors about; do [[ -s "$DIST/$label/$label-aarch64-alarm.tar.zst" ]]; done
+fi
+for label in "${labels[@]}"; do [[ -s "$DIST/$label/$label-aarch64-alarm.tar.zst" ]]; done
 (cd "$DIST"; sha256sum PACKAGES.txt */*-aarch64-alarm.tar.zst > SHA256SUMS)
-note 'Five separate candidate ELF artifacts compiled; require independent ABI closure, actual application loading and DSI.'
+if ((linker_retry)); then
+    # Actual historical read-only rootfs DT_NEEDED sets from the owner-side
+    # receipt for run 52981647505. This checks only direct dependencies; the
+    # independent full target-side ABI admission remains required.
+    mismatch=0
+    for label in "${labels[@]}"; do
+        expected="$ROOT/packaging/ci/kde-rodin-baseline-needed-$label.txt"
+        if diff -u "$expected" "$DIST/$label/NEEDED.txt" > "$DIST/$label/NEEDED.diff"; then
+            echo MATCH > "$DIST/$label/NEEDED.status"
+        else
+            mismatch=1
+            echo DRIFT > "$DIST/$label/NEEDED.status"
+            cat "$DIST/$label/NEEDED.diff"
+        fi
+    done
+    ((mismatch == 0)) || exit 67
+fi
+note "Selected candidate ELF artifacts compiled: ${labels[*]}; require independent ABI closure, actual application loading and DSI."
