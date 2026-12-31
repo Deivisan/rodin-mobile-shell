@@ -6,6 +6,7 @@ flash/reboot, host sysctl, driver, public network, ADB, playback or DSI.
 """
 import base64, fcntl, hashlib, json, os, platform, re, signal, struct, subprocess as sp, sys, tempfile, time, threading, select
 from pathlib import Path
+UEVENTD_RC_PIN="85b38f6ba8ab92b866e0138dbd2c8f99ba8f3e935ee55155b610c10f983e8f2e"
 def check(ok,why):
     if not ok: raise RuntimeError(why)
 def run(*args,**kw): return sp.run([str(i) for i in args],check=True,**kw)
@@ -53,14 +54,16 @@ def main():
     check(capsule.parent==Path("/root/rodin-mobile-lab/waydroid-private-a13") and re.fullmatch(r"[a-f0-9]{64}\.erofs",capsule.name),"scope")
     check(capsule.stem==sys.argv[2],"capsule_pin_not_expected")
     check(capsule.is_file() and not capsule.is_symlink() and len(capsule.stem)==64 and capsule.stat().st_uid==0 and capsule.stat().st_mode&0o222==0,"unverified_staging")
-    compat=len(sys.argv) in (6,7) and sys.argv[3]=="trace-own-init" and sys.argv[4]=="compat-private-dev"
+    compat=len(sys.argv) in (6,7,8) and sys.argv[3]=="trace-own-init" and sys.argv[4]=="compat-private-dev"
     if len(sys.argv)>4:
         check(compat,"unknown_extra_args")
     shim=base64.b64decode(sys.argv[5],validate=True) if compat else None
     if compat:
         check(hashlib.sha256(shim).hexdigest()=="d5c6ececc85aeef7dfc3e0c5978f6912a055e39aa09c5cafe2f5c45d91e5d125","compat_pin")
-    delegate=compat and len(sys.argv)==7 and sys.argv[6]=="delegated-cgroup"
-    if len(sys.argv)==7:check(delegate,"unknown_cgroup_mode")
+    delegate=compat and len(sys.argv)>=7 and sys.argv[6]=="delegated-cgroup"
+    if len(sys.argv)>=7:check(delegate,"unknown_cgroup_mode")
+    uevent=delegate and len(sys.argv)==8 and sys.argv[7]=="private-uevent-buffer"
+    if len(sys.argv)==8:check(uevent,"unknown_uevent_mode")
     base_id,nids=empty_subids()
     with tempfile.TemporaryDirectory(prefix="wd-android-") as t:
         b=Path(t);b.chmod(0o711)
@@ -99,6 +102,18 @@ def main():
             # No real Android B or host /data; this 'data' exists only in this
             # userspace test's private /tmp, and is removed after teardown.
             entry(b/"vendor","vendor","none","bind,ro")
+            if uevent:
+                orig=(b/"root/system/etc/ueventd.rc").read_bytes()
+                check(hashlib.sha256(orig).hexdigest()==UEVENTD_RC_PIN,"unexpected_uevent_config")
+                # Lower this guest's requested buffer, not host net.core.rmem_max.
+                # A user namespace intentionally never receives host hotplug
+                # broadcasts. The real critical ueventd process remains enabled.
+                check(orig.count(b"uevent_socket_rcvbuf_size 16M")==1,"unexpected_buffer")
+                private_rc=b/"ueventd.private.rc"
+                private_rc.write_bytes(orig.replace(b"uevent_socket_rcvbuf_size 16M",b"uevent_socket_rcvbuf_size 128K"))
+                private_rc.chmod(0o444)
+                entry(private_rc,"system/etc/ueventd.rc","none","bind,ro")
+                print("ueventd_guest_buffer=128KiB",flush=True)
             entry(props,"vendor/waydroid.prop","none","bind,ro")
             entry(b/"androiddata","data","none","bind")
             entry("tmpfs","dev","tmpfs","nosuid,mode=755,size=16M")
@@ -143,7 +158,7 @@ def main():
             lc=str(b/"capsule/bin/lxc-start"); attach=str(b/"capsule/bin/lxc-attach"); args=["-P",str(b/"agents"),"-n","waydroid"]
             thermal(temps)
             trace=(len(sys.argv)>3 and sys.argv[3]=="trace-own-init")
-            prefix=(["strace","-ff","-qq","-s","96","-e","trace=execve,execveat,statx,exit_group,mount,umount2,mknod,mknodat,mkdir,mkdirat,chmod,fchmodat,openat,dup3,readlinkat,setuid,setgid,write","-o",str(b/"trace")] if trace else [])
+            prefix=(["strace","-ff","-qq","-s","96","-e","trace=execve,execveat,statx,socket,setsockopt,getsockopt,bind,exit_group,mount,umount2,mknod,mknodat,mkdir,mkdirat,chmod,fchmodat,openat,setns,unshare,capset,prctl,dup3,readlinkat,setuid,setgid,write","-o",str(b/"trace")] if trace else [])
             with (b/"stderr").open("wb") as err:
                 child=sp.Popen([*prefix,lc,*args,"-F","-o",str(b/"log"),"-l","INFO"],env=env,stdin=sp.DEVNULL,stdout=err,stderr=err)
                 services={};pid_seen=False
@@ -166,12 +181,12 @@ def main():
                     # a fixed allowlist, discarding all other values immediately.
                     try: rr=sp.run([attach,*args,"--","/system/bin/getprop"],env=env,stdout=sp.PIPE,stderr=sp.DEVNULL,timeout=3)
                     except sp.TimeoutExpired: continue
-                    wanted={"init.svc.servicemanager","init.svc.hwservicemanager","init.svc.surfaceflinger","init.svc.apexd","init.svc.vold","init.svc.zygote","init.svc.boringssl_self_test64_vendor","sys.boot_completed"}
+                    wanted={"init.svc.servicemanager","init.svc.hwservicemanager","init.svc.surfaceflinger","init.svc.apexd","init.svc.vold","init.svc.zygote","init.svc.ueventd","init.svc.boringssl_self_test64_vendor","sys.boot_completed","ro.cold_boot_done"}
                     for row in rr.stdout.decode(errors="replace").splitlines():
                         m=re.fullmatch(r"\[([^]]+)\]: \[([^]]*)\]",row)
                         if not m: continue
                         name,val=m.groups()
-                        if name in wanted and val in ("1","running","stopped","restarting"):services[name]=val
+                        if name in wanted and val in ("1","true","running","stopped","restarting"):services[name]=val
                         elif name in ("ro.product.cpu.abilist32","ro.product.cpu.abilist64") and val in ("","arm64-v8a","armeabi-v7a,armeabi"):
                             services[name]=val
                     if services.get("sys.boot_completed")=="1":break
@@ -184,7 +199,9 @@ def main():
                 stop.set();reader.join(timeout=.3)
                 lines=private_log.decode(errors="replace").splitlines()
                 safe=[l[:300] for l in lines if re.search(r"(?i)init: (init |.+ failed|.+denied|.+fatal|.+abort|.+starting service|.+second stage)",l)]
-                print("private_android_init_log="+json.dumps(safe[:25]),flush=True)
+                print("private_android_init_log="+json.dumps(safe[:15]+safe[-25:]),flush=True)
+                critical=[l[:500] for l in lines if re.search(r"(?i)^<[0123]>|abort|fatal|exception|terminat|uncaught|cannot link|self-test|reboot_on_failure|shutting down|vold:|linkerconfig:",l)]
+                print("private_android_critical_log="+json.dumps(critical[-95:]),flush=True)
             if trace:
                 # Only the /init exec in THIS process tree; do not report options,
                 # environment, personal paths or payloads from other processes.
@@ -194,12 +211,14 @@ def main():
                     pos=next((i for i,l in enumerate(lines) if ('execve("/init"' in l or 'execveat(' in l and '"/init"' in l) and l.endswith('= 0')),None)
                     if pos is None:
                         if compat:
-                            target=next((v for v in ("/system/bin/bootstrap/linkerconfig","/system/bin/linkerconfig","/system/bin/apexd","/system/bin/vold","/vendor/bin/boringssl_self_test64","/vendor/bin/boringssl_self_test32") if any(row.startswith("execve(") and row[8:].startswith(v+'"') for row in lines)),None)
+                            target=next((v for v in ("/system/bin/bootstrap/linkerconfig","/system/bin/linkerconfig","/system/bin/apexd","/system/bin/vold","/system/bin/ueventd","/vendor/bin/boringssl_self_test64","/vendor/bin/boringssl_self_test32") if any(row.startswith("execve(") and row[8:].startswith(v+'"') for row in lines)),None)
                             if target:
                                 ex=next((l for l in lines if l.startswith("execve(") and l[8:].startswith(target+'"')),"")
                                 status=ex.rsplit(" = ",1)[-1][:80]
                                 errs=[]
                                 for row in lines:
+                                    if target=="/system/bin/ueventd" and row.startswith(("socket(","setsockopt(","getsockopt(","bind(")) and ("NETLINK_KOBJECT_UEVENT" in row or "SO_RCVBUF" in row or "SO_RCVBUFFORCE" in row or "AF_NETLINK" in row):
+                                        print("uevent_socket_proof="+row[:240],flush=True)
                                     if row.startswith("exit_group("):
                                         errs.append(row[:120])
                                     if row.startswith(("openat(","mount(","mkdir","statx(")) and (" EACCES " in row or " EPERM " in row or (" ENOENT " in row and ("/apex/" in row or ".so" in row or "ld.config.txt" in row))):
@@ -213,10 +232,10 @@ def main():
                         checked=any('statx(AT_FDCWD, "/dev/kmsg"' in row and '= 0' in row for row in lines[pos+1:])
                         print("adapter_linker_open="+str(seen),"adapter_validated_kmsg="+str(checked),"init_second_stage_exec="+str(stage2),flush=True)
                     for l in lines[pos+1:]:
-                        if (" = -1 " in l or "= -1 " in l) and l.startswith(("mknod","mount(","mkdir","fchmod","chmod")):
+                        if (" = -1 " in l or "= -1 " in l) and l.startswith(("mknod","mount(","mkdir","fchmod","chmod","setns","unshare","capset")):
                             print("init_refusal: "+l[:300],flush=True)
                     for l in lines[pos+1:][-28:]:
-                        if l.startswith(("openat(","mount(","mknod","mkdir","exit_group","--- SIG","+++ killed","write(2,","write(1,")):
+                        if l.startswith(("openat(","mount(","mknod","mkdir","setns","prctl","exit_group","--- SIG","+++ killed","write(2,","write(1,")):
                             print("init_tail: "+l.replace(str(b),"<private>")[:350],flush=True)
             if not pid_seen or services.get("sys.boot_completed")!="1":
                 errs=[]
