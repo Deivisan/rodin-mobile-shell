@@ -35,8 +35,16 @@ def apps():
     # GLib honors hidden per-user overlays, TryExec, NoDisplay and the active desktop.
     # No desktop files or package database are modified. Do not parse Exec as a shell command.
     from gi.repository import Gio
-    entries = [(label, app) for label, name in APPS
-               if (app := Gio.DesktopAppInfo.new(name)) and app.should_show()]
+    entries = []
+    for label, name in APPS:
+        try:
+            app = Gio.DesktopAppInfo.new(name)
+        except TypeError:
+            # This nullable C constructor raises "constructor returned NULL" in
+            # PyGObject for absent/disabled IDs or an unsatisfied TryExec.
+            continue
+        if app is not None and app.should_show():
+            entries.append((label, app))
     if not entries:
         return 1
     menu = subprocess.run(['fuzzel', '--dmenu', '--prompt=Apps: ', '--lines', str(len(entries))],

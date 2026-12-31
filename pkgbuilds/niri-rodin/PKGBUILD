@@ -1,12 +1,12 @@
 # Perfil opt-in; não instala compositor alternativo como login padrão.
 pkgname=niri-rodin
 pkgver=26.12
-pkgrel=1
+pkgrel=2
 pkgdesc='Niri no Rodin: colunas por toque, barra e teclado, sem alterar o greeter'
 arch=('aarch64')
 url='https://github.com/Deivisan/rodin-mobile-shell'
 license=('GPL-3.0-or-later')
-depends=('niri=26.12' 'waybar' 'squeekboard' 'fuzzel' 'python' 'python-gobject' 'dbus' 'systemd')
+depends=('xdg-desktop-portal-gtk' 'niri=26.12' 'waybar' 'squeekboard' 'fuzzel' 'python' 'python-gobject' 'dbus' 'systemd')
 source=(
   'niri-rodin'
   'niri-rodin-ui'
@@ -16,24 +16,27 @@ source=(
   'panel_geometry.py'
   'panel-profile.json'
   'test_profile.py'
+  'probe-launcher.py'
   'README.md'
 )
 sha256sums=(
   'cbb97d3bdb3f79ee69c110e5f6f4fc19a328067450416696b8615fff4721ba57'
-  '7ef26b9441da654d24f5f6433de59fd4f898194d2c8301d71beb675deb7c2d84'
+  '2fbf0c497d589279dd0ca199c5979d24a8f54d503c9586830bb47b43e1ec01da'
   '3a4c77612b313b9a6846bf6a70c82b146c2f52934b7ab23ab0aaf88503b1d745'
   '92a466354c09814f3bb67c8e8ee80a5a3b10b4793b6c73ec055955cd4eeb5c97'
   '958dc73574256129d03a9e0094bb15eb81956b5bb24eaab95196819abfcd71c4'
   'b8403270d121eff05cd8b13e0bb47a69f499666f6717c0ee0c648eaf6496fb20'
   'a29bc033583d0f7371403bc0397b879517e9394718bbf52bd1a281c6e85a7678'
   'f5d0d71af3db7e1bf0fff871232cb82ea0cde26761f75d1972276869a3590783'
-  '4b2c336d10af1ad882e3f606ba88357006236be75318e99619545ba226656e89'
+  'b7a55217b9e44a6fb3d16509cfea845cb94d3a936ce79215c3263a0f261c68a3'
+  '33f21918cee105f157bcbadeebbab4014f5ae6d9a71640bca13524bd90ddbdb8'
 )
 
 check() {
   cd "$srcdir"
   niri validate --config "$srcdir/config.kdl"
   python -B -m unittest discover -s . -p test_profile.py
+  python -B probe-launcher.py
 }
 
 package() {
