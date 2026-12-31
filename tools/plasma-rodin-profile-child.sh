@@ -33,6 +33,10 @@ if [[ -f /lab-profile-config/kde-rodin.enabled ]]; then
     if [[ ${RODIN_PRIVATE_DSI_CHILD:-} == WL-0 ]]; then
         printf '[Panel]\ninternalOutput=WL-0\n' >"$HOME/.config/kde-rodin.ini"
     fi
+    if [[ -x /usr/bin/konsole ]]; then
+        # New disposable KDE-Rodin home only. Preserve any other Konsole profile.
+        bash /lab-profile-config/kde-rodin-konsole-seed.sh
+    fi
     python3 /lab-kde-rodin-seed.py --ephemeral-home "$HOME" --applications /usr/share/applications
 fi
 /usr/lib/kactivitymanagerd & manager=$!
