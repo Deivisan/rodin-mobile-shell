@@ -1,0 +1,380 @@
+diff --git a/src/qml/appswitcher/RodinOverviewCard.qml b/src/qml/appswitcher/RodinOverviewCard.qml
+new file mode 100644
+index 0000000..792d460
+--- /dev/null
++++ b/src/qml/appswitcher/RodinOverviewCard.qml
+@@ -0,0 +1,107 @@
++// SPDX-License-Identifier: MIT
++import QtQuick
++
++// The client surface rotates; labels and input targets are always in shell coordinates.
++Item {
++    id: card
++    required property real surfaceWidth
++    required property real surfaceHeight
++    required property real surfaceAngle
++    required property real targetSize
++    required property string title
++    property url appIcon
++    property color foreground: "#eff4f6"
++    property color background: "#18232a"
++    property color accent: "#77c9ef"
++    property alias surfaceContent: surfaceLayer.data
++    signal closeRequested()
++
++    readonly property bool quarterTurn: Math.abs(surfaceAngle) % 180 === 90
++    readonly property real rotatedWidth: quarterTurn ? surfaceHeight : surfaceWidth
++    readonly property real rotatedHeight: quarterTurn ? surfaceWidth : surfaceHeight
++    readonly property real fit: (rotatedWidth > 0 && rotatedHeight > 0)
++                                ? Math.min(stage.width / rotatedWidth, stage.height / rotatedHeight) : 0
++    readonly property rect previewBounds: Qt.rect((stage.width - rotatedWidth * fit) / 2,
++                                                   stage.y + (stage.height - rotatedHeight * fit) / 2,
++                                                   rotatedWidth * fit, rotatedHeight * fit)
++
++    Rectangle {
++        id: header
++        width: parent.width
++        height: Math.min(card.targetSize, parent.height)
++        color: card.background
++        radius: height / 4
++        Image {
++            id: appIcon
++            anchors.left: parent.left
++            anchors.leftMargin: header.height / 6
++            anchors.verticalCenter: parent.verticalCenter
++            source: card.appIcon
++            visible: status === Image.Ready && width > 0
++            width: Math.min(header.height * .57, header.width / 8)
++            height: width
++            fillMode: Image.PreserveAspectFit
++            asynchronous: true
++        }
++        Text {
++            anchors.left: appIcon.visible ? appIcon.right : parent.left
++            anchors.leftMargin: header.height / 5
++            anchors.right: close.left
++            anchors.rightMargin: header.height / 8
++            anchors.verticalCenter: parent.verticalCenter
++            color: card.foreground
++            text: card.title
++            textFormat: Text.PlainText  // Treat client-supplied titles as text.
++            font.pixelSize: Math.max(1, header.height * .36)
++            font.weight: Font.DemiBold
++            elide: Text.ElideRight
++            maximumLineCount: 1
++        }
++        Rectangle {
++            id: close
++            objectName: "rodinCardClose"
++            anchors.right: parent.right
++            anchors.verticalCenter: parent.verticalCenter
++            width: Math.min(card.targetSize, header.width)
++            height: header.height
++            radius: width / 4
++            color: pointer.pressed || activeFocus ? card.accent : "transparent"
++            activeFocusOnTab: true
++            Accessible.role: Accessible.Button
++            Accessible.name: qsTr("Close %1").arg(card.title)
++            Accessible.onPressAction: card.closeRequested()
++            Keys.onReturnPressed: card.closeRequested()
++            Keys.onSpacePressed: card.closeRequested()
++            Keys.onEnterPressed: card.closeRequested()
++            Text {
++                anchors.centerIn: parent
++                text: "×"
++                font.pixelSize: Math.max(1, parent.height * .63)
++                color: pointer.pressed || close.activeFocus ? card.background : card.foreground
++            }
++            MouseArea {
++                id: pointer
++                anchors.fill: parent
++                onClicked: card.closeRequested()
++            }
++        }
++    }
++    Item {
++        id: stage
++        anchors.top: header.bottom
++        anchors.topMargin: Math.min(card.targetSize / 8, Math.max(0, card.height - header.height))
++        anchors.bottom: parent.bottom
++        width: parent.width
++        clip: true
++        Item {
++            id: surfaceLayer
++            objectName: "rodinCardSurface"
++            x: (stage.width - width) / 2
++            y: (stage.height - height) / 2
++            width: Math.max(0, card.surfaceWidth)
++            height: Math.max(0, card.surfaceHeight)
++            rotation: -card.surfaceAngle
++            scale: card.fit
++        }
++    }
++}
+diff --git a/src/qml/appswitcher/SwitcherItem.qml b/src/qml/appswitcher/SwitcherItem.qml
+index 5e4956a..d7c72f7 100644
+--- a/src/qml/appswitcher/SwitcherItem.qml
++++ b/src/qml/appswitcher/SwitcherItem.qml
+@@ -11,6 +11,7 @@ Item {
+     property real dragOffsetY: 0
+     property bool draggingAway: false
+     property bool closing: false
++    property int closingWindowId: -1
+     property var launcherModel: null
+
+     signal activated()
+@@ -85,53 +86,29 @@ Item {
+     width: parent ? parent.width : 0
+     height: parent ? parent.height : 0
+
+-    Item {
+-        id: previewCard
++    RodinOverviewCard {
++        id: frame
+         anchors.fill: parent
+-        clip: true
+-
+-        WindowPixmapItem {
+-            id: windowPixmap
+-            property int angle: switcherItemRoot.window ? Screen.angleBetween(switcherItemRoot.window.contentOrientation, Screen.primaryOrientation) : 0
+-            property real srcW: (Math.abs(angle) % 180 === 0) ? (switcherItemRoot.window ? switcherItemRoot.window.width : parent.width) : (switcherItemRoot.window ? switcherItemRoot.window.height : parent.height)
+-            property real srcH: (Math.abs(angle) % 180 === 0) ? (switcherItemRoot.window ? switcherItemRoot.window.height : parent.height) : (switcherItemRoot.window ? switcherItemRoot.window.width : parent.width)
+-            property real fitScale: Math.min(parent.width / Math.max(1, srcW), parent.height / Math.max(1, srcH))
+-            // Size of the card on the screen, after the rotation and the scale
+-            property real shownWidth: (Math.abs(angle) % 180 === 0 ? width : height) * scale
+-            property real shownHeight: (Math.abs(angle) % 180 === 0 ? height : width) * scale
+-            anchors.centerIn: parent
+-            width: srcW
+-            height: srcH
+-            rotation: -angle
+-            scale: fitScale
+-            windowId: model.window
+-            smooth: true
+-            radius: Theme.dp(28)
+-
+-            Image {
+-                id: iconImage
+-                anchors.verticalCenter: parent.top
+-                anchors.horizontalCenter: parent.horizontalCenter
+-                width: Theme.iconSizeLauncher * 2
+-                height: Theme.iconSizeLauncher * 2
+-                source: switcherItemRoot.appIcon
+-                fillMode: Image.PreserveAspectFit
++        title: switcherItemRoot.window && switcherItemRoot.window.title
++               ? String(switcherItemRoot.window.title) : qsTr("Application")
++        appIcon: switcherItemRoot.appIcon
++        targetSize: Theme.dp(48)
++        foreground: Theme.textColor
++        background: Theme.backgroundColor
++        accent: Theme.accentColor
++        surfaceAngle: switcherItemRoot.window
++            ? Screen.angleBetween(switcherItemRoot.window.contentOrientation, Screen.primaryOrientation) : 0
++        surfaceWidth: switcherItemRoot.window ? switcherItemRoot.window.width : 0
++        surfaceHeight: switcherItemRoot.window ? switcherItemRoot.window.height : 0
++        onCloseRequested: switcherItemRoot.close()
++        surfaceContent: [
++            WindowPixmapItem {
++                anchors.fill: parent
++                windowId: model.window
+                 smooth: true
+-                asynchronous: true
+-                visible: status === Image.Ready
+-                z: 2
+-            }
+-
+-            CloseButton {
+-                id: closeButton
+-                anchors.verticalCenter: parent.bottom
+-                anchors.horizontalCenter: parent.horizontalCenter
+-                width: Theme.iconSizeLauncher * 2
+-                height: Theme.iconSizeLauncher * 2
+-                z: 5
+-                onClicked: switcherItemRoot.close()
++                radius: Theme.dp(28)
+             }
+-        }
++        ]
+     }
+
+     transform: Translate { y: switcherItemRoot.dragOffsetY }
+@@ -152,9 +129,11 @@ Item {
+     }
+
+     function close() {
+-        if (closing) {
++        if (closing || !window || model.window === undefined) {
+             return
+         }
++        // The row may be reassigned while its dismissal animation is running.
++        closingWindowId = model.window
+         closing = true
+         dragOffsetY = -height * 0.35
+         closeTimer.restart()
+@@ -165,8 +144,13 @@ Item {
+         interval: 160
+         repeat: false
+         onTriggered: {
+-            if (Lipstick.compositor && model.window !== undefined) {
+-                Lipstick.compositor.closeClientForWindowId(model.window)
++            if (Lipstick.compositor && model.window === closingWindowId
++                    && Lipstick.compositor.windowForId(closingWindowId)) {
++                Lipstick.compositor.closeClientForWindowId(closingWindowId)
++            } else {
++                switcherItemRoot.closing = false
++                switcherItemRoot.dragOffsetY = 0
++                return
+             }
+             switcherItemRoot.dismissed()
+         }
+@@ -175,32 +159,24 @@ Item {
+     MouseArea {
+         id: dragArea
+         // Only the card: a landscape window leaves empty bands above and below it in its slot
+-        anchors.centerIn: parent
+-        width: windowPixmap.shownWidth
+-        height: windowPixmap.shownHeight
++        x: frame.previewBounds.x
++        y: frame.previewBounds.y
++        width: frame.previewBounds.width
++        height: frame.previewBounds.height
+         z: 1
+         property real pressY: 0
+         property real pressX: 0
+         property bool moved: false
+         property bool horizontal: false
+
+-        function isOnCloseButton(mouse) {
+-            var p = closeButton.mapFromItem(dragArea, mouse.x, mouse.y)
+-            return closeButton.contains(p)
+-        }
+-
+         onPressed: function(mouse) {
+             if (switcherItemRoot.closing) {
+-                return
+-            }
+-            // The close button takes the whole tap, as on its half below the card: a finger that moves a little while
+-            // it taps is still a click there, here it would start a drag
+-            if (isOnCloseButton(mouse)) {
+                 mouse.accepted = false
+                 return
+             }
+-            pressY = mouse.y
+-            pressX = mouse.x
++            const point = mapToItem(null, mouse.x, mouse.y)
++            pressY = point.y
++            pressX = point.x
+             moved = false
+             horizontal = false
+             switcherItemRoot.draggingAway = false
+@@ -210,8 +186,9 @@ Item {
+             if (switcherItemRoot.closing || horizontal) {
+                 return
+             }
+-            var dy = mouse.y - pressY
+-            var dx = mouse.x - pressX
++            const point = mapToItem(null, mouse.x, mouse.y)
++            const dy = point.y - pressY
++            const dx = point.x - pressX
+             if (!moved) {
+                 if (Math.abs(dx) > Theme.dp(8) && Math.abs(dx) > Math.abs(dy)) {
+                     horizontal = true
+@@ -235,8 +212,9 @@ Item {
+             if (switcherItemRoot.closing) {
+                 return
+             }
+-            var dy = mouse.y - pressY
+-            if (moved && !horizontal && dy < -height * 0.22) {
++            const dy = mapToItem(null, mouse.x, mouse.y).y - pressY
++            const dismissDistance = Math.max(Theme.dp(48), Math.min(Theme.dp(112), height * 0.22))
++            if (moved && !horizontal && dy < -dismissDistance) {
+                 switcherItemRoot.close()
+                 return
+             }
+diff --git a/tests/app_switcher/tst_appswitcher.qml b/tests/app_switcher/tst_appswitcher.qml
+index ad6ea54..29d2d24 100644
+--- a/tests/app_switcher/tst_appswitcher.qml
++++ b/tests/app_switcher/tst_appswitcher.qml
+@@ -57,17 +57,7 @@ Item {
+             return { "switcher": switcher, "card": card }
+         }
+
+-        function findCloseButton(card) {
+-            for (let i = 0; i < card.children.length; i++) {
+-                if (card.children[i].clicked !== undefined) {
+-                    return card.children[i]
+-                }
+-            }
+-            return null
+-        }
+-
+-        // The close button sits on the bottom edge of the card, half on the card and half below it. A finger moves a
+-        // little while it taps: on the upper half this was taken as the start of a drag and the app stayed.
++        // The independent header target keeps the same touch area for every client orientation.
+         function test_tapCloseButton_data() {
+             return [
+                 { tag: "upper half", y: 0.25, dx: 0 },
+@@ -79,7 +69,7 @@ Item {
+
+         function test_tapCloseButton(data) {
+             const shown = openSwitcher(Qt.size(1280, 744))
+-            const button = findCloseButton(shown.card)
++            const button = findChild(shown.switcher, "rodinCardClose")
+             verify(button)
+             const p = button.mapToItem(root, button.width / 2, button.height * data.y)
+             mousePress(root, p.x, p.y)
+@@ -97,8 +87,7 @@ Item {
+             compare(shown.switcher.opened, false)
+         }
+
+-        // The window preview is scaled to fit its slot in the list: the free space around it is background. The app
+-        // icon and the close button sit in the middle of the top and the bottom edge, so the taps go beside them.
++        // The window preview is scaled inside a separate item. Tap outside the actual transformed bounds.
+         function test_tapBesideCard_data() {
+             return [
+                 { tag: "below a landscape window", size: Qt.size(1280, 744), dx: -0.8, dy: 1 },
+@@ -110,10 +99,9 @@ Item {
+         function test_tapBesideCard(data) {
+             const shown = openSwitcher(data.size)
+             const card = shown.card
+-            const scale = card.scale
+-            const centre = card.mapToItem(root, card.width / 2, card.height / 2)
+-            const x = centre.x + data.dx * card.width * scale / 2 + Math.sign(data.dx) * (data.dy === 0 ? 20 : 0)
+-            const y = centre.y + data.dy * (card.height * scale / 2 + 20)
++            const bounds = card.mapToItem(root, Qt.rect(0, 0, card.width, card.height))
++            const x = bounds.x + bounds.width / 2 + data.dx * bounds.width / 2 + Math.sign(data.dx) * (data.dy === 0 ? 20 : 0)
++            const y = bounds.y + bounds.height / 2 + data.dy * (bounds.height / 2 + 20)
+             mouseClick(root, x, y)
+             compare(Lipstick.compositor.raised, [])
+             compare(shown.switcher.opened, false)
+diff --git a/translations/glacier-home_pt_BR.ts b/translations/glacier-home_pt_BR.ts
+index 7774eab..6bae7b6 100644
+--- a/translations/glacier-home_pt_BR.ts
++++ b/translations/glacier-home_pt_BR.ts
+@@ -67,7 +67,7 @@
+     <message>
+         <location filename="../src/qml/AppSwitcher.qml" line="160"/>
+         <source>Close all</source>
+-        <translation type="unfinished"></translation>
++        <translation>Fechar todos</translation>
+     </message>
+ </context>
+ <context>
+@@ -547,4 +547,18 @@
+         <translation>Wi-Fi</translation>
+     </message>
+ </context>
++<context>
++    <name>RodinOverviewCard</name>
++    <message>
++        <source>Close %1</source>
++        <translation>Fechar %1</translation>
++    </message>
++</context>
++<context>
++    <name>SwitcherItem</name>
++    <message>
++        <source>Application</source>
++        <translation>Aplicativo</translation>
++    </message>
++</context>
+ </TS>
