@@ -1,0 +1,54 @@
+{
+  "upstream": "https://github.com/Cube-Oakley/omarchy-mobile",
+  "revision": "3887f8cd7439cd27974d2e0999fe1da9c1183869",
+  "files": {
+    "overlay/mobile/HomeScreen.qml": {
+      "upstream_sha256": "c9d99870b094286eb40c0fda86df5ca89afe0e7fd35c3639814d3a3f1d59f4ea",
+      "profile_sha256": "58fc9f5e03dbfe07158acb6a84a5ce3e57e7fc638f737966ec134ab57a7d1767"
+    },
+    "overlay/mobile/NotificationShade.qml": {
+      "upstream_sha256": "1fb99d5f3f1e0d371a42c9a0843777954e458bbbff684afba2bff2d58445e34a",
+      "profile_sha256": "130059481d3ca74b4ae1e7bbe16e6ad8f907e5cfb9da6b54ffd82bd9a095dd58"
+    },
+    "overlay/mobile/PowerMenu.qml": {
+      "upstream_sha256": "914a743ccf006cbaa8a142a20427dadd086675f7e732e0724b020a5c496e58e5",
+      "profile_sha256": "f2e73ebcfa7e292fa8e5e5cad7f1cd79777a0e82abaf3023fe60b5ccecef2b72"
+    },
+    "overlay/mobile/TouchButton.qml": {
+      "upstream_sha256": "9ff873f8cce4425a07d0b7c111bfdb7197fc4a21c604cb54e2489d9ae078e453",
+      "profile_sha256": "01e4d1eb4cdf42b286247f0bd007b178a97f6043f65bac92409ad9aaaf956f97"
+    },
+    "overlay/mobile/kit/AppearancePage.qml": {
+      "upstream_sha256": "70850c783ce5a35fa1fd6a1b54666fffdca6dff636863575de84ec49e91571f7",
+      "profile_sha256": "0d9c2a7104f8911de4d42ed8979c6656dce2f6a3a815febe18253c7a167facc7"
+    },
+    "overlay/mobile/kit/ChoicePicker.qml": {
+      "upstream_sha256": "f2e01bb08ef3e098b3d4a5149024056a66e72c04903c899e53674d765249fcc0",
+      "profile_sha256": "437091ade6678197b10e83dce63f027ca332ea6436e3671d910b306d7a407120"
+    },
+    "overlay/mobile/kit/DisplayPage.qml": {
+      "upstream_sha256": "37063ae1067e3259ad606309ce1ba0d2fffe40210acb301dc8efd3bbc4ba655f",
+      "profile_sha256": "ec9aafb30f110844ba0b4f7a2793b26e366d17c645649cb826e910ca6287be6d"
+    },
+    "overlay/mobile/kit/KeyboardPage.qml": {
+      "upstream_sha256": "13a4f1a71b5af11357c6fa019b6124b74b2a0f4036b9495b9605f85bd88a4cf3",
+      "profile_sha256": "1e842c7d76db7ff3bbfe9e2d0f4321020fd5b5b3e0245c5d47ceeb60afa51a5c"
+    },
+    "overlay/mobile/kit/MenuOverlay.qml": {
+      "upstream_sha256": "1b4f2160fc2930897ec2bac34f8be1f4ac82dc6fe5b45c48fc64057de050064a",
+      "profile_sha256": "c71a021ac22895281a6cbe1773b975e5094370cd10f8994be9fcf1f823f27796"
+    },
+    "overlay/mobile/kit/SecurityPage.qml": {
+      "upstream_sha256": "895b0e33e06278d93431ed737a6e8516d13719375a1749fc5675ddd8fa80c7c2",
+      "profile_sha256": "720677ef7353820af33c97333bd09213dd8e8fb93c1d9b30276b21c2732663d5"
+    },
+    "overlay/mobile/settings/shell.qml": {
+      "upstream_sha256": "19742c6fa30748cf2452c9916fac3d36e1cfe90374307bab933519252520a72a",
+      "profile_sha256": "e4a5840085d683343fd9b6b63219e84959db6e76e9b121688e96dd0e4e541ea5"
+    },
+    "overlay/mobile/shell.qml": {
+      "upstream_sha256": "26c92ac4d286b2c088440cfabb66c314955034c9b4416bd51ce295c100171be3",
+      "profile_sha256": "f43637996a6cec16c1c278a7f6aab2296da5381576ecb47c13d7980f65c5b669"
+    }
+  }
+}

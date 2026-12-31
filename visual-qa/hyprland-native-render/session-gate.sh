@@ -41,6 +41,7 @@ cat >"$HOME/.config/hypr/hyprland.lua" <<'LUA'
 hl.monitor({output = "",mode = "preferred",position = "auto",scale = 1})
 hl.config({animations={enabled=false},decoration={blur={enabled=false}},cursor={no_hardware_cursors=1},debug={enable_stdout_logs=true}})
 LUA
+if [[ -r /tmp/hypr-qa/profile/rodin.lua ]];then cat /tmp/hypr-qa/profile/rodin.lua >> "$HOME/.config/hypr/hyprland.lua";fi
 if [[ ${RODIN_OMARCHY_SHELL_QA:-} == 1 ]]; then
  if [[ -z ${initial[*]} ]];then
   sed -i 's/mode = "preferred"/mode = "540x960@60"/' "$HOME/.config/hypr/hyprland.lua"

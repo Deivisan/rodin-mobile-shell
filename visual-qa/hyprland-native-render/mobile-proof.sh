@@ -46,7 +46,13 @@ for i in {1..48};do
  sleep .25
 done
 [[ $ready == 1 ]]
-settings open appearance >/dev/null; sleep .6
+settings open appearance >/dev/null
+# Session RPC responding before first rendered frame is not proof of visibility.
+for i in {1..20}; do
+ if hyprctl -j activewindow | python3 -c 'import json,sys;x=json.load(sys.stdin);assert x.get("mapped") and x.get("title")=="Settings"'; then break;fi
+ sleep .2
+done
+sleep 1.6
 settings qaState >"$result/settings-state.json"
 capture mobile-settings
 hyprctl -j clients >"$result/mobile-clients.json"

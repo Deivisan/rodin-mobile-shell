@@ -1,0 +1,74 @@
+{
+  "lane": "Omarchy-Rodin",
+  "hardware": "POCO X7 Pro/MT6899 Arch native 6.6.166",
+  "compositor": "Hyprland child in dedicated KWin virtual parent; no DSI; isolated llvmpipe path (no DRI/Mali devices, LIBGL_ALWAYS_SOFTWARE=1)",
+  "abi_run": 52900610319,
+  "profile_source": "3887f8cd7439cd27974d2e0999fe1da9c1183869",
+  "out": {
+    "name": "WAYLAND-1",
+    "width": 390,
+    "height": 868,
+    "scale": 1,
+    "refreshRate": 60.0
+  },
+  "layer_surfaces": [
+    "omarchy-mobile-wallpaper",
+    "omarchy-mobile-home",
+    "omarchy-mobile-shade",
+    "omarchy-mobile-status",
+    "omarchy-mobile-drawer",
+    "omarchy-mobile-back",
+    "omarchy-mobile-back-right",
+    "omarchy-mobile-navigation"
+  ],
+  "apps_found": [
+    "firefox",
+    "org.telegram.desktop",
+    "vlc"
+  ],
+  "settings": {
+    "ipc": {
+      "panel": "appearance",
+      "picker": "",
+      "theme": "tokyo-night"
+    },
+    "windows": [
+      {
+        "mapped": true,
+        "xwayland": false,
+        "title": "Settings",
+        "size": [
+          390,
+          835
+        ],
+        "at": [
+          0,
+          33
+        ]
+      }
+    ]
+  },
+  "supervisor": [
+    "ActiveState=inactive",
+    "MainPID=0",
+    "Result=success",
+    "ExecMainStatus=0",
+    "MemoryPeak=[not set]"
+  ],
+  "thermal": {
+    "samples": 13,
+    "soc_max_mC": 48384,
+    "battery_max_mC": 34700
+  },
+  "captures": {
+    "mobile-home.png": "9a0ac4156092391a7e850bc02c1dde7653bf3d0f7ca8029c5b69d4b1febf1df1",
+    "mobile-drawer.png": "8f1247b10d01f91e2fa8cd48edeb260af5bd15aca5590608fae88d6fb749bc06",
+    "mobile-settings.png": "5f23197dc1575dd7dc01bfe9915fee862eca0f216bdca979bbd933719c6f7c33"
+  },
+  "limits": [
+    "OpenCode Dev, Chrome and Ladybird not present in this disposable root: none fabricated.",
+    "Direct Hyprland QA launch draws an upstream watchdog warning over Home/Drawer; not production launch proof.",
+    "Mobile Settings visible, width and top inset verified, bottom system navigation does not yet reserve 24dp for the application.",
+    "No physical notch, gestures, accelerometer, radio writes, GPU acceleration, ASR or daily boot tested."
+  ]
+}

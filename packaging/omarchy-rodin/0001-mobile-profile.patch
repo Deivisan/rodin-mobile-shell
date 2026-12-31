@@ -1,0 +1,596 @@
+diff --git a/overlay/mobile/HomeScreen.qml b/overlay/mobile/HomeScreen.qml
+index 66ebc11..01470fb 100644
+--- a/overlay/mobile/HomeScreen.qml
++++ b/overlay/mobile/HomeScreen.qml
+@@ -598,7 +598,7 @@ Item {
+         });
+     }
+     function entryFor(appId) {
+-        return apps.find(app => app.id === appId) || DesktopEntries.byId(appId);
++        return apps.find(app => app.id === appId) || null;
+     }
+     function open(appId, from) {
+         const entry = entryFor(appId);
+@@ -1612,9 +1612,10 @@ Item {
+             anchors { top: iconTile.bottom; topMargin: 3; left: parent.left; right: parent.right; leftMargin: 2; rightMargin: 2 }
+             text: tile.isFolder ? (tile.item.name || "Folder") : tile.entry ? tile.entry.name : ""
+             textFormat: Text.PlainText
+-            color: MobileTheme.foreground
++            color: "#ffffff"
++            Rectangle { z: -1; anchors.centerIn: parent; width: Math.min(parent.width,parent.contentWidth + 10); height: parent.height + 1; radius: 5; color: "#dd151722" }
+             font.family: MobileTheme.fontFamily
+-            font.pixelSize: 12
++            font.pixelSize: 13
+             horizontalAlignment: Text.AlignHCenter
+             elide: Text.ElideRight
+             // Legible over any wallpaper.
+diff --git a/overlay/mobile/NotificationShade.qml b/overlay/mobile/NotificationShade.qml
+index bdcdff9..4796529 100644
+--- a/overlay/mobile/NotificationShade.qml
++++ b/overlay/mobile/NotificationShade.qml
+@@ -393,8 +393,8 @@ PanelWindow {
+                 QuickToggle {
+                     Layout.fillWidth: true; Layout.preferredWidth: 1
+                     symbol: "󰖩"; label: "Wi-Fi"
+-                    active: shade.wifi.radio !== false
+-                    enabled: shade.wifi.available === true || shade.wifi.radio === false
++                    active: shade.wifi.available === true && shade.wifi.radio === true
++                    enabled: shade.wifi.available === true && typeof shade.wifi.radio === "boolean"
+                     onClicked: shade.networkAction("radio", {enabled: shade.wifi.radio === false})
+                 }
+                 QuickToggle {
+@@ -549,7 +549,7 @@ PanelWindow {
+                 ShadeTile {
+                     Layout.fillWidth: true; Layout.preferredWidth: 1
+                     symbol: "⌁"; title: !shade.screenshotPrivacy && shade.wifi.connected ? shade.wifi.ssid || shade.wifi.connection : "Wi-Fi"
+-                    subtitle: shade.wifi.radio === false ? "Radio off" : shade.wifi.connected ? "Connected · " + shade.amount(shade.wifi.signal, "%") : "Choose a network"
++                    subtitle: shade.wifi.radio === false ? "Radio off" : shade.wifi.connected ? "Connected · " + shade.amount(shade.wifi.signal, "%") : shade.wifi.available === true ? "Escolher rede" : "Indisponível"
+                     highlight: shade.wifi.connected === true; onClicked: shade.showDetail("wifi")
+                 }
+                 ShadeTile {
+@@ -565,11 +565,12 @@ PanelWindow {
+                 }
+                 ShadeTile {
+                     Layout.fillWidth: true; Layout.preferredWidth: 1
+-                    symbol: "◷"; title: Qt.formatDateTime(clock.date, "h:mm AP")
++                    symbol: "◷"; title: Qt.formatDateTime(clock.date, "HH:mm")
+                     subtitle: Qt.formatDateTime(clock.date, "MMM d, yyyy") + " · Calendar"; onClicked: shade.showDetail("calendar")
+                 }
+                 ShadeTile {
+                     Layout.fillWidth: true; Layout.preferredWidth: 1
++                    visible: shade.weather.available === true
+                     symbol: WeatherIcons.glyph(shade.weather.kind || "")
+                     title: shade.weather.available ? shade.amount(shade.weather.current.temperature_2m, "°F") : "Weather"
+                     subtitle: shade.weather.available ? (shade.weather.condition || shade.weatherName(shade.weather.current.weather_code)) + (shade.weather.stale ? " · Offline" : "") : "Set a location"
+@@ -810,12 +811,12 @@ PanelWindow {
+                     DetailRow { Layout.fillWidth: true; label: "DNS servers"; value: (shade.wifi.dns || []).join("\n") || "—" }
+                     RowLayout {
+                         Layout.fillWidth: true
+-                        TouchButton { Layout.fillWidth: true; label: "Refresh"; enabled: !networkProcess.running; onClicked: shade.networkAction("scan", {}) }
+-                        TouchButton { Layout.fillWidth: true; label: "Disconnect"; enabled: shade.wifi.connected === true && !networkProcess.running; onClicked: shade.networkAction("disconnect", {}) }
++                        TouchButton { Layout.fillWidth: true; label: "Refresh"; enabled: shade.wifi.available === true && shade.wifi.radio === true && !networkProcess.running; onClicked: shade.networkAction("scan", {}) }
++                        TouchButton { Layout.fillWidth: true; label: "Disconnect"; enabled: shade.wifi.available === true && shade.wifi.connected === true && !networkProcess.running; onClicked: shade.networkAction("disconnect", {}) }
+                     }
+                     RowLayout {
+                         Layout.fillWidth: true
+-                        TouchButton { Layout.fillWidth: true; label: "Speed test"; enabled: shade.wifi.connected === true; onClicked: shade.showDetail("speedtest") }
++                        TouchButton { Layout.fillWidth: true; label: "Speed test"; enabled: shade.wifi.available === true && shade.wifi.connected === true; onClicked: shade.showDetail("speedtest") }
+                         TouchButton { Layout.fillWidth: true; label: "Advanced"; onClicked: shade.settingsRequested("wifi") }
+                     }
+                     Text { font.family: MobileTheme.fontFamily; Layout.fillWidth: true; visible: shade.networkMessage.length > 0; text: shade.networkMessage; wrapMode: Text.WordWrap; color: MobileTheme.secondary; font.pixelSize: 13 }
+diff --git a/overlay/mobile/PowerMenu.qml b/overlay/mobile/PowerMenu.qml
+index 8ee4e8e..0791544 100644
+--- a/overlay/mobile/PowerMenu.qml
++++ b/overlay/mobile/PowerMenu.qml
+@@ -98,8 +98,8 @@ PanelWindow {
+             }
+             TouchButton {
+                 Layout.fillWidth: true
+-                label: "Restart"
+-                visible: !menu.restarting
++                label: "Reiniciar"
++                visible: !menu.restarting && menu.available.restart === true
+                 enabled: menu.available.restart
+                 opacity: enabled ? 1 : 0.4
+                 onClicked: menu.restart("restart")
+diff --git a/overlay/mobile/TouchButton.qml b/overlay/mobile/TouchButton.qml
+index c15ba51..abc4367 100644
+--- a/overlay/mobile/TouchButton.qml
++++ b/overlay/mobile/TouchButton.qml
+@@ -5,6 +5,7 @@ Rectangle {
+     property string label: ""
+     property bool selected: false
+     property int textSize: 16
++    opacity: enabled ? 1 : 0.45
+     signal clicked()
+     implicitHeight: 56
+     radius: MobileTheme.radius(12)
+@@ -22,5 +23,5 @@ Rectangle {
+         verticalAlignment: Text.AlignVCenter
+         elide: Text.ElideRight
+     }
+-    TapHandler { id: tap; onTapped: button.clicked() }
++    TapHandler { id: tap; enabled: button.enabled; onTapped: button.clicked() }
+ }
+diff --git a/overlay/mobile/kit/AppearancePage.qml b/overlay/mobile/kit/AppearancePage.qml
+index 8f508ee..73ed65c 100644
+--- a/overlay/mobile/kit/AppearancePage.qml
++++ b/overlay/mobile/kit/AppearancePage.qml
+@@ -114,8 +114,8 @@ Item {
+         onExited: {
+             try {
+                 const result = JSON.parse(stdout.text);
+-                page.fonts = result.fonts || [];
+-            } catch (e) { page.fonts = []; }
++                page.fonts = Array.from(new Set([MobileTheme.fontFamily].concat(result.fonts || []).filter(Boolean)));
++            } catch (e) { page.fonts = MobileTheme.fontFamily ? [MobileTheme.fontFamily] : []; }
+         }
+     }
+     Process {
+@@ -195,10 +195,8 @@ Item {
+             SettingsRow {
+                 width: parent.width
+                 label: "Wallpaper"
+-                value: MobileTheme.state.wallpaper && MobileTheme.state.wallpaper.count
+-                       ? MobileTheme.state.wallpaper.index + " of " + MobileTheme.state.wallpaper.count
+-                       : "None"
+-                enabled: !!(MobileTheme.state.wallpaper && MobileTheme.state.wallpaper.count)
++                value: (MobileTheme.state.wallpaper && MobileTheme.state.wallpaper.name) || "Cor do tema"
++                enabled: page.wallpaperItems().length > 0
+                 onClicked: page.openPicker("wallpaper")
+             }
+             SettingsRow {
+@@ -244,7 +242,7 @@ Item {
+     }
+     MenuOverlay {
+         open: page.pickerShown
+-        scrim: Qt.rgba(MobileTheme.background.r, MobileTheme.background.g, MobileTheme.background.b, 0.88)
++        scrim: MobileTheme.background
+         onDismissed: Qt.callLater(() => page.closePicker())
+         onClosed: if (!page.pickerShown) page.activePicker = ""
+         Column {
+diff --git a/overlay/mobile/kit/ChoicePicker.qml b/overlay/mobile/kit/ChoicePicker.qml
+index 17a9866..fbf3dfb 100644
+--- a/overlay/mobile/kit/ChoicePicker.qml
++++ b/overlay/mobile/kit/ChoicePicker.qml
+@@ -10,7 +10,7 @@ MenuOverlay {
+     property var current
+     signal chosen(var value)
+ 
+-    scrim: Qt.rgba(MobileTheme.background.r, MobileTheme.background.g, MobileTheme.background.b, 0.88)
++    scrim: MobileTheme.background
+     onDismissed: open = false
+ 
+     Column {
+diff --git a/overlay/mobile/kit/DisplayPage.qml b/overlay/mobile/kit/DisplayPage.qml
+index fb23abb..4193537 100644
+--- a/overlay/mobile/kit/DisplayPage.qml
++++ b/overlay/mobile/kit/DisplayPage.qml
+@@ -156,9 +156,9 @@ Flickable {
+         SettingsRow {
+             width: parent.width
+             label: "Press power twice for camera"
+-            value: page.powerCamera ? "On" : "Off"
+-            selected: page.powerCamera
+-            enabled: !prefsSave.running
++            value: "Indisponível neste perfil"
++            selected: false
++            enabled: false
+             onClicked: page.setPowerCamera(!page.powerCamera)
+         }
+         SettingsRow {
+@@ -171,13 +171,14 @@ Flickable {
+         SettingsRow {
+             width: parent.width
+             label: "Always-on display"
+-            value: page.alwaysOn ? "On" : "Off"
+-            selected: page.alwaysOn
++            value: "Não validado neste perfil"
++            selected: false
++            enabled: false
+             onClicked: page.setAlwaysOn(!page.alwaysOn)
+         }
+         SettingsRow {
+             width: parent.width
+-            visible: page.alwaysOn
++            visible: false // AOD backend not validated for Rodin
+             label: "Weather on always-on"
+             value: page.ambientWeather ? "On" : "Off"
+             selected: page.ambientWeather
+diff --git a/overlay/mobile/kit/KeyboardPage.qml b/overlay/mobile/kit/KeyboardPage.qml
+index b302125..6b44558 100644
+--- a/overlay/mobile/kit/KeyboardPage.qml
++++ b/overlay/mobile/kit/KeyboardPage.qml
+@@ -13,12 +13,13 @@ Flickable {
+     property string working: ""         // the model being downloaded or removed
+     property string message: ""
+     readonly property string helper: Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-dictate"
+-    readonly property var choices: [
++    readonly property bool portuguese: Qt.locale().name.toLowerCase().startsWith("pt") || Quickshell.env("LANG").toLowerCase().startsWith("pt")
++    readonly property var choices: portuguese ? [] : [
+         { name: "tiny", label: "Fast" },
+         { name: "small", label: "Accurate" }
+     ]
+     function run(args, model) {
+-        if (tool.running) return;
++        if (tool.running || portuguese) return;
+         working = model || "";
+         message = args[0] === "install" ? "Downloading… this can take a minute" : "";
+         tool.command = [helper].concat(args);
+@@ -46,7 +47,7 @@ Flickable {
+         spacing: 12
+         Text {
+             width: parent.width
+-            text: "Voice typing"
++            text: page.portuguese ? "Digitação por voz" : "Voice typing"
+             color: MobileTheme.foreground
+             font.family: MobileTheme.fontFamily
+             font.pixelSize: 16
+@@ -55,7 +56,7 @@ Flickable {
+         Text {
+             width: parent.width
+             wrapMode: Text.WordWrap
+-            text: "Tap the microphone above the keys and speak; each phrase is typed when you pause. "
++            text: page.portuguese ? "Português (Brasil) indisponível: nenhum modelo local compatível foi validado. O microfone e os downloads em inglês ficam desativados." : "Tap the microphone above the keys and speak; each phrase is typed when you pause. "
+                 + "Speech becomes text on the phone: nothing is recorded or sent anywhere."
+             color: MobileTheme.secondary
+             font.family: MobileTheme.fontFamily
+@@ -81,6 +82,7 @@ Flickable {
+         Text {
+             width: parent.width
+             wrapMode: Text.WordWrap
++            visible: !page.portuguese
+             text: "Fast is lighter and gets more words wrong; Accurate is the better listener and works "
+                 + "the processor harder while you speak. Both are Moonshine's English models."
+             color: MobileTheme.secondary
+diff --git a/overlay/mobile/kit/MenuOverlay.qml b/overlay/mobile/kit/MenuOverlay.qml
+index 7027594..d1178f7 100644
+--- a/overlay/mobile/kit/MenuOverlay.qml
++++ b/overlay/mobile/kit/MenuOverlay.qml
+@@ -20,7 +20,7 @@ Item {
+ 
+     Rectangle {
+         anchors.fill: parent
+-        color: overlay.scrim
++        color: Qt.rgba(overlay.scrim.r, overlay.scrim.g, overlay.scrim.b, 1)
+         TapHandler { onTapped: overlay.dismissed() }
+     }
+ 
+diff --git a/overlay/mobile/kit/SecurityPage.qml b/overlay/mobile/kit/SecurityPage.qml
+index 4782f3d..0f4d97a 100644
+--- a/overlay/mobile/kit/SecurityPage.qml
++++ b/overlay/mobile/kit/SecurityPage.qml
+@@ -258,22 +258,25 @@ Item {
+             SettingsRow {
+                 width: parent.width
+                 label: "Unlock with fingerprint"
+-                value: page.fingerprintUnlock ? "On" : "Off"
+-                selected: page.fingerprintUnlock
++                enabled: page.serviceUp === true && page.sensor !== null && page.fingers.length > 0
++                value: !enabled ? "Indisponível" : page.fingerprintUnlock ? "Ativo" : "Desligado"
++                selected: enabled && page.fingerprintUnlock
+                 onClicked: page.setPref("fingerprintUnlock", !page.fingerprintUnlock)
+             }
+             SettingsRow {
+                 width: parent.width
+                 label: "Vibrate on result"
+-                value: page.fingerprintHaptics ? "On" : "Off"
+-                selected: page.fingerprintHaptics
++                enabled: page.serviceUp === true && page.sensor !== null && page.fingers.length > 0
++                value: !enabled ? "Indisponível" : page.fingerprintHaptics ? "Ativo" : "Desligado"
++                selected: enabled && page.fingerprintHaptics
+                 onClicked: page.setPref("fingerprintHaptics", !page.fingerprintHaptics)
+             }
+             SettingsRow {
+                 width: parent.width
+                 label: "Fingerprint on always-on display"
+-                value: page.fingerprintAmbient ? "On" : "Off"
+-                selected: page.fingerprintAmbient
++                enabled: page.serviceUp === true && page.sensor !== null && page.fingers.length > 0
++                value: !enabled ? "Indisponível" : page.fingerprintAmbient ? "Ativo" : "Desligado"
++                selected: enabled && page.fingerprintAmbient
+                 onClicked: page.setPref("fingerprintAmbient", !page.fingerprintAmbient)
+             }
+             Text {
+diff --git a/overlay/mobile/settings/shell.qml b/overlay/mobile/settings/shell.qml
+index d6299f8..6dc85b3 100644
+--- a/overlay/mobile/settings/shell.qml
++++ b/overlay/mobile/settings/shell.qml
+@@ -15,6 +15,7 @@ ShellRoot {
+     property bool ipAuto: true
+     // The Wi-Fi hotspot (omarchy-mobile-hotspot) and the setting being changed.
+     property var hotspot: ({})
++    property bool vpnReady: false
+     property string hotspotEditing: ""
+     property string hotspotMessage: ""
+     function hotspotRun(args) {
+@@ -92,6 +93,7 @@ ShellRoot {
+                 const result = JSON.parse(stdout.text);
+                 if (!result.ok) { root.vpnMessage = result.error || "The VPN did not answer"; root.vpnRun(["status"]); return; }
+                 if (result.vpns) root.vpns = result.vpns;
++                root.vpnReady = result.ok === true && result.available === true && result.secretsAvailable === true;
+                 if (result.wifi !== undefined) root.vpnWifi = result.wifi || "";
+                 if (result.profiles) root.vpnProfiles = result.profiles;
+                 root.vpnMessage = result.added ? "Added " + result.added + "." : root.vpnDone(result.done || "");
+@@ -316,8 +318,8 @@ ShellRoot {
+     FloatingWindow {
+         id: win
+         title: "Settings"
+-        implicitWidth: 480
+-        implicitHeight: 840
++        implicitWidth: win.screen.width
++        implicitHeight: Math.max(200, win.screen.height - 57)
+         color: MobileTheme.background
+         onClosed: AppExit.quit()
+         onBackingWindowVisibleChanged: if (!backingWindowVisible) AppExit.quit()
+@@ -596,30 +598,31 @@ ShellRoot {
+                     SettingsRow {
+                         width: parent.width
+                         label: "Wi-Fi"
+-                        value: root.wifi.radio === false ? "Off" : root.wifi.connected ? (root.wifi.ssid || root.wifi.connection || "Connected") : "Not connected"
++                        value: root.wifi.available !== true ? "Indisponível" : root.wifi.radio === false ? "Off" : root.wifi.connected ? (root.wifi.ssid || root.wifi.connection || "Connected") : "Not connected"
+                         onClicked: root.openPanel("wifi")
+                     }
+                     SettingsRow {
+                         width: parent.width
+                         label: "Data usage"
+-                        value: "Mobile data"
++                        value: "Modem não validado"
++                        enabled: false
+                         onClicked: root.openPanel("data")
+                     }
+                     // Mobile data shared over Wi-Fi.
+-                    Text { width: parent.width; topPadding: 12; text: "Hotspot"; color: MobileTheme.foreground; font.family: MobileTheme.fontFamily; font.pixelSize: 19; font.bold: true }
++                    Text { width: parent.width; topPadding: 12; visible: root.hotspot.available === true; text: "Hotspot"; color: MobileTheme.foreground; font.family: MobileTheme.fontFamily; font.pixelSize: 19; font.bold: true }
+                     SettingsRow {
+                         width: parent.width
+-                        visible: root.hotspot.available !== false
++                        visible: root.hotspot.available === true
+                         label: "Wi-Fi hotspot"
+                         value: hotspotTool.running ? "…" : root.hotspot.active ? (root.hotspot.clients === 1 ? "On · 1 device" : "On · " + (root.hotspot.clients || 0) + " devices") : "Off"
+                         selected: root.hotspot.active === true
+                         onClicked: root.hotspotRun([root.hotspot.active ? "off" : "on"])
+                     }
+                     DetailRow { width: parent.width; visible: !!root.hotspot.ssid; label: "Network name"; value: root.hotspot.ssid || "" }
+-                    DetailRow { width: parent.width; visible: !!root.hotspot.password; label: "Password"; value: root.hotspot.password || "" }
++                    DetailRow { width: parent.width; visible: false; label: ""; value: "" } // no plaintext hotspot password
+                     RowLayout {
+                         width: parent.width
+-                        visible: root.hotspot.available !== false && root.hotspotEditing === ""
++                        visible: root.hotspot.available === true && root.hotspotEditing === ""
+                         spacing: 10
+                         TouchButton { Layout.fillWidth: true; label: "Change name"; onClicked: { hotspotField.text = root.hotspot.ssid || ""; root.hotspotEditing = "ssid"; } }
+                         TouchButton { Layout.fillWidth: true; label: "Change password"; onClicked: { hotspotField.text = ""; root.hotspotEditing = "password"; } }
+@@ -649,14 +652,15 @@ ShellRoot {
+                     Text {
+                         width: parent.width
+                         wrapMode: Text.WordWrap
++                        visible: root.hotspot.available === true
+                         text: root.hotspotMessage || "Shares mobile data over Wi-Fi. The phone stays on its own Wi-Fi network meanwhile, and then shares that instead."
+                         color: MobileTheme.secondary
+                         font.family: MobileTheme.fontFamily
+                         font.pixelSize: 13
+                     }
+-                    Text { width: parent.width; topPadding: 12; text: "VPN"; color: MobileTheme.foreground; font.family: MobileTheme.fontFamily; font.pixelSize: 19; font.bold: true }
++                    Text { width: parent.width; topPadding: 12; text: root.vpnReady ? "VPN" : "VPN · cofre não disponível"; color: MobileTheme.foreground; font.family: MobileTheme.fontFamily; font.pixelSize: 19; font.bold: true }
+                     Repeater {
+-                        model: root.vpns
++                        model: root.vpnReady ? root.vpns : []
+                         delegate: Column {
+                             id: vpnItem
+                             required property var modelData
+@@ -807,7 +811,7 @@ ShellRoot {
+                     // Downloads, Documents and the home folder.
+                     TouchButton {
+                         width: parent.width
+-                        visible: root.vpnEditing === "" && !root.vpnPicking
++                        visible: root.vpnReady && root.vpnEditing === "" && !root.vpnPicking
+                         label: "Add a VPN from a file"
+                         onClicked: { root.vpnPicking = true; root.vpnProfiles = []; root.vpnRun(["profiles"]); }
+                     }
+@@ -866,8 +870,9 @@ ShellRoot {
+                     SettingsRow {
+                         width: parent.width
+                         label: "Wi-Fi radio"
+-                        value: root.wifi.radio === false ? "Off" : "On"
+-                        selected: root.wifi.radio !== false
++                        enabled: root.wifi.available === true && typeof root.wifi.radio === "boolean"
++                        value: !enabled ? "Indisponível" : root.wifi.radio ? "Ativo" : "Desligado"
++                        selected: enabled && root.wifi.radio === true
+                         onClicked: net.run("radio", {enabled: root.wifi.radio === false})
+                     }
+                     SettingsRow {
+@@ -932,7 +937,7 @@ ShellRoot {
+                     DetailRow { width: parent.width; visible: root.wifi.connected === true; label: "IPv6"; value: (root.wifi.ipv6 || []).join("\n") || "—" }
+                     DetailRow { width: parent.width; visible: root.wifi.connected === true; label: "Gateway"; value: root.wifi.gateway || "—" }
+                     DetailRow { width: parent.width; visible: root.wifi.connected === true; label: "DNS in use"; value: (root.wifi.dns || []).join("\n") || "—" }
+-                    TouchButton { width: parent.width; label: "Speed test"; enabled: root.wifi.connected === true; onClicked: root.speedOpen = true }
++                    TouchButton { width: parent.width; label: "Speed test"; enabled: root.wifi.available === true && root.wifi.connected === true; onClicked: root.speedOpen = true }
+                     Text { width: parent.width; text: "IP address"; color: MobileTheme.foreground; font.family: MobileTheme.fontFamily; font.pixelSize: 19; font.bold: true }
+                     SettingsRow {
+                         width: parent.width
+@@ -999,7 +1004,7 @@ ShellRoot {
+                             width: root.ipAuto ? 0 : (parent.width - 10) / 2
+                             visible: !root.ipAuto
+                             label: "Use current"
+-                            enabled: root.wifi.connected === true
++                            enabled: root.wifi.available === true && root.wifi.connected === true
+                             onClicked: root.fillCurrentIp()
+                         }
+                         TouchButton {
+@@ -1053,7 +1058,7 @@ ShellRoot {
+                         width: parent.width
+                         spacing: 10
+                         TouchButton { width: (parent.width - 10) / 2; label: "Refresh"; enabled: !net.running; onClicked: net.run("scan", {interface: root.wifi.interface}) }
+-                        TouchButton { width: (parent.width - 10) / 2; label: "Disconnect"; enabled: root.wifi.connected === true && !net.running; onClicked: net.run("disconnect", {interface: root.wifi.interface}) }
++                        TouchButton { width: (parent.width - 10) / 2; label: "Disconnect"; enabled: root.wifi.available === true && root.wifi.connected === true && !net.running; onClicked: net.run("disconnect", {interface: root.wifi.interface}) }
+                     }
+                     Text {
+                         width: parent.width
+diff --git a/overlay/mobile/shell.qml b/overlay/mobile/shell.qml
+index 816fc09..b4aa03f 100644
+--- a/overlay/mobile/shell.qml
++++ b/overlay/mobile/shell.qml
+@@ -39,12 +39,29 @@ ShellRoot {
+     // out, since each Android app opens as its own window.
+     // Desktop tools installed with libraries the phone needs (avahi,
+     // v4l-utils): of no use in a phone's drawer.
+-    readonly property var hiddenApps: ["avahi-discover", "bssh", "bvnc", "qv4l2", "qvidcap"]
+-    property var apps: DesktopEntries.applications.values.filter(app => app.command.length > 0
+-            && (app.id.startsWith("waydroid.") ? app.categories.indexOf("X-Omarchy-Mobile-Shown") >= 0
+-                                               : !app.noDisplay && app.id !== "Waydroid"
+-                                                 && hiddenApps.indexOf(app.id) < 0))
+-        .sort((a, b) => (a.name || "").toLowerCase().localeCompare((b.name || "").toLowerCase()))
++    // Same list feeds Home, drawer and search. Match exact IDs, never launch a
++    // guessed desktop file. Group aliases to suppress duplicate package entries.
++    readonly property var rodinApps: [
++        ["firefox", "org.mozilla.firefox", "firefox-esr"],
++        ["google-chrome", "com.google.chrome"], ["org.ladybird.ladybird"],
++        ["ai.opencode.desktop.dev", "opencode-dev", "opencode", "ai.opencode.desktop", "ai.opencode"],
++        ["org.telegram.desktop", "telegramdesktop", "telegram-desktop"],
++        ["vlc", "org.videolan.vlc"]]
++    property var apps: {
++        const entries = DesktopEntries.applications.values;
++        const result = [];
++        for (const group of rodinApps) {
++            for (const id of group) {
++                const entry = entries.find(e => !e.noDisplay && e.command.length
++                    && String(e.id).replace(/\.desktop$/i, "").toLowerCase() === id);
++                // org.telegram.desktop is itself an ID; don't strip its suffix blindly.
++                const exact = entries.find(e => !e.noDisplay && e.command.length
++                    && String(e.id).toLowerCase() === id) || entry;
++                if (exact) { result.push(exact); break; }
++            }
++        }
++        return result;
++    }
+     // The drawer's search (omalauncher's bar filters apps the same way): by
+     // name or id, words in any order.
+     property string appQuery: ""
+@@ -1618,7 +1635,7 @@ ShellRoot {
+         lit: root.screenLit
+         ambient: MobileStatus.ambient
+         alwaysOn: root.prefsData.alwaysOn === true
+-        cameraGesture: root.prefsData.powerCamera !== false
++        cameraGesture: false // no validated camera for the power shortcut
+         onCamera: root.powerCamera()
+         ringing: phoneCalls.ringing || alarms.ringing
+         onSilence: { if (phoneCalls.ringing) phoneCalls.silence(); else alarms.snooze(); }
+@@ -1844,7 +1861,7 @@ ShellRoot {
+         timeout: root.screenTimeout
+         respectInhibitors: true
+         onIsIdleChanged: if (isIdle) Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-display",
+-                                                              "idle", root.prefsData.alwaysOn === true ? "ambient" : "off"])
++                                                              "idle", "off"]) // no validated Rodin AOD
+     }
+     Timer { id: idleRestart; interval: 250; onTriggered: root.idleRestarting = false }
+     // Sleep while the screen is dark (omarchy-mobile-sleep, through the
+@@ -1877,15 +1894,15 @@ ShellRoot {
+     Process {
+         id: frontCameraBridge
+         command: ["setpriv", "--pdeathsig", "TERM", Quickshell.env("HOME") + "/.local/bin/omarchy-camera-bridge", "/dev/video20", "front"]
+-        running: true
+-        onExited: frontCameraBridgeRetry.start()
++        running: false
++        // Rodin camera bridge is not validated.
+     }
+     Timer { id: frontCameraBridgeRetry; interval: 60000; onTriggered: frontCameraBridge.running = true }
+     Process {
+         id: backCameraBridge
+         command: ["setpriv", "--pdeathsig", "TERM", Quickshell.env("HOME") + "/.local/bin/omarchy-camera-bridge", "/dev/video21", "back"]
+-        running: true
+-        onExited: backCameraBridgeRetry.start()
++        running: false
++        // Rodin camera bridge is not validated.
+     }
+     Timer { id: backCameraBridgeRetry; interval: 60000; onTriggered: backCameraBridge.running = true }
+     // Texts: the watcher files new texts from the modem and notifies; the
+@@ -1966,55 +1983,45 @@ ShellRoot {
+     PanelWindow {
+         id: statusBar
+         anchors { top: true; left: true; right: true }
+-        implicitHeight: 36
+-        color: root.homeFace ? (root.homeFace.barColor || "transparent") : MobileTheme.background
++        // Cutout bounding box in native portrait pixels: x571..649, y0..102.
++        // Compute from *this* output, not Qt's parent/nested reported DPR.
++        readonly property real pixel: width / 1220
++        readonly property bool portrait: !screen || screen.width <= screen.height
++        readonly property int cameraL: Math.floor(571 * pixel)
++        readonly property int cameraR: Math.ceil(649 * pixel)
++        implicitHeight: portrait ? Math.max(32, Math.ceil(102 * pixel)) : 32
++        exclusiveZone: implicitHeight
++        color: MobileTheme.background
+         WlrLayershell.namespace: "omarchy-mobile-status"
+         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+-        RowLayout {
+-            anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16
++        Item {
++            anchors.fill: parent
+             opacity: root.statusHidden ? 0 : 1
+             enabled: !root.statusHidden
+-            Behavior on opacity { NumberAnimation { duration: 180 } }
+-            Text { font.family: MobileTheme.fontFamily; text: "omarchy"; color: MobileTheme.accent; font.pixelSize: 17; font.bold: true }
+-            // Unread texts while their notification is still in the shade,
+-            // as Android's status bar goes with its notifications: swiping
+-            // them away cleared nothing here, the count stayed for days
+-            // (owner, October 19). The threads stay unread in Messages.
+-            // Tap for Messages.
+-            Text {
+-                visible: root.unreadTexts > 0 && shade.notificationValues.some(n => n.appName === "Messages")
+-                font.family: MobileTheme.fontFamily
+-                text: "\u{F0369} " + root.unreadTexts
+-                color: MobileTheme.accent
+-                font.pixelSize: 14
+-                TapHandler { onTapped: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-app", "launch", "messages"]) }
+-            }
+-            // A call in progress: tap to return to it.
+-            Rectangle {
+-                visible: phoneCalls.ongoing !== null
+-                implicitWidth: callChip.implicitWidth + 18
+-                implicitHeight: 24
+-                radius: MobileTheme.radius(12)
+-                color: MobileTheme.success
+-                Text { id: callChip; anchors.centerIn: parent; font.family: MobileTheme.fontFamily; text: "\u{F03F2} " + phoneCalls.elapsed; color: MobileTheme.background; font.pixelSize: 13; font.bold: true }
+-                TapHandler { onTapped: root.openPhone() }
++            // Each side clips at its own safe boundary, even with large fonts.
++            Item {
++                x: 12; width: Math.max(0,statusBar.cameraL - 8 - x); height: parent.height; clip: true
++                Text { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
++                    text: Qt.formatTime(clock.date, "HH:mm"); color: MobileTheme.foreground
++                    font.family: MobileTheme.fontFamily; font.pixelSize: 15; font.bold: true
++                    TapHandler { onTapped: shade.showDetail("calendar") } }
++                Row {
++                    anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: 5
++                    // Preserve live recording/call notifications on the safe left half.
++                    Text { visible: root.screenRecording; text: "● REC"; color: MobileTheme.danger
++                        TapHandler { onTapped: root.toggleRecording() } }
++                    Text { visible: phoneCalls.ongoing !== null; text: "☎"; color: MobileTheme.success
++                        TapHandler { onTapped: root.openPhone() } }
++                }
+             }
+-            // A screen recording in progress: tap to stop it.
+-            Rectangle {
+-                visible: root.screenRecording
+-                implicitWidth: recordChip.implicitWidth + 18
+-                implicitHeight: 24
+-                radius: MobileTheme.radius(12)
+-                color: MobileTheme.danger
+-                Text { id: recordChip; anchors.centerIn: parent; font.family: MobileTheme.fontFamily; text: "\u{F044A} REC"; color: MobileTheme.background; font.pixelSize: 13; font.bold: true }
+-                TapHandler { onTapped: root.toggleRecording() }
++            Item {
++                x: statusBar.cameraR + 8; width: Math.max(0,parent.width - x - 12); height: parent.height; clip: true
++                Row {
++                    anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: 6
++                    WifiStatus { TapHandler { onTapped: shade.showDetail("wifi") } }
++                    BatteryStatus { TapHandler { onTapped: shade.showDetail("battery") } }
++                }
+             }
+-            // Only problems show here: the workspace number sat behind the
+-            // OnePlus 13's camera hole and told the owner nothing.
+-            Text { font.family: MobileTheme.fontFamily; text: root.keyboardError || root.startupError; color: MobileTheme.secondary; font.pixelSize: 13; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter }
+-            WifiStatus { TapHandler { onTapped: shade.showDetail("wifi") } }
+-            BatteryStatus { TapHandler { onTapped: shade.showDetail("battery") } }
+-            Text { font.family: MobileTheme.fontFamily; text: Qt.formatDateTime(clock.date, "h:mm"); color: MobileTheme.foreground; font.pixelSize: 16; TapHandler { onTapped: shade.showDetail("calendar") } }
+         }
+         DragHandler {
+             id: topPull

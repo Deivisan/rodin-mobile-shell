@@ -1,0 +1,17 @@
+# Omarchy-Rodin · perfil móvel
+Perfil sobre a revisão [3887f8cd](https://github.com/Cube-Oakley/omarchy-mobile/tree/3887f8cd7439cd27974d2e0999fe1da9c1183869/overlay/mobile) e sobre o binário Hyprland/Aquamarine ARM64 **já compilado** no [CI 52900610319](https://github.com/Deivisan/rodin-mobile-shell/actions/runs/52900610319). O pacote Arch **omarchy-rodin** é um perfil de fontes e configuração independente de arquitetura. Não é ROM, binário X86, nem novo compilador de compositor. [Três fotos de execução nativa e recibo](../../visual-qa/evidence/omarchy-hyprland-rodin-20261231/profile-v1/).
+
+- Render nativo no Rodin: llvmpipe em monitor virtual, sem anunciar GPU ou DSI. Settings→Aparência visível; gaveta e Home usam lista comum, sem utilitários de desenvolvimento. Não há login, captura de notificações pessoais nem dados de rede.
+- Retrato: 390×868 a partir de 1220×2712 / 3,125. Barra superior de 33 pontos, com reserva independente em cada metade, recorte de referência [571,649]×[0,102] em pixels nativos. Sem variável de escala global. No teste, nada foi gravado no painel físico. [Geometria lógica no Qt](https://doc.qt.io/qt-6/highdpi.html); [PanelWindow e exclusiveZone](https://quickshell.org/docs/types/Quickshell/PanelWindow/).
+- Fontes: seletor considera a fonte corrente e as escolhas de wallpaper, cartões opacos e legendas de contraste. Relógio 24h e área central protegida. Sem inferir estado a partir de preferências (biometria sem sensor ou serviço ou digitais nunca aparece ativa). AOD/câmera desligados onde o backend não está validado. VPN exige backend **e** cofre. Ditado pt-BR não oferece os modelos ingleses; ASR pt-BR continua indisponível.
+- A lista de aplicativos não desinstala pacotes. daily.json baseia-se nos IDs realmente instalados no host; Chrome, Ladybird e OpenCode Dev existem no host, mas não neste runtime descartável. O helper de Home nunca sobrescreve layout existente. Os controles de sistema não viram apps duplicados.
+- A captura selecionada não demonstra conexão/troca de Wi-Fi, autenticação, rede móvel, áudio, hardware decode, velocidade de rede, ditado, rotação ou exposição física. Imagens virtuais não testam a câmera. Os arquivos do driver e a partição Android não são tocados.
+
+## Reproduzir sem modificar a sessão
+De um checkout normal deste repositório:
+
+    python3 -m unittest discover -s packaging/omarchy-rodin/tests -v
+    python3 packaging/omarchy-rodin/prepare.py /caminho/do/omarchy-mobile-na-revisao-fixada /novo/diretorio-omarchy-rodin
+    (cd pkgbuilds/omarchy-rodin && makepkg)
+
+O preparador rejeita destino já existente e verifica cada uma das 12 fontes pelo SHA-256 **antes e depois** do patch. A saída é um **overlay**, não é para substituir /usr no telefone. Um integrador usa o runtime Quickshell/Hyprland já validado, a disposição de módulos correspondente à revisão e as mudanças rodin.lua no contexto isolado. O teste nativo comparou os arquivos na mesma revisão, mantendo os ganchos IPC de medição apenas no harness. Para rollback, encerre a sessão privada e volte à sessão anterior: nenhum arquivo global foi trocado. Gate físico DSI e Mali pendentes.

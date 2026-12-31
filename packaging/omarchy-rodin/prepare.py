@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Build an exact Omarchy-Rodin source overlay in a NEW directory; never modify the original or install."""
+from pathlib import Path
+import argparse, hashlib, json, os, shutil, subprocess, tempfile
+HERE=Path(__file__).resolve().parent
+def build(upstream,out):
+    source=upstream.resolve(strict=True); out=out.absolute()
+    if out.exists() or out.is_symlink():raise ValueError("Destination already exists; choose a new profile")
+    pin=json.loads((HERE/'sources.json').read_text())
+    with tempfile.TemporaryDirectory(dir=out.parent,prefix='.omarchy-rodin-') as tmp:
+        stage=Path(tmp)/'stage';stage.mkdir()
+        for name,hashes in pin['files'].items():
+            p=(source/name).resolve(strict=True)
+            if not p.is_relative_to(source):raise ValueError("Source escapes: "+name)
+            b=p.read_bytes()
+            if hashlib.sha256(b).hexdigest()!=hashes['upstream_sha256']:raise ValueError('Different upstream source: '+name)
+            dest=stage/name; dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(b)
+        subprocess.run(['patch','--posix','--batch','--forward','--fuzz=0','-p1','-i',str(HERE/'0001-mobile-profile.patch')],cwd=stage,check=True,stdout=subprocess.DEVNULL)
+        for name, hashes in pin['files'].items():
+            if hashlib.sha256((stage/name).read_bytes()).hexdigest()!=hashes['profile_sha256']:raise ValueError('Wrong patched source: '+name)
+        shutil.copyfile(HERE/'rodin.lua',stage/'rodin.lua')
+        shutil.copyfile(HERE/'daily.json',stage/'daily.json')
+        shutil.copyfile(HERE/'seed-home.py',stage/'seed-home.py')
+        for f in ('LICENSE-upstream.md','LICENSE-upstream-MIT.txt'):shutil.copyfile(HERE/f,stage/f)
+        (stage/'receipt.json').write_text(json.dumps({'name':'Omarchy-Rodin','revision':pin['revision'],'files':{n:v['profile_sha256'] for n,v in pin['files'].items()},'scope':'source overlay; not standalone OS/compositor'},indent=2)+'\n')
+        # Never replace a profile or an external symlink, including a concurrent writer.
+        out.mkdir(exist_ok=False)
+        for p in stage.iterdir():p.rename(out/p.name)
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('upstream',type=Path,help='pinned Cube-Oakley/omarchy-mobile checkout');parser.add_argument('out',type=Path,help='new output directory for the overlay');args=parser.parse_args();build(args.upstream,args.out)

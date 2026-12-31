@@ -24,6 +24,15 @@ if [[ -f "$qa/mobile-enable" ]];then
  python3 "$lab/readout.py" "$run/result/readout.json"
  chown 1001:990 "$run/result/readout.json"; chmod 444 "$run/result/readout.json"
  extra=(--ro-bind "$lab" /tmp/omarchy-lab --bind "$run/result" /tmp/omarchy-result --setenv RODIN_OMARCHY_SHELL_QA 1)
+ if [[ -e "$qa/profile/ACTIVE" ]];then
+  # Profile comes from the supervisor's fixed, trusted stage. Expose individual
+  # QML sources read-only, never mount another HOME, session bus, or hardware node.
+  while IFS= read -r rel;do
+   [[ $rel =~ ^(qml|settings|modules/OmarchyMobile|seed|seed/bin)/[[:alnum:]_.-]+$ && -f "$qa/profile/$rel" ]] || exit 72
+   extra+=(--ro-bind "$qa/profile/$rel" "/tmp/omarchy-lab/$rel")
+  done <"$qa/profile/paths"
+  extra+=(--setenv LANG pt_BR.UTF-8 --setenv LC_ALL pt_BR.UTF-8)
+ fi
 fi
 setpriv --reuid=1001 --regid=990 --clear-groups -- bwrap --clearenv --unshare-all --die-with-parent --new-session --uid 1001 --gid 990 \
  --ro-bind "$run/plasma" / --ro-bind "$run/usr" /usr --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --dev-bind /dev/udmabuf /dev/udmabuf \
