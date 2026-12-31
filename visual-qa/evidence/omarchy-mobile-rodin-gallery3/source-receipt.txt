@@ -2,3 +2,4 @@ Rodin native QML gallery3; upstream Cube-Oakley/omarchy-mobile commit 3887f8cd74
 QA tar SHA256 7b546e693f66d69b1a56267669ead52d2858a265e29327260509deac7c8f43cd, 3031040 bytes, checked on Rodin.
 Runtime: staged EROFS Plasma+Quickshell, KWin native virtual, CPU little3 quota50%, 540x1200, no Hyprland or physical display/Mali.
 Original settings QML+widget/theme files fetched from pinned upstream, QA IPC patch and read-only/local state helpers in visual-qa/omarchy-native-gallery-adapter.
+Gallery4 QA patch tar SHA256 2f44aa6b00a07da9953c1e0a6fbe173b6e9eecb3affa5bafef0111d956412ebb, 10240 bytes; exact same Gallery3 UI, test-only narrower sequence; device SHA matched.

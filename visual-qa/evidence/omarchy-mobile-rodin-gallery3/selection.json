@@ -131,6 +131,18 @@
     {
       "file": "tile.png",
       "state": "KWin adapter actual top/bottom split, not Hyprland"
+    },
+    {
+      "file": "wallpaper-arch.png",
+      "state": "Actual Arch wallpaper applied to private dark home"
+    },
+    {
+      "file": "theme-light.png",
+      "state": "Actual Catppuccin Latte palette and wallpaper applied to private home"
+    },
+    {
+      "file": "settings-light.png",
+      "state": "Actual Settings app under Catppuccin Latte palette"
     }
   ],
   "negative": [
@@ -161,8 +173,8 @@
   ],
   "rejected": {
     "notify": "duplicate underlying speedtest panel; local notification visible only in notifications.png",
-    "wallpaper-arch": "apps obscure wallpaper; later targeted retest",
-    "theme-light": "apps obscure light palette; later targeted retest"
+    "wallpaper-arch": "Gallery3 occluded; replaced by focused Gallery4 real home",
+    "theme-light": "Gallery3 occluded; replaced by focused Gallery4 real light home"
   },
-  "note": "All originals 540x1200, native hardware isolated virtual KWin; category means visual state, not hardware PASS. Early Settings backgrounds show QA editing state; corrected during session; no personal HOME."
+  "note": "All originals 540x1200, native physical AArch64 isolated virtual KWin; visual states, not hardware PASS. Gallery4 replaced earlier four Settings frames with clean background and added three new distinct states. Exactly two explicitly light theme frames (other application default colors may differ)."
 }
