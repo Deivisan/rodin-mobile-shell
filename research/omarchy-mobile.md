@@ -1,0 +1,57 @@
+# Omarchy Mobile no Rodin: shell reaproveitável, kernel não
+
+**Corte:** 2026-12-30 BRT. Alvo: Arch ARM nativo já existente no POCO X7 Pro (Rodin / MT6899 / Mali-G720 MC7), kernel vendor 6.6.166. Fonte Rodin observada no início da auditoria: [arch-lts-6.6.166-full / 55c89241](https://github.com/Deivisan/rodin-arch-kernel-6.6/tree/55c89241acd1abbf76332d0634808b003156fb66), não afirma equivalência com binário no telefone. Não é o chroot Android. Não houve acesso ao aparelho para este ensaio, nem toque em DSI, driver, Mesa global, slots ou partições. A prova de bancada usa execução AArch64 com QEMU-user no PC, não boot nativo no telefone.
+
+## O que os projetos realmente entregam
+
+| Projeto (fonte pinada) | Interface e evidência publicada pelo próprio projeto | Kernel: origem e limite |
+|---|---|---|
+| [Cube-Oakley/omarchy-mobile](https://github.com/Cube-Oakley/omarchy-mobile/tree/3887f8cd7439cd27974d2e0999fe1da9c1183869) | Camada móvel híbrida Hyprland + Quickshell: home por swipe curto, recentes por swipe e segurar, cartões para fechar/tiling, shade, leitura de bateria, lock e wvkbd. [Overlay](https://github.com/Cube-Oakley/omarchy-mobile/tree/3887f8cd7439cd27974d2e0999fe1da9c1183869/overlay/mobile) é compartilhado; [status Pixel](https://github.com/Cube-Oakley/omarchy-mobile/blob/3887f8cd7439cd27974d2e0999fe1da9c1183869/devices/pixel7pro/docs/status.md) relata boot persistente, 120 Hz e GPU no Tensor G2 / Mali-G710. | [Pixel 7 Pro](https://github.com/Cube-Oakley/omarchy-mobile/blob/3887f8cd7439cd27974d2e0999fe1da9c1183869/devices/pixel7pro/kernel/kernel-base.txt) parte de 7.3-rc2, `5225b8eec4c9bb21aecff6295fab6346a3c3738e`, com DT e patches próprios. [OnePlus 13](https://github.com/Cube-Oakley/omarchy-mobile/blob/3887f8cd7439cd27974d2e0999fe1da9c1183869/devices/oneplus13/kernel/README.md) parte do mesmo commit, mas com árvore/patches próprios SM8750; não usa os do Pixel. [OnePlus 7 Pro](https://github.com/Cube-Oakley/omarchy-mobile/blob/3887f8cd7439cd27974d2e0999fe1da9c1183869/devices/oneplus7pro/scripts/build_sm8150_kernel.sh) usa `v6.17.0-sm8150` da árvore Qualcomm/postmarketOS. |
+| [Omamobile (derekross)](https://github.com/omamobile/omamobile/tree/2bb6d208089cec6a3065fc25ad08fd2048b16dae) | Melhor referência de produto empacotado: perfil móvel para o shell Omarchy, pacotes Arch ARM, bundle assinado, QA por aparelho. [Matriz](https://github.com/omamobile/omamobile/blob/2bb6d208089cec6a3065fc25ad08fd2048b16dae/docs/DEVICES.md) distingue suporte no Pixel 7 Pro de WIP. O instalador de referência **apaga userdata**: não é solução sem formatação para o Rodin. | [linux-omamobile](https://github.com/omamobile/linux-omamobile/tree/3f8b3272b8b2ac762f2079ed7589bd620e257f7f) é 7.3-rc6 mais mudanças Tensor, commits por subsistema e tags de release; última tag ordenada consultada: [kernel-2026.11.24](https://github.com/omamobile/linux-omamobile/tree/kernel-2026.11.24) → `00860bdedea46569f43602dd24fd1ca00ecb8e96`. O [OnePlus 13 comunitário](https://github.com/omamobile/omamobile/blob/2bb6d208089cec6a3065fc25ad08fd2048b16dae/device/dodge/NOTES.md) tem [fork mrlund separado](https://github.com/mrlund/linux-omarchy-mobile/tree/6cc4b65df980355e00417df3d4b7b8109e7d0d21) (`dodge-v3-20261101`), não binário do kernel desse Pixel. |
+| [SergeiAug/omarchy-nothing-phone](https://github.com/SergeiAug/omarchy-nothing-phone/tree/bcc87581076bbdcf2a04db4a7b639f6bd5472db9) | Prova de outra linha nativa: transforma Quickshell Omarchy com plugins, recebe home e drawer de Derek, shade e gestos de Cube/SimonSchubert, teclado separado. Relata aceleração e touchscreen no Nothing Phone (1); não é prova de MT6899. | [PKGBUILD](https://github.com/SergeiAug/omarchy-nothing-phone/blob/bcc87581076bbdcf2a04db4a7b639f6bd5472db9/pkgs/linux-sc7280/PKGBUILD): 7.2.9.r7, árvore sc7280-mainline `b90de19446e8bdaf222380b5a1d230c006d2912a`, 41 patches para a pilha SM7325/Spacewar. |
+| [modpunk/Omarchy-Phone](https://github.com/modpunk/Omarchy-Phone/tree/5425efabe3b3e0f924b4a61fdc7918c56df3d075) | Outra implementação, shell e Phone app com home, recents, shade, PIN e teclado; [port iPhone 6s](https://github.com/modpunk/Omarchy-iPhone6s) relata Hyprland + llvmpipe e UI nativa em RAM. Touch completo, Wi-Fi e carregamento confiável não foram demonstrados. | HoolockLinux para Apple A9, boot assistido; não é a linha Tensor nem Qualcomm, não oferece kernel para Rodin. |
+
+O Omarchy desktop não define uma ABI de kernel para telefones. Nem ser ARM64, nem usar Mali da mesma família basta: DT, PMIC, clocks, firmware, bootloader e uAPI são específicos. O Tensor G2 acima usa **G710/Panthor**; o Rodin já comprovou **G720/kbase**. CIX Sky1 é outro SoC e outra referência de GPU, não kernel desses Pixels. Alterar para um kernel mainline Rodin é projeto independente, não pré-requisito para testar a UI.
+
+## Decisão de portabilidade
+
+1. **Testar Cube primeiro como UI.** A separação overlay/adaptador permite pular instalações e scripts de hardware. Copiar o modelo visual/gestos, não executar o instalador genérico. Antes de importar código no produto, revisar licenças por componente; o overlay usa fontes de terceiros.
+2. **Usar Omamobile como referência de empacotamento.** Ops versionadas por aparelho, pacotes reversíveis e receipts separados de boot, firmware, display e UX. Preservar nossos papéis A/B, partição Arch e coorte .166; não adotar a política de partições do Pixel.
+3. **Mapear capacidades, não registradores.** Entradas genéricas: Wayland/libinput, UPower, NetworkManager, PipeWire, logind e backlight. Segundo gate, adaptador Rodin para Power/DPMS, zona de dock e teclado. Não copiar helpers estrangeiros de suspensão, áudio, modem, boot, termal ou escrita em sysfs.
+4. **Travar ABI de Hyprland/Quickshell.** Cube declara Hyprland 0.56 Lua + Quickshell 0.3, e o plugin `touch-fingers` precisa ser compilado para o Hyprland exato. Nosso teste ALARM usa 0.57.2; não carregar plugin 0.56 nem declarar multitoque. No pacote de bancada, Quickshell 0.3.2 advertiu que foi compilado contra Qt 6.12.0 e executa sobre Qt 6.12.1: pinar/recompilar no CI antes de uso diário.
+5. **Manter Wayland-only e o desktop atual.** Mesmo se a UI iniciar, isso não dá prova de DSI, de importação DMA-BUF no kbase, de aceleração ou de toque. A saída de recuperação é encerrar o sandbox; HW real é próximo gate, com uso exclusivo do painel.
+
+## Recibo de bancada
+
+Host x86_64, QEMU-user AArch64 + bubblewrap, HOME, XDG, PID, D-Bus e Wayland próprios, sem rede na execução, sem XWayland e sem nó KMS/input físico. Runtime derivado da bancada Plasma por cópia reflink, sem chaveiro/home do outro teste; 31 pacotes adicionais assinados pelo ALARM, 59,75 MiB baixados / 125,62 MiB instalados (incremento em cima de uma base com Qt, não tamanho total da UI). Hyprland 0.57.2-6; Aquamarine 0.16.0-2; Quickshell 0.3.2-1; Qt 6.12.1; Mesa 26.3.3; Weston 16.0.93-1. Recurso físico de render foi limitado a nó render-only do PC em tentativas de Hyprland, nunca ao dispositivo Rodin; controle KWin virtual usa Mesa software e `udmabuf` do PC.
+
+| Ensaio | Resultado |
+|---|---|
+| Hyprland headless, render node do PC, `AQ_NO_KMS_REQUIREMENT=1` | **FAIL da bancada:** `CBackend::create() failed!` antes do socket filho. |
+| Hyprland aninhado em Weston 16, 610×1356, llvmpipe | **FAIL da bancada:** Weston gera saída; filho tenta bind de linux-dmabuf v4, global só v3. |
+| Hyprland aninhado em KWin virtual software, 610×1356 | **FAIL da bancada:** cliente recebe formatos DMA-BUF, mas `CBackend::create()` encerra antes da sessão filha; não atribuir causa única sem reproduzir nativamente. |
+| QML do Cube sobre KWin virtual software, sem Hyprland | **PASS parcial:** home mínimo, gaveta e shade desenharam; IPC confirmou abertura/fechamento. Visão de espaços vazia sem toplevels Hyprland. |
+| DSI, Mali/kbase, toque real, haptics, desbloqueio e Power no Rodin | **NOT_TESTED**. |
+
+### Evidência visual (não é captura de um telefone)
+
+| Home mínimo | Gaveta de apps | Controles rápidos |
+|---|---|---|
+| <img src="../visual-qa/evidence/omarchy-mobile-20261230/omarchy-home.png" alt="Home mínimo" width="160"> | <img src="../visual-qa/evidence/omarchy-mobile-20261230/omarchy-apps.png" alt="Gaveta de apps" width="160"> | <img src="../visual-qa/evidence/omarchy-mobile-20261230/omarchy-shade.png" alt="Controles rápidos" width="160"> |
+
+Shell QML original do commit Cube acima, fontes JetBrainsMono Nerd Font copiadas apenas para o sandbox, sem wallpapers/widgets, scripts de hardware ou serviços pessoais. Em rootfs AArch64 descartável, expor só `/dev/udmabuf` ao KWin virtual software e manter `DISPLAY` ausente. Em D-Bus privado, executar:
+
+```sh
+QT_QPA_PLATFORM=offscreen LIBGL_ALWAYS_SOFTWARE=1 kwin_wayland --virtual \
+  --socket rodin-omarchy-qml --width 610 --height 1356 --output-count 1
+# Em outro processo no mesmo sandbox, após existir o socket:
+WAYLAND_DISPLAY=rodin-omarchy-qml QT_QPA_PLATFORM=wayland quickshell -p /lab/qml
+quickshell -p /lab/qml ipc call mobile inputState
+quickshell -p /lab/qml ipc call mobile apps
+quickshell -p /lab/qml ipc call mobile dismiss
+quickshell -p /lab/qml ipc call mobile controls
+```
+
+A importação Qt `OmarchyMobile` precisa de `overlay/mobile/kit/` mais `MobileTheme.qml`, `TouchButton.qml`, `TouchTextField.qml`, `DetailRow.qml` e `Avatar.qml` no diretório homônimo em `QML_IMPORT_PATH`. Não há motivo para executar o instalador upstream no PC. Para cada ação, aguardar a animação e capturar `Virtual-0` com `org.kde.KWin.ScreenShot2.CaptureScreen` no D-Bus privado. O [recibo de estados](../visual-qa/evidence/omarchy-mobile-20261230/states.json) conserva os estados IPC e o delta de pixels; as quatro imagens medem 610×1356, incluindo [espaços sem janelas](../visual-qa/evidence/omarchy-mobile-20261230/omarchy-spaces.png), um controle negativo. O [manifesto](../visual-qa/evidence/omarchy-mobile-20261230/SHA256SUMS) cobre hashes de imagens, versões e entradas QML. Wi-Fi, Bluetooth, volume, dock de apps, atalhos globais e previews com janelas reais não são validados por esse ensaio. As ações foram por IPC, não gestos físicos.
+
+**Próximo gate:** comparar em uma bancada ARM64 que execute os ioctls gráficos nativamente, ou em VM de sistema com GPU virtual e renderer conhecido. Manter o shell e captura em saída virtual própria. Só depois testar na .166, ponta a ponta, por processo e com rollback, sem trocar Mesa global. Usar Ctrl/terminal apenas na bancada; na prova física avaliar navegação sem teclado, gestos concorrentes, recents e retorno ao app, visibilidade e dismissal do OSK, autenticação e wake/DPMS.

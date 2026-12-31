@@ -15,3 +15,5 @@
 | postmarketOS / Nura | — | — | perfis de dispositivo e catálogo de shells mobile |
 
 Sem VT, qualquer um deles precisa de sessão por systemd ou greetd com `vt = "none"`. Sem `renderD*`, todos dependem do caminho GBM no nó primário.
+
+[Omarchy Mobile: adaptações, kernels e prova virtual](omarchy-mobile.md).
