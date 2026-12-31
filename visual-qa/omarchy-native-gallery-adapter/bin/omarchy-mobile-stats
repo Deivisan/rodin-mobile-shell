@@ -1,0 +1,9 @@
+#!/usr/bin/python3
+import json,time,os
+from pathlib import Path
+def cpu():
+ a=[int(x) for x in Path('/proc/stat').read_text().splitlines()[0].split()[1:9]];return sum(a),a[3]+a[4]
+a=cpu();time.sleep(.15);b=cpu();total=b[0]-a[0];idle=b[1]-a[1]
+m={k:int(v.split()[0]) for k,v in (l.split(':',1) for l in Path('/proc/meminfo').read_text().splitlines()) if v.split() and v.split()[0].isdigit()}
+used=m['MemTotal']-m['MemAvailable']
+print(json.dumps({'cpu':round((total-idle)*100/total,1) if total>0 else None,'memory':{'percent':round(100*used/m['MemTotal'],1),'used_mb':used//1024,'total_mb':m['MemTotal']//1024},'load':[round(x,2) for x in os.getloadavg()],'core_count':os.cpu_count()}))

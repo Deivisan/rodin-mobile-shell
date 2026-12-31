@@ -1,0 +1,6 @@
+#!/usr/bin/bash
+# The original settings UI, without the upstream Hyprland-only single-instance launcher.
+set -eu
+case "${1:-home}" in home|appearance|network|wifi|sound|battery|about|bluetooth|display|storage|apps|weather|security|activity|keyboard|data|clipboard) panel=${1:-home};; *) exit 2;; esac
+export OMARCHY_MOBILE_SETTINGS_PANEL=$panel
+exec quickshell -p /tmp/omarchy-lab/settings

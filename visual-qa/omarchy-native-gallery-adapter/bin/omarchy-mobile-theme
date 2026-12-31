@@ -1,0 +1,33 @@
+#!/usr/bin/python3
+from pathlib import Path
+import os,json,sys,tomllib
+home=Path.home();state=home/'.local/state/omarchy-mobile';cfg=home/'.config/omarchy-mobile';themes=home/'.local/share/omarchy-mobile/themes'
+state.mkdir(parents=True,exist_ok=True)
+names=sorted(p.name for p in themes.iterdir() if (p/'colors.toml').is_file())
+def read(p,fallback):
+ try:return json.loads(p.read_text())
+ except (OSError,ValueError):return fallback
+def put(p,obj):
+ p.parent.mkdir(parents=True,exist_ok=True);tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(obj,indent=2)+'\n');tmp.replace(p)
+prefs=read(cfg/'prefs.json',{}); old=read(state/'palette.json',{}); name=old.get('name','tokyo-night')
+a=sys.argv[1:]
+if len(a)==2 and a[0]=='set' and a[1] in names:name=a[1]
+if name not in names:name=names[0]
+files=sorted(p for p in (themes/name/'backgrounds').glob('*') if p.is_file())
+def ref(p):return {'name':p.name,'path':str(p),'url':p.as_uri()}
+sel=old.get('wallpaper',{}).get('name','') if old.get('name')==name else ''
+if len(a)==3 and a[:2]==['background','set'] and any(p.name==a[2] for p in files):sel=a[2]
+if a==['background','next'] and files:sel=files[(next((i for i,p in enumerate(files) if p.name==sel),-1)+1)%len(files)].name
+wall=next((p for p in files if p.name==sel),files[0] if files else None)
+colors=tomllib.loads((themes/name/'colors.toml').read_text())
+colors={k:v for k,v in colors.items() if isinstance(v,str) and v.startswith('#')}
+colors['bright_foreground']=colors.get('bright_foreground',colors.get('foreground','#c0caf5'))
+colors['lighter_background']=colors.get('lighter_background',colors.get('selection_background','#24283b'))
+colors['selection']=colors.get('selection_background',colors.get('selection','#292e42'))
+colors['muted']=colors.get('color8','#414868')
+previews={n:files[0].as_uri() for n in names if (files:=sorted((themes/n/'backgrounds').glob('*')))}
+# Recalculate current choices after previews comprehension.
+files=sorted(p for p in (themes/name/'backgrounds').glob('*') if p.is_file())
+palette={'name':name,'colors':colors,'themes':names,'device':{},'wallpaper':dict(ref(wall),choices=[ref(p) for p in files]) if wall else {'choices':[]},
+ 'fontFamily':prefs.get('fontFamily','JetBrainsMono Nerd Font'),'themePreviews':previews,'radius':8,'corners':'round','homeStyle':prefs.get('homeStyle','classic'),'homeIcons':prefs.get('homeIcons','color')}
+put(state/'palette.json',palette);print(json.dumps(palette))
