@@ -13,7 +13,7 @@ on:
         options: [pinned, latest]
         default: pinned
       custom_ref:
-        description: "tag, branch ou SHA do componente principal (sobrepõe mode)"
+        description: "tag, branch ou SHA principal; settings-51.2.1 seleciona Settings Rodin (rodin=true e mode=pinned)"
         type: string
         required: false
         default: ""
@@ -58,12 +58,18 @@ jobs:
           restore-keys: ccache-build-gnome-mobile-
 
       - name: Compilar
-        run: packaging/ci/build-gnome-mobile.sh
+        run: |
+          if [[ "$CUSTOM_REF" == settings-51.2.1 ]]; then
+            test "$GNOME_RODIN" = 1 && test "$MODE" = pinned
+            packaging/ci/build-gnome-settings.sh
+          else
+            packaging/ci/build-gnome-mobile.sh
+          fi
 
       - name: Publicar artefato
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ inputs.rodin && 'GNOME-Rodin' || 'gnome-mobile' }}-aarch64-alarm-${{ github.run_number }}
+          name: ${{ inputs.custom_ref == 'settings-51.2.1' && 'GNOME-Rodin-Settings' || (inputs.rodin && 'GNOME-Rodin' || 'gnome-mobile') }}-aarch64-alarm-${{ github.run_number }}
           path: |
             dist/
           retention-days: 7
