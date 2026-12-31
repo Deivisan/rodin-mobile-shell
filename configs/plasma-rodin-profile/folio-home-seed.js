@@ -32,11 +32,12 @@
                 if (typeof id !== "string" || !/^[A-Za-z0-9_.+-]+\.desktop$/.test(id)
                         || seen.indexOf(id) !== -1)
                     return false;
-                // KService is consulted at layout creation, not just when the
-                // earlier profile generator walked the desktop files.
-                var path = String(applicationPath(id));
-                if (path.indexOf("/usr/share/applications/") !== 0
-                        || !path.endsWith("/" + id) || !fileExists(path))
+                // KService is consulted at layout creation. Do NOT use
+                // applicationPath(id): in Plasma 6.8.4 it passes an absolute
+                // KService entryPath to QStandardPaths::locate and may return
+                // empty for a real application. The seed admits top-level IDs
+                // from /usr/share/applications; check the exact file again.
+                if (!applicationExists(id) || !fileExists("/usr/share/applications/" + id))
                     return false;
                 seen.push(id);
                 return true;
