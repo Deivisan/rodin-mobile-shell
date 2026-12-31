@@ -9,6 +9,7 @@ for stack in phosh stevia; do
 done
 for stack in phosh stevia; do git -C "$1/$stack" apply "$here/patches/$stack-0.59.patch"; done
 install -m644 "$here/data/phosh-rodin-scale.h" "$1/phosh/src/"
+install -m644 "$here/data/rodin-radio-presence.h" "$1/phosh/src/"
 install -m644 "$here/data/xiaomi,rodin.json" "$1/phosh/src/"
 install -m644 "$here/data/br.json" "$1/stevia/src/layouts/"
 python3 "$here/make-terminal.py" "$1/stevia/src/layouts/terminal.json" "$1/stevia/src/rodin-terminal-br.json"

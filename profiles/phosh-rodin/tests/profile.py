@@ -36,6 +36,8 @@ class Profile(unittest.TestCase):
             sp.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                     P / 'tests/project-cutout.c', '-lm', '-o', binary], check=True)
             sp.run([binary], check=True)
+    def test_optional_radio_presence(self):
+        sp.run(["/usr/bin/python3", P / "tests/radio.py"], check=True)
     def test_touch_layout(self):
         j=json.loads(read('br.json')); self.assertEqual(j['locale'],'pt-BR')
         keys=lambda row: ''.join(k[0] for k in row)
@@ -87,7 +89,13 @@ class Profile(unittest.TestCase):
     @unittest.skipUnless(STAGE,'real ELFs & catalog only in ARM post-build stage')
     def test_arm_payload(self):
         usr=STAGE/'usr'; ph=usr/'lib/phosh/phosh'; osk=usr/'bin/phosh-osk-stevia'
-        for elf in [ph,osk]:
+        optional_radios = ['mobile-data-quick-setting', 'wifi-hotspot-quick-setting']
+        plugins = []
+        for name in optional_radios:
+            matches = list((usr / 'lib').rglob(f'libphosh-plugin-{name}.so'))
+            self.assertEqual(len(matches), 1, f'missing/ambiguous: {name}')
+            plugins.extend(matches)
+        for elf in [ph,osk,*plugins]:
             self.assertIn('AArch64',output('readelf','-h',elf).decode())
         for elf,path,filename in [(ph,'/mobi/phosh/gmobile/devices/display-panels/xiaomi,rodin.json','xiaomi,rodin.json'),(osk,'/mobi/phosh/stevia/layouts/br.json','br.json')]:
             self.assertEqual(json.loads(output('gresource','extract',elf,path)),json.loads(read(filename)))
