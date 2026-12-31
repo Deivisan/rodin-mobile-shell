@@ -50,3 +50,18 @@ Pacotes assinados de ALARM instalados **somente no PC, em rootfs descartável AA
 [QA e código-fonte da ROM de teste](../visual-qa/emulacao/README.md). SHA-256 da ROM: `c4f3471a7cfd26a850f0bd1e03c41c3fd9517b78abc16c3316831609726f4fe8`. Em cada PNG há só a saída virtual de teste, sem conteúdo comercial ou conta de usuário.
 
 **Estágio nativo pronto para preflight, não instalado no aparelho.** `rodin-emulation-v1-alarm-aarch64.tar.zst`, 32 MiB (SHA-256 `5701985f44f1794203031a1e7af7b4a07cc82cd26b653f8925ffba247c0511fb`): pacote privado no PC com apps/assets/cores, manifestos e launcher, sem Mesa/GLVND/LLVM, drivers, serviços de boot ou alteração global. Acesso ao aparelho não foi estabelecido pelo transporte autorizado nessa janela, com outra equipe operando a coorte física. Antes de promover: validar ABI no alvo e testar só uma saída virtual autorizada. Benchmarks de jogo e áudio/controles físicos continuam NOT_TESTED.
+
+## 31/12 — staging físico no Rodin (.166)
+
+Janela exclusiva coordenada com a frente de interfaces. Identidade do alvo validada no transporte ECM pinado. O kernel em execução era `6.6.166-android15-8-maybe-dirty-rodin-arch1`; pré-voo registrou SoC 46,417 °C, bateria 35,4 °C e 9.557.992 KiB de RAM disponível. A temperatura da GPU não tinha validade de leitura; não é prova de proteção térmica.
+
+O mesmo arquivo app-only de 32 MiB acima foi transferido e teve SHA-256 verificado **no aparelho** antes da extração em prefixo privado `/opt/rodin-stage/rodin-emulation-20261231/rodin-emulation-v1`. Não houve instalação em `/usr`, edição de drivers, carga de módulos, abertura de DRM/Mali, áudio, captura de tela, mudança de workspace/monitor ou alteração de boot. O recibo anterior descreve a bancada antiga, não o estado atual.
+
+| Alvo | ELF loader `--list` com wrapper Mesa-kbase | Execução física |
+|---|---|---|
+| RetroArch 1.22.2-6 | PASS; Qt6, FFmpeg 63 e OpenSSL 4 resolvidos no sistema, GBM em Mesa-kbase | NOT_TESTED |
+| mGBA | PASS | NOT_TESTED |
+| Snes9x | PASS | NOT_TESTED |
+| PPSSPP SDL 1.20.4-4 | BLOCKED inicialmente: SONAME `libGLEW.so.2.3` ausente | NOT_TESTED |
+
+O prefixo app-only está no dispositivo; o menu global não foi registrado. Nenhuma taxa de quadros de jogo ou GPU foi medida. Após o stage, o lease de hardware foi liberado.
