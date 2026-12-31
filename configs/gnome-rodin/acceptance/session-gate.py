@@ -17,6 +17,8 @@ SCHEMA = 'org.rodin.gnome-session-gate/1'
 FILES = ('usr/bin/gnome-shell', 'usr/lib/gnome-shell/libshell-51.so',
          'usr/lib/libmutter-51.so.0.0.0', 'usr/share/gnome-shell/gnome-shell-osk-layouts.gresource',
          'usr/share/wayland-sessions/gnome-rodin.desktop', 'usr/bin/gnome-rodin-display',
+         'usr/share/gnome-background-properties/gnome-rodin.xml',
+         'usr/share/backgrounds/gnome-rodin/horizonte.svg',
          *('usr/share/gnome-rodin/host-capabilities/' + n
            for n in ('export.py', 'presentation.py', 'catalog.json')))
 REQUIRED=('profile','loaded_shell_inode','payload_hashes_match','single_builtin_dsi','same_compositor_owner',

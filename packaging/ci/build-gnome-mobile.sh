@@ -10,6 +10,10 @@ fetch gnome-shell-mobile
 bundle=gnome-mobile
 if [[ ${GNOME_RODIN:-0} == 1 ]]; then
     test "$(git -C "$WORK/mutter-mobile" rev-parse HEAD)" = de2880b1d52ed13ab6db3492738be6cb8d3ca683
+    # The .27 pin knows top/bottom halves but its resize path assumes X/width.
+    patch="$ROOT/configs/gnome-rodin/patch/mutter-portrait-split.patch"
+    git -C "$WORK/mutter-mobile" apply --check "$patch"
+    git -C "$WORK/mutter-mobile" apply "$patch"
     "$ROOT/configs/gnome-rodin/apply.sh" "$WORK/gnome-shell-mobile" "$STAGE"
     bundle=GNOME-Rodin
 fi
