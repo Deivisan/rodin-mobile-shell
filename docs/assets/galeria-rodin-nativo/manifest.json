@@ -31,21 +31,6 @@
   },
   {
     "group": "gnome",
-    "asset": "gnome/03-night-light.png",
-    "sha256": "916244b7c1f916ad7bf53f8986cad9f40019e127145fe19498296ebd9bef4340",
-    "width": 450,
-    "height": 1000,
-    "repo": "Deivisan/rodin-mobile-shell",
-    "commit": "b202b3493758525e60caa449fdd0670d0eb4fab3",
-    "path": "docs/assets/gnome-mobile-51-native/gallery/03-night-light.png",
-    "environment": "rodin-native-virtual",
-    "renderer": "llvmpipe/software",
-    "physical_panel": false,
-    "theme": "dark",
-    "proved": "Night Light explicitly unavailable"
-  },
-  {
-    "group": "gnome",
     "asset": "gnome/04-keyboard.png",
     "sha256": "bd057adb75fad2df0bc34971a2ff38cbd5c2fada401aa0cf2519295880b30be8",
     "width": 450,
@@ -136,21 +121,6 @@
   },
   {
     "group": "gnome",
-    "asset": "gnome/10-applications.png",
-    "sha256": "695c4d07d8c87d797e0c4d1da16c92696242fb5f8006a8bc3001075322e3da75",
-    "width": 450,
-    "height": 1000,
-    "repo": "Deivisan/rodin-mobile-shell",
-    "commit": "b202b3493758525e60caa449fdd0670d0eb4fab3",
-    "path": "docs/assets/gnome-mobile-51-native/gallery/10-applications.png",
-    "environment": "rodin-native-virtual",
-    "renderer": "llvmpipe/software",
-    "physical_panel": false,
-    "theme": "dark",
-    "proved": "list unavailable due to missing parental controls"
-  },
-  {
-    "group": "gnome",
     "asset": "gnome/11-power.png",
     "sha256": "ee3c056cffa20167025a21d0bd8c9896f085f3863be9fa7e21a815389cc8b2b5",
     "width": 450,
@@ -163,21 +133,6 @@
     "physical_panel": false,
     "theme": "dark",
     "proved": "isolated session policy, not device power control"
-  },
-  {
-    "group": "gnome",
-    "asset": "gnome/12-sound.png",
-    "sha256": "31f0929e6dc78371bdbb9665e2b7e8ff21991fd1ef2e9f14f4bc6c2ac01ef19a",
-    "width": 450,
-    "height": 1000,
-    "repo": "Deivisan/rodin-mobile-shell",
-    "commit": "b202b3493758525e60caa449fdd0670d0eb4fab3",
-    "path": "docs/assets/gnome-mobile-51-native/gallery/12-sound.png",
-    "environment": "rodin-native-virtual",
-    "renderer": "llvmpipe/software",
-    "physical_panel": false,
-    "theme": "dark",
-    "proved": "no audio devices sandbox"
   },
   {
     "group": "plasma",
@@ -346,21 +301,6 @@
   },
   {
     "group": "omarchy",
-    "asset": "omarchy/omarchy-home.png",
-    "sha256": "b2efb3b062969ea63e326d3a38b98d0e48ea4f336012621ffafe0b59cd39e03f",
-    "width": 450,
-    "height": 1000,
-    "repo": "Deivisan/rodin-mobile-shell",
-    "commit": "0a01af77de2d420a68f6b4c98453c4a049dbc6d4",
-    "path": "visual-qa/evidence/omarchy-mobile-rodin-20261231/omarchy-home.png",
-    "environment": "rodin-native-virtual",
-    "renderer": "KWin virtual/software; Quickshell QML, not Hyprland",
-    "physical_panel": false,
-    "theme": "dark",
-    "proved": "QML home without cards; no Hyprland"
-  },
-  {
-    "group": "omarchy",
     "asset": "omarchy/omarchy-drawer.png",
     "sha256": "26596d90fbfe926693fa913fa3bae088a831f9972e2b7dc67fc7f1b51d31a993",
     "width": 450,
@@ -388,21 +328,6 @@
     "physical_panel": false,
     "theme": "dark",
     "proved": "QML shade via IPC; no real hardware controls"
-  },
-  {
-    "group": "omarchy",
-    "asset": "omarchy/omarchy-spaces.png",
-    "sha256": "bc2545d8ef352c8f958f4e65f5d597a5c95c8b81a72f9b1fa3b94ad257c7f5af",
-    "width": 450,
-    "height": 1000,
-    "repo": "Deivisan/rodin-mobile-shell",
-    "commit": "0a01af77de2d420a68f6b4c98453c4a049dbc6d4",
-    "path": "visual-qa/evidence/omarchy-mobile-rodin-20261231/omarchy-spaces.png",
-    "environment": "rodin-native-virtual",
-    "renderer": "KWin virtual/software; Quickshell QML, not Hyprland",
-    "physical_panel": false,
-    "theme": "dark",
-    "proved": "negative: spaces without Hyprland windows"
   },
   {
     "group": "plasma",
@@ -1006,21 +931,6 @@
   },
   {
     "group": "phosh",
-    "asset": "phosh/15-settings-convergence.png",
-    "sha256": "1e0606f147ea2a761226510458adb7965f15c47a6b9022dbc18da324fd7ac663",
-    "width": 1080,
-    "height": 2400,
-    "repo": "Deivisan/rodin-mobile-shell",
-    "commit": "cc7616025f4fc92feba8a5bc4441f7430141861b",
-    "path": "visual-qa/phosh-rodin-native/screenshots/15-settings-convergence.png",
-    "environment": "rodin-native-virtual",
-    "renderer": "Phoc pixman / CPU software",
-    "physical_panel": false,
-    "theme": "dark",
-    "proved": "Converg\u00eancia: sem docks detectados no sandbox"
-  },
-  {
-    "group": "phosh",
     "asset": "phosh/16-settings-osk.png",
     "sha256": "311ebd5b7d01c6b7734a1ccb2b8c932af8cc853e1f0b1d7ef2da6beb502b30f3",
     "width": 1080,
@@ -1033,21 +943,6 @@
     "physical_panel": false,
     "theme": "dark",
     "proved": "Teclado: recursos e atalhos de terminal"
-  },
-  {
-    "group": "phosh",
-    "asset": "phosh/17-settings-alerts.png",
-    "sha256": "3fa6e13b90a7cecb0e8bfcac3fb7195cf53662f1ac0d92a7db0a7340ac663440",
-    "width": 1080,
-    "height": 2400,
-    "repo": "Deivisan/rodin-mobile-shell",
-    "commit": "cc7616025f4fc92feba8a5bc4441f7430141861b",
-    "path": "visual-qa/phosh-rodin-native/screenshots/17-settings-alerts.png",
-    "environment": "rodin-native-virtual",
-    "renderer": "Phoc pixman / CPU software",
-    "physical_panel": false,
-    "theme": "dark",
-    "proved": "Alertas de emerg\u00eancia indispon\u00edveis no sandbox"
   },
   {
     "group": "phosh",
@@ -1381,21 +1276,6 @@
   },
   {
     "group": "plasma",
-    "asset": "plasma/28-wifi-settings.png",
-    "sha256": "c47cd9c8d6c8ab7ec55a004430d3ccc273c360950af3643ddd333a52ff27a4cb",
-    "width": 450,
-    "height": 1000,
-    "repo": "Deivisan/rodin-mobile-shell",
-    "commit": "2875d3e04c6a4994a9749967175a7b9de475a7aa",
-    "path": "visual-qa/plasma-native-20261231/28-wifi-settings.png",
-    "environment": "rodin-native-virtual",
-    "renderer": "KWin virtual/software",
-    "physical_panel": false,
-    "theme": "dark",
-    "proved": "Wi-Fi settings backend unavailable in sandbox"
-  },
-  {
-    "group": "plasma",
     "asset": "plasma/30-terminal-clean.png",
     "sha256": "0f492a39b1460f10f7b3f2c3ff7f88ff32e0ebb9cba92b1d8f6a86a8f3865343",
     "width": 450,
@@ -1513,36 +1393,6 @@
     "physical_panel": false,
     "theme": "dark",
     "proved": "global theme list including mobile Breeze"
-  },
-  {
-    "group": "plasma",
-    "asset": "plasma/39-mobile-wired.png",
-    "sha256": "37bdd0675c71b8c6dfac25829c633077dec643792b442e50789320d8b2aa7d50",
-    "width": 610,
-    "height": 1356,
-    "repo": "Deivisan/rodin-mobile-shell",
-    "commit": "4acde5d2da1f1a29a78adcf2d2c7db239ec1f37a",
-    "path": "visual-qa/plasma-native-20261231/39-mobile-wired.png",
-    "environment": "rodin-native-virtual",
-    "renderer": "KWin virtual/software",
-    "physical_panel": false,
-    "theme": "dark",
-    "proved": "Ethernet UI disconnected in isolated namespace"
-  },
-  {
-    "group": "plasma",
-    "asset": "plasma/41-mobile-cellular.png",
-    "sha256": "02f35a6b3031cb56f77bc0056f0fea9ce76252512ab9919ccbf2adcc43aae4ff",
-    "width": 610,
-    "height": 1356,
-    "repo": "Deivisan/rodin-mobile-shell",
-    "commit": "4acde5d2da1f1a29a78adcf2d2c7db239ec1f37a",
-    "path": "visual-qa/plasma-native-20261231/41-mobile-cellular.png",
-    "environment": "rodin-native-virtual",
-    "renderer": "KWin virtual/software",
-    "physical_panel": false,
-    "theme": "dark",
-    "proved": "modem service unavailable in isolated namespace"
   },
   {
     "group": "plasma",
