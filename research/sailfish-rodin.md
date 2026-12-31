@@ -241,3 +241,52 @@ do compositor, dimensão certa, SHA dos pixels e as duas cores antes de salvar.
 Não instalar o adaptador em uma sessão normal. Critério para uma **interface**
 Sailfish: Home e Settings verdadeiros e interativos em userspace autorizado,
 não este frame.
+
+### A rota da interface de verdade: padrão comunitário da Jolla
+
+**0 capturas da Home/Configurações no Rodin.** A prova de pixels acima é de um
+programa de exemplo; ela não contém a UI oficial. Para ver o desenho original
+enquanto se faz o port, a Jolla publica [referências visuais de Home, Eventos,
+menu superior e gaveta](https://docs.sailfishos.org/Develop/Apps/UI/#ux-framework).
+São referências externas, não capturas do POCO.
+
+**Resultado novo, sem baixar RPMs:** revalidamos em bancada a assinatura e o
+SHA do catálogo ARM64 de 5.2.0.22 já em cache. Há uma cadeia literal de
+dependências RPM; o nome na coluna seguinte consta em `requires` do anterior.
+São os primeiros nós, não o fecho completo.
+
+| Nó do catálogo | Arquitetura | Requisito observado | SHA-256 do RPM no índice (prefixo) |
+|---|---|---|---|
+| `patterns-sailfish-ui 1.1.34` | noarch | lipstick-jolla-home-qt5 | `48f880775d0e1e10` |
+| `lipstick-jolla-home-qt5 1.27.18.2` | aarch64 | jolla-settings | `7ddca2ed04b4561f` |
+| `jolla-settings 1.2.5` | aarch64 | sailfishsilica-qt5 | `c59d967f3935ed70` |
+| `sailfishsilica-qt5 1.2.157` | aarch64 | Qt Quick, fontes e recursos gráficos | `422b375a1fac463f` |
+
+O [guia oficial de padrões](https://docs.sailfishos.org/Reference/Software_Packaging/Patterns_and_Images/)
+confirma que este padrão traz a sessão de usuário Qt/Wayland e o homescreen
+Jolla; a [configuração de hardware upstream](https://github.com/mer-hybris/droid-hal-configs/blob/bec4b2f66b718775bee26c883ca27f602ffd7606/droid-configs.inc)
+o inclui por padrão salvo opção de remoção. Portanto **não é necessário comprar
+licença Xperia para pesquisar um port comunitário**. O [HADK](https://hadk.sailfishos.org/mic/#allowed-content-in-your-sailfish-os-image)
+distingue a seleção padrão dos extras que não se deve inserir (AppSupport,
+Exchange, codecs etc.). Isso não dá autorização geral para copiar RPMs ou
+reaproveitar uma imagem comercial de outro produto.
+
+**O que destrava o ensaio privado:** o titular lê e confirma a
+[EULA para uso pessoal não comercial](https://jolla.com/sailfish-eula/);
+o próprio download/uso dos componentes licenciados é tratado como aceite
+pela Jolla. Nenhuma aceitação, login, consulta a dados pessoais, aquisição
+ou instalação foi realizada pelo agente nesta etapa. Depois disso, usar a
+rota de adaptação comunitária, conferir o fecho de dependências do padrão e
+seus serviços (MCE, D-Bus privado, sessão Qt e configurações) e montar um
+userspace auxiliar, sem importar boot, BSP ou firmware alheios. Validar
+primeiro **Home real → abrir Configurações → voltar à Home pela navegação da UI**,
+registrando pacotes em execução, Wayland, dimensão, renderer, entrada e
+hashes das capturas. A prova poderá ser aninhada no Rodin; não chamar de boot
+da distribuição nem de GPU acelerada sem evidência. Não publicar binários,
+imagens de rootfs ou capturas com elementos protegidos sem verificar a permissão
+aplicável à publicação; não confundir uma galeria privada com distribuição
+pública. Não há mudança no DAC do dispositivo, compositor ou drivers.
+
+[Nemo Glacier](https://nemomobile.net/glacier-home/) tem Home e Configurações
+próprias sobre Lipstick. É alternativa aberta separada; seus pixels não
+preenchem a meta de capturas da Home oficial do Sailfish.
