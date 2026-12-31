@@ -11,19 +11,19 @@
 |---|---:|---:|---|
 | Umbriel + Noctalia | 0 | 30 | Nenhuma captura nova neste catálogo nativo |
 | [Plasma Mobile](#plasma-mobile--1-captura-nativa) | **1** | 30 | ✅ Home em monitor virtual do Rodin, com software |
-| [GNOME Mobile](#gnome-mobile--12-capturas-nativas) | **12** | 30 | ✅ Home + Configurações; 3 painéis com limitações explícitas |
+| [GNOME Mobile](#gnome-mobile--22-capturas-nativas) | **22** | 30 | ✅ Home, Configurações, Files, Console e mudança de tema; 3 limitações explícitas |
 | Phosh | 0 | 30 | Pendente |
-| Omarchy Mobile / Hyprland | 0 | 30 | Pendente |
+| [Omarchy Mobile](#omarchy-mobile--4-capturas-nativas) | **4** | 30 | 🟠 QML em KWin; sessão Hyprland pendente |
 | Sailfish | 0 | 30 | Pendente |
-| **Total atual** | **13** | — | 0 do painel DSI; 13 de monitores virtuais no Rodin |
+| **Total atual** | **27** | — | 0 do painel DSI; 27 de monitores virtuais no Rodin |
 
 A tabela mede **capturas publicadas**, não completude do port. Uma cena inicial repetida, mudança apenas de relógio ou tema e quadro vazio sem finalidade de teste não podem inflar a contagem. Para cada interface, cobrir home, apps, recentes, controles rápidos, configurações, teclado, gestos e janelas separadamente apenas quando houver evidência real. Testes adicionais dependem de ambiente e autorização adequados.
 
-## GNOME Mobile — 12 capturas nativas
+## GNOME Mobile — 22 capturas nativas
 
-**Rodin real, não QEMU:** GNOME Mobile 51.2.mobile.27, Mutter, monitor virtual Meta-0 de 450×1000 a 60 Hz, software. [Recibo do primeiro Home](https://github.com/Deivisan/rodin-mobile-shell/blob/becea7321a1a8a8f7f5398b7d7f1991963e31ace/docs/gnome-mobile-51-monitor-virtual.md) · [Recibo da nova rodada em Configurações](https://github.com/Deivisan/rodin-mobile-shell/blob/b202b3493758525e60caa449fdd0670d0eb4fab3/docs/gnome-mobile-51-monitor-virtual.md#galeria-de-uso-real--retomada-paralela-monitor-virtual-do-rodin).
+**Rodin real, não QEMU:** GNOME Mobile 51.2.mobile.27, Mutter, monitor virtual Meta-0 de 450×1000 a 60 Hz, software. [Recibo do primeiro Home](https://github.com/Deivisan/rodin-mobile-shell/blob/becea7321a1a8a8f7f5398b7d7f1991963e31ace/docs/gnome-mobile-51-monitor-virtual.md) · [Recibo da nova rodada em Configurações](https://github.com/Deivisan/rodin-mobile-shell/blob/7cc5b7a6ded128cc12b10d7003511e69d4a8aa27/docs/gnome-mobile-51-monitor-virtual.md#galeria-de-uso-real--retomada-paralela-monitor-virtual-do-rodin).
 
-Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no próprio dispositivo. As capturas de indisponibilidade (luz noturna, listagem de apps e som) são evidências diagnósticas distintas, não recursos aprovados. Variantes em tema claro ainda pendentes.
+Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no próprio dispositivo. As capturas de indisponibilidade (luz noturna, listagem de apps e som) são evidências diagnósticas distintas, não recursos aprovados. **20 imagens em tema escuro e 2 em tema claro**; alteração real de tema/acento demonstrada e revertida no ambiente isolado.
 
 | **01 · Home** | **02 · Monitores** | **03 · Luz noturna** | **04 · Teclado** |
 |:---:|:---:|:---:|:---:|
@@ -37,7 +37,19 @@ Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no pr
 |:---:|:---:|:---:|:---:|
 | <a href="assets/galeria-rodin-nativo/gnome/09-notifications.png"><img src="assets/galeria-rodin-nativo/gnome/09-notifications.png" width="190" alt="09 · Notificações: ✅ Preferências; entrega de alertas não validada" title="09 · Notificações"></a><br><sub>✅ Preferências; entrega de alertas não validada</sub> | <a href="assets/galeria-rodin-nativo/gnome/10-applications.png"><img src="assets/galeria-rodin-nativo/gnome/10-applications.png" width="190" alt="10 · Aplicativos: ⚠️ Lista indisponível; falta parental controls" title="10 · Aplicativos"></a><br><sub>⚠️ Lista indisponível; falta parental controls</sub> | <a href="assets/galeria-rodin-nativo/gnome/11-power.png"><img src="assets/galeria-rodin-nativo/gnome/11-power.png" width="190" alt="11 · Energia: ✅ Política da sessão; não consumo/carga do aparelho" title="11 · Energia"></a><br><sub>✅ Política da sessão; não consumo/carga do aparelho</sub> | <a href="assets/galeria-rodin-nativo/gnome/12-sound.png"><img src="assets/galeria-rodin-nativo/gnome/12-sound.png" width="190" alt="12 · Áudio: ⚠️ Nenhum dispositivo exposto; áudio não provado" title="12 · Áudio"></a><br><sub>⚠️ Nenhum dispositivo exposto; áudio não provado</sub> |
 
-**Ainda pendente:** confirmar gestos, apps e digitação na sessão nativa; lockscreen, DSI, GPU Mali, sensores e controles de energia/rádio. Mostrar configurações não comprova seus efeitos no hardware.
+| **13 · Sobre** | **14 · Região e idioma** | **15 · Busca** | **16 · Privacidade** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/gnome/13-about.png"><img src="assets/galeria-rodin-nativo/gnome/13-about.png" width="190" alt="13 · Sobre: ✅ GNOME/ALARM e renderer por software" title="13 · Sobre"></a><br><sub>✅ GNOME/ALARM e renderer por software</sub> | <a href="assets/galeria-rodin-nativo/gnome/14-region-language.png"><img src="assets/galeria-rodin-nativo/gnome/14-region-language.png" width="190" alt="14 · Região e idioma: ✅ Idioma/formatos no sandbox" title="14 · Região e idioma"></a><br><sub>✅ Idioma/formatos no sandbox</sub> | <a href="assets/galeria-rodin-nativo/gnome/15-search.png"><img src="assets/galeria-rodin-nativo/gnome/15-search.png" width="190" alt="15 · Busca: ✅ Preferências de pesquisa" title="15 · Busca"></a><br><sub>✅ Preferências de pesquisa</sub> | <a href="assets/galeria-rodin-nativo/gnome/16-privacy.png"><img src="assets/galeria-rodin-nativo/gnome/16-privacy.png" width="190" alt="16 · Privacidade: ✅ Categorias; câmera não validada" title="16 · Privacidade"></a><br><sub>✅ Categorias; câmera não validada</sub> |
+
+| **17 · Sistema** | **18 · Arquivos** | **19 · Console** | **20 · Claro** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/gnome/17-system.png"><img src="assets/galeria-rodin-nativo/gnome/17-system.png" width="190" alt="17 · Sistema: ✅ Acesso às categorias" title="17 · Sistema"></a><br><sub>✅ Acesso às categorias</sub> | <a href="assets/galeria-rodin-nativo/gnome/18-files-project.png"><img src="assets/galeria-rodin-nativo/gnome/18-files-project.png" width="190" alt="18 · Arquivos: ✅ Nautilus exibe três arquivos QA" title="18 · Arquivos"></a><br><sub>✅ Nautilus exibe três arquivos QA</sub> | <a href="assets/galeria-rodin-nativo/gnome/19-console.png"><img src="assets/galeria-rodin-nativo/gnome/19-console.png" width="190" alt="19 · Console: ✅ Terminal KGX aberto" title="19 · Console"></a><br><sub>✅ Terminal KGX aberto</sub> | <a href="assets/galeria-rodin-nativo/gnome/24-light-appearance.png"><img src="assets/galeria-rodin-nativo/gnome/24-light-appearance.png" width="190" alt="20 · Claro: ✅ Tema claro aplicado" title="20 · Claro"></a><br><sub>✅ Tema claro aplicado</sub> |
+
+| **21 · Claro / laranja** | **22 · Escuro / laranja** |
+|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/gnome/25-light-orange-accent.png"><img src="assets/galeria-rodin-nativo/gnome/25-light-orange-accent.png" width="190" alt="21 · Claro / laranja: ✅ Acento laranja aplicado" title="21 · Claro / laranja"></a><br><sub>✅ Acento laranja aplicado</sub> | <a href="assets/galeria-rodin-nativo/gnome/26-dark-orange-accent.png"><img src="assets/galeria-rodin-nativo/gnome/26-dark-orange-accent.png" width="190" alt="22 · Escuro / laranja: ✅ Volta ao escuro mantendo acento" title="22 · Escuro / laranja"></a><br><sub>✅ Volta ao escuro mantendo acento</sub> |
+
+**Ainda pendente:** confirmar gestos, mais aplicativos e digitação na sessão nativa; lockscreen, DSI, GPU Mali, sensores e controles de energia/rádio. Mostrar configurações não comprova seus efeitos no hardware.
 
 ## Plasma Mobile — 1 captura nativa
 
@@ -47,7 +59,17 @@ Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no pr
 | :---: | :--- |
 | <a href="assets/galeria-rodin-nativo/plasma/01-home.png"><img src="assets/galeria-rodin-nativo/plasma/01-home.png" width="215" alt="Plasma Mobile inicializado no Rodin real, wallpaper Arch, barra de status e navegação inferior escura" title="Plasma Mobile · início nativo"></a> | ✅ Primeiro Home real, tela virtual com papel de parede Arch, barras de status e navegação. Launcher ainda não abriu nesse ensaio; Settings, teclado, gestos, tiling, aceleração Mali e DSI não verificados. Encerramento da unidade própria confirmado. |
 
-[Manifesto dos 13 PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópias byte a byte, SHA-256, tema e contexto de cada ensaio. Atualizar esta seção com provas novas, mantendo este mesmo endereço.
+## Omarchy Mobile — 4 capturas nativas
+
+**Rodin real, não QEMU.** Quickshell/QML da adaptação móvel iniciou em um **KWin virtual por software**, 450×1000; o Hyprland ainda não foi validado no aparelho. Estas quatro capturas contam como evidência parcial do shell nativo, não de um gerenciador Hyprland funcional. [Recibo](https://github.com/Deivisan/rodin-mobile-shell/blob/0a01af77de2d420a68f6b4c98453c4a049dbc6d4/research/omarchy-mobile.md).
+
+| **01 · Home** | **02 · Gaveta** | **03 · Controles** | **04 · Espaços** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/omarchy/omarchy-home.png"><img src="assets/galeria-rodin-nativo/omarchy/omarchy-home.png" width="190" alt="01 · Home: ⚠️ Home sem cards; não comprova apps/gestos" title="01 · Home"></a><br><sub>⚠️ Home sem cards; não comprova apps/gestos</sub> | <a href="assets/galeria-rodin-nativo/omarchy/omarchy-drawer.png"><img src="assets/galeria-rodin-nativo/omarchy/omarchy-drawer.png" width="190" alt="02 · Gaveta: ✅ Renderizou por IPC; apps não executados" title="02 · Gaveta"></a><br><sub>✅ Renderizou por IPC; apps não executados</sub> | <a href="assets/galeria-rodin-nativo/omarchy/omarchy-shade.png"><img src="assets/galeria-rodin-nativo/omarchy/omarchy-shade.png" width="190" alt="03 · Controles: ✅ Shade aberto; controles reais não acionados" title="03 · Controles"></a><br><sub>✅ Shade aberto; controles reais não acionados</sub> | <a href="assets/galeria-rodin-nativo/omarchy/omarchy-spaces.png"><img src="assets/galeria-rodin-nativo/omarchy/omarchy-spaces.png" width="190" alt="04 · Espaços: ⚠️ Controle negativo; sem janelas Hyprland" title="04 · Espaços"></a><br><sub>⚠️ Controle negativo; sem janelas Hyprland</sub> |
+
+**Pendente:** compositor Hyprland, abertura real de aplicações, tiling, gestos, áudio e rádio físicos, bloqueio, teclado, DSI e Mali. O ensaio QML encerrou a sua unidade sem sessão residual.
+
+[Manifesto dos 27 PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópias byte a byte, SHA-256, tema e contexto de cada ensaio. Atualizar esta seção com provas novas, mantendo este mesmo endereço.
 
 ---
 
