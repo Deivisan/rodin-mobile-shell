@@ -50,3 +50,21 @@ com cliente associado (e coexistência testada separadamente) ou túnel com
 transporte/cofre comprovados. Uma interface Wi-Fi presente não é prova de AP.
 O teste da suíte reproduz os handlers JS da saída real do preparador com
 backends instrumentados; ele não é uma prova de rede, compositor ou painel DSI.
+
+### #43 · Não confundir compilação, compositor e tela física
+
+| Evidência | O que foi executado | Não prova |
+|---|---|---|
+| `check-qml.py` nesta revisão | Qt 6.8.2 do host, compilação para bytecode das 15 fontes QML pinadas | Imports/plugins em execução, compositor, DSI ou Mali |
+| [Galeria do perfil anterior](../../visual-qa/evidence/omarchy-hyprland-rodin-20261231/profile-v1/receipt.json) | Hyprland filho + Aquamarine ARM64 no POCO, parent KWin privado, Wayland virtual 390×868, llvmpipe. Home, gaveta e Aparência | Não é a sessão DSI; não valida toque nem GPU; não retrata a revisão atual |
+| Prova da revisão no painel físico | Pendente | Requer sessão no display interno com identidade do compositor/saída, captura e interação real |
+
+O Qt 6.8.2 recusava dois usos de `final` na entrada do compilador, no
+throttle do brilho e nos limites de frases do Wisp. Os nomes mudaram sem alterar
+o envio do último nível de brilho ou da última frase. Para gerar um recibo novo
+com a lista de caminhos compilados, sem instalar nada:
+
+    python3 packaging/omarchy-rodin/check-qml.py /novo/diretorio-omarchy-rodin --compiler /caminho/para/qmlcachegen
+
+Ou defina `RODIN_OMARCHY_UPSTREAM` e `RODIN_QMLCACHEGEN` e execute a suíte
+acima. O pacote de perfil não precisa do compilador em tempo de execução.
