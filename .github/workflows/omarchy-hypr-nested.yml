@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: omarchy-native-hyprland
   cancel-in-progress: false
@@ -29,6 +30,13 @@ jobs:
           sed -i 's/^CheckSpace/#CheckSpace/' /etc/pacman.conf
           pacman -Syu --noconfirm --needed git ccache zstd cmake ninja aquamarine hyprland hyprland-protocols hyprwayland-scanner wayland-protocols glslang mesa
       - uses: actions/checkout@v7
+      - name: Restore exact already validated Hyprland binary
+        uses: actions/download-artifact@v7
+        with:
+          name: hyprland-aquamarine-rodin-52890187492
+          run-id: 52890187492
+          github-token: ${{ github.token }}
+          path: baseline
       - uses: actions/cache@v6
         with:
           path: /tmp/rodin-ccache

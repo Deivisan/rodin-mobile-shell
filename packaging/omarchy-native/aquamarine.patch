@@ -38,10 +38,15 @@
  #include <aquamarine/backend/Headless.hpp>
  #include <aquamarine/backend/DRM.hpp>
  #include <aquamarine/backend/Null.hpp>
-@@ -68,6 +69,11 @@
+@@ -68,6 +69,16 @@
      backend->logger->m_loggerConnection = options.logConnection;
      backend->logger->m_logFn            = options.logFunction;
      backend->logger->updateLevels();
++
++    if (Rodin::requested() && std::getenv("RODIN_NESTED_SIZE") && !Rodin::initialSize()) {
++        backend->log(AQ_LOG_ERROR, "Invalid RODIN_NESTED_SIZE: expected WxH, each dimension in [200,4096]");
++        return nullptr;
++    }
 +
 +    if (Rodin::requested() && (backends.size() != 1 || backends.front().backendType != AQ_BACKEND_WAYLAND)) {
 +        backend->log(AQ_LOG_ERROR, "RODIN_NESTED_LINEAR requires Wayland-only backends; refusing DRM/seat discovery");
@@ -50,7 +55,7 @@
  
      if (backends.size() <= 0)
          return nullptr;
-@@ -173,6 +179,11 @@
+@@ -173,6 +184,11 @@
          }
      }
  
@@ -64,9 +69,10 @@
          return false;
 --- /dev/null
 +++ b/src/backend/RodinNested.hpp
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,103 @@
 +// Experimental; private implementation, no exported class layout change.
 +#pragma once
++#include "RodinNestedSize.hpp"
 +#include <aquamarine/allocator/Allocator.hpp>
 +#include <aquamarine/backend/Backend.hpp>
 +#include <cstdlib>
@@ -82,6 +88,12 @@
 +inline bool requested() {
 +    const char* v = std::getenv("RODIN_NESTED_LINEAR");
 +    return v && std::strcmp(v, "1") == 0;
++}
++
++inline std::optional<std::pair<int,int>> initialSize() {
++    if (const char* s = std::getenv("RODIN_NESTED_SIZE"); requested() && s)
++        return parseInitialSize(s);
++    return std::nullopt;
 +}
 +
 +// Single-plane 32bpp only. The Wayland parent sees only the size-sealed SHM file.
@@ -161,6 +173,32 @@
 +    Hyprutils::Memory::CWeakPointer<CBackend> owner;
 +};
 +}
+--- /dev/null
++++ b/src/backend/RodinNestedSize.hpp
+@@ -0,0 +1,23 @@
++#pragma once
++#include <charconv>
++#include <optional>
++#include <string_view>
++#include <utility>
++
++namespace Aquamarine::Rodin {
++// Parse "WxH" strictly; no whitespace, suffix, exponent or unbounded allocation.
++inline std::optional<std::pair<int,int>> parseInitialSize(std::string_view text) {
++    const auto sep = text.find('x');
++    if (sep == std::string_view::npos || sep == 0 || sep == text.size()-1)
++        return std::nullopt;
++    const auto first = text.substr(0, sep);
++    const auto second = text.substr(sep + 1);
++    int w = 0, h = 0;
++    const auto a = std::from_chars(first.data(), first.data()+first.size(), w);
++    const auto b = std::from_chars(second.data(), second.data()+second.size(), h);
++    if (a.ec != std::errc{} || b.ec != std::errc{} || a.ptr != first.data()+first.size() || b.ptr != second.data()+second.size() ||
++            w < 200 || h < 200 || w > 4096 || h > 4096)
++        return std::nullopt;
++    return std::pair{w,h};
++}
++}
 --- a/src/backend/Wayland.cpp
 +++ b/src/backend/Wayland.cpp
 @@ -1,5 +1,6 @@
@@ -198,7 +236,26 @@
      return dmabufFormats;
  }
  
-@@ -698,6 +702,11 @@
+@@ -553,9 +557,15 @@
+     waylandState.xdgToplevel->setConfigure([this](CCXdgToplevel* r, int32_t w, int32_t h, wl_array* arr) {
+         backend->backend->log(AQ_LOG_DEBUG, std::format("Output {}: configure toplevel with {}x{}", name, w, h));
+         if (w == 0 || h == 0) {
+-            backend->backend->log(AQ_LOG_DEBUG, std::format("Output {}: w/h is 0, sending default hardcoded 1280x720", name));
+-            w = 1280;
+-            h = 720;
++            if (const auto preferred = Rodin::initialSize()) {
++                w = preferred->first;
++                h = preferred->second;
++                backend->backend->log(AQ_LOG_DEBUG, std::format("Output {}: initial nested Rodin size {}x{}", name, w, h));
++            } else {
++                backend->backend->log(AQ_LOG_DEBUG, std::format("Output {}: w/h is 0, sending default hardcoded 1280x720", name));
++                w = 1280;
++                h = 720;
++            }
+         }
+         // The following xdg_surface.configure completes and acknowledges this size.
+         waylandState.pendingSize = {w, h};
+@@ -698,6 +708,11 @@
          return false;
      }
  
@@ -210,7 +267,7 @@
      if (wlBuffer->pendingRelease)
          backend->backend->log(AQ_LOG_WARNING, std::format("Output {}: pending state has a non-released buffer??", name));
  
-@@ -794,6 +803,8 @@
+@@ -794,6 +809,8 @@
          return true;
      }
  
@@ -219,7 +276,7 @@
      cursorState.cursorBuffer = buffer;
      cursorState.hotspot      = hotspot;
  
-@@ -896,6 +907,25 @@
+@@ -896,6 +913,25 @@
  }
  
  Aquamarine::CWaylandBuffer::CWaylandBuffer(SP<IBuffer> buffer_, Hyprutils::Memory::CWeakPointer<CWaylandBackend> backend_) : buffer(buffer_), backend(backend_) {

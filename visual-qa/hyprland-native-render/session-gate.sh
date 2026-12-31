@@ -25,7 +25,13 @@ clean(){
  if [[ ${#logs[@]} == 1 ]];then cp "${logs[0]}" /tmp/hypr-result/hypr-internal.log || :;fi
  for name in spid qpid app child parent bus; do local pid=${!name:-};[[ -z $pid ]] || kill "$pid" 2>/dev/null || :;done;wait 2>/dev/null || :; }
 trap clean EXIT
-QT_QPA_PLATFORM=offscreen kwin_wayland --virtual --socket rodin-omarchy-qml --width 540 --height 960 --output-count 1 --no-lockscreen --no-global-shortcuts >/tmp/hypr-result/parent.log 2>&1 & parent=$!
+vw=540;vh=960;initial=()
+if [[ -e /tmp/hypr-qa/mobile-size-500 ]];then
+ [[ ${RODIN_OMARCHY_SHELL_QA:-} == 1 && ! -e /tmp/hypr-qa/parent-fit-enable && ! -e /tmp/hypr-qa/child-screencopy-enable ]]
+ grep -q '^hyprland_binary_run=52890187492$' /tmp/hypr-candidate/sources.txt
+ vw=500;vh=1112;initial=(RODIN_NESTED_SIZE=500x1112)
+fi
+QT_QPA_PLATFORM=offscreen kwin_wayland --virtual --socket rodin-omarchy-qml --width "$vw" --height "$vh" --output-count 1 --no-lockscreen --no-global-shortcuts >/tmp/hypr-result/parent.log 2>&1 & parent=$!
 for i in {1..40};do [[ -S $XDG_RUNTIME_DIR/rodin-omarchy-qml ]] && break;kill -0 "$parent";sleep .25;done
 test -S "$XDG_RUNTIME_DIR/rodin-omarchy-qml"
 mkdir -p "$HOME/.config/hypr"
@@ -34,9 +40,11 @@ hl.monitor({output = "",mode = "preferred",position = "auto",scale = 1})
 hl.config({animations={enabled=false},decoration={blur={enabled=false}},cursor={no_hardware_cursors=1},debug={enable_stdout_logs=true}})
 LUA
 if [[ ${RODIN_OMARCHY_SHELL_QA:-} == 1 ]]; then
- sed -i 's/mode = "preferred"/mode = "540x960@60"/' "$HOME/.config/hypr/hyprland.lua"
+ if [[ -z ${initial[*]} ]];then
+  sed -i 's/mode = "preferred"/mode = "540x960@60"/' "$HOME/.config/hypr/hyprland.lua"
+ fi
 fi
-WAYLAND_DISPLAY=rodin-omarchy-qml RODIN_NESTED_LINEAR=1 HYPRLAND_NO_CRASHREPORTER=1 \
+env "${initial[@]}" WAYLAND_DISPLAY=rodin-omarchy-qml RODIN_NESTED_LINEAR=1 HYPRLAND_NO_CRASHREPORTER=1 \
  HYPRLAND_NO_SD_TARGET=1 HYPRLAND_NO_SD_NOTIFY=1 HYPRLAND_NO_SD_VARS=1 \
  LD_LIBRARY_PATH=/tmp/hypr-candidate/usr/lib /tmp/hypr-candidate/usr/bin/Hyprland -c "$HOME/.config/hypr/hyprland.lua" >/tmp/hypr-result/hyprland.log 2>&1 & child=$!
 # Parent socket is named explicitly. Child auto-names its own Wayland socket.
@@ -61,7 +69,7 @@ for i in {1..96};do
 done
 python3 -c 'import json; x=json.load(open("/tmp/hypr-result/outputs.json"));assert len(x)==1 and x[0]["width"]>0 and x[0]["height"]>0 and not x[0].get("disabled",False)'
 if [[ ${RODIN_OMARCHY_SHELL_QA:-} == 1 ]];then
- python3 -c 'import json; x=json.load(open("/tmp/hypr-result/outputs.json"))[0];assert x["width"]==540 and x["height"]==960'
+ python3 -c 'import json,sys; x=json.load(open("/tmp/hypr-result/outputs.json"))[0];assert (x["width"],x["height"])==tuple(map(int,sys.argv[1:]))' "$vw" "$vh"
  if [[ -r /tmp/hypr-qa/parent-fit.js && -e /tmp/hypr-qa/parent-fit-enable ]];then
   sid=$(busctl --address="$DBUS_SESSION_BUS_ADDRESS" call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/hypr-qa/parent-fit.js rodin-qa-parent-fit | awk '{print $2}')
   if [[ $sid =~ ^[0-9]+$ ]];then
@@ -69,7 +77,7 @@ if [[ ${RODIN_OMARCHY_SHELL_QA:-} == 1 ]];then
   fi
   sleep 1
   hyprctl -j monitors >/tmp/hypr-result/outputs.json
-  python3 -c 'import json; x=json.load(open("/tmp/hypr-result/outputs.json"))[0];assert x["width"]==540 and x["height"]==960'
+  python3 -c 'import json,sys; x=json.load(open("/tmp/hypr-result/outputs.json"))[0];assert (x["width"],x["height"])==tuple(map(int,sys.argv[1:]))' "$vw" "$vh"
  fi
  source /tmp/hypr-qa/mobile-proof.sh
  exit 0
