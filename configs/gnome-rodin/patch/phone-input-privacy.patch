@@ -1,0 +1,123 @@
+diff --git a/js/ui/status/volume.js b/js/ui/status/volume.js
+index f2583eb..e9d5d76 100644
+--- a/js/ui/status/volume.js
++++ b/js/ui/status/volume.js
+@@ -2,8 +2,12 @@ import Clutter from 'gi://Clutter';
+ import Gio from 'gi://Gio';
+ import GLib from 'gi://GLib';
+ import GObject from 'gi://GObject';
+ import Gvc from 'gi://Gvc';
++import Pango from 'gi://Pango';
++import St from 'gi://St';
++
++import {SizeClass} from '../layout.js';
+ 
+ import * as Main from '../main.js';
+ import * as PopupMenu from '../popupMenu.js';
+ 
+@@ -517,8 +521,10 @@ class InputIndicator extends VolumeIndicator {
+             'default-source-changed', () => this._readInput(),
+             this);
+ 
+         this._input = new InputStreamSlider(this._control);
++        this._rodinInput = (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '')
++            .split(':').includes('GNOME-Rodin');
+         this._input.connect('stream-updated', () => {
+             const icon = this._input.getIcon();
+ 
+             if (icon)
+@@ -529,8 +535,24 @@ class InputIndicator extends VolumeIndicator {
+         this._input.bind_property('visible',
+             this._indicator, 'visible',
+             GObject.BindingFlags.SYNC_CREATE);
+ 
++        if (this._rodinInput) {
++            // Passive status from the mixer's existing cache. No device access,
++            // no individual application names or "microphone is safe" claim.
++            this._captureNote = new St.Label({
++                visible: false,
++                reactive: false,
++                x_expand: true,
++                y_align: Clutter.ActorAlign.CENTER,
++            });
++            this._captureNote.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
++            this._captureNote.clutter_text.line_wrap = true;
++            this.quickSettingsItems.push(this._captureNote);
++            this._input.connectObject('notify::visible', () => this._syncCaptureNote(), this);
++            Main.layoutManager.connectObject('notify::size-class', () => this._syncCaptureNote(), this);
++            Main.sessionMode.connectObject('updated', () => this._syncCaptureNote(), this);
++        }
+         this.quickSettingsItems.push(this._input);
+ 
+         this._onControlStateChanged();
+     }
+@@ -551,12 +573,38 @@ class InputIndicator extends VolumeIndicator {
+             this._indicator.add_style_class_name('privacy-indicator');
+     }
+ 
+     _onControlStateChanged() {
+-        if (this._control.get_state() === Gvc.MixerControlState.READY)
++        if (this._rodinInput || this._control.get_state() === Gvc.MixerControlState.READY)
+             this._readInput();
+     }
+ 
+     _readInput() {
+-        this._input.stream = this._control.get_default_source();
++        // A previously valid source must not survive a failed or reconnecting
++        // backend, including a late default-source-changed signal.
++        this._input.stream = !this._rodinInput || this._control.get_state() === Gvc.MixerControlState.READY
++            ? this._control.get_default_source() : null;
++        this._syncCaptureNote();
++    }
++
++    _syncCaptureNote() {
++        if (!this._captureNote)
++            return;
++        const note = this._captureNote;
++        note.visible = Main.sessionMode.currentMode === 'user' &&
++            !Main.sessionMode.isLocked && !Main.sessionMode.isGreeter &&
++            Main.layoutManager.size_class === SizeClass.XSMALL;
++        if (!note.visible) {
++            note.text = '';
++            return;
++        }
++
++        if (this._control.get_state() !== Gvc.MixerControlState.READY)
++            note.text = _('Audio input: mixer unavailable');
++        else if (!this._input.stream)
++            note.text = _('Audio input: no default source');
++        else if (this._input.visible)
++            note.text = _('Audio input: capture stream observed');
++        else
++            note.text = _('Audio input: no capture observed');
+     }
+ });
+diff --git a/po/pt_BR.po b/po/pt_BR.po
+index 5a870fc..b4a8c29 100644
+--- a/po/pt_BR.po
++++ b/po/pt_BR.po
+@@ -3644,8 +3644,24 @@ msgstr[1] "%u entradas"
+ #: subprojects/gvc/gvc-mixer-control.c:2872
+ msgid "System Sounds"
+ msgstr "Sons do sistema"
+ 
++#: js/ui/status/volume.js
++msgid "Audio input: mixer unavailable"
++msgstr "Entrada de áudio: mixer indisponível"
++
++#: js/ui/status/volume.js
++msgid "Audio input: no default source"
++msgstr "Entrada de áudio: sem fonte padrão"
++
++#: js/ui/status/volume.js
++msgid "Audio input: capture stream observed"
++msgstr "Entrada de áudio: fluxo observado"
++
++#: js/ui/status/volume.js
++msgid "Audio input: no capture observed"
++msgstr "Entrada de áudio: sem captura observada"
++
+ #~ msgid "Choose Session"
+ #~ msgstr "Escolher sessão"
+ 
+ #~ msgid "Manage your GNOME Extensions"
