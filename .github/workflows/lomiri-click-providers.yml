@@ -1,0 +1,31 @@
+name: Lomiri-Rodin Click and DBusTest providers (native ARM64)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lomiri-rodin-native
+  cancel-in-progress: false
+jobs:
+  build:
+    name: Native ALARM Click library + GIR and DBusTest runner
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    container:
+      image: menci/archlinuxarm@sha256:b987697b6c21c9dd1ae4918ab7e71ce3e6e7ba727b213f4e6bdd22415c9bf031
+    env:
+      RODIN_NATIVE_CLICK_CI: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and prove native providers
+        run: bash packaging/lomiri-rodin/native/click-ci/build-ci.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lomiri-click-providers-aarch64
+          path: dist/lomiri-click-providers
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
