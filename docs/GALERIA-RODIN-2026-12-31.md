@@ -1,0 +1,88 @@
+# 📱 Rodin — galeria de provas visuais
+### Sessão de desenvolvimento · 30/12/2026 BRT – 31/12/2026 UTC
+
+22 capturas de tela reais desta sessão, sem mockups nem imagens geradas. Miniaturas organizadas por interface, com os estados de teste e os respectivos recibos. **Clique numa imagem para abrir o PNG original.**
+
+> [!IMPORTANT]
+> Todas as 22 imagens abaixo vieram de **sessões Wayland virtuais de bancada no PC**, com userspace ARM64 em QEMU-user e sem o painel físico ou a Mali-G720 do telefone. São provas de inicialização, renderização ou interação daquela bancada; não significam que a interface já está instalada ou aprovada no Rodin.
+
+| 📂 Grupo | PNGs únicos | O que as imagens demonstram neste ambiente |
+|---|---:|---|
+| [Plasma Mobile 6.8.4](#plasma-mobile--6-capturas) | **6** | Home, gaveta, launcher via IPC, OSK abre/fecha |
+| [GNOME Mobile 51.2.mobile.27](#gnome-mobile--8-capturas) | **8** | Home, janela GTK, recentes, grade por gestos sintéticos, abertura do OSK e miniatura de Configurações |
+| [Omarchy Mobile](#omarchy-mobile--4-capturas) | **4** | Home, apps e shade em KWin virtual; espaços vazios como controle negativo |
+| [Emuladores](#emuladores--3-capturas) | **3** | RetroArch menu, ROM de teste do GBA, splash PPSSPP |
+| [PSP · carga gráfica própria](#psp--1-captura) | **1** | Programa homebrew carregado e cena procedural renderizada no PPSSPP |
+| **Total** | **22** | Hash dos PNGs e hash dos pixels decodificados distintos |
+
+**Legenda:** ✅ passo demonstrado na bancada · 🟠 parcial/intermitente · ⚪ não testado ou controle negativo. Nenhum estado da tabela certifica o hardware físico.
+
+---
+
+
+## Plasma Mobile — 6 capturas
+
+**Ambiente:** KWin/Plasma ARM64, Virtual-0 de 610×1356 a 60 Hz. Renderização por software. [Recibo completo](https://github.com/Deivisan/rodin-mobile-shell/blob/47524663e083ab2f502a2883d9a9540018e48733/docs/plasma-mobile-virtual-20261231.md).
+
+| **01 · Home** | **02 · Gaveta** | **03 · Antes do launcher** |
+| :---: | :---: | :---: |
+| <a href="assets/galeria-20261231/plasma/home.png"><img src="assets/galeria-20261231/plasma/home.png" width="215" alt="01 · Home: ✅ Wallpaper, barra e navegação" title="01 · Home"></a><br><sub>✅ Wallpaper, barra e navegação</sub> | <a href="assets/galeria-20261231/plasma/drawer.png"><img src="assets/galeria-20261231/plasma/drawer.png" width="215" alt="02 · Gaveta: 🟠 Busca/categorias; lista de apps vazia" title="02 · Gaveta"></a><br><sub>🟠 Busca/categorias; lista de apps vazia</sub> | <a href="assets/galeria-20261231/plasma/qa-home2.png"><img src="assets/galeria-20261231/plasma/qa-home2.png" width="215" alt="03 · Antes do launcher: ✅ Controle antes do IPC" title="03 · Antes do launcher"></a><br><sub>✅ Controle antes do IPC</sub> |
+
+| **04 · Launcher aberto** | **05 · Teclado aberto** | **06 · Teclado recolhido** |
+| :---: | :---: | :---: |
+| <a href="assets/galeria-20261231/plasma/qa-launcher2.png"><img src="assets/galeria-20261231/plasma/qa-launcher2.png" width="215" alt="04 · Launcher aberto: ✅ Efeito visual do D-Bus" title="04 · Launcher aberto"></a><br><sub>✅ Efeito visual do D-Bus</sub> | <a href="assets/galeria-20261231/plasma/osk-visible.png"><img src="assets/galeria-20261231/plasma/osk-visible.png" width="215" alt="05 · Teclado aberto: ✅ Janela Qt e QWERTY US" title="05 · Teclado aberto"></a><br><sub>✅ Janela Qt e QWERTY US</sub> | <a href="assets/galeria-20261231/plasma/osk-hidden.png"><img src="assets/galeria-20261231/plasma/osk-hidden.png" width="215" alt="06 · Teclado recolhido: ✅ Retorno ao campo sem sobreposição" title="06 · Teclado recolhido"></a><br><sub>✅ Retorno ao campo sem sobreposição</sub> |
+
+**Pendente:** gestos por toque não tiveram efeito na fixture; digitação, ABNT2, recentes, DSI física e aceleração Mali/kbase não estão validados.
+
+## GNOME Mobile — 8 capturas
+
+**Ambiente:** GNOME Shell/Mutter Mobile ARM64, Meta-0 de 450×1000 a 60 Hz, Mesa software. [Recibo completo](https://github.com/Deivisan/rodin-mobile-shell/blob/34de2c6cc475cf4a62f07a5c64b71df76d814057/docs/gnome-mobile-51-monitor-virtual.md).
+
+| **01 · Home** | **02 · Janela GTK** | **03 · Recentes** | **04 · Grade de apps** |
+| :---: | :---: | :---: | :---: |
+| <a href="assets/galeria-20261231/gnome/home.png"><img src="assets/galeria-20261231/gnome/home.png" width="190" alt="01 · Home: ✅ Layout móvel; aviso sem GDM" title="01 · Home"></a><br><sub>✅ Layout móvel; aviso sem GDM</sub> | <a href="assets/galeria-20261231/gnome/gtk-portrait.png"><img src="assets/galeria-20261231/gnome/gtk-portrait.png" width="190" alt="02 · Janela GTK: ✅ Aplicativo Wayland em retrato" title="02 · Janela GTK"></a><br><sub>✅ Aplicativo Wayland em retrato</sub> | <a href="assets/galeria-20261231/gnome/recents.png"><img src="assets/galeria-20261231/gnome/recents.png" width="190" alt="03 · Recentes: ✅ Visão geral por gesto sintético" title="03 · Recentes"></a><br><sub>✅ Visão geral por gesto sintético</sub> | <a href="assets/galeria-20261231/gnome/app-grid.png"><img src="assets/galeria-20261231/gnome/app-grid.png" width="190" alt="04 · Grade de apps: ✅ Segundo gesto; ícones da fixture" title="04 · Grade de apps"></a><br><sub>✅ Segundo gesto; ícones da fixture</sub> |
+
+| **05 · Teclado no app** | **06 · Acentos** | **07 · Teclado na busca** | **08 · Configurações** |
+| :---: | :---: | :---: | :---: |
+| <a href="assets/galeria-20261231/gnome/gtk-osk.png"><img src="assets/galeria-20261231/gnome/gtk-osk.png" width="190" alt="05 · Teclado no app: ✅ Abre com o campo focado" title="05 · Teclado no app"></a><br><sub>✅ Abre com o campo focado</sub> | <a href="assets/galeria-20261231/gnome/gtk-osk-accents.png"><img src="assets/galeria-20261231/gnome/gtk-osk-accents.png" width="190" alt="06 · Acentos: 🟠 Seletor aberto; letra não inserida" title="06 · Acentos"></a><br><sub>🟠 Seletor aberto; letra não inserida</sub> | <a href="assets/galeria-20261231/gnome/overview-osk-search.png"><img src="assets/galeria-20261231/gnome/overview-osk-search.png" width="190" alt="07 · Teclado na busca: ✅ OSK na visão geral" title="07 · Teclado na busca"></a><br><sub>✅ OSK na visão geral</sub> | <a href="assets/galeria-20261231/gnome/settings-thumbnail.png"><img src="assets/galeria-20261231/gnome/settings-thumbnail.png" width="190" alt="08 · Configurações: 🟠 Miniatura, não painel em primeiro plano" title="08 · Configurações"></a><br><sub>🟠 Miniatura, não painel em primeiro plano</sub> |
+
+**Pendente:** digitação confirmada, lockscreen real, Configurações em primeiro plano, painel rápido, toque/DSI físicos, GPU e serviços do Rodin.
+
+## Omarchy Mobile — 4 capturas
+
+**Ambiente:** QML/Quickshell da adaptação Cube-Oakley em KWin virtual, 610×1356. O **Hyprland não iniciou nessa bancada**; os quadros não são prova de uma sessão Hyprland. [Recibo completo](https://github.com/Deivisan/rodin-mobile-shell/blob/cffb6a9c6cd7c944ed74a5ca8d57c2b3bec4f384/research/omarchy-mobile.md).
+
+| **01 · Tela inicial** | **02 · Apps** | **03 · Painel rápido** | **04 · Espaços** |
+| :---: | :---: | :---: | :---: |
+| <a href="assets/galeria-20261231/omarchy/omarchy-home.png"><img src="assets/galeria-20261231/omarchy/omarchy-home.png" width="190" alt="01 · Tela inicial: ✅ Home mínimo renderizou" title="01 · Tela inicial"></a><br><sub>✅ Home mínimo renderizou</sub> | <a href="assets/galeria-20261231/omarchy/omarchy-apps.png"><img src="assets/galeria-20261231/omarchy/omarchy-apps.png" width="190" alt="02 · Apps: ✅ Gaveta aberta por IPC" title="02 · Apps"></a><br><sub>✅ Gaveta aberta por IPC</sub> | <a href="assets/galeria-20261231/omarchy/omarchy-shade.png"><img src="assets/galeria-20261231/omarchy/omarchy-shade.png" width="190" alt="03 · Painel rápido: ✅ Shade visível; controles HW não provados" title="03 · Painel rápido"></a><br><sub>✅ Shade visível; controles HW não provados</sub> | <a href="assets/galeria-20261231/omarchy/omarchy-spaces.png"><img src="assets/galeria-20261231/omarchy/omarchy-spaces.png" width="190" alt="04 · Espaços: ⚪ Controle negativo, sem janelas Hyprland" title="04 · Espaços"></a><br><sub>⚪ Controle negativo, sem janelas Hyprland</sub> |
+
+**Pendente:** inicialização Hyprland com a pilha gráfica correta, janelas e gestos físicos, DSI, Mali, teclado e integração dos serviços reais. Os controles visíveis no shade não confirmam o hardware correspondente.
+
+## Emuladores — 3 capturas
+
+**Ambiente:** ALARM AArch64 no PC, Sway headless 960×540, renderização Mesa software. [Recibo completo](https://github.com/Deivisan/rodin-mobile-shell/blob/30fdc164272b828f0553531f8e11fe764d0b2e4f/docs/emulacao-rodin-2026-12-31.md).
+
+| **01 · RetroArch** | **02 · mGBA / GBA** | **03 · PPSSPP** |
+| :---: | :---: | :---: |
+| <a href="assets/galeria-20261231/emulacao/retroarch-menu.png"><img src="assets/galeria-20261231/emulacao/retroarch-menu.png" width="240" alt="01 · RetroArch: 🟠 Menu abriu; outros arranques falharam" title="01 · RetroArch"></a><br><sub>🟠 Menu abriu; outros arranques falharam</sub> | <a href="assets/galeria-20261231/emulacao/mgba-canario.png"><img src="assets/galeria-20261231/emulacao/mgba-canario.png" width="240" alt="02 · mGBA / GBA: ✅ ROM de teste própria; três faixas por pixels" title="02 · mGBA / GBA"></a><br><sub>✅ ROM de teste própria; três faixas por pixels</sub> | <a href="assets/galeria-20261231/emulacao/ppsspp-splash.png"><img src="assets/galeria-20261231/emulacao/ppsspp-splash.png" width="240" alt="03 · PPSSPP: ✅ Splash OpenGL; não é o menu nem um jogo" title="03 · PPSSPP"></a><br><sub>✅ Splash OpenGL; não é o menu nem um jogo</sub> |
+
+**Pendente:** estabilidade do RetroArch, Snes9x, latência/FPS de jogos, Vulkan, controles e áudio físicos. Sem estimativa do desempenho nativo baseada em QEMU.
+
+## PSP — 1 captura
+
+**Ambiente:** PPSSPP 1.20.4-4 ARM64, SDL Wayland no Sway headless 960×540, Mesa OpenGL software. A carga é a ROM homebrew **PSP GE v1** própria. [Recibo completo e projeto de benchmark](https://github.com/Deivisan/Rodin-Benchmarks/blob/274b49357e01733f04d888426bea9e7f255d226c/gaming/evidence/psp-ge-pc-wayland.md).
+
+| ✅ Frame procedural após boot da carga | O que demonstra |
+|:---:|:---|
+| <a href="assets/galeria-20261231/psp/psp-ge-pc-wayland.png"><img src="assets/galeria-20261231/psp/psp-ge-pc-wayland.png" width="260" alt="Cena procedural colorida da carga homebrew PSP GE v1 em OpenGL software" title="PSP GE v1 · frame real"></a> | **Programa de PSP realmente executado** no emulador e cena gráfica renderizada. Não é tela inicial, vídeo externo ou imagem gerada. O log registra o boot do EBOOT. Ainda não mede FPS, Mali, consumo, áudio, toque ou estabilidade no telefone. |
+
+
+---
+
+## Interfaces que ainda não têm capturas desta sessão publicadas
+
+Umbriel + Noctalia, Phosh e Sailfish não possuem novos PNGs nesses cinco recibos pinados. Isso não apaga os trabalhos anteriores nem declara que esses shells não funcionam; simplesmente não há imagem nova deste lote para colocar na galeria. Waydroid foi avaliado separadamente, sem imagem correspondente neste conjunto.
+
+## Rastreabilidade
+
+[Manifesto dos 22 PNGs](assets/galeria-20261231/manifest.json) com repositório, commit, caminho original, dimensão e SHA-256 de cada arquivo. As imagens são cópias byte a byte dos cinco snapshots de origem. Sem corte, retoque, remix ou captura do desktop pessoal do usuário. Todas foram verificadas como PNGs válidos; a comparação de SHA-256 e de conteúdo de pixels RGBA não encontrou duplicatas exatas. Quadros parecidos de sessões diferentes foram mantidos porque representam etapas distintas do teste.
