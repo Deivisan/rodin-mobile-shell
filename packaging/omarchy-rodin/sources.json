@@ -44,7 +44,7 @@
     },
     "overlay/mobile/kit/AppearancePage.qml": {
       "upstream_sha256": "70850c783ce5a35fa1fd6a1b54666fffdca6dff636863575de84ec49e91571f7",
-      "profile_sha256": "0d9c2a7104f8911de4d42ed8979c6656dce2f6a3a815febe18253c7a167facc7"
+      "profile_sha256": "5e76ee818c6ec365bd82e986bebeee44265772275c814914013663a1d5c334b4"
     },
     "overlay/mobile/kit/ChoicePicker.qml": {
       "upstream_sha256": "f2e01bb08ef3e098b3d4a5149024056a66e72c04903c899e53674d765249fcc0",

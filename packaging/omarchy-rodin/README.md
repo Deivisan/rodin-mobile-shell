@@ -192,3 +192,21 @@ Em vez de mexer no papel de parede, o teste renderiza o próprio trecho de
 no host Qt 6.8.2 com DejaVu Sans (limite de regressão 4,5:1). Esse número
 não caracteriza todos os wallpapers/fontes/painéis. O conteúdo editado pelo
 usuário, ordem dos apps e imagens pessoais não são regravados.
+
+### #38 · Aparência acompanha o estado realmente aplicado
+
+O resolvedor do doador admite um papel de parede de fora do catálogo:
+`current/background` pode apontar para um arquivo pessoal com **o mesmo
+nome** de outro instalado. O seletor antigo procurava apenas o nome e
+abria a imagem errada. Agora distingue as fontes, mostra a prévia
+vigente com “Atual” e só pede uma troca se a pessoa tocar em outra
+opção ainda presente no catálogo. Consultar/tocar o atual não altera
+o arquivo, o link nem as preferências. “Cor do tema” indica ausência
+de URL, não ausência de nome de arquivo.
+
+A fonte aplicada é reavaliada sempre que a paleta mudar, mesmo depois
+que o inventário de fontes tiver terminado. O nome é mostrado na
+própria família e, se longo, abrevia antes de encobrir “Atual”. A
+bancada usa diretórios e arquivos temporários, o resolvedor real do
+pin, o adaptador da galeria e o Qt Quick real para controles/dados;
+não é instalação, troca de papel de parede pessoal ou prova no DSI.

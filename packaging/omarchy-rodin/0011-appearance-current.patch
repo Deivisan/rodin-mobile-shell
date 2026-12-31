@@ -1,0 +1,89 @@
+diff --git a/overlay/mobile/kit/AppearancePage.qml b/overlay/mobile/kit/AppearancePage.qml
+index 73ed65c..338ce43 100644
+--- a/overlay/mobile/kit/AppearancePage.qml
++++ b/overlay/mobile/kit/AppearancePage.qml
+@@ -8 +8,4 @@ Item {
+-    property var fonts: []
++    property var installedFonts: []
++    // The theme watcher and font helper finish independently. Keep the actual
++    // family visible even if sync happens after the helper has returned.
++    readonly property var fonts: Array.from(new Set([MobileTheme.fontFamily].concat(installedFonts).filter(Boolean)))
+@@ -42,0 +46,8 @@ Item {
++    function wallKey(wall) {
++        // theme.py supplies the resolved path; older snapshots may only have a
++        // versioned file URL. Two directories can contain a file with one name.
++        return wall && (wall.path || String(wall.url || "").split("?")[0]) || "";
++    }
++    function wallTitle(wall) {
++        return wall && wall.url ? (wall.name || "Imagem atual") : "Cor do tema";
++    }
+@@ -44 +55,3 @@ Item {
+-        const choices = (MobileTheme.state.wallpaper && MobileTheme.state.wallpaper.choices) || [];
++        const wall = MobileTheme.state.wallpaper || {};
++        const choices = wall.choices || [];
++        const active = wallKey(wall);
+@@ -47,2 +60,3 @@ Item {
+-            const choice = choices[i];
+-            items.push({id: choice.name, url: choice.url || "", label: choice.name});
++            const c = choices[i], id = wallKey(c);
++            if (id && !items.some(item => item.id === id))
++                items.push({id: id, url: c.url || "", label: (c.name || "Imagem") + (active === id ? " · Atual" : ""), argument: c.path || c.name || ""});
+@@ -49,0 +64,4 @@ Item {
++        // An Omarchy current/background symlink may point outside all catalogs.
++        // Show the real preview, but never turn that external path into a set command.
++        if (active && !items.some(item => item.id === active))
++            items.unshift({id: active, url: wall.url || "", label: wallTitle(wall) + " · Atual", argument: ""});
+@@ -51,0 +70,5 @@ Item {
++    function applyWallpaper(id) {
++        if (id === wallKey(MobileTheme.state.wallpaper)) return;
++        const card = wallpaperItems().find(item => item.id === id);
++        if (card && card.argument) MobileTheme.selectWallpaper(card.argument);
++    }
+@@ -56 +79 @@ Item {
+-            if (left[i].id !== right[i].id || left[i].url !== right[i].url)
++            if (left[i].id !== right[i].id || left[i].url !== right[i].url || left[i].label !== right[i].label || left[i].argument !== right[i].argument)
+@@ -83 +106 @@ Item {
+-                : (MobileTheme.state.wallpaper ? MobileTheme.state.wallpaper.name : "");
++                : wallKey(MobileTheme.state.wallpaper);
+@@ -117,2 +140,2 @@ Item {
+-                page.fonts = Array.from(new Set([MobileTheme.fontFamily].concat(result.fonts || []).filter(Boolean)));
+-            } catch (e) { page.fonts = MobileTheme.fontFamily ? [MobileTheme.fontFamily] : []; }
++                page.installedFonts = Array.isArray(result.fonts) ? result.fonts : [];
++            } catch (e) { page.installedFonts = []; }
+@@ -183 +206 @@ Item {
+-                    text: "Theme background color"
++                    text: "Cor do tema"
+@@ -197,2 +220,2 @@ Item {
+-                label: "Wallpaper"
+-                value: (MobileTheme.state.wallpaper && MobileTheme.state.wallpaper.name) || "Cor do tema"
++                label: "Papel de parede"
++                value: page.wallTitle(MobileTheme.state.wallpaper)
+@@ -204 +227 @@ Item {
+-                label: "Font"
++                label: "Fonte"
+@@ -256 +279 @@ Item {
+-                text: ({theme: "Theme", wallpaper: "Wallpaper", font: "Font"})[page.activePicker] || ""
++                text: ({theme: "Tema", wallpaper: "Papel de parede", font: "Fonte"})[page.activePicker] || ""
+@@ -298 +321 @@ Item {
+-                        MobileTheme.selectWallpaper(id);
++                        page.applyWallpaper(id);
+@@ -313,0 +337 @@ Item {
++                    id: fontCard
+@@ -325 +349,4 @@ Item {
+-                        text: modelData
++                        anchors.right: currentFont.visible ? currentFont.left : parent.right
++                        anchors.rightMargin: currentFont.visible ? 10 : 18
++                        elide: Text.ElideRight
++                        text: fontCard.modelData
+@@ -331 +358,2 @@ Item {
+-                        visible: MobileTheme.fontFamily === modelData
++                        id: currentFont
++                        visible: MobileTheme.fontFamily === fontCard.modelData
+@@ -335 +363 @@ Item {
+-                        text: "Current"
++                        text: "Atual"
+@@ -353,2 +381,2 @@ Item {
+-                    ? "Tap a font to apply"
+-                    : "Swipe to browse · tap the center to apply"
++                    ? "Toque na fonte para aplicar"
++                    : "Deslize para ver · toque no centro para aplicar"
