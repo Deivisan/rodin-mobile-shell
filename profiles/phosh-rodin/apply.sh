@@ -8,5 +8,6 @@ for stack in phosh stevia; do
   git -C "$tree" apply --check "$here/patches/$stack-0.59.patch"
 done
 for stack in phosh stevia; do git -C "$1/$stack" apply "$here/patches/$stack-0.59.patch"; done
+install -m644 "$here/data/phosh-rodin-scale.h" "$1/phosh/src/"
 install -m644 "$here/data/xiaomi,rodin.json" "$1/phosh/src/"
 install -m644 "$here/data/br.json" "$1/stevia/src/layouts/"
