@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # CI-only ARM64 Quickshell with the private Qt ABI of the existing Rodin lab.
 # Deliberately does not build or install Hyprland/Aquamarine or touch a device.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'rc=$?; printf "CI failure rc=%s line=%s command=%s\\n" "$rc" "$LINENO" "$BASH_COMMAND" >&2; exit "$rc"' ERR
 [[ ${GITHUB_ACTIONS:-} == true && ${GITHUB_EVENT_NAME:-} == workflow_dispatch &&
    ${GITHUB_REF_NAME:-} == deivsub/omarchy-quickshell-ci-20261231 &&
    $(uname -m) == aarch64 && $EUID == 0 ]]
@@ -56,12 +57,26 @@ qt6-svg 6.12.1-1
 qt6-wayland 6.12.1-1
 VERSIONS
 diff -u "$work/qt-expected" "$out/qt-versions.txt"
-[[ $(pkg-config --modversion Qt6Core) == "$qt" ]]
+qtcore_version=$(pkg-config --modversion Qt6Core)
+printf 'Qt6Core pkg-config: %s\n' "$qtcore_version"
+[[ "$qtcore_version" == "$qt" ]]
 pacman -Q | sort > "$out/build-packages.txt"
-for q in /usr/lib/qt6/libexec/qmlcachegen /usr/lib/qt6/bin/qmlcachegen; do
-  if [[ -x "$q" ]]; then compiler=$q; break; fi
+# Arch places qmlcachegen directly under /usr/lib/qt6 in this release.
+# Derive the actual path from the signed package ownership (not from PATH).
+mapfile -t qmlfiles < <(pacman -Qql qt6-declarative | grep -E '^/usr/lib/qt6/([^/]+/)?qmlcachegen$' | sort -u)
+compiler=
+for q in "${qmlfiles[@]}"; do
+  if [[ -x "$q" && -f "$q" ]]; then
+    if [[ -n "$compiler" && "$(readlink -f "$compiler")" != "$(readlink -f "$q")" ]]; then
+      printf 'Ambiguous qmlcachegen: %s and %s\n' "$compiler" "$q" >&2; exit 3
+    fi
+    compiler=$q
+  fi
 done
-[[ -n ${compiler:-} && "$("$compiler" --version 2>&1)" == "qmlcachegen $qt" ]]
+[[ -n "$compiler" ]]
+qml_version=$("$compiler" --version 2>&1)
+printf 'QML tool: %s => %s\n' "$compiler" "$qml_version"
+[[ "$qml_version" == "qmlcachegen $qt" ]]
 fetch() {
   git init -q "$3"
   git -C "$3" remote add origin "$1"
