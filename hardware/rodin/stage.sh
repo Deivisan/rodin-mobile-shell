@@ -8,5 +8,6 @@ here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 out=$dest/usr/share/rodin-host-capabilities
 install -d "$out/adapters" "$dest/usr/share/rodin-host-capabilities/examples/rodin-host-status"
 install -m 644 "$here"/catalog.json "$here"/presentation.py "$here"/export.py "$here"/export.schema.json "$out/"
+install -m 644 "$here"/panel-profile.json "$here"/panel_geometry.py "$out/"
 install -m 644 "$here"/adapters/HostCards.qml "$here"/adapters/gnome_cards.js "$here"/adapters/gtk_cards.py "$out/adapters/"
 install -m 644 "$here"/../../plugins/noctalia/rodin-host-status/bar.luau "$here"/../../plugins/noctalia/rodin-host-status/plugin.toml "$out/examples/rodin-host-status/"
