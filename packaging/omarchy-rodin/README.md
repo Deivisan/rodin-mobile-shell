@@ -244,3 +244,20 @@ processo. Não inicia sondas no fundo da página de Ajustes. Sem amostra
 aceitável (inclusive quando o exportador opcional não está instalado), a
 tela diz “Sem leitura”; um 0% válido continua 0%. Não abre escritor, não
 altera brilho nem ativa AOD ou câmera pela tecla power.
+
+### #41 · Medição HTTP e ações da sessão
+
+Abrir o diagnóstico não mede a rede. A tela informa destino, custo máximo
+aproximado de dados e pede um toque para iniciar. Também na entrada direta
+da cortina, a ação precisa de Wi-Fi associado na sessão. É uma medição
+HTTP da rota em uso, não ICMP nem prova de velocidade do rádio; VPN pode
+alterar o percurso. Ao perder o vínculo, trocar de rede ou sair, o resultado
+é invalidado e uma execução ativa é interrompida. Zero medido é **0**;
+teste não iniciado, parcial, interrompido ou inválido não aparece como
+sucesso. Abrir o menu local não chama adaptador de reboot/bootloader:
+sem contrato Rodin validado o menu oferece apenas ações da sessão.
+
+Os JSON da galeria de DeiVão registram **tela aberta**, não tráfego HTTP
+ou reinício. `tests/test_measurement.py` usa o componente e o gauge Qt
+com o transporte substituído, sem tráfego e sem comandar energia. O
+resultado/fechamento de #41 no aparelho exige uma sessão futura autorizada.

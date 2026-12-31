@@ -16,11 +16,11 @@
     },
     "overlay/mobile/NotificationShade.qml": {
       "upstream_sha256": "1fb99d5f3f1e0d371a42c9a0843777954e458bbbff684afba2bff2d58445e34a",
-      "profile_sha256": "3a3f977ee75149c7571d71dcb389517172796de1c8a0da9089f1d1453292533a"
+      "profile_sha256": "a7f1cd7d82bf5d130782babe0562efaeeff605aa59c5f4bfb656c8b27047b743"
     },
     "overlay/mobile/PowerMenu.qml": {
       "upstream_sha256": "914a743ccf006cbaa8a142a20427dadd086675f7e732e0724b020a5c496e58e5",
-      "profile_sha256": "f2e73ebcfa7e292fa8e5e5cad7f1cd79777a0e82abaf3023fe60b5ccecef2b72"
+      "profile_sha256": "85c162428dd731dceb101eea67cd0f6390d95e2215e88a8d8bd2ea4aad5b911c"
     },
     "overlay/mobile/QuickToggle.qml": {
       "upstream_sha256": "5916e7bc525709c5ce382e27242b36ead595cc2f3768c48cdfcf34e62fc56ed0",
@@ -70,9 +70,17 @@
       "upstream_sha256": "895b0e33e06278d93431ed737a6e8516d13719375a1749fc5675ddd8fa80c7c2",
       "profile_sha256": "720677ef7353820af33c97333bd09213dd8e8fb93c1d9b30276b21c2732663d5"
     },
+    "overlay/mobile/kit/SpeedGauge.qml": {
+      "upstream_sha256": "b2bc4930274bf54c9da1ff207e39ed233660f9325e2854aff32ec54763e35766",
+      "profile_sha256": "9f577282154c2238a1b315f9a84560bd776a80f24162b4ff289e5e63710084d7"
+    },
+    "overlay/mobile/kit/SpeedTestView.qml": {
+      "upstream_sha256": "bb5ef347e2fa8b06aab445e1e6730526d0db2b6d8fdadd57831294b99178ff3f",
+      "profile_sha256": "7c87c1141bf943a594f5202a850b22de41c5afacf84734dab5e3c8f706cef096"
+    },
     "overlay/mobile/settings/shell.qml": {
       "upstream_sha256": "19742c6fa30748cf2452c9916fac3d36e1cfe90374307bab933519252520a72a",
-      "profile_sha256": "4e5603c58a7713ff4f58f69938afd9ba8d507c73ca5630be05642b0f82cca436"
+      "profile_sha256": "fbf5041d658b51a3c645977e42261c8e2e41a05528041daed541492842b9ca0b"
     },
     "overlay/mobile/shell.qml": {
       "upstream_sha256": "26c92ac4d286b2c088440cfabb66c314955034c9b4416bd51ce295c100171be3",
