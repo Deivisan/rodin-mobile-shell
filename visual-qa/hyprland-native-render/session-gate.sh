@@ -23,7 +23,7 @@ clean(){
  shopt -s nullglob
  logs=("$XDG_RUNTIME_DIR"/hypr/*/hyprland.log)
  if [[ ${#logs[@]} == 1 ]];then cp "${logs[0]}" /tmp/hypr-result/hypr-internal.log || :;fi
- for name in app child parent bus; do local pid=${!name:-};[[ -z $pid ]] || kill "$pid" 2>/dev/null || :;done;wait 2>/dev/null || :; }
+ for name in spid qpid app child parent bus; do local pid=${!name:-};[[ -z $pid ]] || kill "$pid" 2>/dev/null || :;done;wait 2>/dev/null || :; }
 trap clean EXIT
 QT_QPA_PLATFORM=offscreen kwin_wayland --virtual --socket rodin-omarchy-qml --width 540 --height 960 --output-count 1 --no-lockscreen --no-global-shortcuts >/tmp/hypr-result/parent.log 2>&1 & parent=$!
 for i in {1..40};do [[ -S $XDG_RUNTIME_DIR/rodin-omarchy-qml ]] && break;kill -0 "$parent";sleep .25;done
@@ -33,6 +33,9 @@ cat >"$HOME/.config/hypr/hyprland.lua" <<'LUA'
 hl.monitor({output = "",mode = "preferred",position = "auto",scale = 1})
 hl.config({animations={enabled=false},decoration={blur={enabled=false}},cursor={no_hardware_cursors=1},debug={enable_stdout_logs=true}})
 LUA
+if [[ ${RODIN_OMARCHY_SHELL_QA:-} == 1 ]]; then
+ sed -i 's/mode = "preferred"/mode = "540x960@60"/' "$HOME/.config/hypr/hyprland.lua"
+fi
 WAYLAND_DISPLAY=rodin-omarchy-qml RODIN_NESTED_LINEAR=1 HYPRLAND_NO_CRASHREPORTER=1 \
  HYPRLAND_NO_SD_TARGET=1 HYPRLAND_NO_SD_NOTIFY=1 HYPRLAND_NO_SD_VARS=1 \
  LD_LIBRARY_PATH=/tmp/hypr-candidate/usr/lib /tmp/hypr-candidate/usr/bin/Hyprland -c "$HOME/.config/hypr/hyprland.lua" >/tmp/hypr-result/hyprland.log 2>&1 & child=$!
@@ -57,6 +60,11 @@ for i in {1..96};do
  sleep .25
 done
 python3 -c 'import json; x=json.load(open("/tmp/hypr-result/outputs.json"));assert len(x)==1 and x[0]["width"]>0 and x[0]["height"]>0 and not x[0].get("disabled",False)'
+if [[ ${RODIN_OMARCHY_SHELL_QA:-} == 1 ]];then
+ python3 -c 'import json; x=json.load(open("/tmp/hypr-result/outputs.json"))[0];assert x["width"]==540 and x["height"]==960'
+ source /tmp/hypr-qa/mobile-proof.sh
+ exit 0
+fi
 # Real Wayland application; disposable Home and no existing session credentials.
 mkdir -p "$HOME/Documents/Rodin-native-Hyprland"
 QT_QUICK_BACKEND=software dolphin --new-window "$HOME/Documents" >/tmp/hypr-result/files.log 2>&1 & app=$!

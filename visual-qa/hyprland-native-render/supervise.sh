@@ -37,7 +37,7 @@ systemctl show "$unit" -p ActiveState -p Result -p MainPID -p ExecMainStatus -p 
 journalctl -u "$unit" -n 120 --output=cat --no-pager >"$stage/unit-log.txt"
 if [[ -d "$run/result" ]]; then
  # A bounded allowlist, never the HOME or session bus.
- for n in hash-check.txt ldd.txt parent.log hyprland.log hypr-internal.log outputs.json clients.json files.log hyprland-native-files.png hyprland-native-files.json; do
+ for n in hash-check.txt ldd.txt parent.log hyprland.log hypr-internal.log outputs.json clients.json files.log hyprland-native-files.png hyprland-native-files.json mobile-home.png mobile-home.json mobile-drawer.png mobile-drawer.json mobile-settings.png mobile-settings.json mobile-home-state.json mobile-drawer-state.json settings-state.json mobile-clients.json mobile-layers.json qml.log settings.log theme-dark.json wallpaper.json home-layout-receipt.json readout.json; do
   [[ ! -f "$run/result/$n" ]]||cp -- "$run/result/$n" "$stage/"
  done
 fi
