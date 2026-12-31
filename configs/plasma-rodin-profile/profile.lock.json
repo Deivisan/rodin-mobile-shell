@@ -75,6 +75,11 @@
     "dri/panfrost_dri.so": "ddcd66327bab89221f052bd8da620448b2e2896635bbf00d21fab119a8c2c729",
     "gbm/dri_gbm.so": "c12981cfb6d3e6a23b6070c8a757833623cfb049e9b4891c8de6f2ef47f1e9ac"
   },
+  "folio_home_layout": {
+    "path": "usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/layout.js",
+    "baseline": "ef178e4cbbabdb46218550e897ebe6b6d5570410ab5caf70027c1cf0bafb6c0e",
+    "patched": "cd27cb1438155adc5ab0cb6d4ffee6fbf751e9c2e82851aca040a941cadd961c"
+  },
   "mobile_contract": {
     "physical_size": [
       1220,

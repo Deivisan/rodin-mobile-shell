@@ -30,6 +30,19 @@ def checked(path, expected, size=None):
     return path
 
 
+def prepare_folio_home(target, stage, lock):
+    lm=lock['folio_home_layout']
+    baseline=checked(target/lm['path'],lm['baseline'])
+    data=baseline.read_bytes()+b'\n'+(stage/'config/folio-home-seed.js').read_bytes()
+    if hashlib.sha256(data).hexdigest()!=lm['patched']:
+        raise ValueError('pinned Folio first-use layout mismatch')
+    output_layout=stage/'kde-overlays'/lm['path']
+    output_layout.parent.mkdir(parents=True,exist_ok=True)
+    with output_layout.open('xb') as f:
+        f.write(data)
+    (stage/'config/kde-rodin-folio-home.enabled').write_text('first-use-only\n')
+
+
 def lock_from(path):
     lock=json.loads(Path(path).read_text()); assert lock['schema']==1 and lock['architecture']=='aarch64'
     return lock
@@ -49,6 +62,8 @@ def verify(root, usr=None, mesa=None):
         for name,h in pins.items(): checked(root/'qrc'/name,h)
         if 'battery_tile' in lock['kde_rodin']:
             bm=lock['kde_rodin']['battery_tile']; checked(root/'kde-overlays'/bm['path'],bm['patched'])
+        if (root/'config/kde-rodin-folio-home.enabled').exists():
+            lm=lock['folio_home_layout']; checked(root/'kde-overlays'/lm['path'],lm['patched'])
         if not (root/'locales/pt_BR.utf8/LC_CTYPE').is_file(): raise ValueError('missing pt_BR locale')
     seen=set()
     for line in (root/'SHA256SUMS').read_text().splitlines():
@@ -77,6 +92,7 @@ def assemble(a):
         'candidate/usr/lib/libkwin.so.6.8.4':a.kwin_candidate/'usr/lib/libkwin.so.6.8.4',
         'bin/xdg-dbus-proxy':a.nm_proxy,
     }
+    if a.folio_home and a.kde_rodin_qrc is None: raise ValueError('--folio-home requires private KDE-Rodin')
     for name,f in sources.items(): checked(f,meta[name]['sha256'],meta[name].get('bytes'))
     baseline=checked(a.recents_base,lock['provenance']['recents_baseline_sha256']).read_text()
     patch=(repo/'patches/plasma-mobile/0002-recents-qt-default-argument-compat.patch').read_text().splitlines()
@@ -133,6 +149,8 @@ def assemble(a):
             with (repo/'patches/plasma-mobile/0004-quicksetting-battery-unknown.patch').open('rb') as diff:
                 subprocess.run(['patch','--quiet','--batch','--fuzz=0','-o',str(dest),str(battery)],stdin=diff,check=True)
             checked(dest,bm['patched'])
+            if a.folio_home:
+                prepare_folio_home(target,stage,lock)
             if not (target/'usr/share/plasma/keyboard/layouts/pt_BR/main.qml').is_file(): raise ValueError('missing pt_BR keyboard')
             loc=stage/'locales/pt_BR.utf8';loc.mkdir(parents=True)
             cmd=['bwrap','--unshare-all','--ro-bind',str(target),'/','--proc','/proc','--dev','/dev','--tmpfs','/tmp',
@@ -156,6 +174,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest='cmd',required=True)
     c=sub.add_parser('assemble')
+    c.add_argument('--folio-home',action='store_true',help='Seed first-use Folio from real curated apps, exact private layout only')
     for name in ('runtime','kwin-candidate','recents-base','nm-proxy','output'):c.add_argument('--'+name,required=True,type=Path)
     c.add_argument('--kde-rodin-qrc',type=Path,help='Build KDE-Rodin flavor using the pinned CI overlay (four-file default or seven-file handset opt-in)')
     c.add_argument('--handset-qrc',action='store_true',help='Opt into the seven-file run 52924837511; requires the full matching baseline for ABI closure')
