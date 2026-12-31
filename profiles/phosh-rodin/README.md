@@ -49,3 +49,44 @@ O perfil instala `/usr/lib/phosh-rodin/panel-probe.py`. No init do layout manage
 **Composição do bundle:** o próprio stage.sh do perfil instala as três fontes do produtor canônico (export.py, presentation.py e catalog.json) em `/usr/share/rodin-host-capabilities` via stage-contract.py. Lê do commit pinado (ou bytes do mesmo pin no checkout raso), verifica SHA completo e recusa sobrescrever versão divergente já staged. É o mesmo caminho que o stage.sh do contrato comum, sem outro catálogo. O perfil não aceita JSON por variável de ambiente/parâmetro. Sem o contrato (ou com versão/hash diferente), o Phosh continua a inicialização normal sem este recorte alternativo. Nenhum write, shell remoto, ou reinstalação é feito pelo helper. Em coorte futura a política de identidade e o pin precisam ser revisados, não ignorados.
 
 **Gates:** apply sobre os commits reais upstream Phosh/Stevia; `tests/panel-probe.py /caminho/hardware/rodin` 4/4 com fixtures do próprio produtor (identidade válida, SoC só/coorte errada/DSI errada/ambígua/boot inválido, produtor ausente/alterado, CLI recusa path de fixture); `tests/panel-fallback.c` com gmobile, GLib/GIO reais e gresource compilado testou lookup literal, API explícita, token/exit do subprocesso e modo/monitor. Translation unit tocada `src/layout-manager.c` 0.59 realmente compilou x86-64 para objeto após gerar headers DBus e carregar dependências em staging. 11 dos 12 gates combinados de perfil passam; apenas payload ARM ausente foi skip explícito. Não houve link completo ou compositor ARM iniciado. Ainda falta prova do DSI/DT real: confirmar no vidro o relógio e a posição do recorte, em mesma sessão com produtor instalado.
+
+### Propriedade de arquivos e perfil ALPM (recorte de empacotamento)
+
+A composição standalone anterior colocava três arquivos do producer no mesmo caminho do novo pacote comum. Mesmo bytes idênticos não permitem dois donos no ALPM. O novo `stage.sh [--alpm|--bundle-legacy] STAGING_ROOT` omite o producer por padrão/--alpm. Somente o modo **--bundle-legacy** explícito inclui os três arquivos canônicos e recusa conflito; o CI que gera tar histórico chama essa opção. Não extrair esse tar sobre uma instalação gerenciada por pacman.
+
+O PKGBUILD local gera **phosh-rodin-profile**, os scripts/assets/defaults e a entrada de sessão Phosh-Rodin; depende nominalmente de `rodin-host-capabilities>=0.1.0` e `phosh-rodin-native=0.59.0`. Esta última dependência é intencionalmente **não satisfeita hoje**: representa os binários reais ARM64 Phosh/Phoc/Stevia pinados/patchados. Não declarar o nome como provides de um pacote vazio, nem substituir por Phosh stock sem as correções. O pacote de perfil isolado é um artefato de integração/config, não instalável/operacional sozinho.
+
+- `makepkg` real (staging, sem resolução/install) gerou `phosh-rodin-profile-0.1.0-1-aarch64.pkg.tar.zst`, SHA256 `71d6f30145e324ff9425ea7e84bb68b42b7645a4b70f184c85f10ce512b62064`. É o recorte de owner independente, ainda sem os deltas L3 de locale/altura; regenerar após integração.
+- `tests/stage-owner.py` exercita default, modo ALPM explícito, bundle legado idempotente, recusa de sobrescrever producer divergente e retirada somente dos arquivos de perfil. `tests/package-owner.py PERFIL.pkg.tar.zst COMUM.pkg.tar.zst` inspecionou ambos os **ALPM reais**, validou zero colisões e simulou retirada dos arquivos do perfil em scratch; hashes do comum permaneceram idênticos.
+- Solver ALPM real, somente `-Sp --print-format` com DBs ALARM e pacote comum `rodin-host-capabilities-0.1.0-1-any` real (SHA256 `40734ff5796763e44e6ff467f1fc928ebb87076634b5652c004863238a5b651f`), bloqueou precisamente: `unable to satisfy dependency 'phosh-rodin-native=0.59.0'`. Sem resolver ou instalar o stack no telefone. Full closure aguarda payload nativo verdadeiro. Rollback não toca no pacote comum, mas sua prova aqui é sobre ownership em staging, não uma transação física.
+### #46: idioma/data da sessão, não só o teclado (recorte separado)
+
+O perfil já verificava locale gerado e exportava LANG/LANGUAGE, mas um LC_ALL=C herdado (ou LC_TIME/LC_MESSAGES/LC_CTYPE em inglês) vencia o LANG. Reproduzido no host com pt_BR.utf8 realmente disponível: o código anterior produzia “Wednesday December” para 30/12/2026. O novo `session-locale` é carregado **só dentro da sessão Phosh-Rodin**: se o locale existir, retira LC_ALL e configura LANG, LANGUAGE e categorias de texto/mensagem/data; conserva escolhas explícitas independentes de números/moeda. Saída real “quarta dezembro”, charmap UTF-8. Se não estiver gerado, emite uma mensagem breve e mantém exatamente o ambiente recebido. Não executa locale-gen, não grava /etc/locale.conf e não altera preferências de um outro desktop. A geração/distribuição do locale continua pré-requisito de provisionamento e os catálogos de tradução dos apps precisam existir; essa correção não inventa traduções.
+
+`tests/session-locale.py`: roda o helper real com LC_ALL=C, LC_TIME/LC_MESSAGES/LC_CTYPE=C, verifica data/UTF-8 e preservação do pai, e exercita locale ausente em PATH privado. CLI staged também devolveu quarta dezembro/UTF-8. Ainda falta a confirmação visual no login DSI/Phosh, Mobile Settings e aplicativos.
+
+### #29/#48/#51: altura útil segura da barra Rodin, sem constante global
+
+Na escala do perfil 3,125×, o upstream usa 32 lógicos para a topbar/zone exclusiva, ou 100 físicos; o envelope registrado chega à linha física 102 (não medida óptica). Deslocar o relógio horizontalmente não impede uma janela de ocupar as últimas duas linhas desse envelope. O ajuste usa a **mesma** altura derivada de geometria: máximo da altura normal e ceil(102/escala)+1 lógico. Só quando o recurso real do Rodin foi reconhecido (DT literal ou fallback canônico), o monitor builtin é também primary, DSI-1 no modo 1220×2712 e transform normal, com escala finita; em VKMS, externo, rotação fora do recorte ou outro aparelho, preserva 32. As notificações de mudança de primary/builtin e configuração de monitor recalculam e desfazem a faixa ao perder elegibilidade.
+
+| Escala | Altura lógica, somente DSI Rodin | Faixa física |
+|---|---:|---:|
+| 2,5× | 42 | 105 |
+| 2,75× | 39 | 107,25 |
+| 3,0× | 35 | 105 |
+| 3,125× | 34 | 106,25 |
+| 3,25× | 33 | 107,25 |
+
+O layout manager exporta apenas uma altura para o perfil; top panel usa o valor na altura GTK e no zone exclusivo do protocolo drag-surface, incluindo posição da margem dobrada e do handle com offset de settings, e área útil usada por Shell/Home/overview e a origem do thumbnail seguem a mesma derivação. Não alterar a constante global 32 nem o breakpoint do Mobile Settings. É uma correção matemática e de coerência da fonte, não prova da área final de toque/Wayland.
+
+Teste C real `tests/topbar.c` valida faixa, mínimo de margem, transição Rodin→externo→Rodin, escalas 2,5..4, inválidas, margem/handle com offset. Foram compiladas para objetos x86-64 as TUs reais Phosh 0.59 alteradas: layout-manager.c, shell.c, top-panel.c, thumbnail-overlay.c, usando dependências/Cabeçalhos reais e DBus gerado. Não linkou a pilha ARM e não executou o compositor. Próxima bancada: conferir zone, barra, swipe do shade, overview e o recorte no vidro a 3,125 (e escala alternativa se aquela não for negociada), retornar à preferência original, repetir na saída virtual sem herdar faixa.
+
+### Integração lote 3 — perfil ALPM revisão -2
+
+Os recortes de locale [#135], propriedade de arquivos [#142] e altura [#143] foram combinados preservando seus commits originais sobre #83 (sem duplicar e sem promover runtime). O source pin e o `apply.sh` completo reproduzem byte a byte as quatro TUs compiladas. `tests/profile.py`: 14 casos (13 passam, 1 skip payload ARM), produtor 4/4, stage owner 2/2, locale 2/2, gmobile e topbar C reais. O perfil -2 inclui `session-locale` e continua sem a cópia do producer comum; o ajuste de altura é código-fonte da futura build Phosh nativa, não um binário incluído no profile.
+
+`phosh-rodin-profile-0.1.0-2-aarch64.pkg.tar.zst` SHA256 `5d8822957ffeb8d3fa9e8b59a394f975525447dd003cc90a909b474cf9679308` (substitui -1). A extração testável dos ALPM reais verificou zero colisões de arquivos com o pacote comum, retirada simulada isolada preserva seus hashes; locale staged 2/2. Solver ALPM real continua bloqueando apenas `phosh-rodin-native=0.59.0` ausente: NÃO instalável sozinho. Não houve link/runtime ARM no aparelho, nem teste físico.
+
+[#135]: https://github.com/Deivisan/rodin-mobile-shell/pull/135
+[#142]: https://github.com/Deivisan/rodin-mobile-shell/pull/142
+[#143]: https://github.com/Deivisan/rodin-mobile-shell/pull/143
