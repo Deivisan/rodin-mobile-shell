@@ -74,7 +74,7 @@ index 937b728..31e1d6e 100644
      case 'force-dark':
          return 'dark';
 diff --git a/js/ui/panel.js b/js/ui/panel.js
-index 29d0139..11017df 100644
+index 29d0139..fcdd6d2 100644
 --- a/js/ui/panel.js
 +++ b/js/ui/panel.js
 @@ -1,6 +1,8 @@
@@ -82,7 +82,7 @@ index 29d0139..11017df 100644
  import Clutter from 'gi://Clutter';
  import GLib from 'gi://GLib';
 +import Gio from 'gi://Gio';
-+import {fromDisplayConfig, safePanel} from './rodinProfile.js';
++import {cutoutBoxes, fromDisplayConfig, safePanel} from './rodinProfile.js';
  import GObject from 'gi://GObject';
  import Graphene from 'gi://Graphene';
  import Meta from 'gi://Meta';
@@ -124,9 +124,9 @@ index 29d0139..11017df 100644
 +            const reply = await Gio.DBus.session.call('org.gnome.Mutter.DisplayConfig',
 +                '/org/gnome/Mutter/DisplayConfig', 'org.gnome.Mutter.DisplayConfig',
 +                'GetCurrentState', null, null, Gio.DBusCallFlags.NO_AUTO_START, 2000, null);
-+            const [, monitors, logical] = reply.deepUnpack();
++            const [, monitors, logical, props] = reply.deepUnpack();
 +            if (serial === this._rodinSerial) {
-+                this._rodinDisplay = fromDisplayConfig(monitors, logical);
++                this._rodinDisplay = fromDisplayConfig(monitors, logical, props);
 +                this.queue_relayout();
 +            }
 +        } catch {
@@ -148,34 +148,61 @@ index 29d0139..11017df 100644
      vfunc_get_preferred_width(_forHeight) {
          const primaryMonitor = Main.layoutManager.primaryMonitor;
  
-@@ -647,6 +697,8 @@ export class Panel extends St.Widget {
+@@ -641,12 +691,18 @@ export class Panel extends St.Widget {
+         const [, centerNaturalWidth] = this._centerBox.get_preferred_width(-1);
+         const [, rightNaturalWidth] = this._rightBox.get_preferred_width(-1);
+ 
+-        if (Main.layoutManager.size_class === SizeClass.XSMALL) {
++        // During hotplug the primary geometry may update before this allocation.
++        const primaryWidth = Main.layoutManager.primaryMonitor?.width;
++        const safe = Math.abs(primaryWidth - allocWidth) <= 1 ? this._rodinInset() : null;
++        if (safe || Main.layoutManager.size_class === SizeClass.XSMALL) {
+             this._allocatePhoneBoxes(allocWidth, allocHeight,
+-                leftNaturalWidth, centerNaturalWidth, rightNaturalWidth);
++                leftNaturalWidth, centerNaturalWidth, rightNaturalWidth, safe);
              return;
          }
  
 +        this._leftBox.clip_to_allocation = false;
++        this._centerBox.clip_to_allocation = false;
 +        this._rightBox.clip_to_allocation = false;
          const centerWidth = centerNaturalWidth;
  
          // get workspace area and center date entry relative to it
-@@ -700,8 +752,16 @@ export class Panel extends St.Widget {
+@@ -699,17 +755,23 @@ export class Panel extends St.Widget {
+     // the clock on the left what they leave, and the center box (the
      // workspace indicator) moves into the space between them when it can't
      // stay centered, squeezed and clipped when even that space is too small
-     _allocatePhoneBoxes(allocWidth, allocHeight, leftNatural, centerNatural, rightNatural) {
+-    _allocatePhoneBoxes(allocWidth, allocHeight, leftNatural, centerNatural, rightNatural) {
 -        const rightWidth = Math.min(rightNatural, allocWidth);
 -        const leftWidth = Math.min(leftNatural, allocWidth - rightWidth);
-+        const safe = this._rodinInset();
-+        // The phone layout has an empty centre. Keep status actors on either side of
-+        // the camera even when a long clock/extra privacy indicators overrun their box.
-+        const rtlLayout = this.get_text_direction() === Clutter.TextDirection.RTL;
-+        const startCap = safe ? (rtlLayout ? allocWidth - safe.right : safe.left) : allocWidth;
-+        const endCap = safe ? (rtlLayout ? safe.left : allocWidth - safe.right) : allocWidth;
+-        const centerWidth = Math.min(centerNatural,
+-            allocWidth - leftWidth - rightWidth);
+-        const centerX = Math.max(leftWidth, Math.min(
+-            Math.round((allocWidth - centerWidth) / 2),
+-            allocWidth - rightWidth - centerWidth));
+-        this._centerBox.clip_to_allocation = centerWidth < centerNatural;
+-
++    _allocatePhoneBoxes(allocWidth, allocHeight, leftNatural, centerNatural, rightNatural, safe) {
+         const rtl = this.get_text_direction() === Clutter.TextDirection.RTL;
 +        this._leftBox.clip_to_allocation = !!safe;
 +        this._rightBox.clip_to_allocation = !!safe;
-+        const rightWidth = Math.min(rightNatural, endCap);
-+        const leftWidth = Math.min(leftNatural, startCap, allocWidth - rightWidth);
-         const centerWidth = Math.min(centerNatural,
-             allocWidth - leftWidth - rightWidth);
-         const centerX = Math.max(leftWidth, Math.min(
++        let leftWidth, centerX, centerWidth, rightWidth;
++        if (safe) {
++            ({leftWidth, centerX, centerWidth, rightWidth} =
++                cutoutBoxes(safe, allocWidth, leftNatural, centerNatural, rightNatural, rtl));
++        } else {
++            rightWidth = Math.min(rightNatural, allocWidth);
++            leftWidth = Math.min(leftNatural, allocWidth - rightWidth);
++            centerWidth = Math.min(centerNatural, allocWidth - leftWidth - rightWidth);
++            centerX = Math.max(leftWidth, Math.min(
++                Math.round((allocWidth - centerWidth) / 2), allocWidth - rightWidth - centerWidth));
++        }
++        this._centerBox.clip_to_allocation = !!safe || centerWidth < centerNatural;
++
+         const allocateAt = (actor, x, width) => {
+             const childBox = new Clutter.ActorBox();
+             childBox.x1 = rtl ? allocWidth - x - width : x;
 diff --git a/js/ui/windowManager.js b/js/ui/windowManager.js
 index 4406a8b..3436a8b 100644
 --- a/js/ui/windowManager.js
