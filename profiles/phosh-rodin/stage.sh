@@ -7,6 +7,7 @@ target=$(realpath -m "$1")/usr
 dst=$target/share/phosh-rodin
 mkdir -p "$dst"
 install -Dm755 "$p/bin/session" "$target/lib/phosh-rodin/session"
+install -Dm644 "$p/bin/session-locale" "$target/lib/phosh-rodin/session-locale"
 install -Dm755 "$p/bin/places.py" "$target/lib/phosh-rodin/places.py"
 install -Dm755 "$p/bin/panel-probe.py" "$target/lib/phosh-rodin/panel-probe.py"
 python3 "$p/stage-contract.py" "$1"

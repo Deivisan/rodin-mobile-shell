@@ -1,0 +1,11 @@
+# Sourced only by the Rodin profile. Do not edit the machine's locale.conf.
+if locale -a | grep -Eiq '^pt_BR\.utf-?8$'; then
+    # LC_ALL=C from a greeter, CI or a parent launcher overrides LANG entirely.
+    # Target the phone's language, date and UTF-8 input. Preserve optional
+    # independent numeric/monetary choices if the account already has them.
+    unset LC_ALL
+    export LANG=pt_BR.UTF-8 LANGUAGE=pt_BR:pt
+    export LC_MESSAGES=pt_BR.UTF-8 LC_TIME=pt_BR.UTF-8 LC_CTYPE=pt_BR.UTF-8
+else
+    echo "Phosh-Rodin: locale pt_BR.UTF-8 não gerado; ambiente mantido" >&2
+fi

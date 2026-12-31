@@ -50,6 +50,11 @@ class Profile(unittest.TestCase):
             p = sp.run([sys.executable,'-I','-B',entry,'/tmp/fake-dt'], capture_output=True, timeout=3)
             self.assertEqual(p.returncode,3)
             self.assertEqual(p.stdout,b'')
+    def test_session_locale(self):
+        env = dict(os.environ)
+        if STAGE:
+            env["PHOSH_LOCALE_TEST_ENTRY"] = str(STAGE/"usr/lib/phosh-rodin/session-locale")
+        sp.run([sys.executable,P/"tests/session-locale.py"],env=env,check=True)
     def test_optional_radio_presence(self):
         sp.run(["/usr/bin/python3", P / "tests/radio.py"], check=True)
     def test_touch_layout(self):
