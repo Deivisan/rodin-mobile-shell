@@ -1,0 +1,16 @@
+pkgbase = kde-rodin-components
+	pkgdesc = KDE-Rodin: quatro componentes móveis aprovados em ABI estática, overlay privado
+	pkgver = 6.8.4.r155
+	pkgrel = 1
+	url = https://github.com/Deivisan/rodin-mobile-shell
+	arch = aarch64
+	license = custom:KDE-upstream-mixed
+	makedepends = coreutils
+	makedepends = python
+	depends = kde-rodin-runtime=6.8.4.r81-1
+	options = !strip
+	options = !debug
+	source = kde-rodin-components-r155-stage.tar.zst
+	sha256sums = 49624fa1bc24af2fd59ffa273abe1d8741f8e7a0b513d44a6a2bab8c3c0ace00
+
+pkgname = kde-rodin-components
