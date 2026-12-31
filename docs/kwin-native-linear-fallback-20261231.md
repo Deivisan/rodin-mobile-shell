@@ -11,7 +11,7 @@ Consulta somente registry, conexão direta e no mesmo sandbox absoluto do parent
 | card0 | 226:0 | primary KMS physical, não exposto |
 | card1 | 226:1 | primary VKMS, não exposto |
 | renderD* | ausente | sem render node dedicado |
-| udmabuf | 10:258 (0xA102) | já permitido no laboratório |
+| udmabuf | 10:258 (0x100A02) | já permitido no laboratório |
 | mali0 | 10:282 | kbase char node, não exposto |
 
 Parent feedback: tranche **target 0xe200 / flags:none**, AR24 e XR24 ambos com modifier LINEAR 0 explícito. Isso permite considerar um software allocator, mas não comprova import EGL do buffer real.
@@ -33,3 +33,18 @@ Em qualquer outra situação, a rota upstream não muda. O filtro usa as tranche
 - Patch foi criado contra subset upstream v6.8.4 cujos arquivos foram lidos de fonte oficial; dry-run será executado no tar upstream completo no CI.
 - Build pesado apenas CI ARM64, seguindo AGENTS: fonte oficial KDE SHA f5aab060c861f0961b747585da631d7bd781052d5096335af2afbec535daad2b, patch oficial Arch kwin 6.8.4-3 SHA 82e522e47e8eb316a6a4c75c602c32226687678d21267889bf6066900022c8f2, receita [build-kwin-linear-fallback.sh](../packaging/ci/build-kwin-linear-fallback.sh). O job manual separado da variante Plasma usa um único runner.
 - Nenhum build verde prova import pelo compositor pai. Antes do próximo trial DSI: comparar PACKAGES/NEEDED/ABI/build IDs com stage atual, verificar somente software udmabuf e mínimo canário de import AR/XR LINEAR com `created/failed` em superfície dedicada (não assumir sucesso pelo anúncio), depois lease/watchdog/rollback. Não fazer stress ou acessar card0. A galeria de 35 fotos native virtual permanece comprovada, sem promover este candidato a release.
+
+## Prova física de importação do parent (sem superfície)
+
+**PASS** em Rodin ARM64 nativo .166: pós-correção single-pixel v1 presente em ambos os namespaces; [recibo registry e dispositivos](../visual-qa/plasma-native-20261231/post-umbriel-protocol-receipt.json). O ARM64 [programa canário](../tests/kwin-parent-dmabuf-canary.c) foi compilado no PC, ligado apenas a libwayland-client.so.0/libc.so.6; SHA256 a572526bc8e46f7e1242e4027c6120938037fd4aa1b2ae0b049bf7bdc5d8b720. Código valida feedback completo, main device card0, tranche non-scanout e ambos os mods explícitos; verifica dev_t do udmabuf existente com major/minor, aloca dois memfds selados minúsculos, usa ioctl UDMABUF_CREATE, solicita parâmetros dma-buf com create **assíncrono**, aguarda created/failed, destrói cada buffer imediatamente. Nunca cria/atacha wl_surface, não renderiza, não abre card0/Mali nem acende DSI.
+
+| Canário | ACK real do Umbriel |
+|---|---|
+| AR24 64×64, stride256, LINEAR | CREATED |
+| XR24 64×64, stride256, LINEAR | CREATED |
+
+SoC antes 43,073 °C, amostra44,609 °C, depois42,493 °C; bateria35,4 °C, rc0. Imagem EROFS RO e namespace privados, montagem encerrada, lease liberado. [Recibo sanitizado](../visual-qa/plasma-native-20261231/parent-udmabuf-import-canary.json). Isso comprova import de buffers pelo parent neste tamanho e formato; **não comprova scanout, frame do KWin nested, tamanho de painel ou aceleração**. A rota de software agora dispõe de evidência real suficiente para seguir para build e ABI.
+
+Receita leve reproduzível: use `wayland-scanner client-header` e `private-code` no XML oficial `wayland-protocols/stable/linux-dmabuf/linux-dmabuf-v1.xml`, depois `aarch64-linux-gnu-gcc --sysroot=<sysroot ARM64 isolado> -O2 -Wall -Wextra -Werror -std=gnu11 -I<sysroot>/usr/include -L<sysroot>/usr/lib -Wl,-rpath-link,<sysroot>/usr/lib parent-dmabuf-canary.c linux-dmabuf-code.c -lwayland-client -o parent-dmabuf-canary`. Execução permitida apenas com lease e watchdog, mesmo sandbox RO + socket parent + udmabuf. `--check-only` valida o feedback sem alocar. Não executar em outro dispositivo sem conferir a identidade.
+
+Build integral ARM64 CI lançado manualmente em [run 52887404307](https://github.com/Deivisan/rodin-mobile-shell/actions/runs/52887404307), commit d28e557c29d55e3b21dfbcd1961f61600372ebce. O candidato ainda não é instalado ou lançado no telefone; aguardar compilação, comparação ABI e novo gate leve, mantendo Umbriel e os drivers atuais.

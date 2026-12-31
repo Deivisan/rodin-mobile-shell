@@ -1,0 +1,30 @@
+{
+  "scope": "Same isolated RO EROFS + parent socket, software UDMABUF only, no wl_surface/attach/render/DSI/DRM/Mali or persistent changes",
+  "device": "aarch64 .166",
+  "binary_sha256": "a572526bc8e46f7e1242e4027c6120938037fd4aa1b2ae0b049bf7bdc5d8b720",
+  "parent_main_device": "0xe200",
+  "feedback": {
+    "complete": true,
+    "non_scanout_AR24_LINEAR": true,
+    "non_scanout_XR24_LINEAR": true
+  },
+  "buffer_size": [
+    64,
+    64
+  ],
+  "stride": 256,
+  "modifier": "LINEAR",
+  "async_ack": {
+    "AR24": "CREATED",
+    "XR24": "CREATED"
+  },
+  "buffers_destroyed": true,
+  "thermal_mC": {
+    "soc_before": 43073,
+    "soc_sample": 44609,
+    "soc_after": 42493,
+    "battery_max": 35400
+  },
+  "exit_code": 0,
+  "physical_scanout": "NOT_TESTED"
+}
