@@ -113,8 +113,8 @@
     "libstdc++": {
       "repo": "core",
       "version": "16.1.1+r12+g301eb08fa2c5-1",
-      "sha256": "19832a38b2c4820695d28289f1c4f371955586d39fb893d8cbc0d8dbb09a4383",
-      "file": "libstdc++-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz"
+      "file": "libstdc++-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+      "sha256": "19832a38b2c4820695d28289f1c4f371955586d39fb893d8cbc0d8dbb09a4383"
     },
     "libcap": {
       "repo": "core",
@@ -578,6 +578,30 @@
       "version": "0.69-1",
       "sha256": "352e55491f5ec0a03eb49a4ceb553b5acb5fec1b6380607ed18cc9d47874efac",
       "file": "quilt-0.69-1-any.pkg.tar.xz"
+    },
+    "libgcc": {
+      "repo": "core",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "file": "libgcc-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+      "sha256": "0f98bdf94a6e2f6758b9ffe98cbc9391a109326ed23bd264cabe0a81a04d7ae4"
+    },
+    "libatomic": {
+      "repo": "core",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "file": "libatomic-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+      "sha256": "7eae53e2e1a42ebc21d78eb923f9e249a4008098473c61a3d9db1c7fb5de36d3"
+    },
+    "filesystem": {
+      "repo": "core",
+      "version": "2025.10.12-1",
+      "file": "filesystem-2025.10.12-1-any.pkg.tar.xz",
+      "sha256": "228b63ef4a88501a68856231a19325a1ad31d92016a692d0a8be181edc70703f"
+    },
+    "linux-api-headers": {
+      "repo": "core",
+      "version": "7.4-1",
+      "file": "linux-api-headers-7.4-1-aarch64.pkg.tar.xz",
+      "sha256": "5d5caa15b8c0fce1e57399aaf31be77d60c002db244152cd5ddd2b03b290cb68"
     }
   },
   "absent_exact_names": [
@@ -644,7 +668,12 @@
     "libpng",
     "harfbuzz",
     "fontconfig",
-    "libxrender"
+    "libxrender",
+    "libgcc",
+    "libstdc++",
+    "libatomic",
+    "filesystem",
+    "linux-api-headers"
   ],
   "qtmir_additional": [
     "qt5-base",
@@ -683,6 +712,9 @@
     "pixman",
     "libpng",
     "harfbuzz",
-    "fontconfig"
+    "fontconfig",
+    "libgcc",
+    "libstdc++",
+    "libatomic"
   ]
 }

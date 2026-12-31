@@ -1,0 +1,205 @@
+{
+  "schema": "rodin-deviceinfo-cross-inputs/1",
+  "provenance": {
+    "alarm": "HTTPS official ALARM mirror db snapshots; archive digest/size verified, package signatures not independently verified here. Diagnostic sysroot only.",
+    "debian": "trixie (GCC14) and forky (binutils 2.47) indices SHA-256 verified against InRelease checked by Debian Archive Keyring."
+  },
+  "alarm": {
+    "gcc-libs": {
+      "repo": "core",
+      "name": "gcc-libs",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "file": "gcc-libs-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+      "sha256": "28dc936393f6ba45fee433a58fb1c6c0648aa4500131087fded719c22e2fc222",
+      "bytes": 2552
+    },
+    "glibc": {
+      "repo": "core",
+      "name": "glibc",
+      "version": "2.43+r22+g8362e8ce10b2-2",
+      "file": "glibc-2.43+r22+g8362e8ce10b2-2-aarch64.pkg.tar.xz",
+      "sha256": "8fac217e98c6e4342326726b2640ac254e8c82032f06f30bfa13ebbcc4fcb25b",
+      "bytes": 9676568
+    },
+    "linux-api-headers": {
+      "repo": "core",
+      "name": "linux-api-headers",
+      "version": "7.4-1",
+      "file": "linux-api-headers-7.4-1-aarch64.pkg.tar.xz",
+      "sha256": "5d5caa15b8c0fce1e57399aaf31be77d60c002db244152cd5ddd2b03b290cb68",
+      "bytes": 1532628
+    },
+    "yaml-cpp": {
+      "repo": "extra",
+      "name": "yaml-cpp",
+      "version": "0.9.0-1",
+      "file": "yaml-cpp-0.9.0-1-aarch64.pkg.tar.xz",
+      "sha256": "7ed1e7614c68232402fd66c72cf859bce9d16775d2a73ced9ae9b4c76e10ebee",
+      "bytes": 146036
+    },
+    "libatomic": {
+      "repo": "core",
+      "name": "libatomic",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "file": "libatomic-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+      "sha256": "7eae53e2e1a42ebc21d78eb923f9e249a4008098473c61a3d9db1c7fb5de36d3",
+      "bytes": 12944
+    },
+    "libgcc": {
+      "repo": "core",
+      "name": "libgcc",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "file": "libgcc-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+      "sha256": "0f98bdf94a6e2f6758b9ffe98cbc9391a109326ed23bd264cabe0a81a04d7ae4",
+      "bytes": 55204
+    },
+    "libstdc++": {
+      "repo": "core",
+      "name": "libstdc++",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "file": "libstdc++-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+      "sha256": "19832a38b2c4820695d28289f1c4f371955586d39fb893d8cbc0d8dbb09a4383",
+      "bytes": 694148
+    },
+    "filesystem": {
+      "repo": "core",
+      "name": "filesystem",
+      "version": "2025.10.12-1",
+      "file": "filesystem-2025.10.12-1-any.pkg.tar.xz",
+      "sha256": "228b63ef4a88501a68856231a19325a1ad31d92016a692d0a8be181edc70703f",
+      "bytes": 14864
+    }
+  },
+  "debian_trixie": {
+    "indices": {
+      "amd64": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412",
+      "all": "bb4c324e01a19614b1731a55799c16919babb3f3bca0b472feffdbfb35f20526"
+    },
+    "packages": {
+      "binutils-aarch64-linux-gnu": {
+        "Package": "binutils-aarch64-linux-gnu",
+        "Version": "2.44-3",
+        "Architecture": "amd64",
+        "Size": "1686720",
+        "SHA256": "6e5a9be38121213dda42189a525db01aad4dc52194b577d7d73d659a5843ce6c",
+        "Filename": "pool/main/b/binutils/binutils-aarch64-linux-gnu_2.44-3_amd64.deb"
+      },
+      "libc6-dev-arm64-cross": {
+        "Package": "libc6-dev-arm64-cross",
+        "Version": "2.41-11cross1",
+        "Architecture": "all",
+        "Size": "1616752",
+        "SHA256": "61e0b87dec4929abc9fb345ef324139498bf23ddbf0b10ca3a743b59c8ddf8bb",
+        "Filename": "pool/main/c/cross-toolchain-base/libc6-dev-arm64-cross_2.41-11cross1_all.deb"
+      },
+      "linux-libc-dev-arm64-cross": {
+        "Package": "linux-libc-dev-arm64-cross",
+        "Version": "6.12.38-1cross1",
+        "Architecture": "all",
+        "Size": "2445712",
+        "SHA256": "fd77c13fedf057038732ef1c4fc06edd753d08092fd5f92c4629551f1f69870f",
+        "Filename": "pool/main/c/cross-toolchain-base/linux-libc-dev-arm64-cross_6.12.38-1cross1_all.deb"
+      },
+      "cpp-14-aarch64-linux-gnu": {
+        "Package": "cpp-14-aarch64-linux-gnu",
+        "Version": "14.2.0-19cross1",
+        "Architecture": "amd64",
+        "Size": "11203104",
+        "SHA256": "6610dda7938376fefcbc3b49c81cd23c82e86411a488e4c9a69c082f2acd714e",
+        "Filename": "pool/main/g/gcc-14-cross/cpp-14-aarch64-linux-gnu_14.2.0-19cross1_amd64.deb"
+      },
+      "g++-14-aarch64-linux-gnu": {
+        "Package": "g++-14-aarch64-linux-gnu",
+        "Version": "14.2.0-19cross1",
+        "Architecture": "amd64",
+        "Size": "12177992",
+        "SHA256": "edbb7ab8e432a4a5b2ca2b7cce97bb643bd6fb1ae75e65bb0e889bae1c6d40eb",
+        "Filename": "pool/main/g/gcc-14-cross/g++-14-aarch64-linux-gnu_14.2.0-19cross1_amd64.deb"
+      },
+      "gcc-14-aarch64-linux-gnu": {
+        "Package": "gcc-14-aarch64-linux-gnu",
+        "Version": "14.2.0-19cross1",
+        "Architecture": "amd64",
+        "Size": "21571468",
+        "SHA256": "489acd3a7479d7e55c01e7f3af10176b70a99ec8c2230ba63cacdbcf2e6e0692",
+        "Filename": "pool/main/g/gcc-14-cross/gcc-14-aarch64-linux-gnu_14.2.0-19cross1_amd64.deb"
+      },
+      "gcc-14-aarch64-linux-gnu-base": {
+        "Package": "gcc-14-aarch64-linux-gnu-base",
+        "Version": "14.2.0-19cross1",
+        "Architecture": "amd64",
+        "Size": "49664",
+        "SHA256": "4a40a7a5429a03f58bdb1f49df9b7aeecb86770f5585d88dcf6a27b5979a6d5d",
+        "Filename": "pool/main/g/gcc-14-cross/gcc-14-aarch64-linux-gnu-base_14.2.0-19cross1_amd64.deb"
+      },
+      "gcc-14-cross-base": {
+        "Package": "gcc-14-cross-base",
+        "Version": "14.2.0-19cross1",
+        "Architecture": "all",
+        "Size": "44884",
+        "SHA256": "a6c277ad0961c1e69bebd2509151733961ea49bb53ff64aa1dac72b5929babf0",
+        "Filename": "pool/main/g/gcc-14-cross/gcc-14-cross-base_14.2.0-19cross1_all.deb"
+      },
+      "libgcc-14-dev-arm64-cross": {
+        "Package": "libgcc-14-dev-arm64-cross",
+        "Version": "14.2.0-19cross1",
+        "Architecture": "all",
+        "Size": "2451584",
+        "SHA256": "44d31567993f2f138638e3088cc75240d13c7d8a2ebe69032aafd37bc35c7a6f",
+        "Filename": "pool/main/g/gcc-14-cross/libgcc-14-dev-arm64-cross_14.2.0-19cross1_all.deb"
+      },
+      "libgcc-s1-arm64-cross": {
+        "Package": "libgcc-s1-arm64-cross",
+        "Version": "14.2.0-19cross1",
+        "Architecture": "all",
+        "Size": "54056",
+        "SHA256": "272751f04dc1669c6368005ccea3496b28626c720c64c98980f705350f4c6b6b",
+        "Filename": "pool/main/g/gcc-14-cross/libgcc-s1-arm64-cross_14.2.0-19cross1_all.deb"
+      },
+      "libstdc++-14-dev-arm64-cross": {
+        "Package": "libstdc++-14-dev-arm64-cross",
+        "Version": "14.2.0-19cross1",
+        "Architecture": "all",
+        "Size": "2551912",
+        "SHA256": "dc2d2e1e59f2687a6cb30f3f5ed25e795f2769482ee8f7c5835f00481bf5ad65",
+        "Filename": "pool/main/g/gcc-14-cross/libstdc++-14-dev-arm64-cross_14.2.0-19cross1_all.deb"
+      },
+      "libstdc++6-arm64-cross": {
+        "Package": "libstdc++6-arm64-cross",
+        "Version": "14.2.0-19cross1",
+        "Architecture": "all",
+        "Size": "545968",
+        "SHA256": "81e667b7dad2d378defcc502e9772fe4f435a27e62b7a33a20576885b02e9693",
+        "Filename": "pool/main/g/gcc-14-cross/libstdc++6-arm64-cross_14.2.0-19cross1_all.deb"
+      }
+    }
+  },
+  "debian_forky": {
+    "index_sha256": "926ef0be995c764f7d6c49f0c714255a68dd588bb53305c69ed7aa66f77f612b",
+    "packages": {
+      "binutils-aarch64-linux-gnu": {
+        "Package": "binutils-aarch64-linux-gnu",
+        "Version": "2.47.50.20261212-1",
+        "Filename": "pool/main/b/binutils/binutils-aarch64-linux-gnu_2.47.50.20261212-1_amd64.deb",
+        "SHA256": "b2a799061918350d0b0ddbbf1980bc805ce8f3be8f7cc0ae0d2d070e5e321be7",
+        "Size": "1837776"
+      },
+      "binutils-common": {
+        "Package": "binutils-common",
+        "Version": "2.47.50.20261212-1",
+        "Filename": "pool/main/b/binutils/binutils-common_2.47.50.20261212-1_amd64.deb",
+        "SHA256": "f5e1b9d3a48d27acc257b3146d2ee1d7dea52d6f235ce5b5a773dcbc9b81d563",
+        "Size": "2688240"
+      },
+      "libsframe3": {
+        "Package": "libsframe3",
+        "Version": "2.47.50.20261212-1",
+        "Filename": "pool/main/b/binutils/libsframe3_2.47.50.20261212-1_amd64.deb",
+        "SHA256": "668fa400a011b770e267e6756104b6e61d59304e3f801921d525b675545f7291",
+        "Size": "86396"
+      }
+    }
+  },
+  "compiler": "GCC 14.2.0-19cross1",
+  "assembler_linker": "GNU binutils 2.47.50.20261212-1"
+}
