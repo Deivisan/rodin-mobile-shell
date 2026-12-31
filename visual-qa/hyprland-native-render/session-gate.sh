@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Run inside the private Rodin mount + user/PID namespace, never from the active session.
+# /candidate is the extracted/verified CI overlay; /qa owns scripts; /result is ephemeral.
+set -euo pipefail
+umask 077;ulimit -c 0
+[[ $(uname -m) == aarch64 && $UID != 0 && ${XDG_RUNTIME_DIR:-} == /lab-runtime && $HOME == /home/lab ]]
+[[ ! -e /dev/dri && ! -e /dev/mali0 && -c /dev/udmabuf && ${LIBGL_ALWAYS_SOFTWARE:-} == 1 && ${LP_NUM_THREADS:-} == 1 ]]
+[[ ! -e $XDG_RUNTIME_DIR/omarchy-bus && ! -e $XDG_RUNTIME_DIR/rodin-omarchy-qml && -w /result ]]
+[[ -z ${WAYLAND_DISPLAY:-} && -z ${DBUS_SESSION_BUS_ADDRESS:-} ]]
+grep -q '^CapEff:[[:space:]]*0000000000000000$' /proc/self/status
+cd /candidate;sha256sum -c SHA256SUMS >/result/hash-check.txt
+expected=$(readlink -f /candidate/usr/lib/libaquamarine.so)
+[[ $expected == /candidate/usr/lib/libaquamarine.so.* ]]
+LD_LIBRARY_PATH=/candidate/usr/lib ldd /candidate/usr/bin/Hyprland >/result/ldd.txt
+if grep -q 'not found' /result/ldd.txt; then exit 21;fi
+resolved=$(awk '/libaquamarine.so.* => /{print $3}' /result/ldd.txt)
+[[ -n $resolved && $(readlink -f "$resolved") == "$expected" ]]
+# Never let a candidate library shadow KWin, hyprctl, application or desktop components.
+export GALLIUM_DRIVER=llvmpipe QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software
+export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/omarchy-bus
+bus=$(dbus-daemon --session --address="$DBUS_SESSION_BUS_ADDRESS" --fork --print-pid)
+clean(){ for name in app child parent bus; do local pid=${!name:-};[[ -z $pid ]] || kill "$pid" 2>/dev/null || :;done;wait 2>/dev/null || :; }
+trap clean EXIT
+QT_QPA_PLATFORM=offscreen kwin_wayland --virtual --socket rodin-omarchy-qml --width 540 --height 960 --output-count 1 --no-lockscreen --no-global-shortcuts >/result/parent.log 2>&1 & parent=$!
+for i in {1..40};do [[ -S $XDG_RUNTIME_DIR/rodin-omarchy-qml ]] && break;kill -0 "$parent";sleep .25;done
+test -S "$XDG_RUNTIME_DIR/rodin-omarchy-qml"
+mkdir -p "$HOME/.config/hypr"
+cat >"$HOME/.config/hypr/hyprland.lua" <<'LUA'
+hl.monitor({output = "",mode = "preferred",position = "auto",scale = 1})
+hl.config({animations={enabled=false},decoration={blur={enabled=false}},cursor={no_hardware_cursors=1}})
+LUA
+WAYLAND_DISPLAY=rodin-omarchy-qml RODIN_NESTED_LINEAR=1 HYPRLAND_NO_CRASHREPORTER=1 \
+ HYPRLAND_NO_SD_TARGET=1 HYPRLAND_NO_SD_NOTIFY=1 HYPRLAND_NO_SD_VARS=1 \
+ LD_LIBRARY_PATH=/candidate/usr/lib /candidate/usr/bin/Hyprland -c "$HOME/.config/hypr/hyprland.lua" >/result/hyprland.log 2>&1 & child=$!
+# Parent socket is named explicitly. Child auto-names its own Wayland socket.
+shopt -s nullglob
+for i in {1..72};do
+ kill -0 "$child" || { wait "$child";exit 22; }
+ outputs=("$XDG_RUNTIME_DIR"/wayland-[0-9]*)
+ childsocket=
+ for f in "${outputs[@]}";do [[ ! -S $f ]] || { childsocket=${f##*/};break; };done
+ [[ -n $childsocket ]] && break
+ sleep .25
+done
+[[ -n $childsocket && $childsocket != rodin-omarchy-qml ]]
+export WAYLAND_DISPLAY=$childsocket
+dirs=("$XDG_RUNTIME_DIR"/hypr/*)
+[[ ${#dirs[@]} == 1 && -d ${dirs[0]} ]]
+export HYPRLAND_INSTANCE_SIGNATURE=${dirs[0]##*/}
+hyprctl -j monitors >/result/outputs.json
+python3 -c 'import json; x=json.load(open("/result/outputs.json"));assert len(x)==1 and x[0]["width"]>0 and x[0]["height"]>0 and not x[0].get("disabled",False)'
+# Real Wayland application; disposable Home and no existing session credentials.
+mkdir -p "$HOME/Documents/Rodin-native-Hyprland"
+QT_QUICK_BACKEND=software dolphin --new-window "$HOME/Documents" >/result/files.log 2>&1 & app=$!
+for i in {1..48};do
+ kill -0 "$child";hyprctl -j clients >/result/clients.json
+ if python3 -c 'import json; a=json.load(open("/result/clients.json"));assert any(x.get("mapped") and "dolphin" in x.get("class","").lower() for x in a)' 2>/dev/null;then break;fi
+ sleep .25
+done
+python3 -c 'import json; a=json.load(open("/result/clients.json"));assert any(x.get("mapped") and "dolphin" in x.get("class","").lower() for x in a)'
+# Capture is from the sole output on our private KWin bus, NOT DSI / Umbriel.
+python3 /qa/capture-v0.py "$XDG_RUNTIME_DIR" hyprland-native-files.png
+cp "$XDG_RUNTIME_DIR"/hyprland-native-files.{json,png} /result/
+printf 'genuine Hyprland + mapped Dolphin; inspect capture before claiming visual PASS\n'

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# To be invoked *only* by the Rodin owner/supervisor inside a fresh private mount namespace.
+# Inputs: private staged bundle directory, QA scripts directory, previously nonexistent target
+# in /run/ (tmpfs); recordings must be copied out after the unit has stopped.
+set -euo pipefail
+[[ $# == 3 && $EUID == 0 && $(uname -m) == aarch64 && $(hostname) == rodin-arch ]]
+[[ "$(uname -r)" == 6.6.166-android15-8-maybe-dirty-rodin-arch1 ]]
+tr '\0' '\n' </proc/device-tree/compatible |grep -qx 'mediatek,MT6899'
+[[ $(readlink /proc/self/ns/mnt) != "$(readlink /proc/1/ns/mnt)" ]]
+overlay=$(realpath -e "$1");qa=$(realpath -e "$2"); run=$3
+[[ $run =~ ^/run/rodin-hypr-proof\.[A-Za-z0-9_-]+$ && ! -e "$run" ]]
+[[ -r "$qa/session-gate.sh" && -r "$qa/capture-v0.py" && -d "$overlay/usr" ]]
+p=/home/rodin/.local/share/rodin-mobile-lab
+mkdir -m755 "$run";mkdir -m755 "$run"/{plasma,hypr,usr}
+trap 'umount "$run/usr" 2>/dev/null||:;umount "$run/hypr" 2>/dev/null||:;umount "$run/plasma" 2>/dev/null||:' EXIT
+mount -t erofs -o loop,ro,nosuid,nodev "$p/plasma-mobile-6.8.4-ci3-native/runtime.erofs" "$run/plasma"
+mount -t erofs -o loop,ro,nosuid,nodev "$p/omarchy-mobile-native1/omarchy-combined.erofs" "$run/hypr"
+mount -t overlay -o "ro,nosuid,nodev,lowerdir=$run/hypr/usr:$run/plasma/usr:/usr" overlay "$run/usr"
+install -d -m700 -o 1001 -g990 "$run"/{home,runtime,result}
+setpriv --reuid=1001 --regid=990 --clear-groups -- bwrap --clearenv --unshare-all --die-with-parent --new-session --uid 1001 --gid 990 \
+ --ro-bind "$run/plasma" / --ro-bind "$run/usr" /usr --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --dev-bind /dev/udmabuf /dev/udmabuf \
+ --ro-bind "$overlay" /candidate --ro-bind "$qa" /qa --bind "$run/runtime" /lab-runtime --bind "$run/home" /home/lab --bind "$run/result" /result \
+ --setenv PATH /usr/bin:/bin --setenv HOME /home/lab --setenv USER rodin --setenv LC_ALL C.UTF-8 --setenv XDG_RUNTIME_DIR /lab-runtime \
+ --setenv XDG_DATA_HOME /home/lab/.local/share --setenv XDG_CONFIG_HOME /home/lab/.config --setenv XDG_CACHE_HOME /home/lab/.cache --setenv XDG_SESSION_TYPE wayland \
+ --setenv LIBGL_ALWAYS_SOFTWARE 1 --setenv LP_NUM_THREADS 1 -- /usr/bin/bash /qa/session-gate.sh
