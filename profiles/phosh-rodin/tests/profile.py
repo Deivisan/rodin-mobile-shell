@@ -33,6 +33,20 @@ class Profile(unittest.TestCase):
             self.assertEqual(keys(l['rows'][3]),', .')
             self.assertNotRegex(str(l),'(?i)Control|Tab|Escape')
         self.assertIn('ã',j['levels'][0]['rows'][1][0])
+    def test_lockscreen_notification_default(self):
+        # Same real desktop schema/reader as Phosh 0.59. Do not read an active
+        # user's settings or assert that a lock was displayed or authenticated.
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            stage = STAGE or root / 'stage'
+            if not STAGE:
+                sp.run([P / 'stage.sh', stage], check=True)
+            profile = root / 'profile'
+            profile.write_text('file-db:' + str((stage / 'usr/share/phosh-rodin/defaults').resolve()) + '\n')
+            env = dict(os.environ, HOME=d, XDG_CONFIG_HOME=d, XDG_RUNTIME_DIR=d,
+                       GSETTINGS_BACKEND='dconf', DCONF_PROFILE=str(profile))
+            self.assertEqual(output('gsettings', 'get', 'org.gnome.desktop.notifications',
+                                    'show-in-lock-screen', env=env).decode().strip(), 'false')
     def test_lockart(self):
         xml=ET.fromstring(read('lockscape.svg'))
         self.assertFalse(any(el.tag.endswith(('text','image','script','foreignObject')) for el in xml.iter()))

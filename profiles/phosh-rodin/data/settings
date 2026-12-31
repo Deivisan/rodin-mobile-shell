@@ -12,6 +12,9 @@ lock-enabled=true
 picture-uri='file:///usr/share/phosh-rodin/lockscape.svg'
 picture-options='zoom'
 
+[org/gnome/desktop/notifications]
+show-in-lock-screen=false
+
 [org/gnome/desktop/background]
 picture-uri='file:///usr/share/phosh-rodin/lockscape.svg'
 picture-uri-dark='file:///usr/share/phosh-rodin/lockscape.svg'
