@@ -55,3 +55,19 @@ quickshell -p /lab/qml ipc call mobile controls
 A importação Qt `OmarchyMobile` precisa de `overlay/mobile/kit/` mais `MobileTheme.qml`, `TouchButton.qml`, `TouchTextField.qml`, `DetailRow.qml` e `Avatar.qml` no diretório homônimo em `QML_IMPORT_PATH`. Não há motivo para executar o instalador upstream no PC. Para cada ação, aguardar a animação e capturar `Virtual-0` com `org.kde.KWin.ScreenShot2.CaptureScreen` no D-Bus privado. O [recibo de estados](../visual-qa/evidence/omarchy-mobile-20261230/states.json) conserva os estados IPC e o delta de pixels; as quatro imagens medem 610×1356, incluindo [espaços sem janelas](../visual-qa/evidence/omarchy-mobile-20261230/omarchy-spaces.png), um controle negativo. O [manifesto](../visual-qa/evidence/omarchy-mobile-20261230/SHA256SUMS) cobre hashes de imagens, versões e entradas QML. Wi-Fi, Bluetooth, volume, dock de apps, atalhos globais e previews com janelas reais não são validados por esse ensaio. As ações foram por IPC, não gestos físicos.
 
 **Próximo gate:** comparar em uma bancada ARM64 que execute os ioctls gráficos nativamente, ou em VM de sistema com GPU virtual e renderer conhecido. Manter o shell e captura em saída virtual própria. Só depois testar na .166, ponta a ponta, por processo e com rollback, sem trocar Mesa global. Usar Ctrl/terminal apenas na bancada; na prova física avaliar navegação sem teclado, gestos concorrentes, recents e retorno ao app, visibilidade e dismissal do OSK, autenticação e wake/DPMS.
+
+## Preparação nativa incremental (.166), 30/12 BRT
+
+A bancada PC acima é só histórico. Na coordenação posterior, o telefone foi identificado por SSH/ECM pinado (AArch64 .166), sem usar o Android Moonstone conectado por ADB. Rodin possui EROFS, LZ4, OverlayFS, loop e `udmabuf`, mas não expõe nó DRM render. A sessão logind atual não tem seat/VT; não foi interrompida. A execução nativa precisa de lease exclusiva, monitor térmico local, UI virtual isolada e prova do socket/cliente/captura; não basta um pacote compilado.
+
+Para não repetir cópia de dependências Qt/KWin, foram preparadas **duas imagens RO incrementais** no PC sobre a base de runtime Plasma, com pacotes ALARM previamente verificados e conteúdo mínimo. Comando de empacotamento: `mkfs.erofs -zlz4 imagem.erofs diretório`, seguida de `fsck.erofs imagem.erofs` (PASS nos dois casos).
+
+| Artefato de preparação (não publicado como binário) | Bytes | SHA-256 |
+|---|---:|---|
+| QML/Quickshell runtime EROFS | 15.196.160 | `3472dfa48b77b1e8b2231a40e3e47e75dcc372263d06f668c007c2de08e2b12c` |
+| Hyprland/Aquamarine runtime EROFS | 17.149.952 | `4996c1a72d01d52391ef16c4a8ab3f1665ac90c06ca112431ed461e201f168a6` |
+| QA scripts/QML original, tar não comprimido | 1.658.880 | `ab4306f8953588462d9c58001bde44140be4bf501bea0a07b03b90003a26ac7e` |
+
+Não foi feito novo teste gráfico no PC; a preparação é estática. A montagem proposta é arquivo EROFS RO em namespace privado, overlay `/usr` RO (delta QML + Hyprland opcional + base Plasma + host), bwrap com HOME, D-Bus, Wayland e namespace próprios e só `/dev/udmabuf` disponível. Sem XWayland, `/dev/dri`, Mali, input real, rede ou troca de kernel. O primeiro ensaio nativo verifica compositor Hyprland aninhado em KWin virtual; se não houver renderer/backend funcional, o segundo ensaio separado é somente QML sobre KWin, que **não** deve ser apresentado como Hyprland funcionando. Provas são capturas distintas com estado IPC, não duplicatas para atingir uma contagem.
+
+**Estado atual: PREPARED, execução/captura nativa Omarchy NOT_TESTED.** A transferência EROFS da base Plasma passou com telemetria estável, mas o primeiro startup do KWin sofreu parada de proteção por temperatura. As janelas de hardware seguem serializadas; nenhuma transferência ou execução Omarchy foi iniciada. Não confundir sucesso de transferência/montagem ou socket KWin com liberação da interface completa.
