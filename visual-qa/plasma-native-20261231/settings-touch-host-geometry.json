@@ -1,0 +1,120 @@
+{
+  "scope": "Qt6 host offscreen geometry, not DSI or physical taps",
+  "qt": "Qml Runtime 6.8.2",
+  "style": "Fusion",
+  "plasma_settings_source": "cad1ef84a6780464fa2aa589667904821f9d3979",
+  "cases": [
+    {
+      "before": {
+        "width": 390,
+        "height": 867,
+        "mobile": true,
+        "search": 24,
+        "menu": [
+          20,
+          20
+        ],
+        "back": 32,
+        "row": 46,
+        "overlap": false
+      },
+      "after": {
+        "width": 390,
+        "height": 867,
+        "mobile": true,
+        "search": 52,
+        "menu": [
+          48,
+          48
+        ],
+        "back": 48,
+        "row": 48,
+        "overlap": false
+      }
+    },
+    {
+      "before": {
+        "width": 444,
+        "height": 986,
+        "mobile": true,
+        "search": 24,
+        "menu": [
+          20,
+          20
+        ],
+        "back": 32,
+        "row": 46,
+        "overlap": false
+      },
+      "after": {
+        "width": 444,
+        "height": 986,
+        "mobile": true,
+        "search": 52,
+        "menu": [
+          48,
+          48
+        ],
+        "back": 48,
+        "row": 48,
+        "overlap": false
+      }
+    },
+    {
+      "before": {
+        "width": 867,
+        "height": 390,
+        "mobile": true,
+        "search": 24,
+        "menu": [
+          20,
+          20
+        ],
+        "back": 32,
+        "row": 46,
+        "overlap": false
+      },
+      "after": {
+        "width": 867,
+        "height": 390,
+        "mobile": true,
+        "search": 52,
+        "menu": [
+          48,
+          48
+        ],
+        "back": 48,
+        "row": 48,
+        "overlap": false
+      }
+    },
+    {
+      "before": {
+        "width": 1024,
+        "height": 768,
+        "mobile": false,
+        "search": 24,
+        "menu": [
+          20,
+          20
+        ],
+        "back": 32,
+        "row": 38,
+        "overlap": false
+      },
+      "after": {
+        "width": 1024,
+        "height": 768,
+        "mobile": false,
+        "search": 24,
+        "menu": [
+          20,
+          20
+        ],
+        "back": 32,
+        "row": 38,
+        "overlap": false
+      }
+    }
+  ]
+}
