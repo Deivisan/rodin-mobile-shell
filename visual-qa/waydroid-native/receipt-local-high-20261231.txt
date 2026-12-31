@@ -1,0 +1,13 @@
+Waydroid-Rodin | 2026-12-31 07:33:12 UTC | Rodin physical, not QEMU
+Kernel .166 aarch64 | config sha256: 722d5675421de350b16d76947d564610ba8ce9ffab4d98257cafc47b80456ef4
+CONFIG_PSI=y CONFIG_MEMCG=y CONFIG_ANDROID_BINDERFS=y CONFIG_CMDLINE_EXTEND=y CONFIG_DEFAULT_SECURITY_SELINUX=y
+Boot: cgroup_disable=pressure | delegated/non-root memory.pressure absent (system.slice)
+cgroup-v2 system.slice: memory.events 0444, memory.high/max 0644. Host-global /proc/pressure/memory 0444 (not used).
+Source SHA256 bounded-event-probe.cpp: 4870a2d057ee04e97bccf9c44ab93f5a271f3f8e7a7f564d0363787489dfd019
+Physical Linux AArch64 static probe SHA256 (stripped): 327e980d1ac7f7cb1129703b8000839ff91a03eaa333b0ba4cb794dc7f6411ec
+Protocol: exclusive lease; preflight device/config/T/RAM; binary on tmpfs; transient non-root unit, no devices/network, cgroups read-only to child; no new privileges; MemoryHigh=8MiB, MemoryMax=32MiB, MemorySwapMax=0; CPUQuota=50%, TasksMax=2; 9s self/10s outer timeout. No Android task, global knob, swap/OOM or GPU exercise.
+
+PASS cold_poll=quiet pollpri=true soft_high_delta=17 max=0 oom=0 oom_kill=0 decision=HIGH recovered=NONE
+private_bounds_bytes=8388608/33554432 touched_bytes=8257536 current_before_during_after=184320/8572928/315392
+cleanup=unit-absent,temporary-binary-removed
+Host lab Linux x86-64 independent control with same limits: PASS (+17 high, max/oom/oom_kill=0; touched 6356992B), 2.584s systemd runtime. The initial host calibration targeted unnecessary overshoot and hit its 9s alarm; the final probe stops on the first kernel event. Normal host process (outside isolated unit): rejected. Android API33/Bionic PIE build of same source verified offline: 2ae8da87868cb75ba0512210dd4ac42e16330982dc3ac18c3dc1e4f3a229171f (not run on Android).
