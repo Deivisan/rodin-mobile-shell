@@ -41,7 +41,7 @@ class Profile(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             stage = STAGE or Path(temp)/"stage"
             if not STAGE:
-                sp.run([P/"stage.sh",stage],check=True)
+                sp.run([P/"stage.sh","--bundle-legacy",stage],check=True)
             entry=stage/"usr/lib/phosh-rodin/panel-probe.py"
             probe = __import__("runpy").run_path(str(entry))
             for name,digest in probe["CHECKSUMS"].items():

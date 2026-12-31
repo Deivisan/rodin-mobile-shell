@@ -17,7 +17,9 @@ meson_build phoc -Dwlroots:default_library=static -Dwlroots:werror=false
 meson_build stevia -Duim=disabled -Dgovarnam=disabled
 meson_build phosh --libexecdir=/usr/lib/phosh -Dphoc_tests=disabled
 if [[ $rodin == 1 ]]; then
-    "$ROOT/profiles/phosh-rodin/stage.sh" "$STAGE"
+    # Historical standalone tar is intentionally self-contained. The ALPM
+    # profile recipe uses --alpm instead; never mix this tar with pacman files.
+    "$ROOT/profiles/phosh-rodin/stage.sh" --bundle-legacy "$STAGE"
     python3 "$ROOT/profiles/phosh-rodin/tests/profile.py" "$STAGE"
     package phosh-rodin
 else
