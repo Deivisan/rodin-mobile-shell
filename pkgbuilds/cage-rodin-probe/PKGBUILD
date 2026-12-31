@@ -1,12 +1,12 @@
 # Local unprivileged diagnostic, not a general-purpose shell or a recovery.
 pkgname=cage-rodin-probe
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 arch=('aarch64')
 pkgdesc='Rodin Cage kiosk: a short, optical-friendly Wayland SHM marker to isolate Qt/VLC from the DSI path'
 url='https://github.com/Deivisan/rodin-mobile-shell'
 license=('MIT')
-depends=('cage' 'wayland' 'glibc' 'python' 'systemd' 'coreutils')
+depends=('rodin-host-capabilities>=0.1.0' 'cage' 'wayland' 'glibc' 'python' 'systemd' 'coreutils')
 makedepends=('wayland-protocols' 'pkgconf')
 options=('!lto' '!strip' '!debug')
 source=('marker.c' 'rodin-cage-probe' 'Makefile' 'LICENSE')

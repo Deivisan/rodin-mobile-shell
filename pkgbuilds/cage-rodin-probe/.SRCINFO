@@ -1,12 +1,13 @@
 pkgbase = cage-rodin-probe
 	pkgdesc = Rodin Cage kiosk: a short, optical-friendly Wayland SHM marker to isolate Qt/VLC from the DSI path
 	pkgver = 0.1.0
-	pkgrel = 2
+	pkgrel = 3
 	url = https://github.com/Deivisan/rodin-mobile-shell
 	arch = aarch64
 	license = MIT
 	makedepends = wayland-protocols
 	makedepends = pkgconf
+	depends = rodin-host-capabilities>=0.1.0
 	depends = cage
 	depends = wayland
 	depends = glibc
