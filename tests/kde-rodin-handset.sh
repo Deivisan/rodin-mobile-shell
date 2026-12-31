@@ -11,6 +11,10 @@ mkdir -p "$stage/apps" "$stage/config"
 for spec in 'firefox WebBrowser' 'org.telegram.desktop Network' 'OpenCodeDev Development' 'vlc AudioVideo' 'org.kde.mobile.plasmasettings Settings' 'vim Utility' 'org.kde.keditbookmarks Utility'; do
     read -r id catg <<< "$spec"
     printf '[Desktop Entry]\nType=Application\nName=%s\nExec=/usr/bin/true\nCategories=%s;\n' "$id" "$catg" > "$stage/apps/$id.desktop"
+    case "$id" in
+        firefox) printf 'MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;\n' >> "$stage/apps/$id.desktop" ;;
+        vlc) printf 'MimeType=video/mp4;audio/mpeg;\n' >> "$stage/apps/$id.desktop" ;;
+    esac
 done
 cp "$bundle/config/kde-rodin.enabled" "$stage/config/"
 # Build an isolated filesystem: only /tmp, /lab-runtime, and this /home/lab are writable.
