@@ -15,5 +15,8 @@ fi
 # explicitly. No WLR renderer/backend overrides: use the actual seat/device.
 # gnome-session exports session env to its D-Bus/systemd activation environment.
 # Do not update a different user's manager or open another seat from here.
+# Seed before activating apps, in this user session. An unavailable file
+# manager or read-only home must not prevent login.
+/usr/lib/phosh-rodin/places.py || :
 /usr/lib/phosh-rodin/setup.py
 exec /usr/bin/phoc -S -C "$prefix/phoc.ini" -E 'gnome-session --session=phosh'

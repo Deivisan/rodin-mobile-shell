@@ -2,7 +2,7 @@
 PRIMARY=phosh
 . "$(dirname "$0")/lib.sh"
 install_deps "phoc stevia phosh" meson ninja git glib2-devel glslang python-docutils \
-    vulkan-headers wayland-protocols hwdata libliftoff seatd dconf python-gobject
+    vulkan-headers wayland-protocols hwdata libliftoff seatd dconf python-gobject xdg-user-dirs
 fetch phoc
 fetch stevia
 fetch phosh

@@ -42,6 +42,11 @@ class Profile(unittest.TestCase):
         exists={'firefox.desktop','org.telegram.desktop.desktop','vlc.desktop','calculator.desktop'}
         self.assertEqual(mod.available(mod.GROUPS,exists.__contains__),['firefox.desktop','org.telegram.desktop.desktop','vlc.desktop'])
         self.assertEqual(mod.available(mod.GROUPS,lambda _:False),[])
+    def test_xdg_places(self):
+        env = dict(os.environ)
+        if STAGE:
+            env["PHOSH_PLACES_TEST_ENTRY"] = str((STAGE / "usr/lib/phosh-rodin/places.py").resolve())
+        sp.run([sys.executable, P / "tests/places.py"], env=env, check=True)
     def test_compiled_dconf(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
