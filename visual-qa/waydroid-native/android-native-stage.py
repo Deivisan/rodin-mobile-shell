@@ -6,6 +6,7 @@ flash/reboot, host sysctl, driver, public network, ADB, playback or DSI.
 """
 import base64, fcntl, hashlib, json, os, platform, re, signal, struct, subprocess as sp, sys, tempfile, time, threading, select
 from pathlib import Path
+from cgroup_private import isolate_cgroup
 UEVENTD_RC_PIN="85b38f6ba8ab92b866e0138dbd2c8f99ba8f3e935ee55155b610c10f983e8f2e"
 def check(ok,why):
     if not ok: raise RuntimeError(why)
@@ -48,6 +49,56 @@ def node_create(binders,idbase):
             node=binders/("wd-"+n);os.chown(node,idbase,idbase);node.chmod(0o666)
             out.append((n,node,major,minor))
     return out
+# Read-only acceptance logic, shared with the desktop/launcher review. A
+# single sys.boot_completed=1 can outlive a dead or restarting Android service.
+CORE_SERVICES = ("lmkd", "zygote", "surfaceflinger")
+STATUS_KEYS = {f"init.svc.{k}" for k in (
+    *CORE_SERVICES, "servicemanager", "hwservicemanager", "apexd", "vold",
+    "ueventd", "logd", "bpfloader", "boringssl_self_test64_vendor")}
+PID_KEYS = {"init.svc_debug_pid."+k for k in CORE_SERVICES}
+FLAG_KEYS = {"bpf.progs_loaded", "sys.boot_completed", "ro.cold_boot_done"}
+ABI_KEYS = {"ro.product.cpu.abilist32", "ro.product.cpu.abilist64"}
+
+def guest_snapshot(output):
+    """Parse one successful getprop; absent/unreadable properties stay absent."""
+    result, seen = {}, set()
+    for line in output.decode(errors="replace").splitlines():
+        m = re.fullmatch(r"\[([^]]+)\]: \[([^]]*)\]", line)
+        if not m: continue
+        key, val = m.groups()
+        if key not in (STATUS_KEYS | PID_KEYS | FLAG_KEYS | ABI_KEYS): continue
+        if key in seen: return {}  # ambiguous dump; do not blend values
+        seen.add(key)
+        if ((key in STATUS_KEYS and val in ("running", "stopping", "stopped", "restarting"))
+            or (key in FLAG_KEYS and val in ("1", "0", "true", "false"))
+            or (key in ABI_KEYS and val in ("", "arm64-v8a", "armeabi-v7a,armeabi"))
+            or (key in PID_KEYS and re.fullmatch(r"[1-9][0-9]{0,6}", val) and int(val)>1)):
+            result[key] = val
+    return result
+
+class GuestWindow:
+    """Three or more coherent polls spanning >=5s. No cached fragments."""
+    def __init__(self):
+        self.reset()
+    def reset(self):
+        self.key, self.count, self.first, self.last = None, 0, 0., 0.
+    def sample(self, t, guest, props):
+        if (not guest or props.get("sys.boot_completed")!="1"
+            or props.get("ro.product.cpu.abilist64")!="arm64-v8a"
+            or props.get("ro.product.cpu.abilist32")!=""
+            or any(props.get("init.svc."+n)!="running" for n in CORE_SERVICES)
+            or any(not props.get("init.svc_debug_pid."+n) for n in CORE_SERVICES)):
+            self.reset()
+            return False
+        key = (guest, *(props["init.svc_debug_pid."+n] for n in CORE_SERVICES))
+        if len(set(key[1:])) != len(CORE_SERVICES):
+            self.reset()
+            return False
+        if self.key != key or not 0 < t-self.last <= 4.0:
+            self.key, self.count, self.first = key, 0, t
+        self.last, self.count = t, self.count+1
+        return self.count>=3 and t-self.first>=5.0
+
 def main():
     temps=prep();initial=thermal(temps); max_t,max_b=initial
     capsule=Path(sys.argv[1])
@@ -171,34 +222,36 @@ def main():
             prefix=(["strace","-ff","-qq","-s","96","-e","trace=execve,execveat,bpf,setrlimit,prlimit64,setpriority,sched_setscheduler,epoll_ctl,faccessat,faccessat2,listen,statx,socket,setsockopt,getsockopt,bind,exit_group,mount,umount2,mknod,mknodat,mkdir,mkdirat,chmod,fchmodat,openat,setns,unshare,capset,prctl,dup3,readlinkat,setuid,setgid,write","-o",str(b/"trace")] if trace else [])
             with (b/"stderr").open("wb") as err:
                 child=sp.Popen([*prefix,lc,*args,"-F","-o",str(b/"log"),"-l","INFO"],env=env,stdin=sp.DEVNULL,stdout=err,stderr=err)
-                services={};pid_seen=False;guest_logs=[]
+                services={};pid_seen=False;guest_logs=[]; stable=False; window=GuestWindow()
                 for idx in range(38):
                     time.sleep(.1 if idx<10 else 2);tval,bval=thermal(temps);max_t=max(max_t,tval);max_b=max(max_b,bval)
                     if child.poll() is not None:break
                     info=sp.run([str(b/"capsule/bin/lxc-info"),*args,"-pH"],capture_output=True,text=True,env=env,timeout=3)
                     pid=info.stdout.strip()
-                    if not pid.isdigit() or int(pid)<2:continue
+                    if info.returncode or not pid.isdigit() or int(pid)<2:
+                        window.reset(); services={}; continue
                     # Verify correct namespaced identity before attaching.
                     proc=Path("/proc")/pid
-                    if not (proc/"uid_map").exists():continue
+                    if not (proc/"uid_map").exists():
+                        window.reset(); services={}; continue
                     mapping=(proc/"uid_map").read_text().split()
                     if mapping!=["0",str(base_id),str(nids)]:raise RuntimeError("unexpected_guest_mapping")
                     if delegate:
                         check(os.stat(proc/"ns/cgroup").st_ino!=os.stat("/proc/self/ns/cgroup").st_ino,"guest_does_not_have_cgroup_namespace")
                     name=(proc/"comm").read_text().strip()
-                    if name=="init":pid_seen=True
-                    # Query only the private guest's property store. Keep
-                    # a fixed allowlist, discarding all other values immediately.
-                    try: rr=sp.run([attach,*args,"--","/system/bin/getprop"],env=env,stdout=sp.PIPE,stderr=sp.DEVNULL,timeout=3)
-                    except sp.TimeoutExpired: continue
-                    wanted={"init.svc.servicemanager","init.svc.hwservicemanager","init.svc.surfaceflinger","init.svc.apexd","init.svc.vold","init.svc.zygote","init.svc.ueventd","init.svc.lmkd","init.svc.logd","init.svc.bpfloader","bpf.progs_loaded","init.svc.boringssl_self_test64_vendor","sys.boot_completed","ro.cold_boot_done"}
-                    for row in rr.stdout.decode(errors="replace").splitlines():
-                        m=re.fullmatch(r"\[([^]]+)\]: \[([^]]*)\]",row)
-                        if not m: continue
-                        name,val=m.groups()
-                        if name in wanted and val in ("1","true","running","stopped","restarting"):services[name]=val
-                        elif name in ("ro.product.cpu.abilist32","ro.product.cpu.abilist64") and val in ("","arm64-v8a","armeabi-v7a,armeabi"):
-                            services[name]=val
+                    if name!="init":
+                        window.reset(); services={}; continue
+                    pid_seen=True
+                    # stat field 22 (after the final parenthesised comm) identifies
+                    # this instance of init even if Linux recycles its host PID.
+                    try:
+                        start=(proc/"stat").read_text().rsplit(")",1)[1].split()[19]
+                        rr=sp.run([attach,*args,"--","/system/bin/getprop"],env=env,stdout=sp.PIPE,stderr=sp.DEVNULL,timeout=3)
+                        same=(proc/"stat").read_text().rsplit(")",1)[1].split()[19]==start
+                    except (FileNotFoundError, ProcessLookupError, sp.TimeoutExpired, IndexError):
+                        window.reset(); services={}; continue
+                    services=guest_snapshot(rr.stdout) if same and not rr.returncode else {}
+                    stable=window.sample(time.monotonic(),(pid,start),services)
                     if services.get("init.svc.logd")=="running" and idx%3==0:
                         try:
                             r=sp.run([attach,*args,"--","/system/bin/logcat","-d","-t","50","-s","lmkd","lowmemorykiller","Zygote","SurfaceFlinger"],env=env,stdout=sp.PIPE,stderr=sp.DEVNULL,timeout=2)
@@ -208,7 +261,7 @@ def main():
                                     guest_logs.append(msg[:320])
                                     if len(guest_logs)>120:guest_logs=guest_logs[-120:]
                         except sp.TimeoutExpired:pass
-                    if services.get("sys.boot_completed")=="1":break
+                    if stable:break
                 if guest_logs: print("guest_late_services_log="+json.dumps(list(dict.fromkeys(guest_logs))[-50:]),flush=True)
                 print("init_pid_seen="+str(pid_seen),"services="+json.dumps(services,sort_keys=True),f"peak_soc_mC={max_t} peak_bms_dC={max_b}",flush=True)
             if child.poll() is None:
@@ -268,12 +321,13 @@ def main():
                     for l in lines[pos+1:][-28:]:
                         if l.startswith(("openat(","mount(","mknod","mkdir","setns","prctl","exit_group","--- SIG","+++ killed","write(2,","write(1,")):
                             print("init_tail: "+l.replace(str(b),"<private>")[:350],flush=True)
-            if not pid_seen or services.get("sys.boot_completed")!="1":
+            if not pid_seen or not stable:
                 errs=[]
                 for path in (b/"log",b/"stderr"):
                     if path.is_file():errs.extend(q.replace(str(b),"<private>")[-280:] for q in path.read_text(errors="replace").splitlines() if (" ERROR " in q or "Failed" in q or "Started" in q or "exited" in q or "signal" in q) and "Continuing..." not in q)
                 print("lxc_diagnostics="+json.dumps(list(dict.fromkeys(errs))[:7]),flush=True)
-                raise RuntimeError("NO_ANDROID_BOOT_COMPLETED")
+                raise RuntimeError("NO_STABLE_ANDROID_CORE_SERVICES")
+            print("android_core=stable_sampled; application_window=not_tested; graphics_backend=not_tested",flush=True)
         finally:
             stop.set()
             if reader is not None:reader.join(timeout=.4)

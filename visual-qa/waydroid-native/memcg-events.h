@@ -49,7 +49,10 @@ static int wd_parse_events(const char *text,unsigned n,struct wd_mem_events *r) 
 static enum wd_mem_pressure wd_event_delta(struct wd_mem_events a,struct wd_mem_events b) {
     if(b.high<a.high || b.max<a.max || b.oom<a.oom || b.oom_kill<a.oom_kill)
         return WD_MEM_INVALID;
-    if(b.max>a.max || b.oom>a.oom || b.oom_kill>a.oom_kill)return WD_MEM_CRITICAL;
+    /* oom_kill counts local tasks killed by ANY OOM killer, including an
+     * ancestor/global OOM. Victim location does not identify this budget as
+     * the source; retain regression checks, never escalate on this alone. */
+    if(b.max>a.max || b.oom>a.oom)return WD_MEM_CRITICAL;
     if(b.high>a.high)return WD_MEM_HIGH;
     return WD_MEM_NONE;
 }
