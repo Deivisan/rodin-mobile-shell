@@ -1,0 +1,2 @@
+# git-format-patch encodes blank context lines as a space and the trailer as "-- ".
+/0001-rodin-single-pixel-buffer-v1.patch whitespace=-blank-at-eol,-blank-at-eof
