@@ -45,7 +45,7 @@ class Profile(unittest.TestCase):
         self.assertGreaterEqual(rows * g["scale"], g["android_envelope_px"][3])
         self.assertIn(["deadzone","global","--orientation","portrait","--top","102"], CMD)
         self.assertFalse(any(c[:2] == ["deadzone", "fullscreen"] for c in CMD))
-        self.assertEqual((rows, g["handle_logical"], g["status_logical"]), (33, 16, 44))
+        self.assertEqual((rows, g["handle_logical"], g["status_logical"]), (33, 16, 48))
 
     def test_drm_identity_not_resolution_or_vkms(self):
         drm = Path(self.tmp.name) / "drm"; drm.mkdir()

@@ -68,3 +68,7 @@ O módulo Waybar `custom/rodin-status` chama `catacomb-rodin status` a cada 4 se
 - `makepkg`: revisão **0.1.0-2** gerou `catacomb-rodin-0.1.0-2-any.pkg.tar.zst`, SHA-256 `dde2021123c2db7a9e5d7ae07ac826ca6278a55a07ebf8cb7084df4f490cf67e`. CLI extraída com exporter em staging verificou saída vazia no cloud. O teclado AArch64 0.21.1-1 anterior é reutilizado byte por byte. O pacote não instala/ativa a UI no aparelho.
 
 Teste físico pendente: medir área de toque efetiva, ver recorte, swipe e duas janelas, confirmar variação da bateria e associação sem mostrar dados desconhecidos. Se GTK/Waybar ou GBM da coorte não abrirem, preservar a sessão principal.
+
+### Ajuste da área de toque — revisão 0.1.0-3
+
+A altura da barra e o alvo CSS mínimo de **Apps** subiram de 44 para **48 lógicos**. Custo: 4 px lógicos verticais (~12,5 px físicos a 3,125×; apenas 0,46% do painel), recorte de 102 px e handle continuam idênticos. A largura, contraste e os 13 testes permaneceram verdes; CSS GTK3, gate do exporter (4+1) e CLI real instalada passaram novamente. Isso pede o alvo mínimo mas não atesta dimensões finais no DSI. `makepkg` gerou `catacomb-rodin-0.1.0-3-any.pkg.tar.zst` SHA-256 `ce907632fe93015ced0c7fb62783128343645b551dec75382831fbc2b66f154d`; essa revisão substitui -2, sem alterar o OSK.

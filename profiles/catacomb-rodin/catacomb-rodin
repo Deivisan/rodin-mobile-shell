@@ -30,7 +30,7 @@ PROGS = ["catacomb", "waybar", "tzompantli", "wvkbd-rodinbr"]
 def geometry():
     return {"physical": [1220, 2712], "scale": 3.125, "logical": [390, 868],
             "android_envelope_px": [571, 0, 649, 102], "global_top_logical": 33,
-            "handle_logical": 16, "status_logical": 44, "status": "geometry-only"}
+            "handle_logical": 16, "status_logical": 48, "status": "geometry-only"}
 
 
 def check_runtime():

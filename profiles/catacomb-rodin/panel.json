@@ -2,7 +2,7 @@
   "name": "catacomb-rodin",
   "layer": "top",
   "position": "top",
-  "height": 44,
+  "height": 48,
   "exclusive": true,
   "modules-left": [
     "clock"

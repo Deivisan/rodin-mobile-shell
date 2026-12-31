@@ -1,6 +1,6 @@
 pkgname=catacomb-rodin
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="Opt-in mobile portrait session for Rodin, without a default seat takeover"
 arch=('any')
 url='https://github.com/Deivisan/rodin-mobile-shell'
@@ -9,10 +9,10 @@ depends=('python' 'catacomb>=1.7.1' 'tzompantli' 'waybar' 'wvkbd-rodinbr')
 source=('Makefile' 'catacomb-rodin' 'initrc' 'panel.json' 'panel.css' 'LICENSE')
 sha256sums=(
   'aa1845cc1d14654ccc03567fb37bac52878c5efad658205dc5c1d3a6eea85fe9'
-  'a878584096f5e684b469d7f4ec6238daf790f85552a22b26ac3d211cd2efa046'
+  '824623c572bfe5d1c6ef969a4f97e8adfdafff4145a803896d836721059613b9'
   'fceab512a7e08f78402cab45579f1362b130c60f312cd010aaa60784fec9d8e1'
-  '29bf226c0bf6c2b749ca21c46ae1463c378ad7cced3490802445ead7576cf6c0'
-  'd5d040ad706f60c738273950cdd0f3b298a4c7114fc730b586cc64485eac1933'
+  'e5d97e3471abe2dab4b97c3c9a08e98565dc76b138897cd36aef99b7ce3c4a2c'
+  '2b1fd246b28bca6469e659529ccc4be925e0701fde4c0f6d8846a3bc1aa31006'
   'b42c402309bb2f9f30775613dfa21d834e7729362edc183ac8985ad295867919'
 )
 package() {

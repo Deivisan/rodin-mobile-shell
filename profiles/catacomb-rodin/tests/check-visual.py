@@ -62,8 +62,8 @@ clock_w = clock[0]+2*padding("#clock")
 host_w = host[0]+2*padding("#custom-rodin-status")
 apps_w = max(apps[0],px("#custom-apps","min-width"))+2*padding("#custom-apps")
 apps_margin=int(rules["#custom-apps"]["margin"].split()[1].removesuffix("px"))
-assert px("#custom-apps","min-height")>=44
-assert max(clock[1],host[1],apps[1])<=44
+assert px("#custom-apps","min-height")>=48
+assert max(clock[1],host[1],apps[1])<=48
 for viewport in (390,407):
     free_space=viewport-clock_w-host_w-apps_w-apps_margin
     assert free_space>=12
