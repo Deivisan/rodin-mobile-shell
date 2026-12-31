@@ -1,0 +1,7 @@
+usr/bin/gnome-shell: OK
+usr/bin/mutter: OK
+usr/bin/nautilus: OK
+usr/bin/gnome-control-center: OK
+usr/bin/kgx: OK
+usr/bin/bwrap: OK
+usr/lib/libmutter-51.so.0: OK

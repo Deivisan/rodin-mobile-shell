@@ -54,3 +54,58 @@ A recuperação de cache MIME (`update-mime-database` dentro da raiz descartáve
 No mesmo ambiente e com o mesmo artefato, o primeiro toque selecionou o cartão da janela B e o segundo tocou o campo de texto já em tamanho integral. O callback GTK de entrada no foco disparou, e os frames mostram o teclado virtual e, após toque sintético na tecla A, o seletor de caracteres acentuados. O callback de mudança do texto **não** registrou uma inserção de A; não é prova de digitação. A nova tentativa de Configurações em primeiro plano também não fechou esse caso.
 
 Para isolar essa entrada, use `visual-qa/gnome-mobile/run.sh "$ROOTFS_ARM64_DESCARTAVEL" "$EVIDENCIA_NOVA" focus`. O cenário publicado reaproveita o mesmo pipeline D-Bus/PipeWire; o auxiliar focal efetivamente executado antes da consolidação tem SHA-256 `503299748ff319613f9add342eae781451da43c087bdd36e9c01d1c9b5a7e46c`. A sequência termina sem interagir com controles de energia, rede ou áudio.
+
+## Adendo: Rodin físico, ARM64 nativo — 31/12/2026 UTC
+
+**PASS limitado: início do GNOME Mobile 51.2.mobile.27 e uma captura real do
+monitor virtual Meta-0 no próprio POCO X7 Pro Rodin.** Não é QEMU nessa etapa.
+O compositor principal, o DSI, os pacotes de sistema e o kernel permaneceram
+intocados. A sessão privada termina; não equivale a um login principal pronto.
+
+![GNOME Mobile executando no Rodin, monitor Meta-0 real de 450×1000](assets/gnome-mobile-51-native/00-home.png)
+
+A imagem acima é um PNG capturado pelo ScreenCast do Mutter e PipeWire,
+diretamente da sessão; não é renderização de mockup nem foto do painel DSI.
+O aviso de bloqueio de tela desativado é real: não havia GDM nessa sessão
+isolada. O papel de parede usa a marca Arch do projeto Rodin.
+
+### Recibo resumido
+
+| Item | Estado |
+|---|---|
+| Hardware | POCO X7 Pro (Rodin), AArch64, kernel 6.6.166 |
+| Shell e Mutter | 51.2.mobile.27, artefato CI 52874724010 |
+| Hashes críticos | PASS 7/7, binários do shell/compositor/apps e libmutter |
+| Monitor D-Bus | PASS, Meta-0 450×1000, 60 Hz, escala 1 |
+| Wayland | PASS, socket privado rodin-gnome-nested, sem XWayland |
+| Captura | PASS, PNG original 450×1000 RGBA, 48.987 bytes |
+| GPU | NÃO TESTADO; llvmpipe software isolado, sem DRI/Mali |
+| Settings, Files, gestos, OSK, tiling | NÃO TESTADO nesta execução nativa |
+| Tela de bloqueio/GDM, rádio, sensores, touch físico, DSI | NÃO TESTADO |
+| Transporte do laboratório | Interrompido por timeout do monitor SSH; encerramento verificado, MainPID=0 |
+
+Execução em userspace ARM64 descartável, bwrap com namespaces e rede privados,
+HOME/XDG/D-Bus independentes e sem dispositivos gráficos, áudio ou input físicos.
+CPU limitada a um núcleo little (cpu0, capacidade 697), CPUQuota=50%, nice 15,
+llvmpipe com uma thread. Comando do compositor:
+
+```sh
+gnome-shell --wayland --headless --no-x11 \
+  --virtual-monitor=450x1000@60 --wayland-display=rodin-gnome-nested
+```
+
+A primeira transferência do runtime (SHA-256
+b49db6ddb62cce9cc815343770e34e959f37aef00c984fee506bf03970f9358e)
+foi verificada integralmente, mas a preparação disparou o monitor térmico
+ao reportar pico SoC 80,825 °C (bateria 35,4 °C). Nenhuma sessão GNOME iniciou
+nessa primeira tentativa. Após retorno à faixa de 44–45 °C e autorização
+coordenada, retomaram-se apenas os hashes críticos, sem repetir a extração.
+A segunda execução partiu de 44,615 °C/35,9 °C e as últimas cinco amostras
+variaram entre 48,912 e 51,637 °C, antes do timeout SSH. Não há amostra
+contínua no intervalo do timeout; não é evidência de proteção térmica eficaz.
+O encerramento da unidade própria foi confirmado com retorno do SSH;
+MainPID=0, sem processos GNOME do teste, SoC 47,147 °C/bateria 35,9 °C.
+Não foi feita nenhuma tentativa de continuar gestos depois do incidente.
+
+Os [recibos e hashes](assets/gnome-mobile-51-native/SHA256SUMS) preservam o
+PNG original, estado do monitor, hashes críticos e amostras térmicas.
