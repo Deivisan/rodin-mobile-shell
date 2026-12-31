@@ -1,0 +1,23 @@
+kernel=6.6.166-android15-8-maybe-dirty-rodin-arch1 machine=aarch64 nonroot=yes
+	linux-vdso.so.1 (ASLR)
+	libwayland-client.so.0 => /sf/lib/libwayland-client.so.0 (ASLR)
+	libwayland-server.so.0 => /sf/lib/libwayland-server.so.0 (ASLR)
+	libc.so.6 => /sf/lib/libc.so.6 (ASLR)
+	libffi.so.8 => /sf/lib/libffi.so.8 (ASLR)
+	/lib/ld-linux-aarch64.so.1 => /sf/lib/ld-linux-aarch64.so.1 (ASLR)
+PASS: private wl_display.sync and registry round-trip; wl_shm observed
+thermal sample soc_mC=43427 bms_dC=351
+thermal sample soc_mC=50402 bms_dC=351
+kernel=6.6.166-android15-8-maybe-dirty-rodin-arch1 machine=aarch64
+simplecompositor ELF: 78 resolved loader entries (includes synthetic vDSO)
+PASS: QtCore qVersion=5.6.3; liblipstick-qt5.so.0 loaded RTLD_NOW
+thermal sample soc_mC=53364 bms_dC=351
+thermal sample soc_mC=43216 bms_dC=351
+thermal sample soc_mC=46701 bms_dC=351
+kernel=6.6.166-android15-8-maybe-dirty-rodin-arch1 machine=aarch64
+simplecompositor ELF: 78 resolved loader entries (includes synthetic vDSO)
+PASS: QtCore qVersion=5.6.3; liblipstick-qt5.so.0 loaded RTLD_NOW
+thermal sample soc_mC=50439 bms_dC=351
+QPA diagnostic exit=134 wl_compositor_roundtrip=0
+BLOCKED: no verified public wl_compositor socket; no frame/no gallery
+thermal sample soc_mC=45939 bms_dC=351

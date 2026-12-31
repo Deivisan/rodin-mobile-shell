@@ -1,10 +1,10 @@
 # Sailfish OS no Rodin · avaliação da adaptação nativa
 
-**Estado em 30/12/2026: não instalado, sem boot e sem capturas no Rodin.** O
+**Estado físico em 31/12/2026 UTC: o userspace aberto e o carregamento do Lipstick passaram no Rodin; a interface Sailfish e o boot do sistema não. Zero capturas da interface.** O
 kernel Rodin .166 é candidato à adaptação nativa. Não foi localizada uma imagem
 ou adaptação Sailfish específica para o Rodin pronta para instalar. Isso é um
 resultado da busca nas fontes consultadas, não prova de que inexista um port
-privado. Nesta avaliação, nenhum processo foi iniciado no telefone.
+privado. Na avaliação inicial só se inspecionaram metadados; os ensaios físicos do estágio seguinte estão registrados abaixo.
 
 ## Separar sistema, compositor e emulação
 
@@ -125,7 +125,7 @@ python -B -m unittest -q
 registros conferidos; sete testes offline (hash inválido, classificação
 proprietária/non-oss, índice não assinado, licença/chave ausente). A seleção
 não é fecho de dependências, rootfs ou permissão de redistribuição, e os
-7 RPMs native-common permanecem bloqueados. Nenhum RPM foi baixado.
+7 RPMs native-common permanecem bloqueados. Nesse primeiro estágio, nenhum RPM foi baixado.
 
 A próxima etapa concreta é resolver um fecho somente de componentes
 permitidos em CI, verificando assinaturas individuais e aplicando a análise
@@ -136,3 +136,66 @@ explicitamente os componentes não livres acima, acesso sob seus termos e
 adaptação própria; sem isso não se executa a sessão. Glacier/Nemo é outra
 interface aberta, com nome e validação próprios. Não tocar na sessão DSI
 nem nos drivers globais para tentar desbloquear o port.
+
+## Prova no próprio Rodin: o que passou e onde parou (31/12 UTC)
+
+| Gate | Resultado físico |
+|---|---|
+| Compatibilidade básica | **PASS**: kernel nativo 6.6.166, AArch64 e DT MT6899. Loader, glibc 2.41, libffi e ambos os lados de Wayland 1.24 do repositório Sailfish completaram um round-trip e enumeraram `wl_shm` no socket privado. Sem QEMU e sem usar o display Arch. |
+| Executável e framework | **PASS**: catálogo core assinado; plano de 79 RPMs livres (36.173.317 bytes). O prefixo final contém 77 loaders/bibliotecas ELF no caminho real de carregamento. O loader resolve o binário upstream `simplecompositor`; `dlopen(RTLD_NOW)` resolve `liblipstick-qt5.so.0` e `qVersion()` responde **5.6.3** usando apenas bibliotecas do prefixo. É prova de ABI, não de composição. |
+| Inicialização do exemplo LGPL | **FAIL**: a tentativa nativa com Qt offscreen, imports QtQuick/Lipstick e um barramento privado terminou em **SIGABRT (134)**. Nenhum cliente confirmou um global `wl_compositor`. A causa do abort não está provada nesse recibo. Não é teste de Mali, DSI ou do homescreen Jolla. |
+| Interface Jolla, Settings e Silica; boot; apps Android | **NOT TESTED**. Nenhum RPM proprietário foi baixado, nenhum termo foi aceito e não há rootfs pronto para iniciar. Zero imagens elegíveis para a galeria. |
+
+A medida é de integridade pelo SHA-256 do pacote fixado no catálogo cuja assinatura
+foi conferida; não alegamos validação de uma assinatura individual de cada RPM.
+O plano resolve dependências por SONAME do exemplo aberto (não resolve todos
+os recursos, plugins, unidades, contas ou serviços de um rootfs). Os dois
+RPMs opcionais livres de QPA offscreen e QtQuick foram verificados à parte.
+Nenhuma Mesa foi instalada no sistema do aparelho. A imagem temporária foi
+montada somente leitura, em namespace privado, e o processo rodou sem root.
+A isolação não oferece GPU, tela física, rede, serviços Android ou D-Bus do
+sistema. Arquivos temporários e processos removidos após a prova.
+
+**Reprodução no PC** (requer Python, GnuPG, bsdtar, compilador cruzado AArch64,
+headers Wayland, readelf e erofs-utils; usar caminhos novos em disco com folga):
+```sh
+cd research/sailfish-native
+d=$(mktemp -d)
+./fetch-metadata.sh "$d/md"
+./stage_free.py "$d/md" "$d/rpms"
+./prepare_free_probe.sh "$d/rpms" "$d/wayland"
+./resolve_lipstick.py "$d/md" > "$d/plan.json"
+./prepare_lipstick.py "$d/md" "$d/rpms" "$d/full"
+./make_link_image.py "$d/full" "$d/prefix" "$d/link.erofs"
+python3 add_qpa.py "$d/md" "$d/rpms" "$d/prefix"
+mkfs.erofs -zlz4 -T 0 -U 87815b48-1c56-4799-9079-b656b92b273a "$d/qpa.erofs" "$d/prefix"
+fsck.erofs "$d/qpa.erofs"
+python3 -B -m unittest -q test_free test_validate
+```
+
+[Recibos sanitizados](sailfish-native/native-free-receipts.txt). O
+[teste IPC](sailfish-native/run_free_probe.sh) consome um tar de `lib/`
+e `probe` do prefixo `wayland` por stdin, como usuário comum. A
+[prova do linker](sailfish-native/run_lipstick_link.sh) recebe SHA e tamanho
+de `link.erofs` como argumentos e a imagem por stdin, em **novo** namespace
+privado de mounts no Rodin. Recusa outro kernel/DT, imagem errada, armazenamento
+não temporário ou amostra térmica inadequada. O [teste opcional QPA](sailfish-native/isolate_qpa.sh)
+é o trecho adicional da mesma sessão privada, com a segunda imagem, e não troca
+o ambiente interativo. Não versionamos imagens nem binários.
+
+**Do laboratório à interface real.** O [HADK oficial](https://hadk.sailfishos.org/mic/)
+prevê uma imagem por versão, padrão de pacotes e adaptação do aparelho. Não
+identificamos uma receita ARM64 universal que substitua a adaptação Rodin.
+O caminho documentado para PinePhone/Jolla C2 é referência, não um rootfs para
+copiar: é outro hardware. A [EULA](https://jolla.com/sailfish-eula) distingue
+software livre sob termos próprios de uso pessoal não comercial da parte
+licenciada; obter ou usar esta última já implica aceitação. Um port comunitário
+é previsto pela Jolla, mas ter acesso público ao RPM não dá permissão geral
+de redistribuí-lo numa ROM pública. O próprio guia proíbe acrescentar extras
+como AppSupport/Exchange. Antes de obter a UI fechada para uso pessoal,
+confirmar a rota de obtenção independentemente do produto, os termos aplicáveis
+e o aceite do titular; para distribuição, verificar as permissões da imagem
+comunitária para os pacotes exatos. Não extrair de um produto licenciado para
+outro aparelho, nem confundir o exemplo aberto com a UI Jolla. O próximo
+experimento puramente livre é observar o erro completo do QPA com as condições
+mínimas de runtime (conta, fontes, D-Bus privados e backend permitidos).
