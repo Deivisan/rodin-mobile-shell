@@ -16,7 +16,7 @@
   ],
   "noop_imports": [],
   "upstream_elf_policy": "REJECT",
-  "rejection_count": 20,
+  "rejection_count": 19,
   "candidate_mc7_status": "NOT_TESTED",
   "candidate_fps_delta": null
 }

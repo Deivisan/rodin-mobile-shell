@@ -9,7 +9,11 @@ git -C _upstream init -q
 git -C _upstream fetch -q --depth=1 https://github.com/Alhkxsj/mesa "$PIN"
 git -C _upstream checkout --detach -q FETCH_HEAD
 test "$(git -C _upstream rev-parse HEAD)" = "$PIN"
+# Exact kbase platform detector uses access(path, F_OK) for the GED
+# directories (not their writable nodes). Pin it rather than alter detection.
+echo '8cb1392e06fda08e44bd8a70f7a4e2b2ce2c58b1dc0a89342ae2a78f49015ef9  _upstream/src/panfrost/lib/kmod/kbase_kmod.c' | sha256sum -c -
 python3 "$D/isolate.py" _upstream/src/panfrost/vulkan
+"$D/test-elf-gate.sh"
 cc -Wall -Wextra -Werror -Wmissing-prototypes -O2 -c -I_upstream/src/panfrost/vulkan "$D/dvfs-noop.c" -o /tmp/dvfs-noop.o
 test -z "$(nm -u /tmp/dvfs-noop.o)"
 git -C _upstream diff --stat > dist/receipts/overlay.txt
@@ -35,6 +39,14 @@ PY
 printf '%s\n' "$PIN" > dist/receipts/mesa-commit
 dpkg-query -W > dist/receipts/build-packages.tsv
 cp _build/meson-info/intro-buildoptions.json dist/receipts/
+# Preserve source notices for this experimental CI artifact; never publish
+# the upstream proprietary kernel, firmware or Android libraries.
+cp -r _upstream/licenses dist/receipts/mesa-licenses
+cp _upstream/docs/license.rst _upstream/docs/panvk-kbase/LICENSING.md dist/receipts/
+(
+  cd _upstream/subprojects
+  find . -type f \( -iname 'license*' -o -iname 'copying*' -o -iname 'notice*' \) -exec cp --parents --target-directory="$TOP/dist/receipts" -- {} +
+)
 cd "$TOP/dist"
 test "$(find prefix -type f | wc -l)" -eq 2
 sha256sum prefix/panvk.json prefix/lib/libvulkan_panfrost.so > SHA256SUMS

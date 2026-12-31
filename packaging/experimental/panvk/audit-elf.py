@@ -7,8 +7,8 @@ from pathlib import Path
 # read-only libdrm/WSI enumeration of other sysfs nodes.
 FORBIDDEN = (b"panvk-kbase-powerd", b"PANVK_KBASE_POWERD", b"PANVK_KBASE_MTK_BOOST",
              b"PANVK_KBASE_OPP_TABLE", b"PANVK_KBASE_DDR_BOOST",
-             b"custom_boost_gpu_freq", b"/proc/gpufreqv2", b"/sys/kernel/ged",
-             b"/proc/ged", b"scaling_min_freq", b"scaling_max_freq")
+             b"custom_boost_gpu_freq", b"/proc/gpufreqv2", b"/sys/kernel/ged/",
+             b"/proc/ged/", b"scaling_min_freq", b"scaling_max_freq")
 def inspect(p):
     def read(*args):
         return subprocess.check_output(["readelf", "-W", *args, str(p)], text=True)

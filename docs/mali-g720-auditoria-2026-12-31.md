@@ -93,7 +93,7 @@ Consulta de 31/12 UTC, somente fontes primárias. A versão mais nova não é si
 
 **Placar da auditoria:** só evidência previamente publicada foi revisada. Sem pontuação global, sem nova prova física e sem mudanças no aparelho.
 
-### 4.2a Candidato reproduzível: PanVK isolado, sem arbitragem de energia
+## 5. Candidato reproduzível: PanVK isolado, sem arbitragem de energia
 
 O [tag do fork](https://github.com/Alhkxsj/mesa/tree/cf5d55b6f4c7cb38a7ba1c179568f5728896c7fc) aponta diretamente para o commit da release. **Não instalar o .deb.** No pacote Vulkan Debian glibc baixado para inspeção (SHA-256 `8ec0fe54c7ba5ffb94137fbd42f8a2d50e6d288efa7fde4bd305b696a7d0a17e`), o ICD anuncia 1.4.352; o ELF ARM64 requer símbolos glibc até 2.38, bibliotecas X11 e inclui cliente powerd, ajustes de governor/frequências e referências GED. Retirar somente o daemon não remove o código do ICD. [Recibo estático do binário original](../packaging/experimental/panvk/upstream-deb-static.json). Não foi executado.
 
@@ -109,3 +109,5 @@ A [receita de CI](../packaging/experimental/panvk/build.sh) compila **somente Pa
 Próxima decisão: conferir resultado e ABI da CI, dependências no Arch e o gate térmico antes de reservar a GPU. Um futuro ensaio por processo primeiro identifica o ICD e o dispositivo, depois desenha/lê um quadro sob limites; medir FPS exigirá outra janela e cargas idênticas. Nada deste checkpoint troca o prefixo que já funciona, fecha issue física ou recomenda deploy.
 
 **Conferência passiva no Rodin (31/12 UTC):** MT6899, kernel .166 e glibc 2.43. O manifesto *instalado* no prefixo já declara **1.4.363**, versus **1.4.352** no pacote Debian do fork. Não se trata, portanto, de aumentar a versão de Vulkan por trocar pacotes. A versão declarada no JSON também não é a versão da interface física, certificação nem medida de FPS. [Saída reduzida](../packaging/experimental/panvk/rodin-passive-metadata.txt); não se carregou nenhum ICD e nenhuma saída gráfica foi adquirida nessa leitura.
+
+**Seleção por processo, não por sistema:** na janela física autorizada, o runner deve passar `VK_DRIVER_FILES` com caminho absoluto para o `prefix/panvk.json` da variante em um ambiente limpo, desvinculado do wrapper da base (incluindo `VK_ICD_FILENAMES`, `VK_ADD_DRIVER_FILES`, camadas e filtros implícitos). O JSON aponta para a biblioteca relativa no próprio prefixo. Conferir a identidade da biblioteca carregada e o dispositivo efetivo, não apenas o texto exibido. Não usar `/etc/profile.d`, não copiar nada para os diretórios de descoberta automática e não usar `LD_PRELOAD`. Para voltar à base basta terminar o processo do ensaio. A execução deste fluxo continua **NOT_TESTED**.
