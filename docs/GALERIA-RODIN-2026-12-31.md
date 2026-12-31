@@ -256,3 +256,11 @@ KWin e, em sessão separada, Qt Quick usaram Mesa-kbase/Panfrost e Mali-G720 rea
 <img src="https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/5443740/visual-qa/plasma-native-20261231/dsi-density-3125-home.png" width="210" alt="Relógio e indicador da rede estão baixos demais no Plasma"/>
 
 Todas capturas reais da janela fullscreen DSI com Mali. **UX FAIL** da barra baixa, confirmado pelo usuário; ainda falta ajustar altura lógica do relógio/recorte. Indicadores de rede/bateria do sandbox não representam o hardware, embora Firefox tenha navegado. [Recibo](https://github.com/Deivisan/rodin-mobile-shell/blob/5443740/docs/kwin-native-linear-fallback-20261231.md#densidade-física-recorte-da-câmera-e-ram-rodin-3112). Não promover este perfil a padrão definitivo.
+
+### Barra alinhada e Wi-Fi real — correção confirmada pelo usuário
+
+| **Antes: relógio baixo** | **Depois: alinhado com a câmera e Wi-Fi real** |
+|:---:|:---:|
+| <img src="https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/df90ccc/visual-qa/plasma-native-20261231/dsi-density-3125-statusbar-before.png" width="390" alt="Barra original desalinhada"> | <img src="https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/df90ccc/visual-qa/plasma-native-20261231/dsi-density-3125-statusbar-nm-corrected.png" width="390" alt="Barra corrigida com Wi-Fi real"> |
+
+Rodei o perfil 3,125× no Rodin e normalizei a geometria aninhada conforme a escala real medida. Relógio y≈52→17, Wi-Fi vindo do NetworkManager, confirmação humana do alinhamento. Recortes visuais reais, sem SSID. O cache real de AP do host e do proxy tem apenas 1 rede; a descoberta de outras redes ainda depende de investigação de driver. O perfil testado é leitura de status, não gestão de conexões. [Recibo](https://github.com/Deivisan/rodin-mobile-shell/blob/df90ccc/docs/kwin-native-linear-fallback-20261231.md#correção-de-alinhamento-e-rede-real-seguimento-no-rodin).
