@@ -77,6 +77,36 @@ class RuntimeTests(unittest.TestCase):
         p=sp.run([rotate,'rotleft'],env=self.env,capture_output=True)
         self.assertNotEqual(p.returncode,0)
         self.assertEqual(len((self.td/'ops').read_text().splitlines()),1)
+    def test_real_status_aggregate_does_not_guess_battery_or_connectivity(self):
+        # Only the sysfs path is relocated; execute the actual sxmo_status.sh fallback.
+        self.env['XDG_RUNTIME_DIR']=str(self.td/'run')
+        sysroot=self.td/'sys'
+        src=(R/'usr/bin/rodin-sxmo-periodics').read_text()
+        self.assertEqual(src.count('sys=/sys'),1)
+        tick=self.td/'tick';tick.write_text(src.replace('sys=/sys','sys="$T/sys"'))
+        self.stub('date','printf "12:34\\n"')
+        def feed(path,value):
+            p=sysroot/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(value+'\n')
+        def observed():
+            sp.run(['sh',str(tick)],env=self.env,check=True)
+            return sp.check_output(['sxmo_status.sh','-s'],env=self.env,text=True).split()
+        self.assertEqual(observed(),['12:34'])
+        feed('class/power_supply/battery/type','Battery');feed('class/power_supply/battery/capacity','47')
+        feed('class/power_supply/stylus/type','Battery');feed('class/power_supply/stylus/scope','Device')
+        feed('class/net/wlan6/operstate','up');(sysroot/'class/net/wlan6/wireless').mkdir()
+        self.assertEqual(observed(),['47%','Wi-Fi','12:34'])
+        feed('class/power_supply/secondary/type','Battery');feed('class/net/wlan6/operstate','dormant')
+        self.assertEqual(observed(),['12:34'])
+        feed('class/power_supply/secondary/present','0');feed('class/power_supply/battery/capacity','101')
+        self.assertEqual(observed(),['12:34'])
+    def test_status_bar_is_bottom_before_ipc_and_font_not_inside_colors(self):
+        s=(R/'usr/share/sxmo/appcfg/sway_template').read_text()
+        bar=s.split('\nbar {',1)[1].split('\n}\n',1)[0]
+        outer,colors=bar.split('    colors {')
+        for v in ('position bottom','height 44','font pango:DejaVu Sans 11','sxmo_status_watch.sh'):
+            self.assertIn(v,outer)
+        self.assertNotIn('font ',colors);self.assertIn('focused_workspace #379bcd',colors)
+        self.assertNotIn('1:1:gpio_keys',s);self.assertNotIn('TWL4030_Keypad',s)
     def test_no_host_auth_or_privileged_policy(self):
         for absent in ('etc/doas.d','etc/polkit-1','usr/lib/udev/rules.d','etc/profile.d','etc/systemd','usr/share/sxmo/doas'):
             self.assertFalse((R/absent).exists())

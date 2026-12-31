@@ -1,0 +1,30 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+# Called by the existing minute-tick job; no new network daemon or input reader.
+# Only bounded, public status numbers come back from sysfs. Never read SSIDs.
+set -eu
+LC_ALL=C; export LC_ALL
+sys=/sys
+. sxmo_common.sh
+capacity=
+packs=0
+for p in "$sys"/class/power_supply/*; do
+    [ -r "$p/type" ] && [ "$(cat "$p/type")" = Battery ] || continue
+    if [ -r "$p/scope" ] && [ "$(cat "$p/scope")" = Device ]; then continue; fi
+    if [ -r "$p/present" ] && [ "$(cat "$p/present")" != 1 ]; then continue; fi
+    packs=$((packs+1))
+    capacity=$(cat "$p/capacity" 2>/dev/null) || capacity=
+done
+case "$capacity" in [0-9]|[1-9][0-9]|100) :;; *) capacity=;; esac
+if [ "$packs" = 1 ] && [ -n "$capacity" ]; then
+    sxmobar -a rodin_battery 40 "$capacity%"
+else
+    sxmobar -d rodin_battery
+fi
+wifi=0
+for n in "$sys"/class/net/*; do
+    { [ -d "$n/wireless" ] || [ -e "$n/phy80211" ]; } || continue
+    if [ -r "$n/operstate" ] && [ "$(cat "$n/operstate")" = up ]; then wifi=1; break; fi
+done
+if [ "$wifi" = 1 ]; then sxmobar -a rodin_wlan 70 'Wi-Fi'; else sxmobar -d rodin_wlan; fi
+sxmobar -a rodin_time 99 "$(date +%H:%M)"

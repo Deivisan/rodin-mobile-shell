@@ -29,4 +29,4 @@ if [ ! -e "$state" ]; then
     (set -C; umask 077; printf '%s' unlock >"$state") || { sxmo_jobs.sh stop daemon_manager; exit 1; }
 fi
 timeout -k 1 3 superctl start sxmo_hook_lisgd
-sxmo_jobs.sh start statusbar_periodics sxmo_run_aligned.sh 60 sxmo_hook_statusbar.sh periodics
+sxmo_jobs.sh start statusbar_periodics sxmo_run_aligned.sh 60 rodin-sxmo-periodics

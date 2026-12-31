@@ -1,7 +1,7 @@
 # AArch64 userspace for the separately versioned Sxmo-Rodin session.
 pkgname=sxmo-rodin-runtime
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Rodin Sway runtime: Sxmo tools, lisgd, wvkbd-mobintl and superd'
 arch=('aarch64')
 url='https://sxmo.org/source/'
@@ -22,14 +22,16 @@ source=("sxmo::git+https://git.sr.ht/~mil/sxmo-utils#commit=$_sx"
         "wvkbd::git+https://git.sr.ht/~proycon/wvkbd#commit=$_wv"
         "superd::git+https://git.sr.ht/~craftyguy/superd#commit=$_sd"
         'rodin-output.h' 'wvkbd-output.patch' 'sxmo_hook_start.sh' 'sxmo_hook_lisgdstart.sh'
-        'go-notices.py' 'sxmo-rotate.patch')
+        'go-notices.py' 'sxmo-rotate.patch' 'rodin-sxmo-periodics' 'sway-template.patch')
 sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP'
             'c0496139013c5a89931d711a4c4ea0dfe435ff94e714b8a7e7a245b202b149ce'
             '42ae4bcc325bc0def9e98681cb341ad2b7f8320f47555d1b24a7ff4cadb856d5'
-            '0c950dc7604a49073eef0c62e3e2586124ba769bbd8ad7629616a6b6ddc7866f'
+            '27bd414c5409e0b3ffdc4affe762a5e718bef315e6bcd52805b1be3d76b85f05'
             'aeced4465598972d750346a7a9d766190111928f98dc8e71cc9195a5969d47f9'
             '2bfdeea4f3c72fb9783881170e2822c15b3c4750051be2fae08e372d252d17f8'
             'f9f1f957ee5ff28a65916af7b6a4aa8bd117a89478124f3ac0ab519c912996c4'
+            '21129e2c6889dc23ce445c641f2df7ec11bf7ee4ee551c38476926110879a3d5'
+            'e1316ced982d22828354a36f07ac163156d3e9a5cc3e6868853456a2e2ccd311'
 )
 prepare() {
   cd "$srcdir"
@@ -38,6 +40,7 @@ prepare() {
     test "$(git -C "${spec%:*}" rev-parse HEAD)" = "${spec#*:}" || return 1
   done
   patch --batch --fuzz=0 sxmo/scripts/core/sxmo_rotate.sh < sxmo-rotate.patch
+  patch --batch --fuzz=0 sxmo/configs/appcfg/sway_template < sway-template.patch
   cp rodin-output.h wvkbd/
   patch --batch --fuzz=0 wvkbd/main.c < wvkbd-output.patch
   # Do not install a system-wide profile.d file merely to start a lab session.
@@ -73,7 +76,7 @@ package() {
   install -d "$b" "$private" "$sx" "$licenses" "$share/superd/services"
   install -m755 sxmo/programs/{sxmo_sleep,sxmo_aligned_sleep,sxmo_vibrate,sxmo_status_led} \
     lisgd/lisgd wvkbd/wvkbd-mobintl go-bin/{superd,superctl} "$b/"
-  install -m755 sxmo/scripts/*/*.sh "$b/"
+  install -m755 sxmo/scripts/*/*.sh rodin-sxmo-periodics "$b/"
   install -m644 sxmo/configs/profile.d/sxmo_init.sh "$private/session-env.sh"
   cp -R sxmo/configs/{appcfg,default_hooks,xkb} "$sx/"
   find "$sx/default_hooks" -type f -exec chmod 755 {} +
