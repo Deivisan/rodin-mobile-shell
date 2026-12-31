@@ -34,3 +34,17 @@ Evidências: [manifesto do delta](../visual-qa/plasma-native-20261231/runtime-pa
 2. Usar mesma imagem pronta, uma operação curta com budget de CPU e monitor local. Observar primeiro shell renderizado antes de testar captura, gestos e configurações. Não compilar no telefone.
 3. Separar KWin Wayland virtual nativo, nested fullscreen sob Umbriel (fallback reversível) e KWin DRM standalone. O último ainda não tem seat logind válido (Seat vazio/VT0 observado), nem renderD disponível. Não derrubar Umbriel para adivinhar uma rota.
 4. A galeria só recebe capturas distintas, reais, visíveis. Não equivaler ao estado de QEMU já documentado [separadamente](plasma-mobile-virtual-20261231.md).
+
+## Atualização: primeiro frame nativo confirmado
+
+**PASS em 31/12/2026 01:51 UTC.** Após autorização explícita da nova janela operacional de teste do usuário (teto SoC 90 °C, sem alteração de proteção do kernel, bateria 39 °C/dado inválido/parada em subida abrupta sustentada), o primeiro lote amplo encerrou sem PNG: runuser/PAM deslocava processos para escopos logind fora do cgroup, portanto a medição de 12,1 MiB do invólucro não representava Plasma.
+
+A hipótese corrigida usou `setpriv --reuid=1001 --regid=990 --clear-groups` para manter o processo no cgroup exclusivo, `AllowedCPUs=0`, `CPUQuota=50%`, `LP_NUM_THREADS=1`, resolução proporcional 450×1000 e captura D-Bus **dentro do namespace privado**. A sessão aplicou BreezeDark e wallpaper Arch; ScreenShot2 retornou tela Virtual-0, QImage format16, 450×1000/stride1800. PNG inspecionado visualmente (barra/status/navegação reais; launcher ainda não aberto). Não é o painel físico DSI, nem teste de touch/GPU hardware.
+
+- Unidade: sucesso e encerrada; ActiveState inactive, MainPID0. Runtime 15,511 s, CPU acumulada 4,610 s, memória máxima do cgroup 427,6 MiB, swap 0. Este número é conta de cgroup do teste e cache associado, não PSS exclusivo nem RAM de uma sessão diária.
+- Máximo SoC 60,343 °C, bateria ≤36,2 °C. Sem parada térmica nesta execução. [Amostras](../visual-qa/plasma-native-20261231/gallery-b-thermal.csv).
+- A imagem é produzida pelo Rodin real aarch64 kernel .166. O arquivo EROFS de estágio permanece; mount namespace encerrado; Umbriel, drivers, partições intactos.
+
+![Plasma Mobile Home nativo em monitor virtual no Rodin](../visual-qa/plasma-native-20261231/01-home.png)
+
+[PNG](../visual-qa/plasma-native-20261231/01-home.png) · [SHA256](../visual-qa/plasma-native-20261231/screenshots.sha256) · [metadados ScreenShot2](../visual-qa/plasma-native-20261231/01-home.json). Contagem agora: **1 captura nativa**; apps, tiling, gestos, KCMs e DSI continuam pendentes.
