@@ -64,3 +64,24 @@ declarar divisão vertical se as duas janelas forem simultaneamente visíveis na
 mesma saída real e configuradas pelo próprio compositor. Um clique sintético
 no app não valida o gesto físico. Sem evidência positiva, rótulo
 **NOT_TESTED** ou **BLOCKED** em vez de simulação.
+
+### Perfil reduzido para não aquecer na extração
+
+O tar completo é opção de bancada, não padrão para o telefone. Após um pico
+térmico em outra sessão durante a preparação de conteúdo, pausamos todas as
+transferências/testes físicos. Preparei um pacote **não comprimido** de
+329.297.920 bytes (SHA-256
+`880901911358b948a89b3087804e78eb2d1d7a62b34908791b2843a28b938cb7`) para
+eliminar descompressão no MT6899. Reúne Phoc, Phosh, Stevia, Phosh Mobile
+Settings, Nautilus e Foot, mas não GNOME Shell, WebKit ou LLVM. O
+[materializador mínimo](materialize-visual-min.py) parte do runtime sem
+GNOME Control Center e sem os processos de sessão do GNOME, mantendo dados
+de configuração e GNOME schemas compatíveis. A montagem percorreu 596
+objetos ELF e estruturas de módulos; isso é verificação estática,
+**não** um boot ou validação de renderização.
+
+Uma janela futura depende do responsável pelo Rodin confirmar que o aparelho
+está estável e reservado. Transmitir tar sem compressão pela conexão já
+validada em baixa taxa, extrair como usuário sem privilégios, em laboratório
+separado, com limite de tempo e observação térmica. Não usar o painel
+físico, nem iniciar mais de um ambiente de prova por vez.

@@ -29,7 +29,7 @@ for d in sorted(db.iterdir()):
         provide.setdefault(re.split(r'[<>!=]', p)[0], name)
 
 allowed = ("usr/", "etc/fonts/", "etc/xdg/", "etc/dbus-1/", "etc/profile.d/")
-ignored = ("usr/include/", "usr/lib/cmake/", "usr/share/man/", "usr/share/doc/", 
+ignored = ("usr/include/", "usr/lib/cmake/", "usr/share/man/", "usr/share/doc/",
            "usr/share/gtk-doc/", "usr/lib/pkgconfig/", "usr/share/pkgconfig/")
 
 queue = """filesystem bash coreutils grep sed gawk findutils util-linux procps-ng dbus
