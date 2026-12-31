@@ -1,10 +1,45 @@
-# 📱 Rodin — galeria de provas visuais
-### Sessão de desenvolvimento · 30/12/2026 BRT – 31/12/2026 UTC
+# 📱 Rodin — galeria viva de provas visuais
 
-22 capturas de tela reais desta sessão, sem mockups nem imagens geradas. Miniaturas organizadas por interface, com os estados de teste e os respectivos recibos. **Clique numa imagem para abrir o PNG original.**
+**Meta: pelo menos 30 capturas distintas, úteis e legíveis por interface executada no próprio POCO X7 Pro Rodin**, priorizando a aparência escura e incluindo testes pontuais em tema claro. Clique numa miniatura para abrir o PNG original.
+
+> [!NOTE]
+> A galeria principal conta exclusivamente capturas de sessões ARM64 **executadas no Rodin**. Um monitor virtual no telefone não é o painel físico DSI; renderização por software não demonstra Mali. A seção de bancada no PC continua disponível como histórico, mas suas imagens nunca entram nessa meta.
+
+## Progresso no aparelho
+
+| Interface | PNGs nativos únicos | Meta | Evidência publicada |
+|---|---:|---:|---|
+| Umbriel + Noctalia | 0 | 30 | Nenhuma captura nova neste catálogo nativo |
+| Plasma Mobile | 0 | 30 | Pendente |
+| [GNOME Mobile](#gnome-mobile--1-captura-nativa) | **1** | 30 | ✅ Inicialização em monitor virtual do Rodin, com software |
+| Phosh | 0 | 30 | Pendente |
+| Omarchy Mobile / Hyprland | 0 | 30 | Pendente |
+| Sailfish | 0 | 30 | Pendente |
+| **Total atual** | **1** | — | 0 do painel DSI; 1 de monitor virtual real |
+
+A tabela mede **capturas publicadas**, não completude do port. Uma cena inicial repetida, mudança apenas de relógio ou tema e quadro vazio sem finalidade de teste não podem inflar a contagem. Para cada interface, cobrir home, apps, recentes, controles rápidos, configurações, teclado, gestos e janelas separadamente apenas quando houver evidência real. Testes adicionais dependem de ambiente e autorização adequados.
+
+## GNOME Mobile — 1 captura nativa
+
+**Rodin real, não QEMU:** GNOME Mobile 51.2.mobile.27, Mutter, monitor virtual Meta-0 de 450×1000 a 60 Hz; renderização llvmpipe. [Recibo nativo completo](https://github.com/Deivisan/rodin-mobile-shell/blob/becea7321a1a8a8f7f5398b7d7f1991963e31ace/docs/gnome-mobile-51-monitor-virtual.md#adendo-rodin-físico-arm64-nativo--31122026-utc).
+
+| 01 · Home de inicialização | Estado verificado |
+| :---: | :--- |
+| <a href="assets/galeria-rodin-nativo/gnome/00-home.png"><img src="assets/galeria-rodin-nativo/gnome/00-home.png" width="215" alt="GNOME Mobile iniciado no Rodin real em monitor virtual Meta-0, wallpaper Arch e aviso de lockscreen sem GDM" title="GNOME Mobile · início nativo"></a> | ✅ Compositor iniciou, Wayland e monitor virtual respondem; captura real pelo ScreenCast do Mutter. O aviso sobre GDM ausente pertence à sessão isolada. **Não testados:** entrada de texto, gestos, Settings, Files, tiling, tela de bloqueio, DSI e aceleração Mali. O watchdog do laboratório interrompeu a conexão e o encerramento foi confirmado. |
+
+[Manifesto dos PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópia byte a byte da imagem de origem, SHA-256 e contexto do ensaio. Atualizar esta seção sempre que houver uma nova prova conferida, preservando os links.
+
+---
+
+## Arquivo · bancada anterior no PC (22 capturas, fora da meta nativa)
+
+<details>
+<summary>Ver 22 capturas anteriores — ARM64/QEMU no PC, sem prova física do telefone</summary>
+
+22 capturas de tela reais do laboratório no PC, sem mockups nem imagens geradas. Miniaturas organizadas por interface, com os estados de teste e os respectivos recibos. **Clique numa imagem para abrir o PNG original.**
 
 > [!IMPORTANT]
-> Todas as 22 imagens abaixo vieram de **sessões Wayland virtuais de bancada no PC**, com userspace ARM64 em QEMU-user e sem o painel físico ou a Mali-G720 do telefone. São provas de inicialização, renderização ou interação daquela bancada; não significam que a interface já está instalada ou aprovada no Rodin.
+> Todas as imagens desta seção (22) vieram de **sessões Wayland virtuais de bancada no PC**, com userspace ARM64 em QEMU-user e sem o painel físico ou a Mali-G720 do telefone. São provas de inicialização, renderização ou interação daquela bancada; não significam que a interface já está instalada ou aprovada no Rodin.
 
 | 📂 Grupo | PNGs únicos | O que as imagens demonstram neste ambiente |
 |---|---:|---|
@@ -79,10 +114,12 @@
 
 ---
 
-## Interfaces que ainda não têm capturas desta sessão publicadas
+## Interfaces sem capturas adicionais nesse lote do PC
 
 Umbriel + Noctalia, Phosh e Sailfish não possuem novos PNGs nesses cinco recibos pinados. Isso não apaga os trabalhos anteriores nem declara que esses shells não funcionam; simplesmente não há imagem nova deste lote para colocar na galeria. Waydroid foi avaliado separadamente, sem imagem correspondente neste conjunto.
 
-## Rastreabilidade
+## Rastreabilidade do laboratório no PC
 
 [Manifesto dos 22 PNGs](assets/galeria-20261231/manifest.json) com repositório, commit, caminho original, dimensão e SHA-256 de cada arquivo. As imagens são cópias byte a byte dos cinco snapshots de origem. Sem corte, retoque, remix ou captura do desktop pessoal do usuário. Todas foram verificadas como PNGs válidos; a comparação de SHA-256 e de conteúdo de pixels RGBA não encontrou duplicatas exatas. Quadros parecidos de sessões diferentes foram mantidos porque representam etapas distintas do teste.
+
+</details>

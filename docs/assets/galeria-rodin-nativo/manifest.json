@@ -1,0 +1,17 @@
+[
+  {
+    "group": "gnome",
+    "asset": "gnome/00-home.png",
+    "sha256": "5831c5e9e6c4f4545b5582bc9eda0c4160b41cce14a811e088b577d410877337",
+    "width": 450,
+    "height": 1000,
+    "repo": "Deivisan/rodin-mobile-shell",
+    "commit": "becea7321a1a8a8f7f5398b7d7f1991963e31ace",
+    "path": "docs/assets/gnome-mobile-51-native/00-home.png",
+    "environment": "rodin-native-virtual",
+    "renderer": "llvmpipe/software",
+    "physical_panel": false,
+    "proved": "startup and capture of native virtual output only",
+    "theme": "shell-default"
+  }
+]
