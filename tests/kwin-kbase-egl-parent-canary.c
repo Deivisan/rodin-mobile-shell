@@ -162,7 +162,9 @@ static void cleanup_gpu(void){
 static int canary(struct probe*p,uint32_t fmt,const char*label){
     int rc=1,fd=-1;GLuint tex=0,fbo=0;EGLImageKHR img=EGL_NO_IMAGE_KHR;
     uint64_t linear=DRM_FORMAT_MOD_LINEAR;
-    struct gbm_bo *bo=gbm_bo_create_with_modifiers2(gbm,WIDTH,HEIGHT,fmt,&linear,1,GBM_BO_USE_RENDERING|GBM_BO_USE_LINEAR);
+    // GBM rejects explicit modifiers combined with GBM_BO_USE_LINEAR (EINVAL).
+    // Match KWin's allocateDmaBuf: request explicit modifier 0 + RENDERING only.
+    struct gbm_bo *bo=gbm_bo_create_with_modifiers2(gbm,WIDTH,HEIGHT,fmt,&linear,1,GBM_BO_USE_RENDERING);
     if(!bo){fprintf(stderr,"%s linear GBM allocate failed: %s\n",label,strerror(errno));return 1;}
     const uint64_t mod=gbm_bo_get_modifier(bo);
     const uint32_t pitch=gbm_bo_get_stride_for_plane(bo,0),off=gbm_bo_get_offset(bo,0);
