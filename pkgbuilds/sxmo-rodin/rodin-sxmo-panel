@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+# Print two validated shell-safe fields: connector and libinput transform.
+set -eu
+outputs=$(swaymsg -r -t get_outputs)
+printf '%s\n' "$outputs" | jq -er '
+  [.[] | select(.active == true and (.name | test("^DSI-[0-9]+\\z"))
+                and .current_mode.width == 1220 and .current_mode.height == 2712)] |
+  if length == 1 then .[0] else error("no unique native 1220x2712 DSI") end |
+  .name as $n | ({"normal":0,"90":3,"180":2,"270":1}[.transform]) as $o |
+  if $o == null then error("unsupported panel transform") else [$n, ($o|tostring)] | @tsv end'

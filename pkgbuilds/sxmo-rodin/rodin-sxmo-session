@@ -1,0 +1,57 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+set -eu
+fail() { echo "Sxmo-Rodin: $*" >&2; exit 1; }
+# Select only this downstream session. A Mali SoC string or a foreign phone is not proof.
+[ "$(id -u)" != 0 ] || fail 'use a normal seat user'
+[ -r /proc/device-tree/compatible ] || fail 'no device tree'
+compatible=$(tr '\0' '\n' < /proc/device-tree/compatible)
+board=$(printf '%s\n' "$compatible" | head -n 1)
+if [ "$board" != xiaomi,rodin ]; then
+    # Actual Rodin native boot may expose only the generic MT6899 tree.
+    # Do not accept this SoC by itself. The host producer verifies root+kernel+tag.
+    printf '%s\n' "$compatible" | grep -Fxiq mediatek,mt6899 || fail 'unrecognized DT'
+    [ -r /usr/share/rodin-host-capabilities/export.py ] || fail 'generic DT requires the staged host contract'
+    timeout -k 1 2 /usr/bin/python3 -B -I -c '
+import sys
+from pathlib import Path
+support = Path("/usr/share/rodin-host-capabilities")
+sys.path.insert(0, str(support))
+from export import native_identity, read_json, boot_epoch
+root = Path("/")
+identity = native_identity(root, read_json(support/"catalog.json")["target"])
+sys.exit(0 if identity and identity["platform"] == "arch-native"
+         and identity["codename"] == "rodin" and boot_epoch(root) else 1)
+' || fail 'generic DT is not the pinned Rodin Arch root'
+    board=xiaomi,rodin
+fi
+# This is a separate login session. Do not reuse another live Sway/X session or
+# the stock Sxmo PID/lock/supervisor files when its upstream init runs cleanup.
+[ -z "${WAYLAND_DISPLAY:-}${SWAYSOCK:-}${DISPLAY:-}${WAYLAND_SOCKET:-}" ] || fail 'launch from an available login seat, not another compositor'
+[ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ] && [ ! -L "$XDG_RUNTIME_DIR" ] &&
+    [ "$(stat -c %u "$XDG_RUNTIME_DIR")" = "$(id -u)" ] && [ "$(stat -c %a "$XDG_RUNTIME_DIR")" = 700 ] ||
+    fail 'missing private login runtime directory'
+for bin in dbus-run-session flock mktemp sway swaymsg jq udevadm lisgd wvkbd-mobintl superd superctl bemenu sxmo_swayinit.sh; do
+    command -v "$bin" >/dev/null || fail "missing $bin"
+done
+# No event index, donor phone by-path symlink or input group changes.
+node=$(/usr/lib/sxmo-rodin/rodin-goodix) || fail 'no unique accessible Goodix touchscreen'
+export SXMO_LISGD_INPUT_DEVICE="$node" SXMO_DEVICE_NAME="$board"
+# Discard inherited activation and runtime overrides before the upstream init.
+unset DBUS_SESSION_BUS_ADDRESS DBUS_STARTER_ADDRESS DBUS_STARTER_BUS_TYPE
+unset SXMO_STATE SXMO_CACHEDIR SXMO_NOTIFDIR SXMO_BLOCKFILE SXMO_BLOCKDIR SXMO_CONTACTFILE SXMO_LOGDIR
+export XDG_DATA_DIRS=/usr/share
+export PATH="/usr/lib/sxmo-rodin:$PATH"
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/rodin-sxmo"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}/rodin-sxmo"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}/rodin-sxmo"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/rodin-sxmo"
+# The runtime should not try phone idle/suspend before the bench is validated.
+umask 077
+mkdir -p "$XDG_CACHE_HOME/sxmo"
+touch "$XDG_CACHE_HOME/sxmo/sxmo.noidle" "$XDG_CACHE_HOME/sxmo/sxmo.nosuspend"
+hostrun=$XDG_RUNTIME_DIR
+export PIPEWIRE_RUNTIME_DIR="${PIPEWIRE_RUNTIME_DIR:-$hostrun}"
+export XDG_RUNTIME_DIR="$(mktemp -d "$hostrun/rodin-sxmo.XXXXXXXX")"
+# A failed prior login cannot address a reused pid via a stale Sxmo job file.
+exec flock -n -F "$hostrun/rodin-sxmo-bench.lock" dbus-run-session -- sxmo_swayinit.sh

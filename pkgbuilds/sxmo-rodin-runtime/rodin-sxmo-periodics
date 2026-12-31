@@ -1,0 +1,74 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: AGPL-3.0-only
+"""One-way Sway status lines derived from the common immutable host exporter."""
+import datetime
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import time
+import uuid
+import sys
+
+EXPORTER = Path("/usr/share/rodin-host-capabilities/export.py")
+BOOT = Path("/proc/sys/kernel/random/boot_id")
+HARD_TTL = 15000
+MIN_REMAIN = 6000
+
+def clock():
+    return time.clock_gettime_ns(time.CLOCK_BOOTTIME)//1000000
+
+def epoch():
+    try:
+        boot=uuid.UUID(BOOT.read_text().strip())
+        return hashlib.sha256(b"rodin-host-cap-v1:"+boot.bytes).hexdigest()[:24] if boot.int else None
+    except (OSError,ValueError):
+        return None
+
+def projection(report, current, now):
+    if not isinstance(report,dict) or not current or any(report.get(k)!=v for k,v in {
+        "schema":"org.rodin.host-capabilities/1","view":"cards","scope":"host-readonly","epoch":current
+    }.items()):
+        return []
+    start,end=report.get("sampled_boottime_ms"),report.get("expires_boottime_ms")
+    if (type(start) is not int or type(end) is not int or not 0<=start<=now<end
+            or end-start!=HARD_TTL or end-now<MIN_REMAIN):
+        return []
+    items=report.get("items")
+    if not isinstance(items,list) or len(items)>16 or any(not isinstance(i,dict) for i in items):
+        return []
+    out=[]
+    for cid,source in (("power.battery_level","power_supply:bms/capacity"),("wifi.link","nl80211:iw/wlan0/link")):
+        matches=[i for i in items if i.get("id")==cid]
+        if len(matches)!=1 or matches[0].get("source")!=source:continue
+        value=matches[0].get("text")
+        if not isinstance(value,str):continue
+        if cid=="power.battery_level" and re.fullmatch(r"(?:0|[1-9][0-9]?|100)%",value):out.append(value)
+        elif cid=="wifi.link" and value=="Conectado":out.append("Wi-Fi")
+    return out
+
+def read_cards():
+    if not EXPORTER.is_file():return []
+    before=epoch()
+    if not before:return []
+    try:
+        p=subprocess.run([sys.executable,"-B","-E","-s",str(EXPORTER),"--cards","--wifi-link"],
+                         capture_output=True,text=True,timeout=1.8,check=True,env={"LC_ALL":"C","PATH":"/usr/bin"})
+        if len(p.stdout)>32768 or epoch()!=before:return []
+        return projection(json.loads(p.stdout),before,clock())
+    except (OSError,ValueError,subprocess.SubprocessError):
+        return []
+
+def line():
+    return "  ".join([*read_cards(),datetime.datetime.now().strftime("%H:%M")])
+
+if __name__=="__main__":
+    # The existing swaybar is the sole owner. No second service or cache survives.
+    # Each poll re-reads generation, ignores absent exporter, and carries no SSID.
+    try:
+        while True:
+            print(line(),flush=True)
+            time.sleep(3.5)
+    except BrokenPipeError:
+        sys.exit(0)
