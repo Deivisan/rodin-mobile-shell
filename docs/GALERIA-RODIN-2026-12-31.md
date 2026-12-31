@@ -11,19 +11,19 @@
 |---|---:|---:|---|
 | Umbriel + Noctalia | 0 | 30 | Nenhuma captura nova neste catálogo nativo |
 | [Plasma Mobile](#plasma-mobile--15-capturas-nativas) | **15** | 30 | ✅ Home, Configurações, apps e tiling vertical comandado pelo KWin |
-| [GNOME Mobile](#gnome-mobile--22-capturas-nativas) | **22** | 30 | ✅ Home, Configurações, Files, Console e mudança de tema; 3 limitações explícitas |
+| [GNOME Mobile](#gnome-mobile--34-capturas-nativas) | **34** | ✅ 30/30 | Meta visual atingida: 31 estados positivos/informativos + 3 diagnósticos de indisponibilidade |
 | Phosh | 0 | 30 | Pendente |
 | [Omarchy Mobile](#omarchy-mobile--4-capturas-nativas) | **4** | 30 | 🟠 QML em KWin; sessão Hyprland pendente |
 | Sailfish | 0 | 30 | Pendente |
-| **Total atual** | **41** | — | 0 do painel DSI; 41 de monitores virtuais no Rodin |
+| **Total atual** | **53** | — | 0 do painel DSI; 53 de monitores virtuais no Rodin |
 
 A tabela mede **capturas publicadas**, não completude do port. Uma cena inicial repetida, mudança apenas de relógio ou tema e quadro vazio sem finalidade de teste não podem inflar a contagem. Para cada interface, cobrir home, apps, recentes, controles rápidos, configurações, teclado, gestos e janelas separadamente apenas quando houver evidência real. Testes adicionais dependem de ambiente e autorização adequados.
 
-## GNOME Mobile — 22 capturas nativas
+## GNOME Mobile — 34 capturas nativas
 
-**Rodin real, não QEMU:** GNOME Mobile 51.2.mobile.27, Mutter, monitor virtual Meta-0 de 450×1000 a 60 Hz, software. [Recibo do primeiro Home](https://github.com/Deivisan/rodin-mobile-shell/blob/becea7321a1a8a8f7f5398b7d7f1991963e31ace/docs/gnome-mobile-51-monitor-virtual.md) · [Recibo da nova rodada em Configurações](https://github.com/Deivisan/rodin-mobile-shell/blob/7cc5b7a6ded128cc12b10d7003511e69d4a8aa27/docs/gnome-mobile-51-monitor-virtual.md#galeria-de-uso-real--retomada-paralela-monitor-virtual-do-rodin).
+**Rodin real, não QEMU:** GNOME Mobile 51.2.mobile.27, Mutter, monitor virtual Meta-0 de 450×1000 a 60 Hz, software. [Recibo do primeiro Home](https://github.com/Deivisan/rodin-mobile-shell/blob/becea7321a1a8a8f7f5398b7d7f1991963e31ace/docs/gnome-mobile-51-monitor-virtual.md) · [Recibo de Configurações, split e gestos](https://github.com/Deivisan/rodin-mobile-shell/blob/8f8a349e9a86c66880659625262fe0ec042e03ed/docs/gnome-mobile-51-monitor-virtual.md#galeria-final-34-estados-nativos-distintos-split-e-gestos).
 
-Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no próprio dispositivo. As capturas de indisponibilidade (luz noturna, listagem de apps e som) são evidências diagnósticas distintas, não recursos aprovados. **20 imagens em tema escuro e 2 em tema claro**; alteração real de tema/acento demonstrada e revertida no ambiente isolado.
+Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no próprio dispositivo. As capturas de indisponibilidade (luz noturna, listagem de apps e som) são evidências diagnósticas distintas, não recursos aprovados. **32 imagens em tema escuro e 2 em tema claro**; alteração real de tema/acento demonstrada e revertida no ambiente isolado. A meta visual foi atingida, mesmo excluindo os 3 painéis de indisponibilidade. Não é certificação de funcionamento do hardware.
 
 | **01 · Home** | **02 · Monitores** | **03 · Luz noturna** | **04 · Teclado** |
 |:---:|:---:|:---:|:---:|
@@ -49,7 +49,20 @@ Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no pr
 |:---:|:---:|
 | <a href="assets/galeria-rodin-nativo/gnome/25-light-orange-accent.png"><img src="assets/galeria-rodin-nativo/gnome/25-light-orange-accent.png" width="190" alt="21 · Claro / laranja: ✅ Acento laranja aplicado" title="21 · Claro / laranja"></a><br><sub>✅ Acento laranja aplicado</sub> | <a href="assets/galeria-rodin-nativo/gnome/26-dark-orange-accent.png"><img src="assets/galeria-rodin-nativo/gnome/26-dark-orange-accent.png" width="190" alt="22 · Escuro / laranja: ✅ Volta ao escuro mantendo acento" title="22 · Escuro / laranja"></a><br><sub>✅ Volta ao escuro mantendo acento</sub> |
 
-**Ainda pendente:** confirmar gestos, mais aplicativos e digitação na sessão nativa; lockscreen, DSI, GPU Mali, sensores e controles de energia/rádio. Mostrar configurações não comprova seus efeitos no hardware.
+
+| **23 · Files / Home** | **24 · Files / Lista** | **25 · Imagens** | **26 · Overview** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/gnome/30-files-home-clean.png"><img src="assets/galeria-rodin-nativo/gnome/30-files-home-clean.png" width="190" alt="23 · Files / Home: ✅ Quatro diretórios do ambiente privado" title="23 · Files / Home"></a><br><sub>✅ Quatro diretórios do ambiente privado</sub> | <a href="assets/galeria-rodin-nativo/gnome/31-files-list-view.png"><img src="assets/galeria-rodin-nativo/gnome/31-files-list-view.png" width="190" alt="24 · Files / Lista: ✅ Alteração real de visualização" title="24 · Files / Lista"></a><br><sub>✅ Alteração real de visualização</sub> | <a href="assets/galeria-rodin-nativo/gnome/32-files-pictures.png"><img src="assets/galeria-rodin-nativo/gnome/32-files-pictures.png" width="190" alt="25 · Imagens: ✅ Arquivo do wallpaper Arch" title="25 · Imagens"></a><br><sub>✅ Arquivo do wallpaper Arch</sub> | <a href="assets/galeria-rodin-nativo/gnome/34-overview.png"><img src="assets/galeria-rodin-nativo/gnome/34-overview.png" width="190" alt="26 · Overview: ✅ Atalho Super, apps reais na visão geral" title="26 · Overview"></a><br><sub>✅ Atalho Super, apps reais na visão geral</sub> |
+
+| **27 · Aplicativos** | **28 · Prévia do split** | **29 · Tiling vertical** | **30 · Nova fonte** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/gnome/35-app-grid.png"><img src="assets/galeria-rodin-nativo/gnome/35-app-grid.png" width="190" alt="27 · Aplicativos: ✅ Launcher e previews; inclui fixtures identificadas" title="27 · Aplicativos"></a><br><sub>✅ Launcher e previews; inclui fixtures identificadas</sub> | <a href="assets/galeria-rodin-nativo/gnome/36-split-attempt.png"><img src="assets/galeria-rodin-nativo/gnome/36-split-attempt.png" width="190" alt="28 · Prévia do split: ✅ Arraste sintético: Console sobre Files" title="28 · Prévia do split"></a><br><sub>✅ Arraste sintético: Console sobre Files</sub> | <a href="assets/galeria-rodin-nativo/gnome/37-split-foreground.png"><img src="assets/galeria-rodin-nativo/gnome/37-split-foreground.png" width="190" alt="29 · Tiling vertical: ✅ Console em cima, Files embaixo" title="29 · Tiling vertical"></a><br><sub>✅ Console em cima, Files embaixo</sub> | <a href="assets/galeria-rodin-nativo/gnome/40-keyboard-input-source.png"><img src="assets/galeria-rodin-nativo/gnome/40-keyboard-input-source.png" width="190" alt="30 · Nova fonte: ✅ Diálogo de idioma/layout" title="30 · Nova fonte"></a><br><sub>✅ Diálogo de idioma/layout</sub> |
+
+| **31 · Buscar idioma** | **32 · Layouts** | **33 · Notificações** | **34 · Controles rápidos** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/gnome/41-input-sources-expanded.png"><img src="assets/galeria-rodin-nativo/gnome/41-input-sources-expanded.png" width="190" alt="31 · Buscar idioma: ✅ Campo de pesquisa de idiomas" title="31 · Buscar idioma"></a><br><sub>✅ Campo de pesquisa de idiomas</sub> | <a href="assets/galeria-rodin-nativo/gnome/42-input-layout-options.png"><img src="assets/galeria-rodin-nativo/gnome/42-input-layout-options.png" width="190" alt="32 · Layouts: ✅ Lista; ABNT2 aplicado não provado" title="32 · Layouts"></a><br><sub>✅ Lista; ABNT2 aplicado não provado</sub> | <a href="assets/galeria-rodin-nativo/gnome/43-shade-swipe.png"><img src="assets/galeria-rodin-nativo/gnome/43-shade-swipe.png" width="190" alt="33 · Notificações: ✅ Swipe sintético superior/centro" title="33 · Notificações"></a><br><sub>✅ Swipe sintético superior/centro</sub> | <a href="assets/galeria-rodin-nativo/gnome/44-quick-settings-swipe.png"><img src="assets/galeria-rodin-nativo/gnome/44-quick-settings-swipe.png" width="190" alt="34 · Controles rápidos: ✅ Swipe superior/direita; serviços reais não provados" title="34 · Controles rápidos"></a><br><sub>✅ Swipe superior/direita; serviços reais não provados</sub> |
+
+**Novo:** dois apps reais em split vertical por arraste sintético no próprio Rodin; shade e controles rápidos abertos por swipes sintéticos. A tentativa de arrastar a divisória desfez o split; resize granular **não aprovado**. Ainda pendem toque físico/Goodix, digitação, ABNT2 aplicado, lockscreen, DSI, GPU Mali, sensores e serviços reais de energia/rádio. Mostrar configurações não comprova seus efeitos no hardware.
 
 ## Plasma Mobile — 15 capturas nativas
 
@@ -85,7 +98,7 @@ O lote C demonstrou apps de verdade e layout de duas janelas distintas, **uma em
 
 **Pendente:** compositor Hyprland, abertura real de aplicações, tiling, gestos, áudio e rádio físicos, bloqueio, teclado, DSI e Mali. O ensaio QML encerrou a sua unidade sem sessão residual.
 
-[Manifesto dos 41 PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópias byte a byte, SHA-256, tema e contexto de cada ensaio. Atualizar esta seção com provas novas, mantendo este mesmo endereço.
+[Manifesto dos 53 PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópias byte a byte, SHA-256, tema e contexto de cada ensaio. Atualizar esta seção com provas novas, mantendo este mesmo endereço.
 
 ---
 
