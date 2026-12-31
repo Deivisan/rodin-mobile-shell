@@ -1,6 +1,6 @@
 # Phosh-Rodin | perfil de telefone
 
-Sessão opcional, independente do KDE/Omarchy. O bundle de CI é para **Arch Linux ARM/aarch64**. Ele não é uma ROM, um pacote do Mesa ou um resultado de teste no painel. Não extraia sobre `/` para experimentar. Selecione uma sessão por vez no assento físico. O perfil pessoal `phosh-rodin` do dconf é separado do perfil de GNOME e do Umbriel. Há ajustes de segurança no login real que não podem ser testados usando a sessão de QA de dezembro.
+Sessão opcional, independente do KDE/Omarchy. O bundle de CI é para **Arch Linux ARM/aarch64**. Ele não é uma ROM, um pacote do Mesa ou um resultado de teste no painel. Não extraia sobre `/` para experimentar. Selecione uma sessão por vez no assento físico. O perfil pessoal `phosh-rodin` do dconf é separado do perfil de GNOME e do Umbriel. Há ajustes de privacidade e autenticação cujo [aceite exige uma sessão real](LOCKSCREEN.md); a conta de QA de dezembro não serve como prova.
 
 **Ponto de partida:** upstream Phosh/Phoc/Stevia 0.59.0; imagens parciais e manifesto do checkpoint [cc76160](https://github.com/Deivisan/rodin-mobile-shell/tree/cc7616025f4fc92feba8a5bc4441f7430141861b/visual-qa/phosh-rodin-native); envelope físico do [contrato de hardware](https://github.com/Deivisan/rodin-mobile-shell/blob/4d7533226026ce39920d0e8d9b225347a771b4ba/hardware/rodin/panel-profile.json). As 32 imagens anteriores vieram de uma **saída virtual** no telefone. Não contá-las como validação DSI, GPU, rádio ou PAM.
 
