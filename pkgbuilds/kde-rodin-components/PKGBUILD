@@ -42,8 +42,8 @@ CHECK
 package() {
   cd "$srcdir/kde-rodin-components-r155-stage"
   install -d "$pkgdir/usr/lib/$pkgname" "$pkgdir/usr/share/$pkgname" "$pkgdir/usr/share/licenses/$pkgname"
-  cp -a overlay "$pkgdir/usr/lib/$pkgname/"
-  cp -a share/. "$pkgdir/usr/share/$pkgname/"
-  cp -a licenses/. "$pkgdir/usr/share/licenses/$pkgname/"
+  cp -a --no-preserve=ownership overlay "$pkgdir/usr/lib/$pkgname/"
+  cp -a --no-preserve=ownership share/. "$pkgdir/usr/share/$pkgname/"
+  cp -a --no-preserve=ownership licenses/. "$pkgdir/usr/share/licenses/$pkgname/"
   install -Dm644 SHA256SUMS "$pkgdir/usr/share/$pkgname/stage.SHA256SUMS"
 }
