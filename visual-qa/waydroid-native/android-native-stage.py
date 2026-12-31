@@ -54,7 +54,7 @@ def main():
     check(capsule.parent==Path("/root/rodin-mobile-lab/waydroid-private-a13") and re.fullmatch(r"[a-f0-9]{64}\.erofs",capsule.name),"scope")
     check(capsule.stem==sys.argv[2],"capsule_pin_not_expected")
     check(capsule.is_file() and not capsule.is_symlink() and len(capsule.stem)==64 and capsule.stat().st_uid==0 and capsule.stat().st_mode&0o222==0,"unverified_staging")
-    compat=len(sys.argv) in (6,7,8) and sys.argv[3]=="trace-own-init" and sys.argv[4]=="compat-private-dev"
+    compat=len(sys.argv) in (6,7,8,9) and sys.argv[3]=="trace-own-init" and sys.argv[4]=="compat-private-dev"
     if len(sys.argv)>4:
         check(compat,"unknown_extra_args")
     shim=base64.b64decode(sys.argv[5],validate=True) if compat else None
@@ -62,8 +62,10 @@ def main():
         check(hashlib.sha256(shim).hexdigest()=="d5c6ececc85aeef7dfc3e0c5978f6912a055e39aa09c5cafe2f5c45d91e5d125","compat_pin")
     delegate=compat and len(sys.argv)>=7 and sys.argv[6]=="delegated-cgroup"
     if len(sys.argv)>=7:check(delegate,"unknown_cgroup_mode")
-    uevent=delegate and len(sys.argv)==8 and sys.argv[7]=="private-uevent-buffer"
-    if len(sys.argv)==8:check(uevent,"unknown_uevent_mode")
+    uevent=delegate and len(sys.argv)>=8 and sys.argv[7]=="private-uevent-buffer"
+    if len(sys.argv)>=8:check(uevent,"unknown_uevent_mode")
+    no_bpf=uevent and len(sys.argv)==9 and sys.argv[8]=="upstream-no-bpf"
+    if len(sys.argv)==9:check(no_bpf,"unknown_bpf_mode")
     base_id,nids=empty_subids()
     with tempfile.TemporaryDirectory(prefix="wd-android-") as t:
         b=Path(t);b.chmod(0o711)
@@ -92,10 +94,18 @@ def main():
             # falsify boot-state properties from the actual host.
             cmdline=b/"guest-cmdline";cmdline.write_text("\n");os.chown(cmdline,base_id,base_id);cmdline.chmod(0o440)
             bootcfg=b/"guest-bootconfig";bootcfg.write_text("\n");os.chown(bootcfg,base_id,base_id);bootcfg.chmod(0o440)
+            import resource
+            if no_bpf:
+                check(resource.getrlimit(resource.RLIMIT_MEMLOCK)==(1073741824,1073741824),"private_memlock_limit")
+                print("private_rlimit_memlock=1073741824; bpf_syscall_denied",flush=True)
             deny="init_module finit_module delete_module _sysctl kexec_file_load kexec_load reboot"
             sec=b/"waydroid.seccomp";sec.write_text("2\nblacklist\n"+deny.replace(" ","\n")+"\nopen_by_handle_at errno 38\nadjtimex errno 0\nclock_adjtime errno 0\nclock_adjtime64 errno 0\nclock_settime errno 0\nclock_settime64 errno 0\nsettimeofday errno 0\nstime errno 0\nadd_key errno 0\nkeyctl errno 0\nrequest_key errno 0\nswapoff errno 0\nswapon errno 0\n")
+            if no_bpf:
+                with sec.open("a") as f:f.write("bpf errno 1\n")
             cfg=[ "lxc.uts.name = wd-native-android", "lxc.arch = aarch64",f"lxc.rootfs.path = dir:{b}/root",f"lxc.rootfs.mount = {b}/mp",f"lxc.idmap = u 0 {base_id} {nids}",f"lxc.idmap = g 0 {base_id} {nids}",
                   "lxc.net.0.type = empty","lxc.autodev = 0","lxc.console.path = none","lxc.tty.max = 0","lxc.pty.max = 4","lxc.no_new_privs = 1","lxc.cap.drop = sys_module sys_rawio sys_time sys_boot syslog audit_control mac_admin mac_override","lxc.cgroup2.devices.deny = a",("lxc.mount.auto = proc:mixed cgroup:mixed:force" if delegate else "lxc.mount.auto = proc:mixed cgroup:ro"),"lxc.init.cmd = /init",f"lxc.seccomp.profile = {sec}","lxc.seccomp.allow_nesting = 1"]
+            if no_bpf:
+                cfg.append("lxc.cap.drop = bpf perfmon")
             if delegate:
                 cfg+=["lxc.cgroup.relative = 1","lxc.namespace.clone = mnt pid uts ipc net user cgroup"]
             def entry(src,dst,fs,opts):cfg.append(f"lxc.mount.entry = {src} {dst} {fs} {opts} 0 0")
@@ -158,7 +168,7 @@ def main():
             lc=str(b/"capsule/bin/lxc-start"); attach=str(b/"capsule/bin/lxc-attach"); args=["-P",str(b/"agents"),"-n","waydroid"]
             thermal(temps)
             trace=(len(sys.argv)>3 and sys.argv[3]=="trace-own-init")
-            prefix=(["strace","-ff","-qq","-s","96","-e","trace=execve,execveat,statx,socket,setsockopt,getsockopt,bind,exit_group,mount,umount2,mknod,mknodat,mkdir,mkdirat,chmod,fchmodat,openat,setns,unshare,capset,prctl,dup3,readlinkat,setuid,setgid,write","-o",str(b/"trace")] if trace else [])
+            prefix=(["strace","-ff","-qq","-s","96","-e","trace=execve,execveat,bpf,setrlimit,prlimit64,statx,socket,setsockopt,getsockopt,bind,exit_group,mount,umount2,mknod,mknodat,mkdir,mkdirat,chmod,fchmodat,openat,setns,unshare,capset,prctl,dup3,readlinkat,setuid,setgid,write","-o",str(b/"trace")] if trace else [])
             with (b/"stderr").open("wb") as err:
                 child=sp.Popen([*prefix,lc,*args,"-F","-o",str(b/"log"),"-l","INFO"],env=env,stdin=sp.DEVNULL,stdout=err,stderr=err)
                 services={};pid_seen=False
@@ -181,7 +191,7 @@ def main():
                     # a fixed allowlist, discarding all other values immediately.
                     try: rr=sp.run([attach,*args,"--","/system/bin/getprop"],env=env,stdout=sp.PIPE,stderr=sp.DEVNULL,timeout=3)
                     except sp.TimeoutExpired: continue
-                    wanted={"init.svc.servicemanager","init.svc.hwservicemanager","init.svc.surfaceflinger","init.svc.apexd","init.svc.vold","init.svc.zygote","init.svc.ueventd","init.svc.boringssl_self_test64_vendor","sys.boot_completed","ro.cold_boot_done"}
+                    wanted={"init.svc.servicemanager","init.svc.hwservicemanager","init.svc.surfaceflinger","init.svc.apexd","init.svc.vold","init.svc.zygote","init.svc.ueventd","init.svc.bpfloader","bpf.progs_loaded","init.svc.boringssl_self_test64_vendor","sys.boot_completed","ro.cold_boot_done"}
                     for row in rr.stdout.decode(errors="replace").splitlines():
                         m=re.fullmatch(r"\[([^]]+)\]: \[([^]]*)\]",row)
                         if not m: continue
@@ -211,7 +221,7 @@ def main():
                     pos=next((i for i,l in enumerate(lines) if ('execve("/init"' in l or 'execveat(' in l and '"/init"' in l) and l.endswith('= 0')),None)
                     if pos is None:
                         if compat:
-                            target=next((v for v in ("/system/bin/bootstrap/linkerconfig","/system/bin/linkerconfig","/system/bin/apexd","/system/bin/vold","/system/bin/ueventd","/vendor/bin/boringssl_self_test64","/vendor/bin/boringssl_self_test32") if any(row.startswith("execve(") and row[8:].startswith(v+'"') for row in lines)),None)
+                            target=next((v for v in ("/system/bin/bootstrap/linkerconfig","/system/bin/linkerconfig","/system/bin/apexd","/system/bin/vold","/system/bin/bpfloader","/system/bin/ueventd","/vendor/bin/boringssl_self_test64","/vendor/bin/boringssl_self_test32") if any(row.startswith("execve(") and row[8:].startswith(v+'"') for row in lines)),None)
                             if target:
                                 ex=next((l for l in lines if l.startswith("execve(") and l[8:].startswith(target+'"')),"")
                                 status=ex.rsplit(" = ",1)[-1][:80]
@@ -219,6 +229,8 @@ def main():
                                 for row in lines:
                                     if target=="/system/bin/ueventd" and row.startswith(("socket(","setsockopt(","getsockopt(","bind(")) and ("NETLINK_KOBJECT_UEVENT" in row or "SO_RCVBUF" in row or "SO_RCVBUFFORCE" in row or "AF_NETLINK" in row):
                                         print("uevent_socket_proof="+row[:240],flush=True)
+                                    if target=="/system/bin/bpfloader" and row.startswith(("bpf(","setrlimit(","prlimit64(")):
+                                        print("bpfloader_guest_trace="+row[:240],flush=True)
                                     if row.startswith("exit_group("):
                                         errs.append(row[:120])
                                     if row.startswith(("openat(","mount(","mkdir","statx(")) and (" EACCES " in row or " EPERM " in row or (" ENOENT " in row and ("/apex/" in row or ".so" in row or "ld.config.txt" in row))):
