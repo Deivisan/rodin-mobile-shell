@@ -1,6 +1,6 @@
 # 📱 Rodin — galeria nativa
 
-**95 capturas selecionadas, executadas no próprio POCO X7 Pro Rodin.** 89 em tema escuro e 6 em tema claro. Clique em uma miniatura para abrir a imagem original.
+**129 capturas selecionadas, executadas no próprio POCO X7 Pro Rodin.** 121 em sessões com tema predominantemente escuro e 8 em tema claro. Clique em uma miniatura para abrir a imagem original.
 
 > [!NOTE]
 > Estas são sessões ARM64 de teste em monitores virtuais do aparelho, com renderização por software. Não são fotos/capturas do painel DSI, nem provas de aceleração Mali-G720.
@@ -10,7 +10,7 @@
 | [Plasma Mobile](#plasma-mobile--32-capturas) | **32** | ✅ Meta visual de 30 atingida; apps, temas, ajustes e split vertical |
 | [GNOME Mobile](#gnome-mobile--31-capturas) | **31** | ✅ Meta visual atingida; gestos sintéticos, split, apps e temas |
 | [Phosh](#phosh--30-capturas) | **30** | ✅ Meta visual atingida; bloqueio, navegação, teclado e configurações |
-| [Omarchy Mobile](#omarchy-mobile--2-capturas) | **2** | 🟠 QML sobre KWin; sessão Hyprland não aprovada |
+| [Omarchy Mobile](#omarchy-mobile--36-capturas) | **36** | 🟠 Galeria visual da adaptação QML sobre KWin; Hyprland falhou |
 
 Nenhuma dessas contagens equivale à porcentagem do port. Umbriel + Noctalia e Sailfish aguardam provas visuais deste lote.
 
@@ -137,18 +137,54 @@ Phosh e Phoc 0.59.0, HEADLESS-1 1080×2400, escala 2, pixman/CPU. Navegação, p
 **Limitações:** o tema escuro foi imposto no ambiente de QA; a integração normal precisa de prova. A indicação de 0% de bateria e a ausência de rádio, sensores, docks ou alertas refletem serviços que não foram expostos à sessão, não medições do aparelho. Split, touch/ABNT2, autenticação real e DSI/Mali não demonstrados.
 
 
-## Omarchy Mobile — 2 capturas
+## Omarchy Mobile — 36 capturas
 
-Quickshell/QML da adaptação móvel, **KWin virtual 450×1000 por software**. Apenas a gaveta e o painel de controles foram confirmados por IPC. Isso não demonstra que Hyprland esteja funcionando nem que os controles tenham acionado o hardware.
+**Nova galeria da adaptação Omarchy Mobile/Cube:** Quickshell/QML real no Rodin, monitor virtual 540×1200 por software, compositor **KWin**. Os widgets, desktop entries e ajustes de tema são reais do ambiente; Dolphin, Konsole e divisão vertical de janelas funcionaram no KWin. Capacidade/temperatura da bateria e CPU/memória são leituras passivas do aparelho; recarga, velocidade de Internet e comandos de hardware não foram validados.
 
-[Recibo da execução nativa](https://github.com/Deivisan/rodin-mobile-shell/blob/0a01af77de2d420a68f6b4c98453c4a049dbc6d4/research/omarchy-mobile.md).
+**36 estados selecionados**, incluindo duas telas claras e quatro tomadas de Settings substituídas por versões mais limpas. [Recibo e escopo nativo](https://github.com/Deivisan/rodin-mobile-shell/blob/00247cdd08ef51ef810e8f4508332136c9de4299/research/omarchy-mobile.md#gallery3--home-real-com-tema-widgets-e-settings-captura-incremental) · [seleção final](https://github.com/Deivisan/rodin-mobile-shell/blob/00247cdd08ef51ef810e8f4508332136c9de4299/visual-qa/evidence/omarchy-mobile-rodin-gallery3/selection.json).
 
-| **01 · Gaveta** | **02 · Controles** |
-|:---:|:---:|
-| <a href="assets/galeria-rodin-nativo/omarchy/omarchy-drawer.png"><img src="assets/galeria-rodin-nativo/omarchy/omarchy-drawer.png" width="190" alt="01 · Gaveta: ✅ Renderizou por IPC; apps não executados" title="01 · Gaveta"></a><br><sub>✅ Renderizou por IPC; apps não executados</sub> | <a href="assets/galeria-rodin-nativo/omarchy/omarchy-shade.png"><img src="assets/galeria-rodin-nativo/omarchy/omarchy-shade.png" width="190" alt="02 · Controles: ✅ Shade aberto; controles reais não acionados" title="02 · Controles"></a><br><sub>✅ Shade aberto; controles reais não acionados</sub> |
+| **01 · Home · Arch** | **02 · Home · Catppuccin Latte** | **03 · Tiling vertical** |
+|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/omarchy/wallpaper-arch.png"><img src="assets/galeria-rodin-nativo/omarchy/wallpaper-arch.png" width="220" alt="01 · Home · Arch: ✅ Wallpaper Arch aplicado" title="01 · Home · Arch"></a><br><sub>✅ Wallpaper Arch aplicado</sub> | <a href="assets/galeria-rodin-nativo/omarchy/theme-light.png"><img src="assets/galeria-rodin-nativo/omarchy/theme-light.png" width="220" alt="02 · Home · Catppuccin Latte: ✅ Tema claro e wallpaper aplicados" title="02 · Home · Catppuccin Latte"></a><br><sub>✅ Tema claro e wallpaper aplicados</sub> | <a href="assets/galeria-rodin-nativo/omarchy/tile.png"><img src="assets/galeria-rodin-nativo/omarchy/tile.png" width="220" alt="03 · Tiling vertical: ✅ Dolphin e Konsole empilhados pelo KWin" title="03 · Tiling vertical"></a><br><sub>✅ Dolphin e Konsole empilhados pelo KWin</sub> |
 
-**Limitações:** Home não tinha cards e os espaços não tinham janelas, por isso não entram na seleção visual. Hyprland, aplicações em execução, tiling, teclado, gestos e hardware continuam pendentes.
+| **04 · Home** | **05 · Gaveta** | **06 · Busca · terminal** | **07 · Busca · arquivos** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/omarchy/home.png"><img src="assets/galeria-rodin-nativo/omarchy/home.png" width="190" alt="04 · Home: ✅ Relógio/widget e quatro apps reais" title="04 · Home"></a><br><sub>✅ Relógio/widget e quatro apps reais</sub> | <a href="assets/galeria-rodin-nativo/omarchy/drawer.png"><img src="assets/galeria-rodin-nativo/omarchy/drawer.png" width="190" alt="05 · Gaveta: ✅ Apps instalados, desktop entries reais" title="05 · Gaveta"></a><br><sub>✅ Apps instalados, desktop entries reais</sub> | <a href="assets/galeria-rodin-nativo/omarchy/search-terminal.png"><img src="assets/galeria-rodin-nativo/omarchy/search-terminal.png" width="190" alt="06 · Busca · terminal: ✅ Filtra terminais" title="06 · Busca · terminal"></a><br><sub>✅ Filtra terminais</sub> | <a href="assets/galeria-rodin-nativo/omarchy/search-file.png"><img src="assets/galeria-rodin-nativo/omarchy/search-file.png" width="190" alt="07 · Busca · arquivos: ✅ Filtra gerenciadores" title="07 · Busca · arquivos"></a><br><sub>✅ Filtra gerenciadores</sub> |
+
+| **08 · Busca · cálculo** | **09 · Editar Home** | **10 · Adicionar apps** | **11 · Adicionar widgets** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/omarchy/search-calculator.png"><img src="assets/galeria-rodin-nativo/omarchy/search-calculator.png" width="190" alt="08 · Busca · cálculo: ✅ Filtra calculadora" title="08 · Busca · cálculo"></a><br><sub>✅ Filtra calculadora</sub> | <a href="assets/galeria-rodin-nativo/omarchy/home-edit.png"><img src="assets/galeria-rodin-nativo/omarchy/home-edit.png" width="190" alt="09 · Editar Home: ✅ Editor de layout e widgets" title="09 · Editar Home"></a><br><sub>✅ Editor de layout e widgets</sub> | <a href="assets/galeria-rodin-nativo/omarchy/edit-apps.png"><img src="assets/galeria-rodin-nativo/omarchy/edit-apps.png" width="190" alt="10 · Adicionar apps: ✅ Seletor real de aplicativos" title="10 · Adicionar apps"></a><br><sub>✅ Seletor real de aplicativos</sub> | <a href="assets/galeria-rodin-nativo/omarchy/edit-widgets.png"><img src="assets/galeria-rodin-nativo/omarchy/edit-widgets.png" width="190" alt="11 · Adicionar widgets: ✅ Escolha de widgets upstream" title="11 · Adicionar widgets"></a><br><sub>✅ Escolha de widgets upstream</sub> |
+
+| **12 · Layout** | **13 · Painel rápido** | **14 · Bateria** | **15 · Calendário** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/omarchy/edit-layout.png"><img src="assets/galeria-rodin-nativo/omarchy/edit-layout.png" width="190" alt="12 · Layout: ✅ Ajustes da Home" title="12 · Layout"></a><br><sub>✅ Ajustes da Home</sub> | <a href="assets/galeria-rodin-nativo/omarchy/shade.png"><img src="assets/galeria-rodin-nativo/omarchy/shade.png" width="190" alt="13 · Painel rápido: ✅ Shade aberto; sem comandos físicos" title="13 · Painel rápido"></a><br><sub>✅ Shade aberto; sem comandos físicos</sub> | <a href="assets/galeria-rodin-nativo/omarchy/detail-battery.png"><img src="assets/galeria-rodin-nativo/omarchy/detail-battery.png" width="190" alt="14 · Bateria: ✅ Capacidade/temperatura em leitura; carga incerta" title="14 · Bateria"></a><br><sub>✅ Capacidade/temperatura em leitura; carga incerta</sub> | <a href="assets/galeria-rodin-nativo/omarchy/detail-calendar.png"><img src="assets/galeria-rodin-nativo/omarchy/detail-calendar.png" width="190" alt="15 · Calendário: ✅ Interface com data atual" title="15 · Calendário"></a><br><sub>✅ Interface com data atual</sub> |
+
+| **16 · Desempenho** | **17 · Wi-Fi** | **18 · Área de transferência** | **19 · Speed test** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/omarchy/detail-stats.png"><img src="assets/galeria-rodin-nativo/omarchy/detail-stats.png" width="190" alt="16 · Desempenho: ✅ Leituras reais do /proc (CPU/memória)" title="16 · Desempenho"></a><br><sub>✅ Leituras reais do /proc (CPU/memória)</sub> | <a href="assets/galeria-rodin-nativo/omarchy/detail-wifi.png"><img src="assets/galeria-rodin-nativo/omarchy/detail-wifi.png" width="190" alt="17 · Wi-Fi: ⚠️ Painel visual, sem controle real da rede" title="17 · Wi-Fi"></a><br><sub>⚠️ Painel visual, sem controle real da rede</sub> | <a href="assets/galeria-rodin-nativo/omarchy/detail-clipboard.png"><img src="assets/galeria-rodin-nativo/omarchy/detail-clipboard.png" width="190" alt="18 · Área de transferência: ✅ Painel; armazenamento privado vazio" title="18 · Área de transferência"></a><br><sub>✅ Painel; armazenamento privado vazio</sub> | <a href="assets/galeria-rodin-nativo/omarchy/detail-speedtest.png"><img src="assets/galeria-rodin-nativo/omarchy/detail-speedtest.png" width="190" alt="19 · Speed test: ✅ Interface; teste de rede não executado" title="19 · Speed test"></a><br><sub>✅ Interface; teste de rede não executado</sub> |
+
+| **20 · Notificações** | **21 · Energia** | **22 · Configurações** | **23 · Aparência** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/omarchy/notifications.png"><img src="assets/galeria-rodin-nativo/omarchy/notifications.png" width="190" alt="20 · Notificações: ✅ Evento de teste D-Bus real" title="20 · Notificações"></a><br><sub>✅ Evento de teste D-Bus real</sub> | <a href="assets/galeria-rodin-nativo/omarchy/power-menu.png"><img src="assets/galeria-rodin-nativo/omarchy/power-menu.png" width="190" alt="21 · Energia: ✅ Menu; nenhuma ação acionada" title="21 · Energia"></a><br><sub>✅ Menu; nenhuma ação acionada</sub> | <a href="assets/galeria-rodin-nativo/omarchy/settings-home.png"><img src="assets/galeria-rodin-nativo/omarchy/settings-home.png" width="190" alt="22 · Configurações: ✅ Aplicativo upstream" title="22 · Configurações"></a><br><sub>✅ Aplicativo upstream</sub> | <a href="assets/galeria-rodin-nativo/omarchy/settings-appearance.png"><img src="assets/galeria-rodin-nativo/omarchy/settings-appearance.png" width="190" alt="23 · Aparência: ✅ Dados reais de personalização" title="23 · Aparência"></a><br><sub>✅ Dados reais de personalização</sub> |
+
+| **24 · Temas** | **25 · Wallpaper** | **26 · Fontes** | **27 · Rede** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/omarchy/picker-theme.png"><img src="assets/galeria-rodin-nativo/omarchy/picker-theme.png" width="190" alt="24 · Temas: ✅ Seletor de paletas" title="24 · Temas"></a><br><sub>✅ Seletor de paletas</sub> | <a href="assets/galeria-rodin-nativo/omarchy/picker-wallpaper.png"><img src="assets/galeria-rodin-nativo/omarchy/picker-wallpaper.png" width="190" alt="25 · Wallpaper: ✅ Seletor de fundos" title="25 · Wallpaper"></a><br><sub>✅ Seletor de fundos</sub> | <a href="assets/galeria-rodin-nativo/omarchy/picker-font.png"><img src="assets/galeria-rodin-nativo/omarchy/picker-font.png" width="190" alt="26 · Fontes: ✅ Seletor de fontes instaladas" title="26 · Fontes"></a><br><sub>✅ Seletor de fontes instaladas</sub> | <a href="assets/galeria-rodin-nativo/omarchy/settings-network.png"><img src="assets/galeria-rodin-nativo/omarchy/settings-network.png" width="190" alt="27 · Rede: ⚠️ Interface; serviços de hardware bloqueados" title="27 · Rede"></a><br><sub>⚠️ Interface; serviços de hardware bloqueados</sub> |
+
+| **28 · Ajustes Wi-Fi** | **29 · Ajustes de bateria** | **30 · Tela** | **31 · Sobre** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/omarchy/settings-wifi.png"><img src="assets/galeria-rodin-nativo/omarchy/settings-wifi.png" width="190" alt="28 · Ajustes Wi-Fi: ⚠️ Interface; hardware bloqueado no ambiente" title="28 · Ajustes Wi-Fi"></a><br><sub>⚠️ Interface; hardware bloqueado no ambiente</sub> | <a href="assets/galeria-rodin-nativo/omarchy/settings-battery.png"><img src="assets/galeria-rodin-nativo/omarchy/settings-battery.png" width="190" alt="29 · Ajustes de bateria: ✅ Snapshot real de leitura; controle não validado" title="29 · Ajustes de bateria"></a><br><sub>✅ Snapshot real de leitura; controle não validado</sub> | <a href="assets/galeria-rodin-nativo/omarchy/settings-display.png"><img src="assets/galeria-rodin-nativo/omarchy/settings-display.png" width="190" alt="30 · Tela: ⚠️ Preferências; hardware bloqueado" title="30 · Tela"></a><br><sub>⚠️ Preferências; hardware bloqueado</sub> | <a href="assets/galeria-rodin-nativo/omarchy/settings-about.png"><img src="assets/galeria-rodin-nativo/omarchy/settings-about.png" width="190" alt="31 · Sobre: ✅ Kernel e identidade nativa" title="31 · Sobre"></a><br><sub>✅ Kernel e identidade nativa</sub> |
+
+| **32 · Teclado** | **33 · Segurança** | **34 · Dolphin** | **35 · Konsole** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/omarchy/settings-keyboard.png"><img src="assets/galeria-rodin-nativo/omarchy/settings-keyboard.png" width="190" alt="32 · Teclado: ✅ Ajustes/voz; OSK real não testado" title="32 · Teclado"></a><br><sub>✅ Ajustes/voz; OSK real não testado</sub> | <a href="assets/galeria-rodin-nativo/omarchy/settings-security.png"><img src="assets/galeria-rodin-nativo/omarchy/settings-security.png" width="190" alt="33 · Segurança: ⚠️ Ajustes; serviço biométrico ausente" title="33 · Segurança"></a><br><sub>⚠️ Ajustes; serviço biométrico ausente</sub> | <a href="assets/galeria-rodin-nativo/omarchy/files.png"><img src="assets/galeria-rodin-nativo/omarchy/files.png" width="190" alt="34 · Dolphin: ✅ Arquivo de teste em janela real" title="34 · Dolphin"></a><br><sub>✅ Arquivo de teste em janela real</sub> | <a href="assets/galeria-rodin-nativo/omarchy/terminal.png"><img src="assets/galeria-rodin-nativo/omarchy/terminal.png" width="190" alt="35 · Konsole: ✅ Terminal ARM64 e kernel reais" title="35 · Konsole"></a><br><sub>✅ Terminal ARM64 e kernel reais</sub> |
+
+| **36 · Configurações claras** |
+|:---:|
+| <a href="assets/galeria-rodin-nativo/omarchy/settings-light.png"><img src="assets/galeria-rodin-nativo/omarchy/settings-light.png" width="190" alt="36 · Configurações claras: ✅ Settings real sob a paleta Latte" title="36 · Configurações claras"></a><br><sub>✅ Settings real sob a paleta Latte</sub> |
+
+**Limitações:** Hyprland **FAIL** no backend virtual testado, antes do socket filho (CBackend::create() failed!). O split é do KWin, não Hyprland. Auth/lock/PIN real, biometria, OSK/voz, toque físico, áudio, Bluetooth, rádio, sensores, DSI e Mali não aprovados. A unidade isolada encerrou normalmente.
 
 ---
 
-[Manifesto dos 95 PNGs selecionados](assets/galeria-rodin-nativo/manifest.json) — origem, versão, dimensão, tema e SHA-256 de cada captura. Cada imagem é uma cópia byte a byte do original; nenhum retoque ou montagem.
+[Manifesto dos 129 PNGs selecionados](assets/galeria-rodin-nativo/manifest.json) — origem, versão, dimensão, tema e SHA-256 de cada captura. Cada imagem é uma cópia byte a byte do original; nenhum retoque ou montagem.
