@@ -92,3 +92,18 @@ Consulta de 31/12 UTC, somente fontes primárias. A versão mais nova não é si
 - **FAIL/BLOCKED:** GPUFREQ/devfreq/telemetria real, estabilidade causal do fault Chrome 0x59 e proteção térmica. A janela de 376 s sem reincidência é evidência positiva, não fechamento. A investigação não justifica novo teste físico simultâneo com outros trabalhos do driver.
 
 **Placar da auditoria:** só evidência previamente publicada foi revisada. Sem pontuação global, sem nova prova física e sem mudanças no aparelho.
+
+### 4.2a Candidato reproduzível: PanVK isolado, sem arbitragem de energia
+
+O [tag do fork](https://github.com/Alhkxsj/mesa/tree/cf5d55b6f4c7cb38a7ba1c179568f5728896c7fc) aponta diretamente para o commit da release. **Não instalar o .deb.** No pacote Vulkan Debian glibc baixado para inspeção (SHA-256 `8ec0fe54c7ba5ffb94137fbd42f8a2d50e6d288efa7fde4bd305b696a7d0a17e`), o ICD anuncia 1.4.352; o ELF ARM64 requer símbolos glibc até 2.38, bibliotecas X11 e inclui cliente powerd, ajustes de governor/frequências e referências GED. Retirar somente o daemon não remove o código do ICD. [Recibo estático do binário original](../packaging/experimental/panvk/upstream-deb-static.json). Não foi executado.
+
+A [receita de CI](../packaging/experimental/panvk/build.sh) compila **somente PanVK/Wayland com KRAID**. Antes da compilação, verifica hashes do conjunto auditado, remove o alvo e fonte de powerd e substitui a implementação DVFS por sete funções inertes, inclusive o configurador direto. O objeto de controle ARM64, compilado com os protótipos fixados, não importa símbolos. Firmware, kernel, módulos, perfis de potência, EGL/GLES, X11 e substituição global de Mesa não fazem parte do pacote. O artefato só pode conter um ICD privado com caminho relativo e uma biblioteca; o recibo registra NEEDED, ABI e SHA, mas não é atestado de segurança integral. Sem script de instalação e sem escrita no aparelho. Revisar dependências/GLIBC do resultado contra o rootfs real antes de qualquer execução; o conjunto Debian de CI não é o userspace do Rodin.
+
+| Item | Base física 2f7cea2a59 | Candidato cf5d55b6f4 |
+|---|---|---|
+| Vulkan | PanVK 1.4.0 anunciado; WSI testado no Rodin | 1.4.352 no manifesto upstream, **não é prova de suporte**; nenhum teste no MC7 |
+| OpenGL | GL 3.1/GLES 3.1 com readback | GL 4.6/GLES 3.2 reportado pelo fork em outro aparelho; **excluído desta compilação**, não serve para habilitar EGL do KWin |
+| Energia | Política e kernel existentes, sem controle fiável de MHz reais | Nenhum powerd/OPP/DDR do fork; não tenta corrigir DVFS |
+| Ganho | Cargas dirigidas no MC7 já registradas | **Não medido**. Os +8,3% publicados são GL em G925 MC12, não Vulkan em G720 MC7. |
+
+Próxima decisão: conferir resultado e ABI da CI, dependências no Arch e o gate térmico antes de reservar a GPU. Um futuro ensaio por processo primeiro identifica o ICD e o dispositivo, depois desenha/lê um quadro sob limites; medir FPS exigirá outra janela e cargas idênticas. Nada deste checkpoint troca o prefixo que já funciona, fecha issue física ou recomenda deploy.

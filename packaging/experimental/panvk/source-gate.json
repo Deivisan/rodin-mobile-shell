@@ -1,0 +1,22 @@
+{
+  "method": "static, isolated on build PC; no phone or dynamic loader used",
+  "upstream_tag": "kbase-20261208",
+  "upstream_commit": "cf5d55b6f4c7cb38a7ba1c179568f5728896c7fc",
+  "upstream_package_sha256": "8ec0fe54c7ba5ffb94137fbd42f8a2d50e6d288efa7fde4bd305b696a7d0a17e",
+  "source_gate": "verified 4 full file hashes; hash drift on second application rejected",
+  "noop_compiler": "16.2.0",
+  "noop_exports": [
+    "panvk_kbase_configure_dvfs",
+    "panvk_kbase_dvfs_create",
+    "panvk_kbase_dvfs_destroy",
+    "panvk_kbase_dvfs_notify_active",
+    "panvk_kbase_dvfs_notify_present",
+    "panvk_kbase_dvfs_register_queue",
+    "panvk_kbase_dvfs_unregister_queue"
+  ],
+  "noop_imports": [],
+  "upstream_elf_policy": "REJECT",
+  "rejection_count": 20,
+  "candidate_mc7_status": "NOT_TESTED",
+  "candidate_fps_delta": null
+}
