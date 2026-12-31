@@ -59,6 +59,8 @@ def verify(root, usr=None, mesa=None):
 def assemble(a):
     repo=REPO; lock=lock_from(LOCK); meta=lock['artifacts']
     output=a.output.resolve()
+    if a.konsole_source is not None and a.kde_rodin_qrc is None:
+        raise ValueError('Konsole chrome is only for the private KDE-Rodin variant')
     if output.exists(): raise ValueError('output already exists; no overwrite')
     if not output.parent.is_dir(): raise ValueError('create output parent first')
     sources={
@@ -93,7 +95,7 @@ def assemble(a):
           'tools/plasma-device-preset-normalize.py','tools/plasma-nm-readonly-proxy.sh',
           'tools/plasma-private-activation-env.sh','tools/plasma-rodin-profile-assemble.py',
           'tools/plasma-rodin-profile-session.sh','tools/plasma-rodin-profile-child.sh',
-          'tools/plasma-nm-active-profiles.py','tools/kde-rodin-seed.py',
+          'tools/plasma-nm-active-profiles.py','tools/kde-rodin-seed.py','tools/kde-rodin-konsole-chrome.py',
           'patches/plasma-mobile/0002-recents-qt-default-argument-compat.patch',
           'patches/plasma-mobile/0003-actiondrawer-self-enum-compat.patch',
         )
@@ -119,6 +121,9 @@ def assemble(a):
             subprocess.run(cmd+['--','/usr/bin/localedef','--no-archive','-i','pt_BR','-f','UTF-8','/tmp/locales/pt_BR.utf8'],check=True,timeout=120)
             cm=subprocess.check_output(cmd+['--setenv','LOCPATH','/tmp/locales','--setenv','LC_ALL','pt_BR.UTF-8','--','/usr/bin/locale','charmap'],text=True,timeout=15)
             if cm.strip()!='UTF-8': raise ValueError('target locale failed charmap')
+            if a.konsole_source is not None:
+                subprocess.run(['python3', str(repo/'tools/kde-rodin-konsole-chrome.py'),
+                                str(a.konsole_source), str(stage/'config/konsole-rodin-chrome')], check=True)
             (stage/'config/kde-rodin.enabled').write_text('KDE-Rodin\n')
         files=sorted(f for f in stage.rglob('*') if f.is_file())
         (stage/'SHA256SUMS').write_text(''.join(f'{digest(f)}  {f.relative_to(stage)}\n' for f in files))
@@ -135,6 +140,7 @@ def main():
     for name in ('runtime','kwin-candidate','recents-base','nm-proxy','output'):c.add_argument('--'+name,required=True,type=Path)
     c.add_argument('--kde-rodin-qrc',type=Path,help='Build KDE-Rodin flavor using pinned four-file CI overlay; base profile remains unchanged')
     c.add_argument('--target-rootfs',type=Path,help='Existing build host ARM64 root with target localedef (requires binfmt on x86)')
+    c.add_argument('--konsole-source',type=Path,help='Optional existing Konsole 26.12.0 source: prebuild private minimal XMLGUI toolbars offline')
     c.add_argument('--copy-runtime',action='store_true',help='explicitly duplicate EROFS for a different filesystem')
     v=sub.add_parser('verify');v.add_argument('bundle',type=Path);v.add_argument('--baseline-usr',type=Path);v.add_argument('--mesa-lib',type=Path)
     a=p.parse_args()

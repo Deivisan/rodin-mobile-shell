@@ -1,0 +1,8 @@
+# Konsole de manutenção em retrato (#50)
+
+
+Konsole permanece fora da gaveta; **não é reinstalado**. Se o pacote já existir, apenas o HOME privado do perfil recebe `Konsole-Rodin.profile`: fonte monoespaçada de 11 pt, sem a barra de rolagem permanente, margem de 2 e tab bar só com múltiplas abas. O terminal herda o ambiente e o shell: nenhum alias, injeção de comando nem autorização D-Bus nova. Um konsolerc existente tem prioridade. As 44 colunas do perfil são apenas uma preferência inicial; **não** significam que caibam 44, 64 ou 80 no painel real.
+
+Para o chrome completo, acrescente ao `assemble` **do KDE-Rodin**: `--konsole-source /caminho/Konsole-v26.12.0`. Os dois XML originais do [Konsole 26.12.0 pinado](https://github.com/KDE/konsole/tree/205ade03edd5ae3a404708b8fa355753daaf5301/desktop) têm o SHA verificado antes de preparar as sobreposições KXMLGUI. Só Nova aba, Colar e menu ficam na barra; dividir a tela, copiar e buscar continuam nos menus. Mudança de upstream não é aplicada por aproximação. Sem checkout, há perfil de fonte/rolagem, **não** há substituição das barras. Não usar esse par XML com outro runtime.
+
+Prova sem telefone: `python3 tests/kde-rodin-konsole.py /caminho/Konsole-v26.12.0`. Exercita o mesmo seed chamado antes do KWin, recusa a fonte divergente e verifica que as seções fora das barras permanecem idênticas. Para o aceite no POCO: no terminal real registrar `stty size` em retrato e paisagem, usar `ls -1` em uma pasta de fixtures sem nomes pessoais, verificar rolagem por toque e colar/nova aba/menu com o teclado aberto. A fileira de Ctrl/Esc/Tab na OSK e a medição dos alvos em dp **não foram comprovadas**. Este perfil não insere uma tecla virtual e não garante que uma palavra arbitrariamente longa caiba numa linha.
