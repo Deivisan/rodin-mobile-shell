@@ -90,3 +90,27 @@ Usuário autorizou teste curto de Plasma fullscreen sobre o Umbriel já ativo, n
 - A unidade terminou com **exit1 em 2,119 s**, 631 ms CPU e pico 113,9 MiB; único aviso gráfico registrado foi `MESA-EGL: warning: Not allowed to force software rendering when API explicitly selects a hardware device.` Nenhum socket filho/janela/captura DSI confirmado. Não atribuir causa definitiva apenas ao aviso.
 - Rollback exato novamente PASS: Virtual-1 focado, DSI desligado, ws-1/ws-2 intactos, 0 janelas nested. Unidade inactive/MainPID0. SoC 48,501→46,028 °C, bateria36,6 °C, sem parada térmica. Não se encerrou Umbriel ou alterou driver/slot/kernel.
 - **Conclusão:** a sessão nativa em saída virtual funciona e tem 15 capturas reais; interação física nested continua BLOCKED. Não há contador DSI positivo. KWin DRM standalone também não foi lançado, pois seat/renderD e retorno seguro ainda não foram comprovados. A próxima hipótese deve investigar o backend nested Wayland/EGL e disponibilidade de formato de buffer, não repetir a mesma tentativa ou desligar Umbriel às cegas.
+
+### Diagnóstico adicional do backend nested
+
+Código upstream exato [KWin v6.8.4 Wayland backend](https://invent.kde.org/plasma/kwin/-/blob/v6.8.4/src/backends/wayland/wayland_backend.cpp#L441) (fonte SHA f2a2085053fdfd582a998f0d299df818f6254302832ab80680a82ad0579cf6b7): `initialize()` consulta mainDevice() do linux-dmabuf do host e seleciona GpuManager::compatibleRenderDevice. `supportedCompositors()` oferece apenas OpenGL, condicionado a dma-buf + render device compatível, sem QPainter/SHM alternativo. [WaylandDisplay::initialize](https://invent.kde.org/plasma/kwin/-/blob/v6.8.4/src/backends/wayland/wayland_display.cpp#L220) (fonte SHA f33f32c990a4e75ef21ca56d85f6d5a9ab1b043b564c1ef59746296049599874) também retorna false silenciosamente se wl_display_connect falhar. Main device/protocolos efetivos do Umbriel não foram medidos nesta tentativa. Isso delimita as hipóteses sem declarar causa definitiva: conexão/protocólos do parent e contrato dma-buf compatível; não basta forçar KWIN_COMPOSE=Q. A sessão virtual não implica suporte ao backend nested físico.
+
+## Galeria D — personalização e tema claro
+
+**26 capturas nativas únicas acumuladas.** 17 PNGs retornaram do Rodin; 11 aprovados. 5 duplicatas de módulos indisponíveis e 1 rótulo incorreto (permanecia Wi-Fi, não som) descartados, não contam. A tela Wi-Fi mostra apenas UI com serviço indisponível no sandbox, não funcionamento do rádio. Configurações de bloqueio/teclado também não equivalem a lock/input físico.
+
+| Evidência real | Imagem |
+|---|---|
+| Fontes e antialiasing | [16](../visual-qa/plasma-native-20261231/16-fonts.png) |
+| Região e idioma | [17](../visual-qa/plasma-native-20261231/17-region-language.png) |
+| Animações de janela e transições | [18](../visual-qa/plasma-native-20261231/18-animations.png) |
+| Ícones disponíveis | [23](../visual-qa/plasma-native-20261231/23-icons.png) |
+| Night Light | [25](../visual-qa/plasma-native-20261231/25-night-light.png) |
+| Configuração de tela bloqueada | [26](../visual-qa/plasma-native-20261231/26-lockscreen-settings.png) |
+| Seletor de teclado virtual | [27](../visual-qa/plasma-native-20261231/27-virtual-keyboard-selector.png) |
+| UI Wi-Fi, backend isolado indisponível | [28](../visual-qa/plasma-native-20261231/28-wifi-settings.png) |
+| Konsole com saída nativa limpa, kernel e documentos | [30](../visual-qa/plasma-native-20261231/30-terminal-clean.png) |
+| Marcação Breeze Light real | [31](../visual-qa/plasma-native-20261231/31-light-settings.png) |
+| Kalk em tema claro real | [32](../visual-qa/plasma-native-20261231/32-light-calculator.png) |
+
+A geração Light exigiu reabrir o app após aplicar o esquema, e foi confirmada por inspeção visual; a tentativa C idêntica foi excluída. Galeria D: 99,057 s, CPU acumulada 17,396 s, pico cgroup599,2 MiB. 50 amostras SoC43,876–56,727 °C, bateria≤36,4 °C. Unidade inactive/MainPID0, [leituras](../visual-qa/plasma-native-20261231/gallery-d-thermal.csv). [Hashes de todas as capturas aceitas](../visual-qa/plasma-native-20261231/screenshots.sha256).
