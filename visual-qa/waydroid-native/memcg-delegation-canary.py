@@ -1,6 +1,7 @@
 """Zero-pressure native probe of delegated memory controller; no device exercise."""
 import os, subprocess, platform, hashlib
 from pathlib import Path
+from cgroup_private import isolate_cgroup
 from gzip import open as gunzip
 
 def _setup():
