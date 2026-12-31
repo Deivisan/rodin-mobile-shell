@@ -1,6 +1,6 @@
 # Sailfish OS no Rodin · avaliação da adaptação nativa
 
-**Estado físico em 31/12/2026 UTC: o userspace aberto e o carregamento do Lipstick passaram no Rodin; a interface Sailfish e o boot do sistema não. Zero capturas da interface.** O
+**Estado físico em 31/12/2026 UTC: o compositor de exemplo aberto do Lipstick iniciou e atendeu um cliente Wayland real no Rodin; a interface Sailfish e o boot do sistema não. Zero capturas da interface.** O
 kernel Rodin .166 é candidato à adaptação nativa. Não foi localizada uma imagem
 ou adaptação Sailfish específica para o Rodin pronta para instalar. Isso é um
 resultado da busca nas fontes consultadas, não prova de que inexista um port
@@ -143,7 +143,7 @@ nem nos drivers globais para tentar desbloquear o port.
 |---|---|
 | Compatibilidade básica | **PASS**: kernel nativo 6.6.166, AArch64 e DT MT6899. Loader, glibc 2.41, libffi e ambos os lados de Wayland 1.24 do repositório Sailfish completaram um round-trip e enumeraram `wl_shm` no socket privado. Sem QEMU e sem usar o display Arch. |
 | Executável e framework | **PASS**: catálogo core assinado; plano de 79 RPMs livres (36.173.317 bytes). O prefixo final contém 77 loaders/bibliotecas ELF no caminho real de carregamento. O loader resolve o binário upstream `simplecompositor`; `dlopen(RTLD_NOW)` resolve `liblipstick-qt5.so.0` e `qVersion()` responde **5.6.3** usando apenas bibliotecas do prefixo. É prova de ABI, não de composição. |
-| Inicialização do exemplo LGPL | **FAIL**: a tentativa nativa com Qt offscreen, imports QtQuick/Lipstick e um barramento privado terminou em **SIGABRT (134)**. Nenhum cliente confirmou um global `wl_compositor`. A causa do abort não está provada nesse recibo. Não é teste de Mali, DSI ou do homescreen Jolla. |
+| Inicialização do exemplo LGPL | **PASS para serviço Wayland**: com o Qt offscreen, o cliente independente enumerou `wl_compositor` na saída privada e a cena QtQuick upstream executou temporizadores. O primeiro SIGABRT era o plugin QPA sem FreeType: incluímos seus três SONAMEs (FreeType, fontconfig e bzip2). O supervisor encerrou a sessão no timeout, não foi travamento espontâneo. **Ainda sem prova de framebuffer**: o exemplo aponta para dois JPEGs do álbum Jolla não fornecidos. Não é teste de Mali, DSI ou da UI proprietária. |
 | Interface Jolla, Settings e Silica; boot; apps Android | **NOT TESTED**. Nenhum RPM proprietário foi baixado, nenhum termo foi aceito e não há rootfs pronto para iniciar. Zero imagens elegíveis para a galeria. |
 
 A medida é de integridade pelo SHA-256 do pacote fixado no catálogo cuja assinatura
@@ -168,6 +168,7 @@ d=$(mktemp -d)
 ./prepare_lipstick.py "$d/md" "$d/rpms" "$d/full"
 ./make_link_image.py "$d/full" "$d/prefix" "$d/link.erofs"
 python3 add_qpa.py "$d/md" "$d/rpms" "$d/prefix"
+python3 add_plugin_libs.py "$d/full" "$d/prefix"
 mkfs.erofs -zlz4 -T 0 -U 87815b48-1c56-4799-9079-b656b92b273a "$d/qpa.erofs" "$d/prefix"
 fsck.erofs "$d/qpa.erofs"
 python3 -B -m unittest -q test_free test_validate
@@ -189,13 +190,11 @@ identificamos uma receita ARM64 universal que substitua a adaptação Rodin.
 O caminho documentado para PinePhone/Jolla C2 é referência, não um rootfs para
 copiar: é outro hardware. A [EULA](https://jolla.com/sailfish-eula) distingue
 software livre sob termos próprios de uso pessoal não comercial da parte
-licenciada; obter ou usar esta última já implica aceitação. Um port comunitário
-é previsto pela Jolla, mas ter acesso público ao RPM não dá permissão geral
+licenciada; obter ou usar esta última já implica aceitação. A Jolla [oferece o Sailfish para desenvolvimento de ports comunitários](https://commerce.jolla.com/products/sailfish-os-voluntary-subscription), mas ter acesso público ao RPM não dá permissão geral
 de redistribuí-lo numa ROM pública. O próprio guia proíbe acrescentar extras
 como AppSupport/Exchange. Antes de obter a UI fechada para uso pessoal,
 confirmar a rota de obtenção independentemente do produto, os termos aplicáveis
 e o aceite do titular; para distribuição, verificar as permissões da imagem
 comunitária para os pacotes exatos. Não extrair de um produto licenciado para
 outro aparelho, nem confundir o exemplo aberto com a UI Jolla. O próximo
-experimento puramente livre é observar o erro completo do QPA com as condições
-mínimas de runtime (conta, fontes, D-Bus privados e backend permitidos).
+experimento puramente livre é coletar pixels reais e identificáveis do exemplo por meio de um backend Qt com renderização, sem usar imagens Jolla ou confundir um padrão de ensaio com o Home.
