@@ -1,8 +1,9 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
 const path=process.argv[2]+"/overlay/mobile/";
 const q=fs.readFileSync(path+"NotificationShade.qml","utf8"), st=fs.readFileSync(path+"MobileStatus.qml","utf8");
-const fn=name=>q.match(new RegExp("    function "+name+"\\([\\s\\S]*?\\n    \\}"))[0];
-const scope={};vm.createContext(scope);for(const n of ["radioState","brightnessReading"])vm.runInContext(fn(n),scope);
+const theme=fs.readFileSync(path+"MobileTheme.qml","utf8");
+const fn=(name,source=q)=>source.match(new RegExp("    function "+name+"\\([\\s\\S]*?\\n    \\}"))[0];
+const scope={};vm.createContext(scope);for(const n of ["radioState","brightnessReading"])vm.runInContext(fn(n,n==="brightnessReading"?theme:q),scope);
 for (const [w,value] of [[null,"Indisponível"],[{},"Indisponível"],[{available:false,radio:false},"Indisponível"],
  [{available:true,radio:false,connected:true},"Desligado"],[{available:true,radio:true,connected:false},"Sem rede"],
  [{available:true,radio:true},"Ligado"],[{available:true,radio:true,connected:true},"Conectado"]]) assert.equal(scope.radioState(w),value);

@@ -229,3 +229,18 @@ identificação do sensor, inscrição e correspondência via provedor confiáve
 e aceite do lockscreen. Não registrar credenciais ou amostras em logs.
 O controle Qt foi testado em 280–444 unidades lógicas; não é autenticação
 nem prova do sensor físico.
+
+### #37 · Tela e cortina concordam sobre o brilho
+
+O helper de Tela do doador usava o **primeiro** dispositivo de
+`/sys/class/backlight`. Assim um backlight de notebook podia aparecer como
+se fosse o LED do POCO, e o rodapé então prometia ajuste pela cortina e
+AOD. O helper agora só lista as saídas de **composição**; a resolução de
+uma saída virtual não é atribuída ao painel físico.
+
+Tela e cortina compartilham o mesmo leitor de `display.brightness_read`
+no módulo QML: só observa quando há uma superfície interessada naquele
+processo. Não inicia sondas no fundo da página de Ajustes. Sem amostra
+aceitável (inclusive quando o exportador opcional não está instalado), a
+tela diz “Sem leitura”; um 0% válido continua 0%. Não abre escritor, não
+altera brilho nem ativa AOD ou câmera pela tecla power.

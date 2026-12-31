@@ -1,0 +1,230 @@
+diff --git a/overlay/mobile/MobileTheme.qml b/overlay/mobile/MobileTheme.qml
+index b7bec82..8413092 100644
+--- a/overlay/mobile/MobileTheme.qml
++++ b/overlay/mobile/MobileTheme.qml
+@@ -10,0 +11,45 @@ Singleton {
++    function brightnessReading(result) {
++        if (!result || result.schema !== "org.rodin.host-capabilities/1" || result.scope !== "host-readonly"
++            || result.view !== "snapshot" || result.allows_actions !== false || !result.epoch
++            || !result.capabilities) return -1;
++        const row = result.capabilities["display.brightness_read"];
++        if (!row || row.visible !== true || row.state !== "measured" || row.unit !== "%"
++            || row.source !== "leds:lcd-backlight/brightness,max_brightness" || !Number.isFinite(row.value)
++            || row.value < 0 || row.value > 100) return -1;
++        return row.value;
++    }
++    // One observation per process, only while a requesting surface is visible.
++    // The shell and standalone Settings can have separate Qt engines.
++    property bool shadeWantsLight: false
++    property bool settingsWantLight: false
++    readonly property bool watchesLight: shadeWantsLight || settingsWantLight
++    property real ledPercent: -1
++    property int lightEpoch: 0
++    function requestLight() {
++        if (!watchesLight || ledRead.running) return;
++        ledRead.epoch = lightEpoch;
++        ledRead.running = true;
++    }
++    function finishLight(code, epoch, output) {
++        if (!watchesLight) return;
++        if (epoch !== lightEpoch) { requestLight(); return; }
++        try { ledPercent = code === 0 ? brightnessReading(JSON.parse(output)) : -1; }
++        catch (e) { ledPercent = -1; }
++    }
++    onWatchesLightChanged: {
++        lightEpoch += 1;
++        ledPercent = -1;
++        if (watchesLight) requestLight();
++    }
++    Timer {
++        interval: 10000; running: palette.watchesLight; repeat: true
++        onTriggered: { palette.ledPercent = -1; palette.requestLight(); }
++    }
++    Process {
++        id: ledRead
++        property int epoch: -1
++        command: ["timeout", "2", "python3", "/usr/share/rodin-host-capabilities/export.py",
++                  "--only", "display.brightness_read"]
++        stdout: StdioCollector {}
++        onExited: (code, status) => palette.finishLight(code, epoch, stdout.text)
++    }
+diff --git a/overlay/mobile/NotificationShade.qml b/overlay/mobile/NotificationShade.qml
+index d9666e1..3fac6c3 100644
+--- a/overlay/mobile/NotificationShade.qml
++++ b/overlay/mobile/NotificationShade.qml
+@@ -108,36 +108,3 @@ PanelWindow {
+-    function brightnessReading(result) {
+-        if (!result || result.schema !== "org.rodin.host-capabilities/1" || result.scope !== "host-readonly"
+-            || result.view !== "snapshot" || result.allows_actions !== false || !result.epoch
+-            || !result.capabilities) return -1;
+-        const row = result.capabilities["display.brightness_read"];
+-        if (!row || row.visible !== true || row.state !== "measured" || row.unit !== "%"
+-            || row.source !== "leds:lcd-backlight/brightness,max_brightness" || !Number.isFinite(row.value)
+-            || row.value < 0 || row.value > 100) return -1;
+-        return row.value;
+-    }
+-    property real ledPercent: -1
+-    property int lightEpoch: 0
+-    onOpenedChanged: {
+-        lightEpoch += 1; ledPercent = -1;
+-        if (opened && !ledRead.running) { ledRead.epoch = lightEpoch; ledRead.running = true; }
+-    }
+-    Timer {
+-        interval: 10000; running: shade.opened; repeat: true
+-        onTriggered: {
+-            shade.ledPercent = -1;
+-            if (!ledRead.running) { ledRead.epoch = shade.lightEpoch; ledRead.running = true; }
+-        }
+-    }
+-    Process {
+-        id: ledRead; property int epoch: -1
+-        command: ["timeout", "2", "python3", "/usr/share/rodin-host-capabilities/export.py",
+-                  "--only", "display.brightness_read"]
+-        stdout: StdioCollector {}
+-        onExited: (code, status) => {
+-            if (!shade.opened) return;
+-            if (epoch !== shade.lightEpoch) { epoch = shade.lightEpoch; running = true; return; }
+-            if (code !== 0) { shade.ledPercent = -1; return; }
+-            try { shade.ledPercent = shade.brightnessReading(JSON.parse(stdout.text)); }
+-            catch (e) { shade.ledPercent = -1; }
+-        }
+-    }
++    readonly property real ledPercent: Kit.MobileTheme.ledPercent
++    onOpenedChanged: Kit.MobileTheme.shadeWantsLight = opened
++    Component.onDestruction: Kit.MobileTheme.shadeWantsLight = false
+diff --git a/overlay/mobile/display.py b/overlay/mobile/display.py
+index 23515c0..ef26cf5 100644
+--- a/overlay/mobile/display.py
++++ b/overlay/mobile/display.py
+@@ -2 +2 @@
+-"""What Settings can say about the screen. Brightness is reported, not changed."""
++"""Report compositor outputs only; panel brightness belongs to the Rodin read-only provider."""
+@@ -5 +4,0 @@ import os
+-from pathlib import Path
+@@ -7,17 +5,0 @@ import subprocess
+-import sys
+-
+-
+-def backlight():
+-    root = Path('/sys/class/backlight')
+-    if not root.is_dir():
+-        return None
+-    for device in sorted(root.iterdir()):
+-        try:
+-            current = int((device / 'brightness').read_text())
+-            maximum = int((device / 'max_brightness').read_text())
+-        except (OSError, ValueError):
+-            continue
+-        if maximum <= 0:
+-            continue
+-        return {'device': device.name, 'brightness': current, 'max': maximum, 'percent': round(current * 100 / maximum)}
+-    return None
+@@ -35,0 +18,2 @@ def monitors():
++        if not isinstance(monitor, dict) or not isinstance(monitor.get("name"), str):
++            continue
+@@ -47,7 +31 @@ def snapshot():
+-    light = backlight()
+-    return {
+-        'ok': True,
+-        'monitors': monitors(),
+-        'brightness': light is not None,
+-        'backlight': light,
+-    }
++    return {'ok': True, 'monitors': monitors()}
+diff --git a/overlay/mobile/kit/DisplayPage.qml b/overlay/mobile/kit/DisplayPage.qml
+index 4193537..8342783 100644
+--- a/overlay/mobile/kit/DisplayPage.qml
++++ b/overlay/mobile/kit/DisplayPage.qml
+@@ -10,8 +10 @@ Flickable {
+-    property var screen: ({monitors: [], brightness: false})
+-    // The always-on display (prefs alwaysOn): the power button shows a dim
+-    // clock instead of switching the panel off.
+-    property bool alwaysOn: false
+-    // The weather under that clock (prefs ambientWeather), from Weather's location.
+-    property bool ambientWeather: false
+-    // Two quick presses of the power key open the camera (prefs powerCamera).
+-    property bool powerCamera: true
++    property var screen: ({monitors: []})
+@@ -38,3 +30,0 @@ Flickable {
+-            page.alwaysOn = prefs.alwaysOn === true;
+-            page.ambientWeather = prefs.ambientWeather === true;
+-            page.powerCamera = prefs.powerCamera !== false;
+@@ -54,5 +43,0 @@ Flickable {
+-    function setAlwaysOn(on) {
+-        alwaysOn = on;
+-        prefsSave.payload = JSON.stringify({alwaysOn: on}) + "\n";
+-        prefsSave.running = true;
+-    }
+@@ -64,9 +49,4 @@ Flickable {
+-    function setPowerCamera(on) {
+-        powerCamera = on;
+-        prefsSave.payload = JSON.stringify({powerCamera: on}) + "\n";
+-        prefsSave.running = true;
+-    }
+-    function setAmbientWeather(on) {
+-        ambientWeather = on;
+-        prefsSave.payload = JSON.stringify({ambientWeather: on}) + "\n";
+-        prefsSave.running = true;
++    function observeVisible() {
++        MobileTheme.settingsWantLight = visible;
++        if (visible) refresh();
++        else screen = {monitors: []};
+@@ -74 +54,4 @@ Flickable {
+-    Component.onCompleted: refresh()
++    property bool observersReady: false
++    Component.onCompleted: { observersReady = true; observeVisible(); }
++    onVisibleChanged: if (observersReady) observeVisible()
++    Component.onDestruction: MobileTheme.settingsWantLight = false
+@@ -96 +78,0 @@ Flickable {
+-        running: true
+@@ -98,3 +80,6 @@ Flickable {
+-        onExited: {
+-            try { page.screen = JSON.parse(stdout.text); }
+-            catch (e) { page.screen = {monitors: [], brightness: false}; }
++        onExited: (code, status) => {
++            if (!page.visible) return;
++            try {
++                const data = code === 0 ? JSON.parse(stdout.text) : {};
++                page.screen = {monitors: Array.isArray(data.monitors) ? data.monitors : []};
++            } catch (e) { page.screen = {monitors: []}; }
+@@ -143 +128 @@ Flickable {
+-        SettingsRow {
++        DetailRow {
+@@ -145,3 +130,2 @@ Flickable {
+-            label: "Brightness"
+-            value: page.screen.brightness && page.screen.backlight ? page.screen.backlight.percent + "%" : "Not available"
+-            enabled: false
++            label: "Brilho do painel"
++            value: MobileTheme.ledPercent >= 0 ? Math.round(MobileTheme.ledPercent) + "% · leitura" : "Sem leitura"
+@@ -156,8 +139,0 @@ Flickable {
+-        SettingsRow {
+-            width: parent.width
+-            label: "Press power twice for camera"
+-            value: "Indisponível neste perfil"
+-            selected: false
+-            enabled: false
+-            onClicked: page.setPowerCamera(!page.powerCamera)
+-        }
+@@ -171,17 +146,0 @@ Flickable {
+-        SettingsRow {
+-            width: parent.width
+-            label: "Always-on display"
+-            value: "Não validado neste perfil"
+-            selected: false
+-            enabled: false
+-            onClicked: page.setAlwaysOn(!page.alwaysOn)
+-        }
+-        SettingsRow {
+-            width: parent.width
+-            visible: false // AOD backend not validated for Rodin
+-            label: "Weather on always-on"
+-            value: page.ambientWeather ? "On" : "Off"
+-            selected: page.ambientWeather
+-            enabled: !prefsSave.running
+-            onClicked: page.setAmbientWeather(!page.ambientWeather)
+-        }
+@@ -198,3 +157 @@ Flickable {
+-            text: page.screen.brightness
+-                  ? "Brightness is changed from the shade. With the always-on display, the power button shows a dim clock instead of switching the screen off; press it again or double-tap to wake. Its weather uses the location set in Weather and updates at most hourly while the phone sleeps, at the background check."
+-                  : "This panel has no backlight control yet, so brightness cannot be changed. Corners are changed in Appearance."
++            text: "O brilho mostra o nível solicitado ao painel, não uma medição de luz. Tela sempre ligada e câmera pelo botão de energia não estão disponíveis neste perfil."

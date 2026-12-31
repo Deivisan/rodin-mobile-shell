@@ -44,7 +44,7 @@ def build(upstream,out):
             b=p.read_bytes()
             if hashlib.sha256(b).hexdigest()!=hashes['upstream_sha256']:raise ValueError('Different upstream source: '+name)
             dest=stage/name; dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(b)
-        for patch in ('0001-mobile-profile.patch', '0002-voice-locale.patch', '0003-network-proof.patch', '0004-qt6-qml.patch', '0005-wifi-state.patch', '0006-catalog.patch', '0007-modal-fit.patch', '0008-panel-proof.patch', '0009-shade-status.patch', '0010-drawer-fit.patch', '0011-appearance-current.patch', '0012-fod-settings.patch'):
+        for patch in ('0001-mobile-profile.patch', '0002-voice-locale.patch', '0003-network-proof.patch', '0004-qt6-qml.patch', '0005-wifi-state.patch', '0006-catalog.patch', '0007-modal-fit.patch', '0008-panel-proof.patch', '0009-shade-status.patch', '0010-drawer-fit.patch', '0011-appearance-current.patch', '0012-fod-settings.patch', '0013-display-provider.patch'):
             subprocess.run(['patch','--posix','--batch','--forward','--fuzz=0','-p1','-i',str(HERE/patch)],cwd=stage,check=True,stdout=subprocess.DEVNULL)
         shell=stage/'overlay/mobile/shell.qml'
         shell.write_text(render_panel(render_catalog(shell.read_text(),json.loads((HERE/'daily.json').read_text()))))

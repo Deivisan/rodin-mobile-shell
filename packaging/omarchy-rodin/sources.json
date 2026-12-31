@@ -12,11 +12,11 @@
     },
     "overlay/mobile/MobileTheme.qml": {
       "upstream_sha256": "278f96eda838c9b34c152aeccb9ec46aac641426666fe8f870d2d65285dff067",
-      "profile_sha256": "4116593b97563a39b7738e4d2779624d26ca79e832397d4a4843d594dcc86698"
+      "profile_sha256": "1e6db2326c6e8fe967264eec1890caa8c01b50010765ba320a9e69a9c398f9a3"
     },
     "overlay/mobile/NotificationShade.qml": {
       "upstream_sha256": "1fb99d5f3f1e0d371a42c9a0843777954e458bbbff684afba2bff2d58445e34a",
-      "profile_sha256": "24f957282dbe7cfdbaaacee550ce6b6ba2d5f7980ec5c861c28769ac909bb31a"
+      "profile_sha256": "3a3f977ee75149c7571d71dcb389517172796de1c8a0da9089f1d1453292533a"
     },
     "overlay/mobile/PowerMenu.qml": {
       "upstream_sha256": "914a743ccf006cbaa8a142a20427dadd086675f7e732e0724b020a5c496e58e5",
@@ -38,6 +38,10 @@
       "upstream_sha256": "a38276603053c060d9e9770a357deff7ce875d73060d8aa89652b06d14fcce52",
       "profile_sha256": "deddf345f089c87eced9bc0ba510f6eab02c135baee0f69227ed7246d38a8e1f"
     },
+    "overlay/mobile/display.py": {
+      "upstream_sha256": "8d3ccf6c299db222d20a7c261b134370224ca60dcc0fdd2062e181075756202d",
+      "profile_sha256": "f18a8c552133db4109b6e2ca13ca8ee5a540729c428c81cb6d6010a65c148320"
+    },
     "overlay/mobile/keyboard/shell.qml": {
       "upstream_sha256": "57d29ca59a84c1ea93e075e8aeefcbe011dd0919e714b0178ba8c223db253c63",
       "profile_sha256": "42fe0188d6f9ef975c0cc7ff95eb661af4b8ac7018db5593a10d02e953cb9dab"
@@ -52,7 +56,7 @@
     },
     "overlay/mobile/kit/DisplayPage.qml": {
       "upstream_sha256": "37063ae1067e3259ad606309ce1ba0d2fffe40210acb301dc8efd3bbc4ba655f",
-      "profile_sha256": "ec9aafb30f110844ba0b4f7a2793b26e366d17c645649cb826e910ca6287be6d"
+      "profile_sha256": "49f483b2c4f13108a06aa19fbe0f028a46457ff82fb5398bc553494592c604a0"
     },
     "overlay/mobile/kit/KeyboardPage.qml": {
       "upstream_sha256": "13a4f1a71b5af11357c6fa019b6124b74b2a0f4036b9495b9605f85bd88a4cf3",
