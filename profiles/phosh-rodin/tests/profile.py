@@ -91,7 +91,9 @@ class Profile(unittest.TestCase):
             self.assertIn('AArch64',output('readelf','-h',elf).decode())
         for elf,path,filename in [(ph,'/mobi/phosh/gmobile/devices/display-panels/xiaomi,rodin.json','xiaomi,rodin.json'),(osk,'/mobi/phosh/stevia/layouts/br.json','br.json')]:
             self.assertEqual(json.loads(output('gresource','extract',elf,path)),json.loads(read(filename)))
+        sp.run([sys.executable, P / "tests/terminal.py", "--elf", osk], check=True)
         cat=json.loads((usr/'share/phosh-osk-stevia/layouts.json').read_text())['layouts']
+        self.assertFalse(any(x['layout-id']=='terminal+br' for x in cat))
         self.assertTrue(any(x['layout-id']=='br' and x['language']=='pt-BR' for x in cat))
         self.assertIn('bind-source="batteryinfo"',output('gresource','extract',ph,'/mobi/phosh/ui/quick-settings.ui').decode())
 if __name__=='__main__':
