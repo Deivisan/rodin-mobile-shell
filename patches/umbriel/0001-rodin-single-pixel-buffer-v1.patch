@@ -1,0 +1,35 @@
+From 8745d3717dd7f119715129e2c0d53fd6b42c2a4c Mon Sep 17 00:00:00 2001
+From: DeiVao <DeiVao@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 23:13:25 -0300
+Subject: [PATCH] fix(wayland): advertise single-pixel buffer protocol
+
+Signed-off-by: DeiVao <DeiVao@users.noreply.github.com>
+---
+ src/server/server.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/server/server.cpp b/src/server/server.cpp
+index 9adbf9e..665fa28 100644
+--- a/src/server/server.cpp
++++ b/src/server/server.cpp
+@@ -59,6 +59,7 @@
+ 
+ extern "C" {
+ #include <umbrielfx/render/effect.h>
++#include <wlr/types/wlr_single_pixel_buffer_v1.h>
+ }
+ 
+ #include <algorithm>
+@@ -533,6 +534,9 @@ namespace umbriel {
+     m_drmLeaseManager = std::make_unique<DrmLeaseManager>(m_display, m_backend);
+     updateDrmLeaseState();
+     wlr_viewporter_create(m_display);
++    if (wlr_single_pixel_buffer_manager_v1_create(m_display) == nullptr) {
++      throw std::runtime_error("failed to create single-pixel buffer manager");
++    }
+     wlr_fractional_scale_manager_v1_create(m_display, 1);
+     wlr_alpha_modifier_v1_create(m_display);
+     wlr_presentation_create(m_display, m_backend, 2);
+-- 
+2.56.1
+
