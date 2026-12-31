@@ -10,12 +10,12 @@
 | Interface | PNGs nativos únicos | Meta | Evidência publicada |
 |---|---:|---:|---|
 | Umbriel + Noctalia | 0 | 30 | Nenhuma captura nova neste catálogo nativo |
-| [Plasma Mobile](#plasma-mobile--15-capturas-nativas) | **15** | 30 | ✅ Home, Configurações, apps e tiling vertical comandado pelo KWin |
+| [Plasma Mobile](#plasma-mobile--26-capturas-nativas) | **26** | 30 | ✅ Apps, personalização clara/escura e tiling vertical por KWin |
 | [GNOME Mobile](#gnome-mobile--34-capturas-nativas) | **34** | ✅ 30/30 | Meta visual atingida: 31 estados positivos/informativos + 3 diagnósticos de indisponibilidade |
-| Phosh | 0 | 30 | Pendente |
+| [Phosh](#phosh--32-capturas-nativas) | **32** | ✅ 30/30 | Home, overview, bloqueio visual, configurações e teclado em uso; split pendente |
 | [Omarchy Mobile](#omarchy-mobile--4-capturas-nativas) | **4** | 30 | 🟠 QML em KWin; sessão Hyprland pendente |
 | Sailfish | 0 | 30 | Pendente |
-| **Total atual** | **53** | — | 0 do painel DSI; 53 de monitores virtuais no Rodin |
+| **Total atual** | **96** | — | 0 do painel DSI; 96 de monitores virtuais no Rodin |
 
 A tabela mede **capturas publicadas**, não completude do port. Uma cena inicial repetida, mudança apenas de relógio ou tema e quadro vazio sem finalidade de teste não podem inflar a contagem. Para cada interface, cobrir home, apps, recentes, controles rápidos, configurações, teclado, gestos e janelas separadamente apenas quando houver evidência real. Testes adicionais dependem de ambiente e autorização adequados.
 
@@ -64,11 +64,11 @@ Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no pr
 
 **Novo:** dois apps reais em split vertical por arraste sintético no próprio Rodin; shade e controles rápidos abertos por swipes sintéticos. A tentativa de arrastar a divisória desfez o split; resize granular **não aprovado**. Ainda pendem toque físico/Goodix, digitação, ABNT2 aplicado, lockscreen, DSI, GPU Mali, sensores e serviços reais de energia/rádio. Mostrar configurações não comprova seus efeitos no hardware.
 
-## Plasma Mobile — 15 capturas nativas
+## Plasma Mobile — 26 capturas nativas
 
-**Rodin real, não QEMU:** Plasma Mobile 6.8.4, KWin virtual 450×1000 a 60 Hz, BreezeDark, software. [Recibo da execução nativa e galeria C](https://github.com/Deivisan/rodin-mobile-shell/blob/27d5b5aba91fda4ce9efaf17f989012f95976c0e/docs/plasma-mobile-native-20261231.md).
+**Rodin real, não QEMU:** Plasma Mobile 6.8.4, KWin virtual 450×1000 a 60 Hz, BreezeDark, software. [Recibo das galerias C e D e tentativa física](https://github.com/Deivisan/rodin-mobile-shell/blob/2875d3e04c6a4994a9749967175a7b9de475a7aa/docs/plasma-mobile-native-20261231.md).
 
-O lote C demonstrou apps de verdade e layout de duas janelas distintas, **uma em cima e a outra embaixo**, por quick tile do KWin. A ação foi comandada pelo script do compositor, não por gesto de toque. O tema claro tentado não mudou os pixels e foi excluído; são 15 estados em tema escuro.
+O lote C demonstrou apps de verdade e layout de duas janelas distintas, **uma em cima e a outra embaixo**, por quick tile do KWin. A ação foi comandada pelo script do compositor, não por gesto de toque. O tema claro do lote C não mudou os pixels e foi excluído; no lote D, após corrigir o fluxo, **Breeze Light realmente apareceu**. Agora são 24 imagens escuras e 2 claras.
 
 | **01 · Home** | **02 · Launcher** | **03 · Configurações** | **04 · Navegação** |
 |:---:|:---:|:---:|:---:|
@@ -86,7 +86,59 @@ O lote C demonstrou apps de verdade e layout de duas janelas distintas, **uma em
 |:---:|:---:|:---:|
 | <a href="assets/galeria-rodin-nativo/plasma/13-terminal.png"><img src="assets/galeria-rodin-nativo/plasma/13-terminal.png" width="190" alt="13 · Terminal: ✅ Konsole com saída real e aviso de locale" title="13 · Terminal"></a><br><sub>✅ Konsole com saída real e aviso de locale</sub> | <a href="assets/galeria-rodin-nativo/plasma/14-calculator.png"><img src="assets/galeria-rodin-nativo/plasma/14-calculator.png" width="190" alt="14 · Kalk: ✅ Calculadora aberta" title="14 · Kalk"></a><br><sub>✅ Calculadora aberta</sub> | <a href="assets/galeria-rodin-nativo/plasma/15-top-bottom-tiling.png"><img src="assets/galeria-rodin-nativo/plasma/15-top-bottom-tiling.png" width="190" alt="15 · Tiling vertical: ✅ Dolphin em cima, Konsole embaixo; via KWin" title="15 · Tiling vertical"></a><br><sub>✅ Dolphin em cima, Konsole embaixo; via KWin</sub> |
 
-**Pendente:** toque e digitação física, gesto de arraste, DSI, Mali/kbase e controles reais de áudio, sensores ou rede; também falta tema claro comprovado. O KWin não foi validado como compositor principal na DSI.
+| **16 · Fontes** | **17 · Região e idioma** | **18 · Animações** | **19 · Ícones** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/plasma/16-fonts.png"><img src="assets/galeria-rodin-nativo/plasma/16-fonts.png" width="190" alt="16 · Fontes: ✅ Tipografia e antialiasing" title="16 · Fontes"></a><br><sub>✅ Tipografia e antialiasing</sub> | <a href="assets/galeria-rodin-nativo/plasma/17-region-language.png"><img src="assets/galeria-rodin-nativo/plasma/17-region-language.png" width="190" alt="17 · Região e idioma: ✅ Painel de idioma/formatos" title="17 · Região e idioma"></a><br><sub>✅ Painel de idioma/formatos</sub> | <a href="assets/galeria-rodin-nativo/plasma/18-animations.png"><img src="assets/galeria-rodin-nativo/plasma/18-animations.png" width="190" alt="18 · Animações: ✅ Preferências de janelas e transições" title="18 · Animações"></a><br><sub>✅ Preferências de janelas e transições</sub> | <a href="assets/galeria-rodin-nativo/plasma/23-icons.png"><img src="assets/galeria-rodin-nativo/plasma/23-icons.png" width="190" alt="19 · Ícones: ✅ Temas de ícones listados" title="19 · Ícones"></a><br><sub>✅ Temas de ícones listados</sub> |
+
+| **20 · Luz noturna** | **21 · Bloqueio** | **22 · Seletor do OSK** | **23 · Wi-Fi** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/plasma/25-night-light.png"><img src="assets/galeria-rodin-nativo/plasma/25-night-light.png" width="190" alt="20 · Luz noturna: ✅ Painel aberto; efeito físico não medido" title="20 · Luz noturna"></a><br><sub>✅ Painel aberto; efeito físico não medido</sub> | <a href="assets/galeria-rodin-nativo/plasma/26-lockscreen-settings.png"><img src="assets/galeria-rodin-nativo/plasma/26-lockscreen-settings.png" width="190" alt="21 · Bloqueio: ✅ Configuração; autenticação não testada" title="21 · Bloqueio"></a><br><sub>✅ Configuração; autenticação não testada</sub> | <a href="assets/galeria-rodin-nativo/plasma/27-virtual-keyboard-selector.png"><img src="assets/galeria-rodin-nativo/plasma/27-virtual-keyboard-selector.png" width="190" alt="22 · Seletor do OSK: ✅ Seletor; digitação não testada" title="22 · Seletor do OSK"></a><br><sub>✅ Seletor; digitação não testada</sub> | <a href="assets/galeria-rodin-nativo/plasma/28-wifi-settings.png"><img src="assets/galeria-rodin-nativo/plasma/28-wifi-settings.png" width="190" alt="23 · Wi-Fi: ⚠️ Backend ausente no sandbox" title="23 · Wi-Fi"></a><br><sub>⚠️ Backend ausente no sandbox</sub> |
+
+| **24 · Terminal** | **25 · Breeze Light** | **26 · Kalk claro** |
+|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/plasma/30-terminal-clean.png"><img src="assets/galeria-rodin-nativo/plasma/30-terminal-clean.png" width="190" alt="24 · Terminal: ✅ Saída do kernel e arquivos de QA" title="24 · Terminal"></a><br><sub>✅ Saída do kernel e arquivos de QA</sub> | <a href="assets/galeria-rodin-nativo/plasma/31-light-settings.png"><img src="assets/galeria-rodin-nativo/plasma/31-light-settings.png" width="190" alt="25 · Breeze Light: ✅ Tema claro realmente aplicado" title="25 · Breeze Light"></a><br><sub>✅ Tema claro realmente aplicado</sub> | <a href="assets/galeria-rodin-nativo/plasma/32-light-calculator.png"><img src="assets/galeria-rodin-nativo/plasma/32-light-calculator.png" width="190" alt="26 · Kalk claro: ✅ Calculadora em tema claro" title="26 · Kalk claro"></a><br><sub>✅ Calculadora em tema claro</sub> |
+
+**Pendente:** toque e digitação física, gesto de arraste, DSI, Mali/kbase e controles reais de áudio, sensores ou rede. A tentativa física nested encerrou antes de gerar frame; o rollback preservou a sessão Umbriel. Não se conta captura física nem se atribui a causa a um aviso EGL isolado.
+
+## Phosh — 32 capturas nativas
+
+**Rodin real, não QEMU:** Phosh/Phoc 0.59.0, saída privada HEADLESS-1 a **1080×2400** com pixman (renderização CPU), escala 2. **30 escuras e 2 claras.** [Recibo detalhado](https://github.com/Deivisan/rodin-mobile-shell/blob/cc7616025f4fc92feba8a5bc4441f7430141861b/visual-qa/phosh-rodin-native/README.md) · [Galeria de origem](https://github.com/Deivisan/rodin-mobile-shell/blob/cc7616025f4fc92feba8a5bc4441f7430141861b/visual-qa/phosh-rodin-native/GALERIA.md).
+
+Home, launcher, painel rápido, notificação local, bloqueio visual, preferências, Nautilus, busca, Foot e Stevia foram registrados. O lock/PIN é da identidade de teste, sem autenticação real; o teclado é inglês e a busca foi preenchida pelo protocolo Wayland, não pelo toque Goodix físico. A bateria **0%**, alertas de modem, sensores e docks ausentes são consequência dos serviços não expostos à sandbox, não medições ou diagnóstico do hardware. O tema dos apps escuros usa mecanismo de QA; o fluxo normal de configuração ainda precisa integração.
+
+| **01 · Home** | **02 · Bloqueio** | **03 · PIN** | **04 · Recentes** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/phosh/01-home.png"><img src="assets/galeria-rodin-nativo/phosh/01-home.png" width="190" alt="01 · Home: ✅ Wallpaper Arch e apps móveis" title="01 · Home"></a><br><sub>✅ Wallpaper Arch e apps móveis</sub> | <a href="assets/galeria-rodin-nativo/phosh/02-lockscreen.png"><img src="assets/galeria-rodin-nativo/phosh/02-lockscreen.png" width="190" alt="02 · Bloqueio: ✅ Tela e notificação de teste" title="02 · Bloqueio"></a><br><sub>✅ Tela e notificação de teste</sub> | <a href="assets/galeria-rodin-nativo/phosh/03-pin.png"><img src="assets/galeria-rodin-nativo/phosh/03-pin.png" width="190" alt="03 · PIN: ✅ Teclado numérico; sem autenticação real" title="03 · PIN"></a><br><sub>✅ Teclado numérico; sem autenticação real</sub> | <a href="assets/galeria-rodin-nativo/phosh/04-overview.png"><img src="assets/galeria-rodin-nativo/phosh/04-overview.png" width="190" alt="04 · Recentes: ✅ Files e Foot nas prévias" title="04 · Recentes"></a><br><sub>✅ Files e Foot nas prévias</sub> |
+
+| **05 · Todos os apps** | **06 · Controles rápidos** | **07 · Notificação** | **08 · Menu de energia** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/phosh/05-all-apps.png"><img src="assets/galeria-rodin-nativo/phosh/05-all-apps.png" width="190" alt="05 · Todos os apps: ✅ Filtro mostra demais apps" title="05 · Todos os apps"></a><br><sub>✅ Filtro mostra demais apps</sub> | <a href="assets/galeria-rodin-nativo/phosh/06-quick-controls.png"><img src="assets/galeria-rodin-nativo/phosh/06-quick-controls.png" width="190" alt="06 · Controles rápidos: ✅ Aberto por arraste virtual" title="06 · Controles rápidos"></a><br><sub>✅ Aberto por arraste virtual</sub> | <a href="assets/galeria-rodin-nativo/phosh/07-notification.png"><img src="assets/galeria-rodin-nativo/phosh/07-notification.png" width="190" alt="07 · Notificação: ✅ Evento local via D-Bus" title="07 · Notificação"></a><br><sub>✅ Evento local via D-Bus</sub> | <a href="assets/galeria-rodin-nativo/phosh/08-power-menu.png"><img src="assets/galeria-rodin-nativo/phosh/08-power-menu.png" width="190" alt="08 · Menu de energia: ✅ Menu; nenhuma ação acionada" title="08 · Menu de energia"></a><br><sub>✅ Menu; nenhuma ação acionada</sub> |
+
+| **09 · Configurações** | **10 · Barra superior** | **11 · Overview** | **12 · Feedback** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/phosh/09-settings-welcome.png"><img src="assets/galeria-rodin-nativo/phosh/09-settings-welcome.png" width="190" alt="09 · Configurações: ✅ Mobile Settings escuro via QA" title="09 · Configurações"></a><br><sub>✅ Mobile Settings escuro via QA</sub> | <a href="assets/galeria-rodin-nativo/phosh/10-settings-topbar.png"><img src="assets/galeria-rodin-nativo/phosh/10-settings-topbar.png" width="190" alt="10 · Barra superior: ✅ Recorte e plugins" title="10 · Barra superior"></a><br><sub>✅ Recorte e plugins</sub> | <a href="assets/galeria-rodin-nativo/phosh/11-settings-overview.png"><img src="assets/galeria-rodin-nativo/phosh/11-settings-overview.png" width="190" alt="11 · Overview: ✅ Favoritos, filtro e wallpaper" title="11 · Overview"></a><br><sub>✅ Favoritos, filtro e wallpaper</sub> | <a href="assets/galeria-rodin-nativo/phosh/12-settings-feedback.png"><img src="assets/galeria-rodin-nativo/phosh/12-settings-feedback.png" width="190" alt="12 · Feedback: ✅ Preferências; sem saída física testada" title="12 · Feedback"></a><br><sub>✅ Preferências; sem saída física testada</sub> |
+
+| **13 · Compositor** | **14 · Ajustes de bloqueio** | **15 · Convergência** | **16 · Ajustes do OSK** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/phosh/13-settings-compositor.png"><img src="assets/galeria-rodin-nativo/phosh/13-settings-compositor.png" width="190" alt="13 · Compositor: ✅ Escala de janelas por aplicativo" title="13 · Compositor"></a><br><sub>✅ Escala de janelas por aplicativo</sub> | <a href="assets/galeria-rodin-nativo/phosh/14-settings-lockscreen.png"><img src="assets/galeria-rodin-nativo/phosh/14-settings-lockscreen.png" width="190" alt="14 · Ajustes de bloqueio: ✅ Opções do lockscreen" title="14 · Ajustes de bloqueio"></a><br><sub>✅ Opções do lockscreen</sub> | <a href="assets/galeria-rodin-nativo/phosh/15-settings-convergence.png"><img src="assets/galeria-rodin-nativo/phosh/15-settings-convergence.png" width="190" alt="15 · Convergência: ⚠️ Sem docks no sandbox" title="15 · Convergência"></a><br><sub>⚠️ Sem docks no sandbox</sub> | <a href="assets/galeria-rodin-nativo/phosh/16-settings-osk.png"><img src="assets/galeria-rodin-nativo/phosh/16-settings-osk.png" width="190" alt="16 · Ajustes do OSK: ✅ Recursos e atalhos de terminal" title="16 · Ajustes do OSK"></a><br><sub>✅ Recursos e atalhos de terminal</sub> |
+
+| **17 · Emergência** | **18 · Sensores** | **19 · Experimentais** | **20 · Idioma** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/phosh/17-settings-alerts.png"><img src="assets/galeria-rodin-nativo/phosh/17-settings-alerts.png" width="190" alt="17 · Emergência: ⚠️ Alertas ausentes no ambiente isolado" title="17 · Emergência"></a><br><sub>⚠️ Alertas ausentes no ambiente isolado</sub> | <a href="assets/galeria-rodin-nativo/phosh/18-settings-sensors.png"><img src="assets/galeria-rodin-nativo/phosh/18-settings-sensors.png" width="190" alt="18 · Sensores: ⚠️ Serviços não expostos ao ambiente" title="18 · Sensores"></a><br><sub>⚠️ Serviços não expostos ao ambiente</sub> | <a href="assets/galeria-rodin-nativo/phosh/19-settings-features.png"><img src="assets/galeria-rodin-nativo/phosh/19-settings-features.png" width="190" alt="19 · Experimentais: ✅ Painel de recursos" title="19 · Experimentais"></a><br><sub>✅ Painel de recursos</sub> | <a href="assets/galeria-rodin-nativo/phosh/20-settings-language.png"><img src="assets/galeria-rodin-nativo/phosh/20-settings-language.png" width="190" alt="20 · Idioma: ✅ Preferências; locale não integrado" title="20 · Idioma"></a><br><sub>✅ Preferências; locale não integrado</sub> |
+
+| **21 · Sobre** | **22 · Claro** | **23 · Barra clara** | **24 · Menu Settings** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/phosh/21-settings-about.png"><img src="assets/galeria-rodin-nativo/phosh/21-settings-about.png" width="190" alt="21 · Sobre: ✅ Versão e Arch Linux ARM" title="21 · Sobre"></a><br><sub>✅ Versão e Arch Linux ARM</sub> | <a href="assets/galeria-rodin-nativo/phosh/22-settings-light-welcome.png"><img src="assets/galeria-rodin-nativo/phosh/22-settings-light-welcome.png" width="190" alt="22 · Claro: ✅ Mobile Settings em tema claro" title="22 · Claro"></a><br><sub>✅ Mobile Settings em tema claro</sub> | <a href="assets/galeria-rodin-nativo/phosh/23-settings-light-topbar.png"><img src="assets/galeria-rodin-nativo/phosh/23-settings-light-topbar.png" width="190" alt="23 · Barra clara: ✅ Preferências em tema claro" title="23 · Barra clara"></a><br><sub>✅ Preferências em tema claro</sub> | <a href="assets/galeria-rodin-nativo/phosh/24-settings-menu.png"><img src="assets/galeria-rodin-nativo/phosh/24-settings-menu.png" width="190" alt="24 · Menu Settings: ✅ Atalhos e informações" title="24 · Menu Settings"></a><br><sub>✅ Atalhos e informações</sub> |
+
+| **25 · Documentos** | **26 · Stevia** | **27 · Busca** | **28 · Resultado** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/phosh/25-files-documents.png"><img src="assets/galeria-rodin-nativo/phosh/25-files-documents.png" width="190" alt="25 · Documentos: ✅ Arquivo fictício no Nautilus" title="25 · Documentos"></a><br><sub>✅ Arquivo fictício no Nautilus</sub> | <a href="assets/galeria-rodin-nativo/phosh/26-keyboard.png"><img src="assets/galeria-rodin-nativo/phosh/26-keyboard.png" width="190" alt="26 · Stevia: ✅ Teclado diário em inglês" title="26 · Stevia"></a><br><sub>✅ Teclado diário em inglês</sub> | <a href="assets/galeria-rodin-nativo/phosh/27-search-input.png"><img src="assets/galeria-rodin-nativo/phosh/27-search-input.png" width="190" alt="27 · Busca: ✅ Campo focado e teclado visível" title="27 · Busca"></a><br><sub>✅ Campo focado e teclado visível</sub> | <a href="assets/galeria-rodin-nativo/phosh/28-search-result.png"><img src="assets/galeria-rodin-nativo/phosh/28-search-result.png" width="190" alt="28 · Resultado: ✅ Busca Notas encontra arquivo de QA" title="28 · Resultado"></a><br><sub>✅ Busca Notas encontra arquivo de QA</sub> |
+
+| **29 · Vista em lista** | **30 · Navegação** | **31 · Foot / OSK** | **32 · Foot / sem teclado** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/phosh/29-files-list.png"><img src="assets/galeria-rodin-nativo/phosh/29-files-list.png" width="190" alt="29 · Vista em lista: ✅ Tamanho e modificação" title="29 · Vista em lista"></a><br><sub>✅ Tamanho e modificação</sub> | <a href="assets/galeria-rodin-nativo/phosh/30-files-sidebar.png"><img src="assets/galeria-rodin-nativo/phosh/30-files-sidebar.png" width="190" alt="30 · Navegação: ✅ Menu lateral do Nautilus" title="30 · Navegação"></a><br><sub>✅ Menu lateral do Nautilus</sub> | <a href="assets/galeria-rodin-nativo/phosh/31-terminal-osk.png"><img src="assets/galeria-rodin-nativo/phosh/31-terminal-osk.png" width="190" alt="31 · Foot / OSK: ✅ Terminal e teclado especializado" title="31 · Foot / OSK"></a><br><sub>✅ Terminal e teclado especializado</sub> | <a href="assets/galeria-rodin-nativo/phosh/32-terminal-no-osk.png"><img src="assets/galeria-rodin-nativo/phosh/32-terminal-no-osk.png" width="190" alt="32 · Foot / sem teclado: ✅ Janela recupera espaço" title="32 · Foot / sem teclado"></a><br><sub>✅ Janela recupera espaço</sub> |
+
+**Pendente:** split top/bottom não demonstrado; o teste de divisão horizontal também não produziu duas janelas lado a lado. Lock/auth e teclado físico, Mali, tela DSI, rádio, sensores, energia e integração normal dos serviços dependem de validação separada.
 
 ## Omarchy Mobile — 4 capturas nativas
 
@@ -98,7 +150,7 @@ O lote C demonstrou apps de verdade e layout de duas janelas distintas, **uma em
 
 **Pendente:** compositor Hyprland, abertura real de aplicações, tiling, gestos, áudio e rádio físicos, bloqueio, teclado, DSI e Mali. O ensaio QML encerrou a sua unidade sem sessão residual.
 
-[Manifesto dos 53 PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópias byte a byte, SHA-256, tema e contexto de cada ensaio. Atualizar esta seção com provas novas, mantendo este mesmo endereço.
+[Manifesto dos 96 PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópias byte a byte, SHA-256, tema e contexto de cada ensaio. Atualizar esta seção com provas novas, mantendo este mesmo endereço.
 
 ---
 
