@@ -1,0 +1,710 @@
+{
+  "status": "SOURCE_ONLY_RUNTIME_NOT_BUILT",
+  "alarm_snapshot_utc": "2026-12-31",
+  "alarm_db_sha256": {
+    "extra": "b05e8406c9bccd1b49f64c1eb630afa8a660d97a56001a7f39b0ba58a2d71595",
+    "core": "9461522e9f0ef73c956673134f28b7335dea6cf97f45efbb99674e2ac82c22fe",
+    "alarm": "b6b07e8ade4c16762a2e69a925027faf44a0734115eca9e79428bf9cd721720a"
+  },
+  "alarm_candidates": {
+    "bluez": {
+      "repo": "extra",
+      "version": "5.88-1",
+      "archive": "bluez-5.88-1-aarch64.pkg.tar.xz",
+      "sha256": "19e586ff5597bab2e81d8ceab3bc1b1b5760eded2add5efed899248eae56c87c",
+      "bytes": 635392,
+      "depends": [
+        "systemd-libs",
+        "dbus",
+        "glib2",
+        "alsa-lib",
+        "glibc"
+      ]
+    },
+    "bluez-qt": {
+      "repo": "extra",
+      "version": "6.33.0-1",
+      "archive": "bluez-qt-6.33.0-1-aarch64.pkg.tar.xz",
+      "sha256": "45dda982a5d69f3b3fe02d5826a6e7d68bcaca602f707718d0ce7dbb980c4695",
+      "bytes": 339312,
+      "depends": [
+        "bluez",
+        "glibc",
+        "libstdc++",
+        "qt6-base"
+      ]
+    },
+    "connman": {
+      "repo": "extra",
+      "version": "2.0-1",
+      "archive": "connman-2.0-1-aarch64.pkg.tar.xz",
+      "sha256": "86aeffda8a72e05cc1460a413b9d661bfdee4c04583b772ad0a0000744798518",
+      "bytes": 529284,
+      "depends": [
+        "dbus",
+        "glib2",
+        "glibc",
+        "gnutls",
+        "iptables",
+        "libgcc",
+        "libmnl",
+        "readline"
+      ]
+    },
+    "extra-cmake-modules": {
+      "repo": "extra",
+      "version": "6.33.0-1",
+      "archive": "extra-cmake-modules-6.33.0-1-any.pkg.tar.xz",
+      "sha256": "7faa978053fdc76221669e2d7c3cdaaf356b5aff913efd651f917cc058e2729d",
+      "bytes": 499324,
+      "depends": [
+        "cmake"
+      ]
+    },
+    "geoclue": {
+      "repo": "extra",
+      "version": "2.8.2-2",
+      "archive": "geoclue-2.8.2-2-aarch64.pkg.tar.xz",
+      "sha256": "b60d3b384ab0b02fe45c5aec29755b83e8c26062a44ead578fa76247b47f01ca",
+      "bytes": 207544,
+      "depends": [
+        "avahi",
+        "glib2",
+        "glibc",
+        "json-glib",
+        "libgcc",
+        "libmm-glib",
+        "libsoup3"
+      ]
+    },
+    "libglacierapp": {
+      "repo": "extra",
+      "version": "1.3.1-1",
+      "archive": "libglacierapp-1.3.1-1-aarch64.pkg.tar.xz",
+      "sha256": "e743fc7f71a6c38760ebe9535e5dfd78cbc6ce507464abb71399112b3d1bf735",
+      "bytes": 30392,
+      "depends": [
+        "glibc",
+        "libgcc",
+        "libstdc++",
+        "qt6-base",
+        "qt6-declarative"
+      ]
+    },
+    "libglvnd": {
+      "repo": "extra",
+      "version": "1.7.1-1",
+      "archive": "libglvnd-1.7.1-1-aarch64.pkg.tar.xz",
+      "sha256": "15c792ef5fa3c937693f8a581f8ced9d9b60710a4fa61bdaa5e5a16b434bee6b",
+      "bytes": 318100,
+      "depends": [
+        "libxext",
+        "mesa",
+        "opengl-driver"
+      ]
+    },
+    "mesa": {
+      "repo": "extra",
+      "version": "1:26.3.3-1",
+      "archive": "mesa-1:26.3.3-1-aarch64.pkg.tar.xz",
+      "sha256": "fc88d4ba92dd4b4ac4df8a1022c60806ae41026476a1120386813b5772a9f601",
+      "bytes": 12880520,
+      "depends": [
+        "expat",
+        "glibc",
+        "libdrm",
+        "libelf",
+        "libgcc",
+        "libglvnd",
+        "libstdc++",
+        "libx11",
+        "libxcb",
+        "libxext",
+        "libxshmfence",
+        "libxxf86vm",
+        "llvm-libs",
+        "lm_sensors",
+        "spirv-tools",
+        "wayland",
+        "zlib",
+        "zstd"
+      ]
+    },
+    "mlite": {
+      "repo": "extra",
+      "version": "0.5.5-2",
+      "archive": "mlite-0.5.5-2-aarch64.pkg.tar.xz",
+      "sha256": "6640c7f1b45b4ba79449be66cadc711ddfc2eab70ff12a33ad3f278ecdc6e9fc",
+      "bytes": 123852,
+      "depends": [
+        "qt6-base",
+        "dconf"
+      ]
+    },
+    "nemo-qml-plugin-configuration": {
+      "repo": "extra",
+      "version": "0.2.11-1",
+      "archive": "nemo-qml-plugin-configuration-0.2.11-1-aarch64.pkg.tar.xz",
+      "sha256": "bedb0abd48567c294b8895ded0c9ceecd759a5835e491a336c7f1ccf00f99421",
+      "bytes": 23964,
+      "depends": [
+        "mlite",
+        "qt6-declarative"
+      ]
+    },
+    "nemo-qml-plugin-notifications": {
+      "repo": "extra",
+      "version": "1.2.33-1",
+      "archive": "nemo-qml-plugin-notifications-1.2.33-1-aarch64.pkg.tar.xz",
+      "sha256": "3e893f58140c9b78cf9cb4a4fdcffbcc1d7db2d3056068f0cc6ec99fc66aa2aa",
+      "bytes": 56760,
+      "depends": [
+        "qt5-declarative"
+      ]
+    },
+    "nemo-theme-glacier": {
+      "repo": "extra",
+      "version": "0.2.2-1",
+      "archive": "nemo-theme-glacier-0.2.2-1-any.pkg.tar.xz",
+      "sha256": "64fb696e8d5dfb841042960f148e1d0dd060e759a83580a14c699409c2cd3fe2",
+      "bytes": 5332320,
+      "depends": []
+    },
+    "qt6-base": {
+      "repo": "extra",
+      "version": "6.12.1-2",
+      "archive": "qt6-base-6.12.1-2-aarch64.pkg.tar.xz",
+      "sha256": "2f1cb70ea63665e77c5f9afeb18c231a3caec8cbe01594c8ed0b81c1242d8853",
+      "bytes": 15217048,
+      "depends": [
+        "brotli",
+        "dbus",
+        "double-conversion",
+        "fontconfig",
+        "freetype2",
+        "glib2",
+        "glibc",
+        "harfbuzz",
+        "icu",
+        "krb5",
+        "libb2",
+        "libcups",
+        "libdrm",
+        "libgcc",
+        "libgl",
+        "libice",
+        "libinput",
+        "libjpeg-turbo",
+        "libpng",
+        "libproxy",
+        "libsm",
+        "libstdc++",
+        "liburing",
+        "libx11",
+        "libxcb",
+        "libxkbcommon",
+        "libxkbcommon-x11",
+        "md4c",
+        "mesa",
+        "mtdev",
+        "openssl",
+        "pcre2",
+        "shared-mime-info",
+        "sqlite",
+        "systemd-libs",
+        "tslib",
+        "wayland",
+        "xcb-util-cursor",
+        "xcb-util-image",
+        "xcb-util-keysyms",
+        "xcb-util-renderutil",
+        "xcb-util-wm",
+        "xdg-utils",
+        "zlib",
+        "zstd",
+        "qt6-translations"
+      ]
+    },
+    "qt6-declarative": {
+      "repo": "extra",
+      "version": "6.12.1-1",
+      "archive": "qt6-declarative-6.12.1-1-aarch64.pkg.tar.xz",
+      "sha256": "740e347fdb21efa2522a33453aea196df5f870d9c9ee49cf4910a0681991b042",
+      "bytes": 20245460,
+      "depends": [
+        "glibc",
+        "libgcc",
+        "libstdc++",
+        "qt6-base"
+      ]
+    },
+    "qt6-multimedia": {
+      "repo": "extra",
+      "version": "6.12.1-1",
+      "archive": "qt6-multimedia-6.12.1-1-aarch64.pkg.tar.xz",
+      "sha256": "182652129b372b251564ff787b1e2924dec454e3d2247740fd5bc57195bbcf6e",
+      "bytes": 1322324,
+      "depends": [
+        "glibc",
+        "libgcc",
+        "libpulse",
+        "libstdc++",
+        "pipewire",
+        "qt6-base",
+        "qt6-multimedia-backend"
+      ]
+    },
+    "qt6-quickcontrols-nemo": {
+      "repo": "extra",
+      "version": "6.6.9-1",
+      "archive": "qt6-quickcontrols-nemo-6.6.9-1-aarch64.pkg.tar.xz",
+      "sha256": "d476e1638ad8461e416e57d7edda83ee7394323a9c3c2083142879d20e4e637b",
+      "bytes": 473780,
+      "depends": [
+        "mlite",
+        "qt6-base",
+        "qt6-declarative",
+        "qt6-svg",
+        "ttf-opensans"
+      ]
+    },
+    "qt6-sensors": {
+      "repo": "extra",
+      "version": "6.12.1-1",
+      "archive": "qt6-sensors-6.12.1-1-aarch64.pkg.tar.xz",
+      "sha256": "86e8af89763aa4b9de85f20ac2690cf84c77f615af72854916d8e9e825271543",
+      "bytes": 185196,
+      "depends": [
+        "glibc",
+        "libstdc++",
+        "qt6-base"
+      ]
+    },
+    "qt6-svg": {
+      "repo": "extra",
+      "version": "6.12.1-1",
+      "archive": "qt6-svg-6.12.1-1-aarch64.pkg.tar.xz",
+      "sha256": "09321636b02ffbd50a9bd710fbf2cfe1e957832b6c1bc74f8444435bb8070127",
+      "bytes": 269660,
+      "depends": [
+        "glibc",
+        "libstdc++",
+        "qt6-base",
+        "zlib"
+      ]
+    },
+    "qt6-tools": {
+      "repo": "extra",
+      "version": "6.12.1-1",
+      "archive": "qt6-tools-6.12.1-1-aarch64.pkg.tar.xz",
+      "sha256": "0f91ac4992d2ed9454cc29f382e26b434cde0f2ecfd65e5eb41bfccedf570407",
+      "bytes": 6344728,
+      "depends": [
+        "glibc",
+        "libgcc",
+        "libstdc++",
+        "litehtml",
+        "qt6-base",
+        "zstd"
+      ]
+    },
+    "qt6-translations": {
+      "repo": "extra",
+      "version": "6.12.1-1",
+      "archive": "qt6-translations-6.12.1-1-any.pkg.tar.xz",
+      "sha256": "d8b9c4c343db1dd043b237471e05110161b74e1a5d56ac81d565ba8b1463a05e",
+      "bytes": 2028312,
+      "depends": []
+    },
+    "qt6-wayland": {
+      "repo": "extra",
+      "version": "6.12.1-1",
+      "archive": "qt6-wayland-6.12.1-1-aarch64.pkg.tar.xz",
+      "sha256": "c147e61bf68a9ab04c12e71d1609e6d38daa142c6ebb5bfcf8c8f12a3b8e2f82",
+      "bytes": 771672,
+      "depends": [
+        "glibc",
+        "libglvnd",
+        "libstdc++",
+        "libxkbcommon",
+        "qt6-base",
+        "qt6-declarative",
+        "qt6-svg",
+        "wayland"
+      ]
+    },
+    "glib2": {
+      "repo": "core",
+      "version": "2.90.3-1",
+      "archive": "glib2-2.90.3-1-aarch64.pkg.tar.xz",
+      "sha256": "255762560652515bc23f257fbfe90349f45e4ebdfab51cbb66afe6af6ab44ed5",
+      "bytes": 4966184,
+      "depends": [
+        "bash",
+        "glibc",
+        "libffi",
+        "libsysprof-capture",
+        "pcre2",
+        "util-linux-libs",
+        "zlib",
+        "libffi.so=8-64",
+        "libmount.so=1-64"
+      ]
+    },
+    "glibc": {
+      "repo": "core",
+      "version": "2.43+r22+g8362e8ce10b2-2",
+      "archive": "glibc-2.43+r22+g8362e8ce10b2-2-aarch64.pkg.tar.xz",
+      "sha256": "8fac217e98c6e4342326726b2640ac254e8c82032f06f30bfa13ebbcc4fcb25b",
+      "bytes": 9676568,
+      "depends": [
+        "linux-api-headers>=4.10",
+        "tzdata",
+        "filesystem"
+      ]
+    },
+    "libgcc": {
+      "repo": "core",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "archive": "libgcc-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+      "sha256": "0f98bdf94a6e2f6758b9ffe98cbc9391a109326ed23bd264cabe0a81a04d7ae4",
+      "bytes": 55204,
+      "depends": [
+        "glibc>=2.27"
+      ]
+    },
+    "libstdc++": {
+      "repo": "core",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "archive": "libstdc++-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+      "sha256": "19832a38b2c4820695d28289f1c4f371955586d39fb893d8cbc0d8dbb09a4383",
+      "bytes": 694148,
+      "depends": [
+        "glibc>=2.27",
+        "libgcc"
+      ]
+    }
+  },
+  "alarm_exact_name_or_provide_absent": [
+    "lipstick",
+    "lipstick-qt6",
+    "glacier-home",
+    "lipstick-glacier-home",
+    "nemodevicelock",
+    "nemo-qml-plugin-devicelock",
+    "nemoconnectivity",
+    "nemo-qml-plugin-connectivity",
+    "connman-qt6",
+    "libconnman-qt-devel",
+    "timed-qt6",
+    "nemo-qml-plugin-notifications-qt6"
+  ],
+  "alarm_actual_archive_ownership": {
+    "libglacierapp": {
+      "repo": "extra",
+      "version": "1.3.1-1",
+      "filename": "libglacierapp-1.3.1-1-aarch64.pkg.tar.xz",
+      "sha256": "e743fc7f71a6c38760ebe9535e5dfd78cbc6ce507464abb71399112b3d1bf735",
+      "bytes": 30392,
+      "ownership": [
+        "usr/lib/libglacierapp.so",
+        "usr/lib/libglacierapp.so.1",
+        "usr/lib/libglacierapp.so.1.3.1",
+        "usr/lib/pkgconfig/glacierapp.pc"
+      ]
+    },
+    "mlite": {
+      "repo": "extra",
+      "version": "0.5.5-2",
+      "filename": "mlite-0.5.5-2-aarch64.pkg.tar.xz",
+      "sha256": "6640c7f1b45b4ba79449be66cadc711ddfc2eab70ff12a33ad3f278ecdc6e9fc",
+      "bytes": 123852,
+      "ownership": [
+        "usr/lib/libmlite6.so",
+        "usr/lib/libmlite6.so.0",
+        "usr/lib/libmlite6.so.0.5",
+        "usr/lib/libmlite6.so.0.5.5",
+        "usr/lib/pkgconfig/mlite6.pc"
+      ]
+    },
+    "nemo-qml-plugin-configuration": {
+      "repo": "extra",
+      "version": "0.2.11-1",
+      "filename": "nemo-qml-plugin-configuration-0.2.11-1-aarch64.pkg.tar.xz",
+      "sha256": "bedb0abd48567c294b8895ded0c9ceecd759a5835e491a336c7f1ccf00f99421",
+      "bytes": 23964,
+      "ownership": [
+        "usr/lib/qt6/qml/Nemo/Configuration/libnemoconfiguration.so",
+        "usr/lib/qt6/qml/Nemo/Configuration/qmldir"
+      ]
+    },
+    "nemo-qml-plugin-notifications": {
+      "repo": "extra",
+      "version": "1.2.33-1",
+      "filename": "nemo-qml-plugin-notifications-1.2.33-1-aarch64.pkg.tar.xz",
+      "sha256": "3e893f58140c9b78cf9cb4a4fdcffbcc1d7db2d3056068f0cc6ec99fc66aa2aa",
+      "bytes": 56760,
+      "ownership": [
+        "usr/lib/libnemonotifications-qt5.so",
+        "usr/lib/libnemonotifications-qt5.so.1",
+        "usr/lib/libnemonotifications-qt5.so.1.0",
+        "usr/lib/libnemonotifications-qt5.so.1.0.0",
+        "usr/lib/pkgconfig/nemonotifications-qt5.pc",
+        "usr/lib/qt/qml/Nemo/Notifications/libnemonotifications.so",
+        "usr/lib/qt/qml/Nemo/Notifications/qmldir"
+      ]
+    },
+    "qt6-quickcontrols-nemo": {
+      "repo": "extra",
+      "version": "6.6.9-1",
+      "filename": "qt6-quickcontrols-nemo-6.6.9-1-aarch64.pkg.tar.xz",
+      "sha256": "d476e1638ad8461e416e57d7edda83ee7394323a9c3c2083142879d20e4e637b",
+      "bytes": 473780,
+      "ownership": [
+        "usr/lib/pkgconfig/nemocoreplugin.pc",
+        "usr/lib/qt6/qml/Nemo/Controls/libnemocontrolsplugin.so",
+        "usr/lib/qt6/qml/Nemo/Controls/qmldir",
+        "usr/lib/qt6/qml/Nemo/Dialogs/libnemodialogsplugin.so",
+        "usr/lib/qt6/qml/Nemo/Dialogs/qmldir",
+        "usr/lib/qt6/qml/Nemo/Models/libnemomodels.so",
+        "usr/lib/qt6/qml/Nemo/Models/qmldir",
+        "usr/lib/qt6/qml/Nemo/libnemocoreplugin.so",
+        "usr/lib/qt6/qml/Nemo/qmldir"
+      ]
+    }
+  },
+  "obs_signer": "98F6048B3769B3BF5D746F141BCCAE7626E28283",
+  "obs_primary_sha512": "60d64bf7cbac3540aa312679091d5f138271affe1647a32214f1252e34750828ce999e1335f3737aeb26e540643a2685f8d59cc310b15bf6b8e99ffee658eeb1",
+  "obs_filelists_sha512": "ecaf1a0030e1626c7d8e0f138bb73299c1ff6f77b9b0707630ea3b1436e398f89dbfc7d2a68e94a464a99920cf3a760a7a416ea057a0b51465288a37ea9c5e4b",
+  "obs_donor_ownership_not_alarm_abi": {
+    "amber-qml-plugin-mpris-qt6": {
+      "version": "1.2.9-5.1",
+      "arch": "aarch64",
+      "rpm": "aarch64/amber-qml-plugin-mpris-qt6-1.2.9-5.1.aarch64.rpm",
+      "sha": "b701ffc0c80f3e7e1b3ce1a694247def7f208dcb0bbf37ed765d939ead73cc386d0ef610a77e1423e1ff32ba2ca5d65c964b416c47057cf5e2e6ff09d1bbdce6",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/Amber/Mpris/qmldir"
+      ]
+    },
+    "glacier-settings": {
+      "version": "0.11.4-1.1",
+      "arch": "aarch64",
+      "rpm": "aarch64/glacier-settings-0.11.4-1.1.aarch64.rpm",
+      "sha": "90062ca04657c3445562db3d6b128c08ebd8da2c8503580c294f9ec7250741cd130db2c66c11702388ae92dcfb5f2b6fd238d4a3bb98a22eaf6ca7041faba231",
+      "files_in_signed_filelists": []
+    },
+    "libconnman-qt-declarative": {
+      "version": "1.4.25-1.13",
+      "arch": "aarch64",
+      "rpm": "aarch64/libconnman-qt-declarative-1.4.25-1.13.aarch64.rpm",
+      "sha": "cbc01ee9ef377f7f8ac8bf2cb574dcd48afd67337de268f25f1114d5779bc3f7fd9074e7aeade7d8cc6507f5315426900fdbbe7f29bcfcb6b26d5d392f9f2c45",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/Connman/qmldir"
+      ]
+    },
+    "libconnman-qt-devel": {
+      "version": "1.4.25-1.13",
+      "arch": "aarch64",
+      "rpm": "aarch64/libconnman-qt-devel-1.4.25-1.13.aarch64.rpm",
+      "sha": "50aab7806f97dcc7da571c9a8cec4e71b6bc1d8e51f4380d5e0aba2c1816f77751c9994d74858b57cfe0f8d67964d4fc3f2380a9c26e7bf00185d6abc752e2b7",
+      "files_in_signed_filelists": [
+        "/usr/lib64/pkgconfig/connman-qt6.pc"
+      ]
+    },
+    "libmce-qt6-declarative": {
+      "version": "1.5.3-1.11",
+      "arch": "aarch64",
+      "rpm": "aarch64/libmce-qt6-declarative-1.5.3-1.11.aarch64.rpm",
+      "sha": "6c013e9c0d49176609b71b1d342fa37fcf0d93f23e049d8711f2b335c1c8232c8c6d19407dd19a9683b655071408cde53ffcc18e30a8405c01959d943cd105a8",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/Nemo/Mce/qmldir"
+      ]
+    },
+    "libngf-qt6-declarative": {
+      "version": "0.9.2-3.1",
+      "arch": "aarch64",
+      "rpm": "aarch64/libngf-qt6-declarative-0.9.2-3.1.aarch64.rpm",
+      "sha": "39dab8f2c9854a927fd97bb0fa46578064339b6eb9f93ff991f569e405d08e0f05000bd30e413e31ad91da9b4bd92f8149ea640fd46b711b1363bc54e37591c1",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/Nemo/Ngf/qmldir"
+      ]
+    },
+    "libqofono-qt6-declarative": {
+      "version": "0.133-1.1",
+      "arch": "aarch64",
+      "rpm": "aarch64/libqofono-qt6-declarative-0.133-1.1.aarch64.rpm",
+      "sha": "c531c044591e32a5466fac9f7c9778db2ebaf15891f96a9023a3fc16216eeabedeb39e97ae123d66804b1f513c9d6b5a2ad8c26edf53f437a360bd0e6a7289ee",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/QOfono/qmldir"
+      ]
+    },
+    "lipstick-glacier-home": {
+      "version": "2.1-1.2",
+      "arch": "aarch64",
+      "rpm": "aarch64/lipstick-glacier-home-2.1-1.2.aarch64.rpm",
+      "sha": "64824058be43ac63cb95d1663ce2c1d3083cb3b69c92cd5e1cca1d7a60345722cbcc1df3b5a32226d8cc2592fe0691529141c67db448d0c49e891aa5c2f7c13e",
+      "files_in_signed_filelists": []
+    },
+    "lipstick-qt6": {
+      "version": "1.8.0-1.1",
+      "arch": "aarch64",
+      "rpm": "aarch64/lipstick-qt6-1.8.0-1.1.aarch64.rpm",
+      "sha": "876e03403ba584ebf2444757135a3665b27d60d521fce97798acf90030301036ea3b60eb4bd3523d06793035c3e701aa771c3bcaea037768af165e9cc4337e0f",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/org/nemomobile/lipstick/qmldir"
+      ],
+      "qt_private_api_requirements": [
+        "libQt6Gui.so.6(Qt_6.12.1_PRIVATE_API)(64bit)",
+        "libQt6WaylandCompositor.so.6(Qt_6.12.1_PRIVATE_API)(64bit)"
+      ]
+    },
+    "lipstick-qt6-devel": {
+      "version": "1.8.0-1.1",
+      "arch": "aarch64",
+      "rpm": "aarch64/lipstick-qt6-devel-1.8.0-1.1.aarch64.rpm",
+      "sha": "3797993d7705431965cdbe7e03448f646adaf81c882a3f937981d2d0f7076054c591ee768fd5b962e31b36a38304a9ad21d3942a44e6780d52ffe9a154ed6cc1",
+      "files_in_signed_filelists": [
+        "/usr/lib64/pkgconfig/lipstick-qt6.pc"
+      ]
+    },
+    "mlite6": {
+      "version": "0.5.4-2.22",
+      "arch": "aarch64",
+      "rpm": "aarch64/mlite6-0.5.4-2.22.aarch64.rpm",
+      "sha": "f2b2db49c076b6f65d9221cd5027ed32c680aabf4e82f684f125260cde214248c1d0c3c643cbc14c6555ba2ab179bb1e86b11509c2ed57836ae5eb32ca03ecee",
+      "files_in_signed_filelists": []
+    },
+    "mlite6-devel": {
+      "version": "0.5.4-2.22",
+      "arch": "aarch64",
+      "rpm": "aarch64/mlite6-devel-0.5.4-2.22.aarch64.rpm",
+      "sha": "d60d41b51f8ae4a3298702410c8d25fdce53294f06c85a9fa8f8ef7d51940abb0d126053d7ebf07764e14085639cdca48cd2c95ed3d14b66d6e3840675532c4d",
+      "files_in_signed_filelists": [
+        "/usr/lib64/pkgconfig/mlite6.pc"
+      ]
+    },
+    "nemo-qml-plugin-configuration-qt6": {
+      "version": "0.2.8-2.17",
+      "arch": "aarch64",
+      "rpm": "aarch64/nemo-qml-plugin-configuration-qt6-0.2.8-2.17.aarch64.rpm",
+      "sha": "1476b7d3245e968479ab952fabed5f27b8137dc7f0cc01d74092145f2ab21aaf3ed619cbdd7035643be59bc5fbae6caa02720b4623d0662c07fbf572bba1520e",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/Nemo/Configuration/qmldir"
+      ]
+    },
+    "nemo-qml-plugin-connectivity": {
+      "version": "0.3.4-1.1",
+      "arch": "aarch64",
+      "rpm": "aarch64/nemo-qml-plugin-connectivity-0.3.4-1.1.aarch64.rpm",
+      "sha": "7c2033151e7491a6a8cfdc2b4b5ef76cd4b4ea71060dbf3131521dbea095682bbccb41ba7daadcbc8e2e8cdb0a36c100f7c2f7c4257b853378c071df023b8c34",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/Nemo/Connectivity/qmldir"
+      ]
+    },
+    "nemo-qml-plugin-connectivity-devel": {
+      "version": "0.3.4-1.1",
+      "arch": "aarch64",
+      "rpm": "aarch64/nemo-qml-plugin-connectivity-devel-0.3.4-1.1.aarch64.rpm",
+      "sha": "16b61018c62ebe3846de3fb88666f39beabfc68c1639e6f1589dd408cc1f2f22e426f7580af7345261cfa3f7f3b359a591c639eb23dc4910797b39f92fa23c64",
+      "files_in_signed_filelists": [
+        "/usr/lib64/pkgconfig/nemoconnectivity.pc"
+      ]
+    },
+    "nemo-qml-plugin-dbus": {
+      "version": "2.1.39-2.23",
+      "arch": "aarch64",
+      "rpm": "aarch64/nemo-qml-plugin-dbus-2.1.39-2.23.aarch64.rpm",
+      "sha": "91d4fba2e462b74e9b229316559c10d474d57aaab2423b4fe550e2f7b67611ffb2efd73a92f1f99e99137dc1fd955245efb89a87273fce1da2fe892dbe636807",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/Nemo/DBus/qmldir"
+      ]
+    },
+    "nemo-qml-plugin-devicelock": {
+      "version": "0.4.8-4.1",
+      "arch": "aarch64",
+      "rpm": "aarch64/nemo-qml-plugin-devicelock-0.4.8-4.1.aarch64.rpm",
+      "sha": "ea5b7b3d00d907553a9abeb65eea45a95689d31022686ae088e45ef1ee8eed1a040240d26da0849f36acd0e03b1cd86068860783a51b9275f1165e7213820a98",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/org/nemomobile/devicelock/qmldir"
+      ]
+    },
+    "nemo-qml-plugin-devicelock-devel": {
+      "version": "0.4.8-4.1",
+      "arch": "aarch64",
+      "rpm": "aarch64/nemo-qml-plugin-devicelock-devel-0.4.8-4.1.aarch64.rpm",
+      "sha": "342dc53c285f0b372941d3379df3eac8ea2d82c79ce704a9a9b5d2c4037ff73b5cd61586363b27dffa7096df1ae7ce9b3bfdc079f1a8df7b8fb76669f8068be8",
+      "files_in_signed_filelists": [
+        "/usr/lib64/pkgconfig/nemodevicelock.pc"
+      ]
+    },
+    "nemo-qml-plugin-notifications-qt6": {
+      "version": "1.2.33-1.12",
+      "arch": "aarch64",
+      "rpm": "aarch64/nemo-qml-plugin-notifications-qt6-1.2.33-1.12.aarch64.rpm",
+      "sha": "5a07ebc593f1d3023ca89d13d54d83116ae60ad2ae75a14356a68cfe7c02a92e2f9d72edb593d39dc17840b91821388bff457877bb0f605cc72f46f38269ea40",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/Nemo/Notifications/qmldir"
+      ]
+    },
+    "nemo-qml-plugin-statusnotifier-qt6": {
+      "version": "1.0.1-5.12",
+      "arch": "aarch64",
+      "rpm": "aarch64/nemo-qml-plugin-statusnotifier-qt6-1.0.1-5.12.aarch64.rpm",
+      "sha": "e92297623d4ddd23f274241ac5a604d1e98b93ffa5b9c441758751cc27e9cca85aa2363517494aeae204f902151b1753fefad4ca52a78846028a7ef21adc19d4",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/org/nemomobile/statusnotifier/qmldir"
+      ]
+    },
+    "nemo-qml-plugin-systemsettings": {
+      "version": "1.2.6-1.2",
+      "arch": "aarch64",
+      "rpm": "aarch64/nemo-qml-plugin-systemsettings-1.2.6-1.2.aarch64.rpm",
+      "sha": "31f08de32192c12c1bd76769f9d7df7ac1806ed87b57dd261f4f78f81b8bd0a7c0382cd3a342bb70af4f5e717e688a158f425b9d402f4f6f6cd5d15f7edcc7b5",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/org/nemomobile/systemsettings/qmldir"
+      ]
+    },
+    "nemo-qml-plugin-time-qt6": {
+      "version": "0.1.7-4.12",
+      "arch": "aarch64",
+      "rpm": "aarch64/nemo-qml-plugin-time-qt6-0.1.7-4.12.aarch64.rpm",
+      "sha": "a66ac5a1b6fcb578b4a7e1627cd96a1360322336cd2e0979d604b326827f4f589d44b3873f734e84db48f5191a0e9ec1a1ee3a0d9a7a915551a0ba9adeb7f78a",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/Nemo/Time/qmldir"
+      ]
+    },
+    "qtquickcontrols-nemo": {
+      "version": "6.7.7-1.1",
+      "arch": "aarch64",
+      "rpm": "aarch64/qtquickcontrols-nemo-6.7.7-1.1.aarch64.rpm",
+      "sha": "919df98dd6e3ec4428b0db9270099f9b9c3e6b3b62e389bf07b96e37bb906cbe46b795521d5c88aac24d97d6a79e861b18dc68581f5dd2bc232e86ab6d15399d",
+      "files_in_signed_filelists": [
+        "/usr/lib64/qt6/qml/Nemo/Controls/qmldir",
+        "/usr/lib64/qt6/qml/Nemo/Dialogs/qmldir",
+        "/usr/lib64/qt6/qml/Nemo/qmldir"
+      ],
+      "qt_private_api_requirements": [
+        "libQt6Qml.so.6(Qt_6.12.1_PRIVATE_API)(64bit)"
+      ]
+    },
+    "timed-qt6": {
+      "version": "3.6.24-10.2",
+      "arch": "aarch64",
+      "rpm": "aarch64/timed-qt6-3.6.24-10.2.aarch64.rpm",
+      "sha": "97f4c6fe724bfc696fdec3d82d7f70a47a9ff372ac3bdf4aa9cecdfede3ecc2db0cceed599daad4fb3cf1e7e982559994cfb89d87ab8f476ebb36906bc9ad49c",
+      "files_in_signed_filelists": []
+    },
+    "timed-qt6-devel": {
+      "version": "3.6.24-10.2",
+      "arch": "aarch64",
+      "rpm": "aarch64/timed-qt6-devel-3.6.24-10.2.aarch64.rpm",
+      "sha": "20b2f9e31e7b1f83046970dc4bc09fe1619cc02e806b61e0d36bd639a5f34e13001918a1badea39680a432a6446a9727601f52b3d434364ea0591aaa00c0cd38",
+      "files_in_signed_filelists": [
+        "/usr/lib64/pkgconfig/timed-qt6.pc"
+      ]
+    }
+  },
+  "lipstick_source": "https://github.com/nemomobile-ux/lipstick/tree/fcaf60bf746854986d9dac29986620137dd2159f",
+  "glacier_source": "d155aeaefae6724adc5818a5560adfaf3af5b6fe",
+  "rodin_patch_head": "771d64d0bcf70f83f4fb0270595261f8133171f6"
+}

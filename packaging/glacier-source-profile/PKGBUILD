@@ -1,0 +1,21 @@
+# Maintainer: DeivSub <deivsub@users.noreply.github.com>
+# Data-only source profile; NOT a compositor/runtime package.
+pkgname=glacier-rodin-source-profile
+pkgver=2.1.771d64d0
+pkgrel=1
+pkgdesc='Pinned Glacier-Rodin source profile and ABI ownership evidence; no runtime'
+arch=('any')
+url='https://github.com/Deivisan/rodin-mobile-shell'
+license=('BSD-3-Clause' 'MIT' 'LGPL-2.1-or-later')
+optdepends=('git: apply patches offline' 'python: validate static ABI receipt')
+source=('glacier-rodin-2.1-source-profile.tar.gz')
+sha256sums=('383c31ab17e9e29e2c2ab4dd9bddcd800c216be3a82c2c97e53fe9caf2cead1e')
+options=('!strip' '!debug')
+
+package() {
+    local prefix="$pkgdir/usr/share/rodin-source-profiles/glacier-rodin"
+    install -d "$prefix"
+    cp -a "$srcdir/"{upstream,patches,qa,evidence} "$prefix/"
+    install -m644 "$srcdir/"{README.md,GLACIER-README.md,SOURCE-SHA256SUMS,OWNERSHIP-SHA256SUMS,runtime-ownership.json,check-runtime-receipt.py,test-runtime-receipt.py} "$prefix/"
+    install -m755 "$srcdir/prepare-source.sh" "$prefix/"
+}
