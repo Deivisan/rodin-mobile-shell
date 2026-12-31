@@ -132,3 +132,15 @@ do próprio monitor. Nenhum teste de tela física ou aceleração GPU.
 
 Dois estados explicitamente indisponíveis e um painel de som sem dispositivos
 não representam funções validadas. A galeria continua distinta das capturas QEMU.
+
+| Captura adicional | Observação |
+|---|---|
+| [About](assets/gnome-mobile-51-native/gallery/13-about.png) | GNOME 51.2.mobile.27, Arch Linux ARM 64-bit, 10,6 GiB, software rendering |
+| [Region & Language](assets/gnome-mobile-51-native/gallery/14-region-language.png) | Interface de idioma e formatos; não configura login do host |
+| [Search](assets/gnome-mobile-51-native/gallery/15-search.png) | Busca de apps e locais |
+| [Privacy & Security](assets/gnome-mobile-51-native/gallery/16-privacy.png) | Categorias de privacidade e segurança, sem teste de câmera |
+| [System](assets/gnome-mobile-51-native/gallery/17-system.png) | Acesso às categorias de sistema do userspace isolado |
+| [Files](assets/gnome-mobile-51-native/gallery/18-files-project.png) | Nautilus em primeiro plano com três documentos de QA |
+| [Console](assets/gnome-mobile-51-native/gallery/19-console.png) | Terminal KGX real em primeiro plano |
+
+A captura About confirma informações reportadas pela sessão, não mede a GPU física.
