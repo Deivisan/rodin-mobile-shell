@@ -1,5 +1,7 @@
 # Bancada nativa móvel: Phosh no Rodin (.166)
 
+**[Abrir galeria de 32 capturas reais feitas no Rodin](GALERIA.md).**
+
 Usa Phoc **headless** com uma única saída virtual própria; não assume o painel,
 não captura a tela do Umbriel, não carrega módulos e não instala Mesa no host.
 Um resultado headless no telefone prova execução ARM64 nativa no MT6899, mas não
@@ -85,3 +87,38 @@ está estável e reservado. Transmitir tar sem compressão pela conexão já
 validada em baixa taxa, extrair como usuário sem privilégios, em laboratório
 separado, com limite de tempo e observação térmica. Não usar o painel
 físico, nem iniciar mais de um ambiente de prova por vez.
+
+## Resultado nativo — 31/12/2026 UTC
+
+**[Abrir galeria de 32 capturas reais](GALERIA.md)** (30 escuras + 2 claras).
+
+O renderizador pixman do Phoc funcionou na saída Wayland privada HEADLESS-1 do Rodin real, ARM64, kernel `6.6.166-android15-8-maybe-dirty-rodin-arch1`. [Inventário Wayland](wayland-info.txt) confirma a saída 1080×2400, escala 2, com protocolo de captura próprio; não há frequência física declarada no headless.
+
+| Função | Resultado | Evidência |
+|---|---|---|
+| Shell, wallpaper, launcher, filtro | PASS virtual nativo | Home e filtro Todos |
+| Menu rápido/notificações | PASS virtual nativo | Painel expandido por arraste; notificação de teste via D-Bus |
+| Configurações móveis | PASS interface | 13 painéis reais, dois temas |
+| Files, busca e lista | PASS virtual nativo | Documento de teste encontrado e selecionado |
+| Stevia | PASS visual + integração de janela | Teclado diário, foco de busca, perfil separado do terminal; ocultar recuperou área |
+| Foot | PASS virtual nativo | uname aarch64, leitura do documento e shell de terminal |
+| Bloqueio e PIN | PASS visual | Wallpaper, notificação, arraste até keypad; não houve autenticação real |
+| Multitarefa | PASS overview | Duas janelas reais (Files e Foot) nas prévias; **split vertical não demonstrado** |
+| Mali/DSI/touch/telemetria/hardware | NOT_TESTED | Sandboxed sem DRM, Mali, input real, UPower, rede/serviços reais |
+
+Os valores 0% de bateria e rádios/sensores ausentes nas capturas são estados sem os serviços no sandbox, não leitura do dispositivo. O teclado diário apareceu em inglês, não ABNT2; o teclado especializado de terminal incluiu Ctrl e setas. A busca foi preenchida via protocolo de teclado Wayland e não valida touch físico.
+
+O tar foi transmitido a 5 MiB/s e extraído sem privilégios em diretório privado, com CPU2 e 50% de uma CPU, monitoramento a cada 2 segundos. Stage passou, pico amostrado 56,638°C SoC e 36,1°C BMS. Sessão principal: 228 amostras até bloqueio, máximo 57,167°C, 36,6°C BMS; capturas auxiliares individuais chegaram a 63,407°C e não acionaram o limite de teste autorizado de 90°C SoC / 39°C BMS. Após encerramento voluntário: SoC 46,715°C, BMS 36,4°C; processos próprios encerrados (MainPID=0), lease liberado. Uma interrupção breve da rota ECM, sem fallback, teve recuperação da conexão e confirmação da sessão privada antes de prosseguir. Sem compilação no telefone.
+
+### Correções descobertas pela execução nativa
+
+- Phoc iniciou de primeira, mas o script de sessão falhou pois o perfil mínimo não tinha `/usr/bin/env`. Troca para shebang absoluto `/usr/bin/bash` no script de dentro do sandbox.
+- GTK falhou em SVG e MIME; banco MIME gerado no PC com `update-mime-database`, delta SHA-256 `6ecc25e2d3b9de6ba3eb8e49851b379cd0701742f563076a79d8c3d26cfe986b`, resolveu renderização.
+- Mobile Settings abortava por falta de `playbin3`; módulos GStreamer específicos resolveram inicialização; delta `e133c6e1cce179e519a72de67b437e525093b1105b8cfe22ff6dde668aad8361`. Feedback e áudio real não validados.
+- Nautilus abortava por parser Tinysparql ausente; delta `5f8b1784f1cdc5a7f744ff5b9ae5f514e16877af7e5afe836957546dbca005f4` resolveu. O serviço de indexação global continua indisponível; busca local comprovada. Esses deltas estão incorporados ao materializador atualizado, sem reempacotar dataset completo.
+- Ponteiro: o envio imediato de movimento e botão não selecionava a interface. A revisão de `pointer.c` aguarda o primeiro roundtrip, a entrada do cursor e o processamento do release; clique/arraste passaram no dispositivo.
+- A sessão fictícia começa bloqueada. Para testar Home, no **barramento e HOME privados** somente, `gsettings set mobi.phosh.shell.lockscreen require-unlock false` seguido de `wtype -k space`. Estado original `true` restaurado e keypad capturado por gesto antes de encerrar. Nunca aplicar isso ao HOME real ou alterar PAM. `picture-options zoom` em `org.gnome.desktop.screensaver` exibe o wallpaper no bloqueio.
+- Tema escuro dos apps libadwaita foi ativado pelo mecanismo de QA `ADW_DEBUG_COLOR_SCHEME=prefer-dark` no processo de laboratório; o portal de aparência normal da sessão ainda precisa integrar. As duas capturas claras são tema padrão, não filtros.
+- Foot com `-f "Noto Sans Mono:size=11"` corrigiu fallback de fonte. Não houve prova de split vertical; o atalho horizontal anunciado não produziu duas janelas lado a lado nesta configuração.
+
+A sessão foi executada exclusivamente na saída própria, sem acessar o painel DSI, o socket do Umbriel, o dispositivo Mali, rede ou serviços reais. Os testes de interface não substituem a validação do boot e da sessão principal.

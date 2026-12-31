@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/bin/bash
 # Executed by control.sh after the dedicated Phoc output shows HEADLESS-1.
 set -euo pipefail
 r=/phosh-results

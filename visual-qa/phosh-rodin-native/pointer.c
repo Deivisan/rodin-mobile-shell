@@ -65,13 +65,17 @@ int main(int argc, char **argv)
     wl_registry_add_listener(registry, &listeners, NULL);
     if (wl_display_roundtrip(display) < 0 || !manager) return 4;
     struct zwlr_virtual_pointer_v1 *p = zwlr_virtual_pointer_manager_v1_create_virtual_pointer(manager, seat);
+    if (wl_display_roundtrip(display) < 0) return 5;
+    nap(300);
     uint32_t t = now_ms();
     zwlr_virtual_pointer_v1_motion_absolute(p, t, x, y, w, h);
     zwlr_virtual_pointer_v1_frame(p);
-    zwlr_virtual_pointer_v1_button(p, t, 0x110, 1);
+    if (wl_display_roundtrip(display) < 0) return 5;
+    nap(300);
+    zwlr_virtual_pointer_v1_button(p, now_ms(), 0x110, 1);
     zwlr_virtual_pointer_v1_frame(p);
     if (wl_display_roundtrip(display) < 0) return 5;
-    nap(55);
+    nap(250);
     if (argc == 7)
         for (int step = 1; step <= 10; step++) {
             uint32_t tx = ((10 - step) * x + step * bx) / 10;
@@ -84,6 +88,7 @@ int main(int argc, char **argv)
     zwlr_virtual_pointer_v1_button(p, now_ms(), 0x110, 0);
     zwlr_virtual_pointer_v1_frame(p);
     int status = wl_display_roundtrip(display) < 0;
+    nap(300);
     zwlr_virtual_pointer_v1_destroy(p);
     wl_registry_destroy(registry);
     wl_display_disconnect(display);
