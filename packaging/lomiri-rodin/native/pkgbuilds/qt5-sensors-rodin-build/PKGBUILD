@@ -1,0 +1,34 @@
+# First QtMir blocker. Build only in a disposable ALARM aarch64 chroot.
+pkgname=qt5-sensors-rodin-build
+pkgver=5.15.19
+pkgrel=1
+arch=('aarch64')
+pkgdesc='Qt5 Sensors candidate for the pinned Lomiri-Rodin QtMir build'
+url='https://invent.kde.org/qt/qt/qtsensors'
+license=('LGPL-3.0-only' 'GPL-2.0-only' 'GPL-3.0-only')
+depends=('qt5-base=5.15.19+kde+r97-1' 'qt5-declarative=5.15.19+kde+r23-1')
+makedepends=('git')
+provides=("qt5-sensors=$pkgver")
+conflicts=('qt5-sensors')
+_commit=8c6d11df60d4d783869c2d81568e3178f5ae75ce
+source=("qtsensors::git+https://invent.kde.org/qt/qt/qtsensors.git#commit=$_commit")
+sha256sums=('SKIP') # full immutable source commit, verified again below
+
+build() {
+  test "$(git -C "$srcdir/qtsensors" rev-parse HEAD)" = "$_commit"
+  local qmake=/usr/bin/qmake-qt5
+  [[ -x $qmake ]] || qmake=/usr/lib/qt5/bin/qmake
+  [[ $("$qmake" -query QT_VERSION) == "$pkgver" ]] || return 1
+  mkdir -p "$srcdir/build"
+  cd "$srcdir/build"
+  "$qmake" "$srcdir/qtsensors/qtsensors.pro" CONFIG+=release CONFIG-=debug
+  make
+}
+
+package() {
+  cd "$srcdir/build"
+  make INSTALL_ROOT="$pkgdir" install
+  # This is a build-container provider. Do not deploy to Rodin by pacman -U.
+  # Inspect actual contents and relocate/narrow into a private runtime separately.
+  test -f "$pkgdir/usr/lib/libQt5Sensors.so.5"
+}

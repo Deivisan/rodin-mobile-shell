@@ -1,0 +1,688 @@
+{
+  "schema": "lomiri-alarm-seed/1",
+  "snapshot_utc": "2026-12-31",
+  "provenance": "Official mirror HTTPS database observation; package signatures must be checked by pacman on actual CI, not a resolved transaction.",
+  "repo_databases": [
+    {
+      "repo": "core",
+      "url": "https://de3.mirror.archlinuxarm.org/aarch64/core/core.db",
+      "sha256": "9461522e9f0ef73c956673134f28b7335dea6cf97f45efbb99674e2ac82c22fe"
+    },
+    {
+      "repo": "extra",
+      "url": "https://de3.mirror.archlinuxarm.org/aarch64/extra/extra.db",
+      "sha256": "b05e8406c9bccd1b49f64c1eb630afa8a660d97a56001a7f39b0ba58a2d71595"
+    },
+    {
+      "repo": "alarm",
+      "url": "https://de3.mirror.archlinuxarm.org/aarch64/alarm/alarm.db",
+      "sha256": "b6b07e8ade4c16762a2e69a925027faf44a0734115eca9e79428bf9cd721720a"
+    }
+  ],
+  "seed": {
+    "base-devel": {
+      "repo": "core",
+      "version": "1-2",
+      "sha256": "b6c4d21b8fbea0d5c31d4aceefa7e9593f433b702c3e419678065a4856ea0b38",
+      "file": "base-devel-1-2-any.pkg.tar.xz"
+    },
+    "binutils": {
+      "repo": "core",
+      "version": "2.46+r70+g155188ea10a7-1",
+      "sha256": "1acb6074f546ee662f29937897ab80bd87b0dcdd66c714381e8488d79cd53fcc",
+      "file": "binutils-2.46+r70+g155188ea10a7-1-aarch64.pkg.tar.xz"
+    },
+    "cmake": {
+      "repo": "extra",
+      "version": "4.5.2-1",
+      "sha256": "7069efcf99c0f2c42064170cc5b1d38282ef0c16c27368721ed21ff5599ca4b2",
+      "file": "cmake-4.5.2-1-aarch64.pkg.tar.xz"
+    },
+    "ninja": {
+      "repo": "extra",
+      "version": "1.13.2-3",
+      "sha256": "4455a6c92fb38e8d5d0172176bb19d9ee6e9f2c6acae9aced5d65752fdd47290",
+      "file": "ninja-1.13.2-3-aarch64.pkg.tar.xz"
+    },
+    "pkgconf": {
+      "repo": "core",
+      "version": "3.0.12-1",
+      "sha256": "718d1097f33a78977d6314fd6ccb5af6d03cbe293319644117246be4cf8dd724",
+      "file": "pkgconf-3.0.12-1-aarch64.pkg.tar.xz"
+    },
+    "python": {
+      "repo": "core",
+      "version": "3.14.10-1",
+      "sha256": "4bb8ee4728ff1a4fb1e40ec24d5daf368e31f58d13e0966060f2aad14bdc3099",
+      "file": "python-3.14.10-1-aarch64.pkg.tar.xz"
+    },
+    "python-pillow": {
+      "repo": "extra",
+      "version": "13.0.0-1",
+      "sha256": "1e8d3b6b50ed611f429d0a9bd39bd38dc46ee6ee27431dc7e97170fa450abe80",
+      "file": "python-pillow-13.0.0-1-aarch64.pkg.tar.xz"
+    },
+    "python-packaging": {
+      "repo": "extra",
+      "version": "26.4-1",
+      "sha256": "4f1b7a7d4353a3691b075c0688772bd493148ea744ef10772f632e395858c6f8",
+      "file": "python-packaging-26.4-1-any.pkg.tar.xz"
+    },
+    "git": {
+      "repo": "extra",
+      "version": "2.98.0-1",
+      "sha256": "e62a10262712f05d60c645d2fca466ca1ed4dce4e81d5fad953bd7dc23f78e8c",
+      "file": "git-2.98.0-1-aarch64.pkg.tar.xz"
+    },
+    "boost": {
+      "repo": "extra",
+      "version": "1.93.0-1",
+      "sha256": "86089c6bc2352bb8d2aa2c05774448351c9d4e4d90297ac38046d557fdf084aa",
+      "file": "boost-1.93.0-1-aarch64.pkg.tar.xz"
+    },
+    "boost-libs": {
+      "repo": "extra",
+      "version": "1.93.0-1",
+      "sha256": "c0c902f6796bff337eb6d54227abb6aed315064e8bebf687c0c111fc7ca1bec5",
+      "file": "boost-libs-1.93.0-1-aarch64.pkg.tar.xz"
+    },
+    "gcc": {
+      "repo": "core",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "sha256": "067a2aa64f5c7e626e3910fed6fd1f173a1fd9eb6bebaebdd7a7f5be58e170c4",
+      "file": "gcc-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz"
+    },
+    "gcc-libs": {
+      "repo": "core",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "sha256": "28dc936393f6ba45fee433a58fb1c6c0648aa4500131087fded719c22e2fc222",
+      "file": "gcc-libs-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz"
+    },
+    "glibc": {
+      "repo": "core",
+      "version": "2.43+r22+g8362e8ce10b2-2",
+      "sha256": "8fac217e98c6e4342326726b2640ac254e8c82032f06f30bfa13ebbcc4fcb25b",
+      "file": "glibc-2.43+r22+g8362e8ce10b2-2-aarch64.pkg.tar.xz"
+    },
+    "glib2": {
+      "repo": "core",
+      "version": "2.90.3-1",
+      "sha256": "255762560652515bc23f257fbfe90349f45e4ebdfab51cbb66afe6af6ab44ed5",
+      "file": "glib2-2.90.3-1-aarch64.pkg.tar.xz"
+    },
+    "libstdc++": {
+      "repo": "core",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "sha256": "19832a38b2c4820695d28289f1c4f371955586d39fb893d8cbc0d8dbb09a4383",
+      "file": "libstdc++-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz"
+    },
+    "libcap": {
+      "repo": "core",
+      "version": "2.78-1",
+      "sha256": "828383fe196cb3bbd4ea0a7cb4385e8184ea8b281b8833eee613837eda507643",
+      "file": "libcap-2.78-1-aarch64.pkg.tar.xz"
+    },
+    "apparmor": {
+      "repo": "extra",
+      "version": "5.0.2-2",
+      "sha256": "511cd88030b0b8013bfc90068aaab1c0450a869408e5ec14d28e7cb0f98070ce",
+      "file": "apparmor-5.0.2-2-aarch64.pkg.tar.xz"
+    },
+    "libdisplay-info": {
+      "repo": "extra",
+      "version": "0.4.0-1",
+      "sha256": "bd12e9a36ccab652e92a1d9b3f0a98e65e4805c68dd85916be95178f1c8a3e28",
+      "file": "libdisplay-info-0.4.0-1-aarch64.pkg.tar.xz"
+    },
+    "libdrm": {
+      "repo": "extra",
+      "version": "2.4.134-1",
+      "sha256": "d4173d7adc60d32d389e44e976447962c31bc23ff9a2153539bd8ad766e307b8",
+      "file": "libdrm-2.4.134-1-aarch64.pkg.tar.xz"
+    },
+    "libglvnd": {
+      "repo": "extra",
+      "version": "1.7.1-1",
+      "sha256": "15c792ef5fa3c937693f8a581f8ced9d9b60710a4fa61bdaa5e5a16b434bee6b",
+      "file": "libglvnd-1.7.1-1-aarch64.pkg.tar.xz",
+      "depends": [
+        "libxext",
+        "mesa",
+        "opengl-driver"
+      ],
+      "provides": [
+        "libgl",
+        "libegl",
+        "libgles",
+        "libEGL.so=1-64",
+        "libGL.so=1-64",
+        "libGLESv2.so=2-64",
+        "libGLX.so=0-64",
+        "libGLdispatch.so=0-64",
+        "libOpenGL.so=0-64"
+      ]
+    },
+    "mesa": {
+      "repo": "extra",
+      "version": "1:26.3.3-1",
+      "sha256": "fc88d4ba92dd4b4ac4df8a1022c60806ae41026476a1120386813b5772a9f601",
+      "file": "mesa-1:26.3.3-1-aarch64.pkg.tar.xz",
+      "depends": [
+        "expat",
+        "glibc",
+        "libdrm",
+        "libelf",
+        "libgcc",
+        "libglvnd",
+        "libstdc++",
+        "libx11",
+        "libxcb",
+        "libxext",
+        "libxshmfence",
+        "libxxf86vm",
+        "llvm-libs",
+        "lm_sensors",
+        "spirv-tools",
+        "wayland",
+        "zlib",
+        "zstd"
+      ],
+      "provides": [
+        "libva-mesa-driver=1:26.3.3-1",
+        "mesa-libgl=1:26.3.3-1",
+        "libva-driver",
+        "opengl-driver"
+      ]
+    },
+    "llvm-libs": {
+      "repo": "extra",
+      "version": "23.1.7-4",
+      "sha256": "a7ee7fedaa88ace7003b498ef52d2064792c7217834b9f71c6b54175a7b277e5",
+      "file": "llvm-libs-23.1.7-4-aarch64.pkg.tar.xz",
+      "depends": [
+        "libgcc",
+        "glibc",
+        "libstdc++",
+        "zlib",
+        "zstd",
+        "libffi",
+        "libedit",
+        "libxml2"
+      ],
+      "provides": [
+        "libLLVM.so=23.1-64",
+        "libLTO.so=23.1-64",
+        "libRemarks.so=23.1-64"
+      ]
+    },
+    "libepoxy": {
+      "repo": "extra",
+      "version": "1.5.10-3",
+      "sha256": "8bb73da9e2df09cf7798904a8709dfb49826a7a9c593a166cddd4a891a280724",
+      "file": "libepoxy-1.5.10-3-aarch64.pkg.tar.xz"
+    },
+    "libevdev": {
+      "repo": "extra",
+      "version": "1.14.0-1",
+      "sha256": "ae8696d15c24381baf9a98af8f2eaf76383926336c9be59175b16b129effae3c",
+      "file": "libevdev-1.14.0-1-aarch64.pkg.tar.xz"
+    },
+    "libinput": {
+      "repo": "extra",
+      "version": "1.33.1-1",
+      "sha256": "e38877f61de62cf9f8903912deaeede5e3dc0972b542f27e6721de15a5444300",
+      "file": "libinput-1.33.1-1-aarch64.pkg.tar.xz"
+    },
+    "libxkbcommon": {
+      "repo": "extra",
+      "version": "1.13.3-1",
+      "sha256": "6ddc0c90bd0368ad3825761a2b2fdb4c9fd07e5c09e5e6cbad230765a46969d0",
+      "file": "libxkbcommon-1.13.3-1-aarch64.pkg.tar.xz"
+    },
+    "libxkbcommon-x11": {
+      "repo": "extra",
+      "version": "1.13.3-1",
+      "sha256": "8efb2dca08c7dc1ddcd568f51bdcad47dc8c6e3408331ecd482174585cd297fc",
+      "file": "libxkbcommon-x11-1.13.3-1-aarch64.pkg.tar.xz"
+    },
+    "libxcb": {
+      "repo": "extra",
+      "version": "1.17.0-1",
+      "sha256": "329a41249a09b4bb7f9b5f9694c1848c971188243cc1c0a479df4227800214c0",
+      "file": "libxcb-1.17.0-1-aarch64.pkg.tar.xz"
+    },
+    "libx11": {
+      "repo": "extra",
+      "version": "1.8.14-1",
+      "sha256": "0cdaa6fafbcfddc005d6e30ae1f0a00d1692879f05cc12eb4f002d86a15f6e29",
+      "file": "libx11-1.8.14-1-aarch64.pkg.tar.xz"
+    },
+    "libxcursor": {
+      "repo": "extra",
+      "version": "1.2.3-1",
+      "sha256": "9102597b8989250aa23379202a95ae15e2c7816e573d9bc81bc1bf4bc77b646f",
+      "file": "libxcursor-1.2.3-1-aarch64.pkg.tar.xz"
+    },
+    "freetype2": {
+      "repo": "extra",
+      "version": "2.15.0-1",
+      "sha256": "9f155b171de0169d9b87b9ad8ac1effb8aa226bf6dcc631c2b0f2a495738d7d0",
+      "file": "freetype2-2.15.0-1-aarch64.pkg.tar.xz"
+    },
+    "wayland": {
+      "repo": "extra",
+      "version": "1.26.0-1",
+      "sha256": "9382b38f97ee3841597f89aa6ca1fceea3d968ae759151eaab9c4b5373d1ce72",
+      "file": "wayland-1.26.0-1-aarch64.pkg.tar.xz"
+    },
+    "wayland-protocols": {
+      "repo": "extra",
+      "version": "1.50-1",
+      "sha256": "f80768571ee75bb4676d3d28acc4955942c52b891d520a2edb4467cf00d75c70",
+      "file": "wayland-protocols-1.50-1-any.pkg.tar.xz"
+    },
+    "yaml-cpp": {
+      "repo": "extra",
+      "version": "0.9.0-1",
+      "sha256": "7ed1e7614c68232402fd66c72cf859bce9d16775d2a73ced9ae9b4c76e10ebee",
+      "file": "yaml-cpp-0.9.0-1-aarch64.pkg.tar.xz"
+    },
+    "libxml++-5.0": {
+      "repo": "extra",
+      "version": "5.6.1-1",
+      "sha256": "86274ae85c64125c3da74c8f824c90d3fcf61d907f3931e2b4d3e501ce646fad",
+      "file": "libxml++-5.0-5.6.1-1-aarch64.pkg.tar.xz"
+    },
+    "libxml++2.6": {
+      "repo": "extra",
+      "version": "2.42.4-2",
+      "sha256": "c19740126dd9dcdee99b27845ac15684779fc04b0a1a17ebd6d7b6f9dcae91ee",
+      "file": "libxml++2.6-2.42.4-2-aarch64.pkg.tar.xz"
+    },
+    "lttng-ust": {
+      "repo": "extra",
+      "version": "2.13.8-3",
+      "sha256": "ab168d6f3c789d2573cf3ee2ff89c2777906de7650be2d16e7f02c3532ab5e60",
+      "file": "lttng-ust-2.13.8-3-aarch64.pkg.tar.xz"
+    },
+    "glm": {
+      "repo": "extra",
+      "version": "1.0.3-1",
+      "sha256": "ecc7b5a595ea05952bfb4a208fdc65ca2ff9db763abada0e3b1422f2719e33b6",
+      "file": "glm-1.0.3-1-aarch64.pkg.tar.xz"
+    },
+    "google-glog": {
+      "repo": "extra",
+      "version": "0.7.1-2",
+      "sha256": "8f22bd6cf008f5c3a0dfa6c8f0b0eee7d56c6ad649144e7ec495a2f6bed01b10",
+      "file": "google-glog-0.7.1-2-aarch64.pkg.tar.xz"
+    },
+    "systemd-libs": {
+      "repo": "core",
+      "version": "263-1",
+      "sha256": "bc56125b0f8a1c2b2d11b3d8cdc8a46cc6353096ca73f10218e15efe1420de9a",
+      "file": "systemd-libs-263-1-aarch64.pkg.tar.xz"
+    },
+    "libxslt": {
+      "repo": "extra",
+      "version": "1.1.45-5",
+      "sha256": "52a82811564a3d6c9798841b4050ae05dc67adaeff1491c0542bdcbf7fca4965",
+      "file": "libxslt-1.1.45-5-aarch64.pkg.tar.xz"
+    },
+    "util-linux-libs": {
+      "repo": "core",
+      "version": "2.42.4-1",
+      "sha256": "fc33959229b44ee81ab4c66177783b65cae4390868552a81493dc94be0cf9c60",
+      "file": "util-linux-libs-2.42.4-1-aarch64.pkg.tar.xz"
+    },
+    "nettle": {
+      "repo": "core",
+      "version": "4.0-1",
+      "sha256": "0912dee3f6f20361e607e7101f39345af7ca9fe7bc51a4ba34620468f8949300",
+      "file": "nettle-4.0-1-aarch64.pkg.tar.xz"
+    },
+    "pixman": {
+      "repo": "extra",
+      "version": "0.46.4-1.1",
+      "sha256": "4d20f22998a75c9fe1d38c86cd6f4324120fc2bb02f4a749e4794daac6b87dd2",
+      "file": "pixman-0.46.4-1.1-aarch64.pkg.tar.xz"
+    },
+    "libpng": {
+      "repo": "extra",
+      "version": "1.6.59-1",
+      "sha256": "6265adc1c9ec9f3cb6dc3393ea90e6d8e934e99291ce4fbf5affe3ea1b9370fc",
+      "file": "libpng-1.6.59-1-aarch64.pkg.tar.xz"
+    },
+    "gtest": {
+      "repo": "extra",
+      "version": "1.18.0-1",
+      "sha256": "b89d9d236da04689bf776e8639976a7568957ea4cd11b5035204daf5211f3d7a",
+      "file": "gtest-1.18.0-1-aarch64.pkg.tar.xz"
+    },
+    "qt5-base": {
+      "repo": "extra",
+      "version": "5.15.19+kde+r97-1",
+      "sha256": "24795089882c6086446649cabfda8a2d3843d887e6ee6a39ef172733c89eeae8",
+      "file": "qt5-base-5.15.19+kde+r97-1-aarch64.pkg.tar.xz",
+      "depends": [
+        "libjpeg-turbo",
+        "xcb-util-keysyms",
+        "xcb-util-renderutil",
+        "libgl",
+        "fontconfig",
+        "harfbuzz",
+        "xdg-utils",
+        "shared-mime-info",
+        "xcb-util-wm",
+        "libxrender",
+        "libxi",
+        "sqlite",
+        "xcb-util-image",
+        "mesa",
+        "tslib",
+        "libinput",
+        "libxkbcommon-x11",
+        "libproxy",
+        "libcups",
+        "double-conversion",
+        "md4c",
+        "qt5-translations"
+      ],
+      "provides": []
+    },
+    "qt5-declarative": {
+      "repo": "extra",
+      "version": "5.15.19+kde+r23-1",
+      "sha256": "0439a9563dd769493800d8941dbf6b32179fea81f1dd5cc02172d91a2d8032f6",
+      "file": "qt5-declarative-5.15.19+kde+r23-1-aarch64.pkg.tar.xz",
+      "depends": [
+        "qt5-base"
+      ],
+      "provides": []
+    },
+    "qt5-tools": {
+      "repo": "extra",
+      "version": "5.15.19+kde+r3-2",
+      "sha256": "e0ae5c7355fb26fcf9639cc8faf98be9286cfe54f07d1497afe1768103e848f4",
+      "file": "qt5-tools-5.15.19+kde+r3-2-aarch64.pkg.tar.xz"
+    },
+    "qt5-wayland": {
+      "repo": "extra",
+      "version": "5.15.19+kde+r55-1",
+      "sha256": "0b0a247c7a87b2187a300d1f5e7fdb435a554f6aef3649edb85c8b688ef6d556",
+      "file": "qt5-wayland-5.15.19+kde+r55-1-aarch64.pkg.tar.xz",
+      "depends": [
+        "qt5-declarative",
+        "libxcomposite"
+      ],
+      "provides": []
+    },
+    "qt5-svg": {
+      "repo": "extra",
+      "version": "5.15.19+kde+r5-1",
+      "sha256": "53a0be85fec1c5382efec08fd61ffd081afaad11d962896d4d2bee1c08124475",
+      "file": "qt5-svg-5.15.19+kde+r5-1-aarch64.pkg.tar.xz"
+    },
+    "qt5-multimedia": {
+      "repo": "extra",
+      "version": "5.15.19+kde+r2-1",
+      "sha256": "75bcbba47554cccfe528addfd322e52a3ee5f264987198b98e0b9a17152cdf5d",
+      "file": "qt5-multimedia-5.15.19+kde+r2-1-aarch64.pkg.tar.xz"
+    },
+    "qt5-xmlpatterns": {
+      "repo": "extra",
+      "version": "5.15.19-1",
+      "sha256": "6d8e2d0e4108d6a27093000bb491dd127dce544b8d73066e1435c2769d9fcf7e",
+      "file": "qt5-xmlpatterns-5.15.19-1-aarch64.pkg.tar.xz"
+    },
+    "liblightdm-qt5": {
+      "repo": "extra",
+      "version": "1:1.33.1-1",
+      "sha256": "d666885f13f4f901ca04e695784d30fe053d0f48919801af2a8015455e1b2447",
+      "file": "liblightdm-qt5-1:1.33.1-1-aarch64.pkg.tar.xz"
+    },
+    "cmake-extras": {
+      "repo": "extra",
+      "version": "1.10-1",
+      "sha256": "f9508a0c3b9d07e14cfb28dcbb5b921792cf3ab08ba9ffd0b40eb60083896224",
+      "file": "cmake-extras-1.10-1-any.pkg.tar.xz"
+    },
+    "libgee": {
+      "repo": "extra",
+      "version": "0.20.8-1",
+      "sha256": "bc2dc586b93535a4f960e0a31c94406a1d8d6bca33c12d28ab53e538b707cc25",
+      "file": "libgee-0.20.8-1-aarch64.pkg.tar.xz"
+    },
+    "json-glib": {
+      "repo": "extra",
+      "version": "1.10.8-1",
+      "sha256": "dc2a5ff08d3d7c8fcadeb820411aa31d5f1522e425045f6408fbf134db817d85",
+      "file": "json-glib-1.10.8-1-aarch64.pkg.tar.xz"
+    },
+    "gobject-introspection": {
+      "repo": "extra",
+      "version": "1.86.0-2",
+      "sha256": "3717cf219abb588df905ea804b87ae2f6892af8b498e838ac6cbbeadd405ffc6",
+      "file": "gobject-introspection-1.86.0-2-aarch64.pkg.tar.xz"
+    },
+    "libjpeg-turbo": {
+      "repo": "extra",
+      "version": "3.2.2-1",
+      "sha256": "5afff24fcfb1ba6176158ecfc9262355b4ffc3db146885f366ab54a9802d76f6",
+      "file": "libjpeg-turbo-3.2.2-1-aarch64.pkg.tar.xz"
+    },
+    "harfbuzz": {
+      "repo": "extra",
+      "version": "15.2.0-1",
+      "sha256": "046984a85fef843e5fb8ae457e9be5791872c92871b7d7f199e96da7327bce62",
+      "file": "harfbuzz-15.2.0-1-aarch64.pkg.tar.xz"
+    },
+    "fontconfig": {
+      "repo": "extra",
+      "version": "2:2.19.0-1",
+      "sha256": "526bdb48964a9344606130fcd20de0a71bbe065eacb6dd216996dbc79bd03f8e",
+      "file": "fontconfig-2:2.19.0-1-aarch64.pkg.tar.xz"
+    },
+    "mtdev": {
+      "repo": "extra",
+      "version": "1.1.7-1",
+      "sha256": "c6629223522c2e0f239fae28319c2519d4e584ea9dd4a0bd05ac3e830d445808",
+      "file": "mtdev-1.1.7-1-aarch64.pkg.tar.xz"
+    },
+    "libxrender": {
+      "repo": "extra",
+      "version": "0.9.13-1",
+      "sha256": "33d2d130a4a304ecdaae5be07b2500f7d8cc531b82fa97e4e351e1700e794ceb",
+      "file": "libxrender-0.9.13-1-aarch64.pkg.tar.xz"
+    },
+    "xorg-xwayland": {
+      "repo": "extra",
+      "version": "26.1.0-1",
+      "sha256": "78837ec1fa4304e6c062f79a8668d81b16e22effb69b2c185d8c2b38f8cf487b",
+      "file": "xorg-xwayland-26.1.0-1-aarch64.pkg.tar.xz"
+    },
+    "wayland-utils": {
+      "repo": "extra",
+      "version": "1.3.0-1",
+      "sha256": "a68b948c4e049c724da6054ff875d5f91ba58e583c8f6c64ec68abec41b2cc63",
+      "file": "wayland-utils-1.3.0-1-aarch64.pkg.tar.xz"
+    },
+    "weston": {
+      "repo": "extra",
+      "version": "16.0.93-1",
+      "sha256": "dc497e42916d14ab215643d15ae7399f51bb447df4d74cd478b5f8afda84c32a",
+      "file": "weston-16.0.93-1-aarch64.pkg.tar.xz"
+    },
+    "fakeroot": {
+      "repo": "core",
+      "version": "2:1.37.2-1",
+      "sha256": "04566092fc250f4117120b241fca461310fcdb96f5681520442731207887c339",
+      "file": "fakeroot-2:1.37.2-1-aarch64.pkg.tar.xz"
+    },
+    "patch": {
+      "repo": "core",
+      "version": "2.8.1-1",
+      "sha256": "7f4463475dec756cab93cdfc678eb612177ea1ffa734d74585aa5b6cc4f4dde9",
+      "file": "patch-2.8.1-1-aarch64.pkg.tar.xz"
+    },
+    "dpkg": {
+      "repo": "extra",
+      "version": "1.23.12-1",
+      "sha256": "e5afe7d1808e5df8e9f1e8fed3b1602256b5144c506fcece8ef0b8d0e4b4970d",
+      "file": "dpkg-1.23.12-1-aarch64.pkg.tar.xz"
+    },
+    "eglexternalplatform": {
+      "repo": "extra",
+      "version": "1.2.1-1",
+      "sha256": "be74ff183890a94543860942c14daedd438061dbbf930370839da4a346e8a649",
+      "file": "eglexternalplatform-1.2.1-1-any.pkg.tar.xz"
+    },
+    "gobject-introspection-runtime": {
+      "repo": "extra",
+      "version": "1.86.0-2",
+      "sha256": "fe0d6a936340bf8b6752d96f198f130ad0fdbc39521dd71257346f297a0287ae",
+      "file": "gobject-introspection-runtime-1.86.0-2-aarch64.pkg.tar.xz"
+    },
+    "libsigc++-3.0": {
+      "repo": "extra",
+      "version": "3.8.1-1",
+      "sha256": "4c3926076c1569f6e270d09fae501572bb8aaa79df428fc570cda869c16ae1e8",
+      "file": "libsigc++-3.0-3.8.1-1-aarch64.pkg.tar.xz"
+    },
+    "libxdamage": {
+      "repo": "extra",
+      "version": "1.1.7-1",
+      "sha256": "c10d529d8e1eb9e518eea2249d4250ea8f7a711f9ec15a644164b94a6b554955",
+      "file": "libxdamage-1.1.7-1-aarch64.pkg.tar.xz"
+    },
+    "libxfixes": {
+      "repo": "extra",
+      "version": "6.0.2-1",
+      "sha256": "be025023ed05babf0372515e8346128f5dd7eccd82fd51be6c3c88eb8881d7a2",
+      "file": "libxfixes-6.0.2-1-aarch64.pkg.tar.xz"
+    },
+    "libxinerama": {
+      "repo": "extra",
+      "version": "1.1.6-1",
+      "sha256": "3a44bdcbc01e68437ea76c8746051586bfda37a36f2c0c5613844eebf9eafdad",
+      "file": "libxinerama-1.1.6-1-aarch64.pkg.tar.xz"
+    },
+    "libxrandr": {
+      "repo": "extra",
+      "version": "1.5.5-1",
+      "sha256": "50ced1a5945e325ef28fd4a5f9ee3e45e49f538841271f49326916576213a5f3",
+      "file": "libxrandr-1.5.5-1-aarch64.pkg.tar.xz"
+    },
+    "quilt": {
+      "repo": "extra",
+      "version": "0.69-1",
+      "sha256": "352e55491f5ec0a03eb49a4ceb553b5acb5fec1b6380607ed18cc9d47874efac",
+      "file": "quilt-0.69-1-any.pkg.tar.xz"
+    }
+  },
+  "absent_exact_names": [
+    "deviceinfo",
+    "mir",
+    "qtmir",
+    "lomiri",
+    "qt5-sensors",
+    "lomiri-api",
+    "lomiri-app-launch",
+    "gsettings-qt",
+    "process-cpp",
+    "properties-cpp",
+    "lomiri-url-dispatcher",
+    "lomiri-content-hub",
+    "click",
+    "lomiri-schemas",
+    "qmenumodel",
+    "lomiri-gestures",
+    "lomiri-connectivity"
+  ],
+  "core_build": [
+    "base-devel",
+    "binutils",
+    "cmake",
+    "ninja",
+    "pkgconf",
+    "python",
+    "python-pillow",
+    "git",
+    "dpkg",
+    "patch",
+    "boost",
+    "boost-libs",
+    "gcc",
+    "gcc-libs",
+    "glibc",
+    "glib2",
+    "libdisplay-info",
+    "libdrm",
+    "libglvnd",
+    "mesa",
+    "libepoxy",
+    "libevdev",
+    "libinput",
+    "libxkbcommon",
+    "libxkbcommon-x11",
+    "libxcb",
+    "libx11",
+    "libxcursor",
+    "freetype2",
+    "wayland",
+    "wayland-protocols",
+    "yaml-cpp",
+    "libxml++-5.0",
+    "lttng-ust",
+    "glm",
+    "google-glog",
+    "systemd-libs",
+    "libxslt",
+    "util-linux-libs",
+    "nettle",
+    "pixman",
+    "libpng",
+    "harfbuzz",
+    "fontconfig",
+    "libxrender"
+  ],
+  "qtmir_additional": [
+    "qt5-base",
+    "qt5-declarative",
+    "qt5-tools",
+    "qt5-wayland",
+    "liblightdm-qt5",
+    "cmake-extras",
+    "libgee",
+    "json-glib",
+    "gobject-introspection",
+    "qt5-svg",
+    "qt5-multimedia"
+  ],
+  "runtime_abi_floor": [
+    "glibc",
+    "gcc-libs",
+    "glib2",
+    "yaml-cpp",
+    "boost-libs",
+    "libdrm",
+    "libinput",
+    "libevdev",
+    "libxkbcommon",
+    "libxcb",
+    "libx11",
+    "libxcursor",
+    "freetype2",
+    "wayland",
+    "libepoxy",
+    "libdisplay-info",
+    "lttng-ust",
+    "systemd-libs",
+    "util-linux-libs",
+    "nettle",
+    "pixman",
+    "libpng",
+    "harfbuzz",
+    "fontconfig"
+  ]
+}
