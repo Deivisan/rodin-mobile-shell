@@ -97,6 +97,7 @@ def assemble(a):
           'patches/plasma-mobile/0002-recents-qt-default-argument-compat.patch',
           'patches/plasma-mobile/0003-actiondrawer-self-enum-compat.patch',
         )
+        extras += ('tools/kde-rodin-theme.py',)
         for name in extras:
             dest=stage/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(repo/name,dest)
         if a.kde_rodin_qrc is not None:
