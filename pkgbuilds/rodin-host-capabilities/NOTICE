@@ -1,0 +1,8 @@
+Rodin host-capabilities — internal project package
+
+Exact repackaging of Deivisan/rodin-mobile-shell's host contract commit
+4d7533226026ce39920d0e8d9b225347a771b4ba, not a new upstream release.
+The pinned tree does not declare a repository-wide redistributable license.
+Prepared for the repository owner's internal build/test use. No broader right
+to redistribute or relicense is asserted. Preserve per-file licenses and notices.
+Obtain explicit licensing approval before external distribution.

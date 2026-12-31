@@ -1,0 +1,18 @@
+pkgbase = rodin-host-capabilities
+	pkgdesc = Pinned read-only Rodin host identity, capability and panel geometry contract
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/Deivisan/rodin-mobile-shell
+	arch = any
+	license = LicenseRef-Rodin-project-internal
+	makedepends = coreutils
+	depends = python
+	optdepends = iw: read an existing WLAN association only on request
+	options = !strip
+	options = !debug
+	source = rodin-host-capabilities-4d7533226026ce39920d0e8d9b225347a771b4ba.tar
+	source = NOTICE
+	sha256sums = 3141abbaff9c21c9f6317793483f08339b4c65383f3c3420637666e6575fba8b
+	sha256sums = 9510b4f332570a65963e32e6996aa9f7fdb33862fa2cb9acc4e9572bd549c7b3
+
+pkgname = rodin-host-capabilities
