@@ -101,3 +101,17 @@ A rodada Gallery3 registrou **33 estados visuais selecionados**: home, drawer, b
 A sessão usou CPU little 3 quota 50%, 98 amostras, SoC 44,417–51,220°C, BMS 35,2–35,6°C. Encerramento voluntário rc0 / MainPID0; sem DSI/Mali ou outra sessão tocada. [Seleção e limites por captura](../visual-qa/evidence/omarchy-mobile-rodin-gallery3/selection.json) e [manifesto SHA256](../visual-qa/evidence/omarchy-mobile-rodin-gallery3/SHA256SUMS). O tema claro/fundo escolhido não foram computados nessa rodada porque as aplicações cobriam a home. A rodada curta Gallery4 confirmou as duas mudanças e substituiu quatro capturas de Settings com fundo limpo. A seleção consolidada agora contém **36 estados visuais distintos, incluindo duas telas com tema claro**.
 
 Gallery4: sete frames reais, dos quais três estados novos (Arch wallpaper dark, home Catppuccin Latte light e Settings light) e quatro substituições de qualidade de Settings/Appearance/pickers. 25 amostras SoC 45,671–50,979°C, BMS até 35,7°C, rc0/MainPID0. A seleção consolidada não duplica os quatro estados substituídos. Todo material permanece rotulado QML/KWin nativo, não Hyprland.
+
+### 31/12 — o caminho de renderização já passa em hardware real; Hyprland ainda não abriu
+
+Teste isolado sobre o mesmo runtime ARM64 da galeria, no Rodin .166: **GLES 3.2 surfaceless do llvmpipe** criou um framebuffer de 32×32, desenhou e recuperou todos os pixels da cena de controle. Também criou um EGLImage com o fd de um DMA-BUF linear AR24 alocado por udmabuf; o framebuffer que usa essa imagem ficou completo e o verde gravado pelo GL foi lido do mesmo buffer. Esse segundo resultado permite tentar a integração **sem obrigar uma cópia CPU a cada quadro**. Não representa aceleração Mali, FPS, tela física, shell nem compositor carregado.
+
+| Etapa | Resultado |
+|---|---|
+| Renderizar sem nó DRM com GLES 3.2 e verificar pixels de controle | PASS (llvmpipe no telefone) |
+| Importar udmabuf AR24 no EGL, renderizar e validar o conteúdo exportado | PASS |
+| Via alternativa de cópia com troca RGBA/BGRA e inversão vertical | PASS, útil como controle |
+| Aquamarine escolher um alocador apropriado sem abrir DRM | Pendente de integração |
+| Hyprland criar sessão aninhada com cliente real | Ainda não comprovado |
+
+[Recibo nativo](../visual-qa/hyprland-native-render/native-render.txt) · [canário](../visual-qa/hyprland-native-render/canary.py) · [isolamento](../visual-qa/hyprland-native-render/isolated.sh). Unidade com CPU limitada, sem dispositivo DRI, Mali, socket de display ou rede; 43,4→44,0 °C no SoC, bateria 35,1 °C. Não houve novo print: não existia janela nessa prova. Pinos: [alocador Aquamarine](https://github.com/hyprwm/aquamarine/blob/b77d67648336223a6c8fb88844ae316e7b72b574/src/backend/Backend.cpp), [inicialização EGL](https://github.com/hyprwm/Hyprland/blob/11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947/src/render/OpenGL.cpp) e [renderbuffer do Hyprland](https://github.com/hyprwm/Hyprland/blob/11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947/src/render/gl/GLRenderbuffer.cpp).
