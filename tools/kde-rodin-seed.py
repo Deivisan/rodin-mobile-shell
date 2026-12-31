@@ -17,6 +17,23 @@ def read_desktop(f):
 def desktop_visible(d):
     return d.get('Type')=='Application' and d.get('Hidden','false').lower()!='true' and d.get('NoDisplay','false').lower()!='true'
 
+def seed_folio_home(config, found):
+    """Order only the real, curated desktop IDs; create no fake apps or widgets."""
+    target = config/'rodin-folio-home.ini'
+    if target.exists() or target.is_symlink():
+        return
+    browsers = found['browser']
+    browser = next((b for b in browsers if b == 'firefox.desktop'), next(iter(browsers), None))
+    dock = [browser] if browser else []
+    for kind in ('telegram', 'vlc', 'settings', 'opencode'):
+        if found[kind] and len(dock) < 4:
+            dock.append(found[kind][0])
+    remaining = [id for kind in ('opencode', 'browser', 'telegram', 'vlc', 'settings')
+                 for id in found[kind] if id not in dock][:8]
+    target.write_text('[RodinHome]\ndock=' + json.dumps(dock,separators=(',',':'))
+                      + '\npage=' + json.dumps(remaining,separators=(',',':')) + '\n')
+    target.chmod(0o600)
+
 def role(name,d):
     # No guessed launch commands or providers. Preserve browsers as a category.
     if name in ('firefox.desktop','google-chrome.desktop','org.ladybird.Ladybird.desktop') or 'WebBrowser' in d.get('Categories','').split(';'): return 'browser'
@@ -44,6 +61,8 @@ def kit(home, apps):
         end=next((i for i,row in enumerate(rows[start+1:],start+1) if row.startswith('[')),len(rows))
         rows[start+1:end]=['NoDisplay=true\n']+[row for row in rows[start+1:end] if row.partition('=')[0].strip()!='NoDisplay']
         (data/name).write_text(''.join(rows));masked.append(name)
+    if Path('/lab-profile-config/kde-rodin-folio-home.enabled').is_file():
+        seed_folio_home(config, found)
     # No fictitious mail/calendar/editor. Explicit negative associations avoid
     # accidental fallback to Firefox/Vim in a desktop preseed (issue 13).
     pref=ini();pref['Default Applications']={};pref['Removed Associations']={}
