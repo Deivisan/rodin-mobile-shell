@@ -10,24 +10,44 @@
 | Interface | PNGs nativos únicos | Meta | Evidência publicada |
 |---|---:|---:|---|
 | Umbriel + Noctalia | 0 | 30 | Nenhuma captura nova neste catálogo nativo |
-| Plasma Mobile | 0 | 30 | Pendente |
-| [GNOME Mobile](#gnome-mobile--1-captura-nativa) | **1** | 30 | ✅ Inicialização em monitor virtual do Rodin, com software |
+| [Plasma Mobile](#plasma-mobile--1-captura-nativa) | **1** | 30 | ✅ Home em monitor virtual do Rodin, com software |
+| [GNOME Mobile](#gnome-mobile--12-capturas-nativas) | **12** | 30 | ✅ Home + Configurações; 3 painéis com limitações explícitas |
 | Phosh | 0 | 30 | Pendente |
 | Omarchy Mobile / Hyprland | 0 | 30 | Pendente |
 | Sailfish | 0 | 30 | Pendente |
-| **Total atual** | **1** | — | 0 do painel DSI; 1 de monitor virtual real |
+| **Total atual** | **13** | — | 0 do painel DSI; 13 de monitores virtuais no Rodin |
 
 A tabela mede **capturas publicadas**, não completude do port. Uma cena inicial repetida, mudança apenas de relógio ou tema e quadro vazio sem finalidade de teste não podem inflar a contagem. Para cada interface, cobrir home, apps, recentes, controles rápidos, configurações, teclado, gestos e janelas separadamente apenas quando houver evidência real. Testes adicionais dependem de ambiente e autorização adequados.
 
-## GNOME Mobile — 1 captura nativa
+## GNOME Mobile — 12 capturas nativas
 
-**Rodin real, não QEMU:** GNOME Mobile 51.2.mobile.27, Mutter, monitor virtual Meta-0 de 450×1000 a 60 Hz; renderização llvmpipe. [Recibo nativo completo](https://github.com/Deivisan/rodin-mobile-shell/blob/becea7321a1a8a8f7f5398b7d7f1991963e31ace/docs/gnome-mobile-51-monitor-virtual.md#adendo-rodin-físico-arm64-nativo--31122026-utc).
+**Rodin real, não QEMU:** GNOME Mobile 51.2.mobile.27, Mutter, monitor virtual Meta-0 de 450×1000 a 60 Hz, software. [Recibo do primeiro Home](https://github.com/Deivisan/rodin-mobile-shell/blob/becea7321a1a8a8f7f5398b7d7f1991963e31ace/docs/gnome-mobile-51-monitor-virtual.md) · [Recibo da nova rodada em Configurações](https://github.com/Deivisan/rodin-mobile-shell/blob/b202b3493758525e60caa449fdd0670d0eb4fab3/docs/gnome-mobile-51-monitor-virtual.md#galeria-de-uso-real--retomada-paralela-monitor-virtual-do-rodin).
+
+Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no próprio dispositivo. As capturas de indisponibilidade (luz noturna, listagem de apps e som) são evidências diagnósticas distintas, não recursos aprovados. Variantes em tema claro ainda pendentes.
+
+| **01 · Home** | **02 · Monitores** | **03 · Luz noturna** | **04 · Teclado** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/gnome/00-home.png"><img src="assets/galeria-rodin-nativo/gnome/00-home.png" width="190" alt="01 · Home: ✅ Compositor iniciou; aviso real sem GDM" title="01 · Home"></a><br><sub>✅ Compositor iniciou; aviso real sem GDM</sub> | <a href="assets/galeria-rodin-nativo/gnome/02-display.png"><img src="assets/galeria-rodin-nativo/gnome/02-display.png" width="190" alt="02 · Monitores: ✅ 450×1000 a 60 Hz na saída virtual" title="02 · Monitores"></a><br><sub>✅ 450×1000 a 60 Hz na saída virtual</sub> | <a href="assets/galeria-rodin-nativo/gnome/03-night-light.png"><img src="assets/galeria-rodin-nativo/gnome/03-night-light.png" width="190" alt="03 · Luz noturna: ⚠️ Indisponível neste ambiente" title="03 · Luz noturna"></a><br><sub>⚠️ Indisponível neste ambiente</sub> | <a href="assets/galeria-rodin-nativo/gnome/04-keyboard.png"><img src="assets/galeria-rodin-nativo/gnome/04-keyboard.png" width="190" alt="04 · Teclado: ✅ Fontes e atalhos; digitação ainda não testada" title="04 · Teclado"></a><br><sub>✅ Fontes e atalhos; digitação ainda não testada</sub> |
+
+| **05 · Multitarefa** | **06 · Mouse e touchpad** | **07 · Acessibilidade** | **08 · Aparência** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/gnome/05-multitasking.png"><img src="assets/galeria-rodin-nativo/gnome/05-multitasking.png" width="190" alt="05 · Multitarefa: ✅ Configuração de workspaces; tiling não testado" title="05 · Multitarefa"></a><br><sub>✅ Configuração de workspaces; tiling não testado</sub> | <a href="assets/galeria-rodin-nativo/gnome/06-mouse-touchpad.png"><img src="assets/galeria-rodin-nativo/gnome/06-mouse-touchpad.png" width="190" alt="06 · Mouse e touchpad: ✅ Preferências exibidas; não prova toque físico" title="06 · Mouse e touchpad"></a><br><sub>✅ Preferências exibidas; não prova toque físico</sub> | <a href="assets/galeria-rodin-nativo/gnome/07-accessibility.png"><img src="assets/galeria-rodin-nativo/gnome/07-accessibility.png" width="190" alt="07 · Acessibilidade: ✅ Categorias reais de acessibilidade" title="07 · Acessibilidade"></a><br><sub>✅ Categorias reais de acessibilidade</sub> | <a href="assets/galeria-rodin-nativo/gnome/08-appearance.png"><img src="assets/galeria-rodin-nativo/gnome/08-appearance.png" width="190" alt="08 · Aparência: ✅ Estilo escuro e cores na interface" title="08 · Aparência"></a><br><sub>✅ Estilo escuro e cores na interface</sub> |
+
+| **09 · Notificações** | **10 · Aplicativos** | **11 · Energia** | **12 · Áudio** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/gnome/09-notifications.png"><img src="assets/galeria-rodin-nativo/gnome/09-notifications.png" width="190" alt="09 · Notificações: ✅ Preferências; entrega de alertas não validada" title="09 · Notificações"></a><br><sub>✅ Preferências; entrega de alertas não validada</sub> | <a href="assets/galeria-rodin-nativo/gnome/10-applications.png"><img src="assets/galeria-rodin-nativo/gnome/10-applications.png" width="190" alt="10 · Aplicativos: ⚠️ Lista indisponível; falta parental controls" title="10 · Aplicativos"></a><br><sub>⚠️ Lista indisponível; falta parental controls</sub> | <a href="assets/galeria-rodin-nativo/gnome/11-power.png"><img src="assets/galeria-rodin-nativo/gnome/11-power.png" width="190" alt="11 · Energia: ✅ Política da sessão; não consumo/carga do aparelho" title="11 · Energia"></a><br><sub>✅ Política da sessão; não consumo/carga do aparelho</sub> | <a href="assets/galeria-rodin-nativo/gnome/12-sound.png"><img src="assets/galeria-rodin-nativo/gnome/12-sound.png" width="190" alt="12 · Áudio: ⚠️ Nenhum dispositivo exposto; áudio não provado" title="12 · Áudio"></a><br><sub>⚠️ Nenhum dispositivo exposto; áudio não provado</sub> |
+
+**Ainda pendente:** confirmar gestos, apps e digitação na sessão nativa; lockscreen, DSI, GPU Mali, sensores e controles de energia/rádio. Mostrar configurações não comprova seus efeitos no hardware.
+
+## Plasma Mobile — 1 captura nativa
+
+**Rodin real, não QEMU:** Plasma Mobile 6.8.4, KWin virtual 450×1000 a 60 Hz, BreezeDark, software. [Recibo do estágio e da primeira captura](https://github.com/Deivisan/rodin-mobile-shell/blob/56c9a6b63b580f78907ef0de80d18f5d53e310e6/docs/plasma-mobile-native-20261231.md).
 
 | 01 · Home de inicialização | Estado verificado |
 | :---: | :--- |
-| <a href="assets/galeria-rodin-nativo/gnome/00-home.png"><img src="assets/galeria-rodin-nativo/gnome/00-home.png" width="215" alt="GNOME Mobile iniciado no Rodin real em monitor virtual Meta-0, wallpaper Arch e aviso de lockscreen sem GDM" title="GNOME Mobile · início nativo"></a> | ✅ Compositor iniciou, Wayland e monitor virtual respondem; captura real pelo ScreenCast do Mutter. O aviso sobre GDM ausente pertence à sessão isolada. **Não testados:** entrada de texto, gestos, Settings, Files, tiling, tela de bloqueio, DSI e aceleração Mali. O watchdog do laboratório interrompeu a conexão e o encerramento foi confirmado. |
+| <a href="assets/galeria-rodin-nativo/plasma/01-home.png"><img src="assets/galeria-rodin-nativo/plasma/01-home.png" width="215" alt="Plasma Mobile inicializado no Rodin real, wallpaper Arch, barra de status e navegação inferior escura" title="Plasma Mobile · início nativo"></a> | ✅ Primeiro Home real, tela virtual com papel de parede Arch, barras de status e navegação. Launcher ainda não abriu nesse ensaio; Settings, teclado, gestos, tiling, aceleração Mali e DSI não verificados. Encerramento da unidade própria confirmado. |
 
-[Manifesto dos PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópia byte a byte da imagem de origem, SHA-256 e contexto do ensaio. Atualizar esta seção sempre que houver uma nova prova conferida, preservando os links.
+[Manifesto dos 13 PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópias byte a byte, SHA-256, tema e contexto de cada ensaio. Atualizar esta seção com provas novas, mantendo este mesmo endereço.
 
 ---
 
