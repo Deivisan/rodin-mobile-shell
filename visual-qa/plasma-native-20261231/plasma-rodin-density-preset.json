@@ -1,0 +1,105 @@
+{
+  "source": "Rodin actual ARM64, KWin Wayland nested fullscreen DSI-1 under Umbriel (not direct DRM)",
+  "hardware_rendering": [
+    "Compositing is active",
+    "Compositing Type: OpenGL ES",
+    "OpenGL vendor string: Mesa",
+    "OpenGL renderer string: Mali-G720 MC7 (Panfrost)",
+    "OpenGL version string: OpenGL ES 3.1 Mesa 26.3.0-devel (git-2f7cea2a59)",
+    "Driver: Panfrost",
+    "GPU class: Mali Gxx series",
+    "OpenGL version: 3.1"
+  ],
+  "qml_renderer": {
+    "gallium_mapped": true,
+    "mali_fd": true,
+    "qt_quick_backend": "",
+    "qsg_rhi_backend": "opengl"
+  },
+  "scale_states": [
+    {
+      "requested_scale": 2.5,
+      "actual_parent_scale": 2.5,
+      "physical_output": "DSI-1",
+      "virtual_scale_preserved": true,
+      "powered": true
+    },
+    {
+      "requested_scale": 3.0,
+      "actual_parent_scale": 3.0,
+      "physical_output": "DSI-1",
+      "virtual_scale_preserved": true,
+      "powered": true
+    },
+    {
+      "requested_scale": 3.125,
+      "actual_parent_scale": 3.125,
+      "physical_output": "DSI-1",
+      "virtual_scale_preserved": true,
+      "powered": true
+    }
+  ],
+  "qml_display_probes": [
+    {
+      "width": 488,
+      "height": 1084,
+      "dpr": 3,
+      "gridUnit": 18,
+      "scale_requested": 2.5
+    },
+    {
+      "width": 406,
+      "height": 904,
+      "dpr": 3,
+      "gridUnit": 18,
+      "scale_requested": 3
+    },
+    {
+      "width": 390,
+      "height": 867,
+      "dpr": 4,
+      "gridUnit": 18,
+      "scale_requested": 3.125
+    }
+  ],
+  "thermal": {
+    "samples": 71,
+    "soc_peak_mC": 63266,
+    "battery_peak_mC": 36800,
+    "max_observed_cgroup_bytes": 574885888
+  },
+  "ram_snapshot": {
+    "unit_memory_current_bytes": 566308864,
+    "unit_memory_peak_bytes": 593657856,
+    "anon_bytes": 393863168,
+    "file_bytes": 171909120,
+    "shmem_subset_bytes": 26271744,
+    "pss_total_kib": 546769,
+    "plasmashell_pss_kib": 303922,
+    "kwin_pss_kib": 100143,
+    "plasma_keyboard_pss_kib": 64859,
+    "kactivitymanager_pss_kib": 15692,
+    "apps": "shell, input method and services only; no Firefox/Telegram/VLC; Umbriel excluded"
+  },
+  "preset_selected": true,
+  "action_drawer_enum_warnings": 10,
+  "physical_user_result": "Status text positioned too low relative to top-center front camera cutout; UX FAIL. User noticed incorrect network status although real connection works.",
+  "gpu_faults_zero": true,
+  "rollback_pass": true,
+  "rollback": {
+    "focus": "Virtual-1",
+    "dsi_powered": false,
+    "dsi_workspace": "ws-1",
+    "virtual_workspace": "ws-2",
+    "nested_windows": 0,
+    "dsi_scale": 1.5,
+    "virtual_scale": 1.0
+  },
+  "images": {
+    "dsi-density-25-shade.png": "860eee4eec41222f627b26e68109ab6bb8653916ce26912005631611032ba3f2",
+    "dsi-density-30-home.png": "cd0682a7889b12be838af97835ae6b18f2ae793c56b6a0cff1840ba54141f00a",
+    "dsi-density-30-shade.png": "950eee2cd14400f73dc561d2ce5422798a2f4568def094cdbbabad4652decc06",
+    "dsi-density-3125-home.png": "375ffbbadd38191227a018e767c8d6c519a7370c18921fac1987041d726b023c",
+    "dsi-density-3125-shade.png": "1d54735d25ad5b64b945bec1579ce30197ed2c2f1fa2adce3cbf1a0146973ef9"
+  }
+}
