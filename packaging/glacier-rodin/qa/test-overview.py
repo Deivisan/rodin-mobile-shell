@@ -53,16 +53,39 @@ write("org/nemomobile/lipstick/Lipstick.qml", """pragma Singleton
 import QtQuick
 QtObject {
     readonly property QtObject compositor: QtObject {
+        id: fakeCompositor
         property int lastClosed: -1
         property int lastFront: -1
+        property int clientWideCalls: 0
+        property bool live7: true
+        property bool live8: true
+        property bool allowRequest: true
+        property bool autoRemove: false
+        property bool xdg7: true
         readonly property QtObject client: QtObject {
             property int width: 390
             property int height: 868
             property int contentOrientation: Qt.PortraitOrientation
             property string title: "Native window"
+            property bool xdg: fakeCompositor.xdg7
         }
-        function windowForId(id) { return id === 7 ? client : null }
-        function closeClientForWindowId(id) { lastClosed = id }
+        readonly property QtObject sibling: QtObject {
+            property int width: 390
+            property int height: 868
+            property int contentOrientation: Qt.PortraitOrientation
+            property string title: "Second window of same application"
+            property bool xdg: true
+        }
+        function windowForId(id) { return id === 7 && live7 ? client : id === 8 && live8 ? sibling : null }
+        function closeClientForWindowId(id) { clientWideCalls += 1; live7 = false; live8 = false }
+        function canCloseWindow(window) { return !!window && window.xdg }
+        function requestCloseWindow(id, expected) {
+            if (!allowRequest || windowForId(id) !== expected || !canCloseWindow(expected)) return false
+            lastClosed = id
+            if (autoRemove && id === 7) live7 = false
+            if (autoRemove && id === 8) live8 = false
+            return true
+        }
         function windowToFront(id) { lastFront = id }
     }
 }""")
@@ -74,7 +97,20 @@ Item {
     property var model: ({window: activeWindow, icon: ""})
     readonly property int lastFront: Lipstick.compositor.lastFront
     readonly property int lastClosed: Lipstick.compositor.lastClosed
-    SwitcherItem { anchors.fill: parent; appIcon: "" } // the provider belongs to Nemo, not input handling
+    property alias control: card.closeModel
+    property int dismissedCount: 0
+    readonly property bool siblingAlive: Lipstick.compositor.live8
+    readonly property bool targetAlive: Lipstick.compositor.live7
+    readonly property int clientWideCalls: Lipstick.compositor.clientWideCalls
+    function setBehavior(allow, remove, xdg) {
+        Lipstick.compositor.allowRequest = allow
+        Lipstick.compositor.autoRemove = remove
+        Lipstick.compositor.xdg7 = xdg
+    }
+    SwitcherItem { id: card; objectName: "testedCard"; anchors.fill: parent; appIcon: ""
+        closeModel: Lipstick.compositor
+        onDismissed: parent.dismissedCount += 1
+    } // the provider belongs to Nemo, not input handling
 }""")
 write("Frame.qml", """import QtQuick
 Item {
@@ -147,6 +183,53 @@ class Overview(unittest.TestCase):
         QTest.mouseClick(view, Qt.LeftButton, Qt.NoModifier, hit)
         QTest.qWait(210)  # upstream commit-to-close animation: 160 ms
         self.assertEqual(root.property("lastClosed"), 7)
+
+    def click_close(self, view, root):
+        button = root.findChild(QQuickItem, "rodinCardClose")
+        QTest.mouseClick(view, Qt.LeftButton, Qt.NoModifier,
+                         button.mapToScene(QPointF(3, 3)).toPoint())
+
+    def test_live_surface_restored_after_timeout(self):
+        view, root = self.open("Harness.qml")
+        card = root.findChild(QQuickItem, "testedCard")
+        self.click_close(view, root)
+        QTest.qWait(1300)
+        self.assertEqual(root.property("lastClosed"), 7)
+        self.assertTrue(root.property("targetAlive"))
+        self.assertTrue(root.property("siblingAlive"))
+        self.assertFalse(card.property("closing"))
+        self.assertGreater(card.opacity(), .99)
+        self.assertEqual(root.property("dismissedCount"), 0)
+        self.assertEqual(root.property("clientWideCalls"), 0)
+        self.click_close(view, root)
+        QTest.qWait(210)
+        self.assertTrue(card.property("closing"))
+
+    def test_refused_request_and_unsupported_surface(self):
+        view, root = self.open("Harness.qml")
+        card = root.findChild(QQuickItem, "testedCard")
+        root.setBehavior(False, False, True)
+        self.click_close(view, root)
+        QTest.qWait(360)
+        self.assertEqual(root.property("lastClosed"), -1)
+        self.assertFalse(card.property("closing"))
+        root.setBehavior(True, False, False)
+        QTest.qWait(30)
+        self.assertFalse(root.findChild(QQuickItem, "rodinCardClose").isEnabled())
+        self.click_close(view, root)
+        QTest.qWait(210)
+        self.assertEqual(root.property("lastClosed"), -1)
+        self.assertEqual(root.property("clientWideCalls"), 0)
+
+    def test_one_of_two_surfaces_closed_only_selected(self):
+        view, root = self.open("Harness.qml")
+        root.setBehavior(True, True, True)
+        self.click_close(view, root)
+        QTest.qWait(1250)
+        self.assertEqual(root.property("lastClosed"), 7)
+        self.assertFalse(root.property("targetAlive"))
+        self.assertTrue(root.property("siblingAlive"))
+        self.assertEqual(root.property("clientWideCalls"), 0)
 
     def test_vertical_swipe_and_short_motion(self):
         view, root = self.open("Harness.qml")

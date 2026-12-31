@@ -29,7 +29,8 @@ for patch in \
   "$p/glacier-2.1-rodin-panel.patch" \
   "$p/glacier-2.1-rodin-cards.patch" \
   "$p/launcher/glacier-2.1-rodin-first-run.patch" \
-  "$p/glacier-2.1-rodin-ui-profile.patch"; do
+  "$p/glacier-2.1-rodin-ui-profile.patch" \
+  "$p/glacier-2.1-rodin-safe-close.patch"; do
     git apply --check "$patch"
     git apply "$patch"
 done

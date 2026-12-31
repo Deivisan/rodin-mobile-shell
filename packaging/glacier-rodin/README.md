@@ -87,3 +87,30 @@ fixtures de identidade (DT real no caminho sysfs e marcador no /etc
 privado, negativo MT6897, SoC sem marcador, override=0 + não migração).
 7/7 regressões do leitor nativo de status passaram. Nenhum dispositivo
 ou novo compositor ARM64 executado.
+
+### Fechamento por janela e timeout (Lipstick 1.8.0)
+O closeClientForWindowId() do [Lipstick 1.8.0, fcaf60b](https://github.com/nemomobile-ux/lipstick/tree/fcaf60bf746854986d9dac29986620137dd2159f)
+faz sendClose() para XDG toplevel, **mas** pode pedir quit a todo o
+cliente ou encerrar sua conexão em fallback. O card antigo emitia
+dismissed e sumia mesmo quando a janela permanecia viva. O patch final
+usa o método público/exportado LipstickCompositorWindow::topLevel()
+do pino 1.8.0 e seu QWaylandXdgToplevel::sendClose() exclusivamente.
+O C++ revalida a identidade do objeto e ID e mantém a filtragem
+de windows reais; popups/non-XDG/in-process ficam indisponíveis.
+Não há fallback client-wide, signal de kill ou promessa de fechamento
+confirmado. Swipe/botão e teclado passam pela mesma ação. Enquanto a
+solicitação está pendente, o card permanece visível em estado reduzido;
+recusa/timeout (900 ms após envio) restaura sua ação. A remoção real
+continua sob o modelo de janelas. Close All usa snapshot de objetos,
+não IDs de linha mutáveis, e só envia requisições a XDG toplevels.
+
+QA: 9/9 Qt 6.12.1 real offscreen nos dois QML escritos para Rodin
+(30 combinações de rotação/tamanho, toque, teclado, horizontal,
+reciclagem, recusa, timeout, duas superfícies do mesmo cliente).
+Compositor/teste de fechamento são doubles; a API nativa foi conferida
+no source exato 1.8.0, não recompilada em ARM64 nesta rodada.
+Teste físico único: duas janelas do **mesmo app**, solicitar fechamento
+de uma, verificar outra viva; abrir documento não salvo e recusar
+diálogo; confirmar que o card restaura sem esconder processo; testar
+non-XDG sem fechamento forçado. Manter o gate de primeira sessão com
+launcher/status/safe-area da integração.
