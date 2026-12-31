@@ -1,0 +1,112 @@
+{
+  "upstream": {
+    "url": "https://gitlab.com/ubports/development/core/lomiri.git",
+    "tag": "0.6.2",
+    "commit": "4722c1fa5f79ef882cfdbfb1c8ab85324de4d0bf"
+  },
+  "archive": {
+    "suite": "forky",
+    "source": "https://deb.debian.org/debian/dists/forky/InRelease",
+    "inrelease_sha256": "6016448b29f69de634492b9ef8f59239689127b9bcffc53d34bc3d0fb6d12d70",
+    "signed_date": "2026-12-31T02:10:54Z",
+    "trusted_keyring": "Debian Archive Keyring (system)",
+    "valid_signing_subkeys": [
+      "4CB50190207B4758A3F73A796ED0E7B82643E131",
+      "B8E5F13176D2A7A75220028078DBA3BC47EF2265"
+    ],
+    "arm64_index_sha256": "c74945ff02b5f62f9bc72eb7f1b27d80aea8bea55b403bdf99a60c219e309c8b",
+    "arm64_index_bytes": 10334732
+  },
+  "verified_arm64": [
+    {
+      "Package": "libdeviceinfo-dev",
+      "Version": "0.2.4-3+b1",
+      "Architecture": "arm64",
+      "Size": "9172",
+      "SHA256": "fb7d7a700131eeb5deb1ccb5ecd044b0d2c60ac3011a4964f727700daccdbfa0",
+      "Filename": "pool/main/d/deviceinfo/libdeviceinfo-dev_0.2.4-3+b1_arm64.deb"
+    },
+    {
+      "Package": "libdeviceinfo0",
+      "Version": "0.2.4-3+b1",
+      "Architecture": "arm64",
+      "Size": "56924",
+      "SHA256": "ab01eb3e1564e15dab49e79bebb6d467b9da6f4c11939c8cd7033ae6a9013829",
+      "Filename": "pool/main/d/deviceinfo/libdeviceinfo0_0.2.4-3+b1_arm64.deb"
+    },
+    {
+      "Package": "liblomiri-private0",
+      "Version": "0.6.2-3",
+      "Architecture": "arm64",
+      "Size": "1176004",
+      "SHA256": "5038143170036b57eeba7d0bd52d98179ef000dfdf682785191b4b107177d17b",
+      "Filename": "pool/main/l/lomiri/liblomiri-private0_0.6.2-3_arm64.deb"
+    },
+    {
+      "Package": "lomiri",
+      "Version": "0.6.2-3",
+      "Architecture": "arm64",
+      "Size": "569676",
+      "SHA256": "55c9007aef0311420a5d534e18300f48388667a1837f81f65bf3957dc52df5e2",
+      "Filename": "pool/main/l/lomiri/lomiri_0.6.2-3_arm64.deb"
+    },
+    {
+      "Package": "libqtmirserver2",
+      "Version": "0.8.0~git20260226.fb30a11-9",
+      "Architecture": "arm64",
+      "Size": "276680",
+      "SHA256": "98e5deb5b3438cbb07b144b5d70bc17c13164cf9496c2e8e84f1a021a2ecc8d3",
+      "Filename": "pool/main/q/qtmir/libqtmirserver2_0.8.0~git20260226.fb30a11-9_arm64.deb"
+    }
+  ],
+  "verified_debian_source": {
+    "index_sha256": "67c946ba5551ad6570d143c4c8a54d56e663f9279b415f802270d9d5471bab73",
+    "directory": "pool/main/l/lomiri",
+    "files": [
+      {
+        "sha256": "5be4e19a076139740931af9e9983cffa08586d05fb5b808cd36b978ccce1c6af",
+        "size": 4394,
+        "file": "lomiri_0.6.2-3.dsc"
+      },
+      {
+        "sha256": "9725d00abb1d88fb371b8b984895ec2003f370bbb0eaa71adf23b45cabf3212a",
+        "size": 8285180,
+        "file": "lomiri_0.6.2.orig.tar.xz"
+      },
+      {
+        "sha256": "a97ffb428eda868a183b6580dd26c8ba54bc6b407de24fd09ec6a09156608854",
+        "size": 45060,
+        "file": "lomiri_0.6.2-3.debian.tar.xz"
+      }
+    ]
+  },
+  "binary_elf": {
+    "machine": "AArch64",
+    "class": "ELF64",
+    "needed": [
+      "libQt5Quick.so.5",
+      "libqtmirserver.so.2",
+      "libmiral.so.7",
+      "libmircore.so.2",
+      "libsystemd.so.0",
+      "libdeviceinfo.so.0",
+      "liblomiri-connectivity-qt1.so.1",
+      "liblomiri-private.so.0",
+      "libQt5Gui.so.5",
+      "libQt5Qml.so.5",
+      "libQt5Network.so.5",
+      "libQt5DBus.so.5",
+      "libQt5Core.so.5",
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ]
+  },
+  "test_status": {
+    "upstream_tag_model": "COMPILED_X86_64_QT5_DEVICEINFO",
+    "downstream_patched_model": "COMPILED_X86_64_QT5_DEVICEINFO",
+    "full_rodin_shell": "NOT_BUILT",
+    "device": "NOT_TESTED"
+  }
+}
