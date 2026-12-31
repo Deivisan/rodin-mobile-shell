@@ -144,3 +144,26 @@ não representam funções validadas. A galeria continua distinta das capturas Q
 | [Console](assets/gnome-mobile-51-native/gallery/19-console.png) | Terminal KGX real em primeiro plano |
 
 A captura About confirma informações reportadas pela sessão, não mede a GPU física.
+
+| Captura adicional | Observação |
+|---|---|
+| [Appearance Light](assets/gnome-mobile-51-native/gallery/24-light-appearance.png) | Alteração real de tema via controle na UI |
+| [Light / Orange](assets/gnome-mobile-51-native/gallery/25-light-orange-accent.png) | Alteração real de accent em tema claro |
+| [Dark / Orange](assets/gnome-mobile-51-native/gallery/26-dark-orange-accent.png) | Retorno real para dark mantendo accent |
+
+O accent retornou ao azul após a captura, no ambiente descartável. A sessão
+gerou também capturas duplicadas (Console sem alteração e Appearance após
+restaurar); não foram contadas nem publicadas. Nesta etapa são 22 estados
+visuais distintos, contando o home original e 21 estados nesta galeria.
+Dois estados claros, demais escuros. Night Light e Apps não disponíveis,
+Sound sem dispositivos: são evidência de limitações, não funções aprovadas.
+
+O guardião local publicou 74 amostras ao longo desta retomada, com SoC máximo
+58,719 °C e bateria máxima 36,4 °C, sem ultrapassar o teto do ensaio atualizado
+pelo proprietário (SoC 90°C; bateria 39°C). A sessão usou CPU little1,
+CPUQuota=50%, llvmpipe de uma thread e stream 1 FPS, independente do Plasma.
+Nenhuma política térmica do sistema foi modificada. O término observou remoção
+da sessão de controle remoto após clique no indicador da barra (causa provável,
+não prova de crash), e os dois serviços isolados foram confirmados inativos.
+O monitor de captura não passou pelo painel físico. Tiling e gestos seguem
+pendentes de prova.
