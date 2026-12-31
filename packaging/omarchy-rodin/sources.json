@@ -40,7 +40,7 @@
     },
     "overlay/mobile/kit/ChoicePicker.qml": {
       "upstream_sha256": "f2e01bb08ef3e098b3d4a5149024056a66e72c04903c899e53674d765249fcc0",
-      "profile_sha256": "437091ade6678197b10e83dce63f027ca332ea6436e3671d910b306d7a407120"
+      "profile_sha256": "52c472c589a6fef6cd3631049de5849e1124abab57b0f2ba21e1c35eeec566ab"
     },
     "overlay/mobile/kit/DisplayPage.qml": {
       "upstream_sha256": "37063ae1067e3259ad606309ce1ba0d2fffe40210acb301dc8efd3bbc4ba655f",
@@ -52,7 +52,7 @@
     },
     "overlay/mobile/kit/MenuOverlay.qml": {
       "upstream_sha256": "1b4f2160fc2930897ec2bac34f8be1f4ac82dc6fe5b45c48fc64057de050064a",
-      "profile_sha256": "c71a021ac22895281a6cbe1773b975e5094370cd10f8994be9fcf1f823f27796"
+      "profile_sha256": "f9b63d28e86fef587668dc24a9371d60ea2f0d6782448bc02e603a9c39511ced"
     },
     "overlay/mobile/kit/SecurityPage.qml": {
       "upstream_sha256": "895b0e33e06278d93431ed737a6e8516d13719375a1749fc5675ddd8fa80c7c2",

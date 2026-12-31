@@ -2,7 +2,7 @@
 # ARM64 Hyprland/Aquamarine bundle. This does not configure or start a session.
 pkgname=omarchy-rodin
 pkgver=0.1.0
-pkgrel=6
+pkgrel=7
 pkgdesc="Omarchy-Rodin: perfil móvel e preparador verificado para o POCO X7 Pro"
 arch=('any')
 url="https://github.com/Deivisan/rodin-mobile-shell"
@@ -12,7 +12,7 @@ package() {
   local base="$startdir/../../packaging/omarchy-rodin"
   local path="$pkgdir/usr/share/Omarchy-Rodin"
   install -dm755 "$path" "$pkgdir/usr/bin"
-  install -m644 "$base"/{0001-mobile-profile.patch,0002-voice-locale.patch,0003-network-proof.patch,0004-qt6-qml.patch,0005-wifi-state.patch,0006-catalog.patch,sources.json,daily.json,rodin.lua,LICENSE-upstream.md,LICENSE-upstream-MIT.txt} "$path/"
+  install -m644 "$base"/{0001-mobile-profile.patch,0002-voice-locale.patch,0003-network-proof.patch,0004-qt6-qml.patch,0005-wifi-state.patch,0006-catalog.patch,0007-modal-fit.patch,sources.json,daily.json,rodin.lua,LICENSE-upstream.md,LICENSE-upstream-MIT.txt} "$path/"
   install -m755 "$base"/{prepare.py,seed-home.py,check-qml.py} "$path/"
   ln -s /usr/share/Omarchy-Rodin/prepare.py "$pkgdir/usr/bin/omarchy-rodin-prepare"
   install -Dm644 "$base/LICENSE-upstream-MIT.txt" "$pkgdir/usr/share/licenses/$pkgname/upstream-MIT.txt"
