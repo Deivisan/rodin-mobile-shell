@@ -8,7 +8,12 @@ install_deps "mutter gnome-shell" meson ninja git glib2-devel gobject-introspect
 fetch mutter-mobile
 fetch gnome-shell-mobile
 bundle=gnome-mobile
-note "recipe=$(git -C "$ROOT" rev-parse HEAD)"
+recipe="$(git -c safe.directory="$ROOT" -C "$ROOT" rev-parse HEAD)"
+[[ $recipe =~ ^[0-9a-f]{40}$ ]] || exit 2
+if [[ -n ${GITHUB_SHA:-} ]]; then
+    test "$recipe" = "$GITHUB_SHA"
+fi
+note "recipe=$recipe"
 if [[ ${GNOME_RODIN:-0} == 1 ]]; then
     test "$(git -C "$WORK/mutter-mobile" rev-parse HEAD)" = de2880b1d52ed13ab6db3492738be6cb8d3ca683
     # The .27 pin knows top/bottom halves but its resize path assumes X/width.
