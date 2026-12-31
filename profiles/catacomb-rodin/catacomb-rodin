@@ -6,6 +6,7 @@ import os
 import re
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -66,6 +67,123 @@ def check_seat_outputs(root=Path("/sys/class/drm")):
     return panel.name
 
 
+# This is checked only before a *dedicated session*, not a boot probe.
+# It proves no device access, no DRM master, no GL vendor initialization.
+MESA = Path("/opt/mesa-kbase/lib")
+KBASE_VENDOR = Path("/usr/share/glvnd/egl_vendor.d/50_mesa-kbase.json")
+KBASE_ENV = {
+    "LD_LIBRARY_PATH": str(MESA),
+    "__EGL_VENDOR_LIBRARY_FILENAMES": str(KBASE_VENDOR),
+    "PAN_KMOD_RESTRICT_TO_BACKENDS": "kbase",
+    "PANFROST_KBASE_DEVICE": "/dev/mali0",
+    "PANFROST_KBASE_GL_DEFAULT": "panfrost",
+}
+
+
+def _query(args):
+    result = subprocess.run(args, capture_output=True, text=True, check=True,
+                            timeout=2, env={"PATH":"/usr/bin:/bin", "LC_ALL":"C"})
+    return result.stdout.strip()
+
+
+def installed_pacman_names(query=_query):
+    # Query all real names: pacman -Q mesa can be confused with a virtual provider.
+    return set(query(["/usr/bin/pacman", "-Qq"]).splitlines())
+
+
+def arm64_shared_object(path):
+    # Fixed ELF header only. This isn't a loader test or a certificate.
+    with path.open("rb") as f:
+        header = f.read(20)
+    return (len(header) == 20 and header[:7] == b"\x7fELF\x02\x01\x01"
+            and int.from_bytes(header[16:18], "little") == 3
+            and int.from_bytes(header[18:20], "little") == 183)
+
+
+
+def check_provider(packages, lib=MESA, vendor=KBASE_VENDOR):
+    if not {"mesa-kbase-provider", "rodin-libglvnd"} <= packages:
+        raise ValueError("documented Rodin provider packages absent")
+    if {"mesa", "mesa-amber", "llvm-libs"} & packages:
+        raise ValueError("stock Mesa/LLVM packages present; no automatic replacement")
+    # Permit symlinks inside the original lib prefix, not an accidental stock resolver.
+    for name in ("libEGL_mesa.so.0","libgbm.so.1","gbm/dri_gbm.so"):
+        path = lib/name
+        if (not path.is_file() or not path.resolve().is_relative_to(lib.resolve())
+                or not arm64_shared_object(path)):
+            raise ValueError(f"missing, foreign or non-AArch64 kbase library: {name}")
+    try:
+        value = json.loads(vendor.read_text())
+        path = value["ICD"]["library_path"]
+    except (OSError, ValueError, KeyError, TypeError):
+        raise ValueError("missing/invalid Mesa-kbase EGL vendor record")
+    if path != str(lib/"libEGL_mesa.so.0"):
+        raise ValueError("foreign EGL vendor path")
+
+
+def verify_device_node(node, expected_dev=None):
+    # stat only; no ioctl, open(), fd passing, or permission escalation.
+    st = node.stat()
+    if not stat.S_ISCHR(st.st_mode):
+        raise ValueError(f"not a character device: {node.name}")
+    if expected_dev is not None and f"{os.major(st.st_rdev)}:{os.minor(st.st_rdev)}" != expected_dev:
+        raise ValueError("DRM node major/minor does not match sysfs")
+
+
+def check_graphics_paths(drm=Path("/sys/class/drm"), dev=Path("/dev")):
+    panel = check_seat_outputs(drm)
+    if not panel.startswith("card0-DSI-"):
+        raise ValueError("no historical card0 DSI identity; inspect before attempting")
+    verify_device_node(dev/"dri/card0", (drm/"card0/dev").read_text().strip())
+    verify_device_node(dev/"mali0")
+    return panel
+
+
+def check_seat_presence(query=_query):
+    # Mere service status is not permission. A new compositor may still fail to
+    # acquire its DRM seat. Do not use seatd-launch or join groups automatically.
+    visible=[]
+    for unit in ("systemd-logind.service", "seatd.service"):
+        try:
+            if query(["/usr/bin/systemctl","is-active",unit]) == "active":
+                visible.append(unit)
+        except (subprocess.SubprocessError,OSError):
+            pass
+    if not visible:
+        raise ValueError("neither libseat backend service is active (logind/seatd)")
+    return visible
+
+
+def admission():
+    checks = {}
+    for key, fn in (
+        ("runtime",check_runtime),
+        ("packages",lambda:check_provider(installed_pacman_names())),
+        ("graphics_nodes",check_graphics_paths),
+        ("seat_backend_presence",check_seat_presence),
+    ):
+        try:
+            fn()
+            checks[key] = {"state":"prerequisite_present"}
+        except (OSError,ValueError,subprocess.SubprocessError) as err:
+            checks[key] = {"state":"blocked", "reason":str(err) if isinstance(err, ValueError) else type(err).__name__}
+    prepared = all(x["state"]=="prerequisite_present" for x in checks.values())
+    return {"admission":"PREREQUISITES_PRESENT" if prepared else "BLOCKED",
+            "checks":checks, "device_opened":False, "seat_acquisition":"NOT_TESTED",
+            "egl_gbm_initialization":"NOT_TESTED", "dsi_scanout":"NOT_TESTED",
+            "format_negotiation":"NOT_TESTED", "may_be_used_as_physical_receipt":False}
+
+
+def mesa_environment(env):
+    clean = dict(env)
+    for k in ("LD_PRELOAD","LD_AUDIT","__EGL_VENDOR_LIBRARY_DIRS","GBM_BACKENDS_PATH",
+              "GBM_BACKEND","MESA_LOADER_DRIVER_OVERRIDE","LIBGL_DRIVERS_PATH",
+              "LIBGL_ALWAYS_SOFTWARE","GALLIUM_DRIVER","PANVK_KBASE_DEVICE","EGL_PLATFORM"):
+        clean.pop(k,None)
+    clean.update(KBASE_ENV)
+    return clean
+
+
 def session():
     check_runtime()
     if os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY"):
@@ -75,10 +193,12 @@ def session():
     if not entry.exists() or not (SHARE / "initrc").exists() or not entry.samefile(SHARE / "initrc"):
         raise ValueError("opt in using the lab account’s Catacomb initrc; see README")
     require_programs()
-    check_seat_outputs()
-    os.environ.update(RODIN_CATACOMB_PROFILE="1", XDG_SESSION_TYPE="wayland",
+    if admission()["admission"] != "PREREQUISITES_PRESENT":
+        raise ValueError("DRM/Mesa-kbase/seat prerequisites missing; run catacomb-rodin preflight")
+    selected = mesa_environment(os.environ)
+    selected.update(RODIN_CATACOMB_PROFILE="1", XDG_SESSION_TYPE="wayland",
                       XDG_CURRENT_DESKTOP="Catacomb:Rodin")
-    os.execvp("catacomb", ["catacomb"])
+    os.execvpe("catacomb", ["catacomb"], selected)
 
 
 def run_ipc(args):
@@ -212,6 +332,10 @@ def main():
     if sys.argv[1:] == ["plan"]:
         print(json.dumps({"geometry": geometry(), "ipc": IPC, "tools": PROGS,
                           "physical": "NOT_TESTED"}, ensure_ascii=False))
+    elif sys.argv[1:] == ["preflight"]:
+        report = admission()
+        print(json.dumps(report, ensure_ascii=False))
+        return 0 if report["admission"] == "PREREQUISITES_PRESENT" else 3
     elif sys.argv[1:] == ["status"]:
         print(json.dumps(host_status(), ensure_ascii=False))
     elif sys.argv[1:] == ["session"]:
@@ -219,7 +343,7 @@ def main():
     elif sys.argv[1:] == ["init"]:
         return init()
     else:
-        raise ValueError("usage: catacomb-rodin {plan|status|session|init}")
+        raise ValueError("usage: catacomb-rodin {plan|status|preflight|session|init}")
 
 
 if __name__ == "__main__":
