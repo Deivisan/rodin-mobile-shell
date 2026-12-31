@@ -19,7 +19,7 @@ mount -t overlay -o "ro,nosuid,nodev,lowerdir=$run/hypr/usr:$run/plasma/usr:/usr
 install -d -m700 -o 1001 -g990 "$run"/{home,runtime,result}
 setpriv --reuid=1001 --regid=990 --clear-groups -- bwrap --clearenv --unshare-all --die-with-parent --new-session --uid 1001 --gid 990 \
  --ro-bind "$run/plasma" / --ro-bind "$run/usr" /usr --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --dev-bind /dev/udmabuf /dev/udmabuf \
- --ro-bind "$overlay" /candidate --ro-bind "$qa" /qa --bind "$run/runtime" /lab-runtime --bind "$run/home" /home/lab --bind "$run/result" /result \
- --setenv PATH /usr/bin:/bin --setenv HOME /home/lab --setenv USER rodin --setenv LC_ALL C.UTF-8 --setenv XDG_RUNTIME_DIR /lab-runtime \
+ --ro-bind "$overlay" /tmp/hypr-candidate --ro-bind "$qa" /tmp/hypr-qa --bind "$run/runtime" /tmp/hypr-runtime --bind "$run/home" /home/lab --bind "$run/result" /tmp/hypr-result \
+ --setenv PATH /usr/bin:/bin --setenv HOME /home/lab --setenv USER rodin --setenv LC_ALL C.UTF-8 --setenv XDG_RUNTIME_DIR /tmp/hypr-runtime \
  --setenv XDG_DATA_HOME /home/lab/.local/share --setenv XDG_CONFIG_HOME /home/lab/.config --setenv XDG_CACHE_HOME /home/lab/.cache --setenv XDG_SESSION_TYPE wayland \
- --setenv LIBGL_ALWAYS_SOFTWARE 1 --setenv LP_NUM_THREADS 1 -- /usr/bin/bash /qa/session-gate.sh
+ --setenv LIBGL_ALWAYS_SOFTWARE 1 --setenv LP_NUM_THREADS 1 -- /usr/bin/bash /tmp/hypr-qa/session-gate.sh

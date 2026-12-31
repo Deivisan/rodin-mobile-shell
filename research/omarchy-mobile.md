@@ -119,3 +119,19 @@ Teste isolado sobre o mesmo runtime ARM64 da galeria, no Rodin .166: **GLES 3.2 
 **Candidato de integração experimental:** [Aquamarine e Hyprland](../packaging/omarchy-native/) agora têm patches para uma sessão privada, ativada só com `RODIN_NESTED_LINEAR=1`, `LIBGL_ALWAYS_SOFTWARE=1` e um compositor Wayland pai. O caminho escolhe somente o backend Wayland, sem abrir um seat DRM. Aloca as páginas em memfd de tamanho selado, fornece o DMA-BUF correspondente ao EGL do Hyprland e entrega as mesmas páginas ao pai como `wl_shm`. O candidato espera a conclusão GL e a liberação do buffer pelo pai; não publica um nó DRM inexistente para clientes. Máximo 4096×4096, AR24/XR24 lineares, cursor em software. [CI ARM64 isolado](../.github/workflows/omarchy-hypr-nested.yml); só produz dois binários privados e seus recibos, não altera a instalação do telefone. **Patch preparado não é teste de sessão:** a próxima prova exige executar este par exato, abrir cliente Wayland real e confirmar pixels visíveis no monitor virtual Rodin.
 
 Aceitação preparada após o build: [sandbox](../visual-qa/hyprland-native-render/private-session.sh) e [gate de sessão](../visual-qa/hyprland-native-render/session-gate.sh). Extrair somente o artefato autenticado desse CI para prefixo isolado; verificar hash, dependências e a resolução da biblioteca do próprio pacote antes de iniciar. Reservar o lock físico e o supervisor térmico já usado, com namespace privado e parada por timeout; disponibilizar o capturador existente `capture-v0.py` junto ao gate. Nenhuma imagem passa por existir um socket: a prova requer uma saída habilitada reportada pelo Hyprland, Dolphin mapeado **pelo filho** e uma imagem inspecionada no monitor virtual do pai. Não usar a sessão principal como fallback.
+
+### Resultado real: Hyprland iniciou no Rodin
+
+O binário ARM64 de [CI 52890187492](https://github.com/Deivisan/rodin-mobile-shell/actions/runs/52890187492) e a biblioteca Aquamarine candidata foram executados **no Rodin físico**, sem DRM, Mali, substituição de Mesa nem painel DSI. Hashes dos dois ELFs e resolução nativa das bibliotecas passaram. O sandbox teve dois ajustes sem modificar o código do compositor: destinos de bind no tmpfs em vez da raiz somente leitura, e aguardar o socket IPC após criar o socket Wayland.
+
+| Prova | Evidência |
+|---|---|
+| Hyprland filho, saída própria WAYLAND-1 | PASS: 1280×720 @ 60 Hz reportados por Hyprland; backend Wayland aninhado |
+| Dolphin real mapeado no Hyprland | PASS: `mapped=true`, `visible=true`, `acceptsInput=true`, `xwayland=false` |
+| Renderização visível do filho ao pai | PASS: screenshot físico nativo do monitor virtual, pasta de teste "Rodin-native-Hyprland" claramente identificável |
+| Geometria de retrato | Parcial: imagem do pai 540×960, filho ainda em paisagem e recortado; não demonstrado layout móvel inteiro |
+| GPU Mali / DSI / shell Omarchy sobre Hyprland / experiência tátil | Ainda não validados por esta prova |
+
+<img src="../visual-qa/evidence/omarchy-hyprland-rodin-20261231/hyprland-native-files.png" width="200">
+
+[Recibos](../visual-qa/evidence/omarchy-hyprland-rodin-20261231/), [hashes](../visual-qa/evidence/omarchy-hyprland-rodin-20261231/SHA256SUMS). O cliente é Dolphin, não uma representação QML dele. A sessão independente foi encerrada: `ExecMainStatus=0`, `MainPID=0`. Não contabilizar 60 Hz como 60 FPS medidos. Nenhuma prova extra no QEMU.

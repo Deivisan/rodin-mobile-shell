@@ -20,5 +20,5 @@ printf '%s\n' "$rc" > supervisor-rc.txt
 if [[ ! -e unit.txt ]]; then printf 'supervisor aborted before unit result\n' > unit.txt;fi
 shopt -s nullglob
 data=(supervisor-rc.txt unit.txt)
-for name in thermal.jsonl thermal-stop unit-log.txt hash-check.txt ldd.txt parent.log hyprland.log outputs.json clients.json files.log hyprland-native-files.png hyprland-native-files.json;do [[ ! -f "$name" ]]||data+=("$name");done
+for name in thermal.jsonl thermal-stop unit-log.txt hash-check.txt ldd.txt parent.log hyprland.log hypr-internal.log outputs.json clients.json files.log hyprland-native-files.png hyprland-native-files.json;do [[ ! -f "$name" ]]||data+=("$name");done
 tar -cf - "${data[@]}"

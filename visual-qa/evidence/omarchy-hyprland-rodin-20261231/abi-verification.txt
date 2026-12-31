@@ -1,0 +1,3 @@
+ldd: all dependencies resolved in native private runtime.
+libaquamarine.so.15 => /tmp/hypr-candidate/usr/lib/libaquamarine.so.15
+CI hash verification: both ELF files PASS.
