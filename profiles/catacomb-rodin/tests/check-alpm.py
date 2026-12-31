@@ -13,9 +13,10 @@ ap=argparse.ArgumentParser(description=__doc__)
 ap.add_argument("db",type=Path,help="directory with pinned core/extra/alarm/catacomb.db")
 ap.add_argument("profile",type=Path)
 ap.add_argument("osk",type=Path)
+ap.add_argument("host",type=Path,help="real packaged common rodin-host-capabilities")
 ap.add_argument("providers",nargs=2,type=Path,help="makepkg --printsrcinfo of actual provider recipes")
 args=ap.parse_args()
-assert all(p.is_file() for p in (args.profile,args.osk,*args.providers))
+assert all(p.is_file() for p in (args.profile,args.osk,args.host,*args.providers))
 
 with tempfile.TemporaryDirectory(prefix="catacomb-solver-") as temp:
     root=Path(temp); db=root/"db"; sync=db/"sync"; sync.mkdir(parents=True)
@@ -25,7 +26,7 @@ with tempfile.TemporaryDirectory(prefix="catacomb-solver-") as temp:
     for n in ("core","extra","alarm","catacomb"):
         p=args.db/(n+".db"); assert p.is_file()
         (sync/(n+".db")).symlink_to(p.resolve())
-    call("repo-add",str(root/"repos/rodin-build.db.tar.gz"),str(args.profile),str(args.osk))
+    call("repo-add",str(root/"repos/rodin-build.db.tar.gz"),str(args.profile),str(args.osk),str(args.host))
     (sync/"rodin-build.db").symlink_to(root/"repos/rodin-build.db.tar.gz")
     # Metadata model, no binary payload. Actual Arch provider recipes passed by caller.
     with tarfile.open(sync/"rodin-provider-model.db","w:gz") as t:
@@ -60,9 +61,15 @@ with tempfile.TemporaryDirectory(prefix="catacomb-solver-") as temp:
     rows=valid.stdout.splitlines()
     names={r.split()[0] for r in rows if r.split()}
     assert not (names&{"mesa","mesa-amber","llvm-libs","libglvnd"}),names
-    assert {"mesa-kbase-provider","rodin-libglvnd","catacomb-rodin","wvkbd-rodinbr","fontconfig","freetype2"}<=names
+    assert {"mesa-kbase-provider","rodin-libglvnd","catacomb-rodin","wvkbd-rodinbr","fontconfig","freetype2","rodin-host-capabilities"}<=names
     missing=solve(False)
     assert missing.returncode!=0 and "mesa-kbase-provider" in missing.stdout+missing.stderr
+    # Explicit negative: real profile/OSK package DB without common package.
+    call("repo-add",str(root/"repos/no-host.db.tar.gz"),str(args.profile),str(args.osk))
+    (sync/"rodin-build.db").unlink()
+    (sync/"rodin-build.db").symlink_to(root/"repos/no-host.db.tar.gz")
+    missing_host=solve(True)
+    assert missing_host.returncode!=0 and "rodin-host-capabilities" in missing_host.stdout+missing_host.stderr
     print(json.dumps({"plan_rows":len(rows),"plan_sha256":sha256(valid.stdout.encode()).hexdigest(),
-                      "stock_graphics_selected":False,"without_provider":"dependency error",
+                      "stock_graphics_selected":False,"without_provider":"dependency error","without_host":"dependency error",
                       "device_install":False,"provider_runtime":"NOT_TESTED"},sort_keys=True))

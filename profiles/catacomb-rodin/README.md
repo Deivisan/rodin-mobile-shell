@@ -103,3 +103,11 @@ Dois pacotes upstream têm dependências incompletas para este alvo: Catacomb im
 Conferência de ABI estática: arquivo upstream ALARM `libglvnd-1.7.1-1-aarch64.pkg.tar.xz` SHA256 `15c792ef5fa3c937693f8a581f8ced9d9b60710a4fa61bdaa5e5a16b434bee6b` é exatamente a entrada da receita rodin-libglvnd. Os SONAMEs ELF64 AArch64 `libEGL.so.1` e `libGL.so.1` cobrem todos os 108 nomes de importação EGL/GL de Tzompantli, sem dependência binária de Mesa (o vendor é resolvido dinamicamente). Catacomb requer 18 nomes GBM, todos presentes entre 38 exports do GBM stock usado **só no emulador**; o [recibo anterior do projeto](../../pkgbuilds/mesa-kbase-provider/README.md) documenta paridade de 38 símbolos kbase/stock. Não foi inspecionado o binário kbase do aparelho nesta rodada; SONAME/nomes não provam ABI inteira, vendor EGL, seat ou scanout.
 
 ALPM final do perfil `catacomb-rodin-0.1.0-5-aarch64.pkg.tar.zst`, SHA256 `9ce89bbffc0cea9361a1b790458ce2dda195435aee80827fd60388e7418a5683`; revisões -1..-4 substituídas. OSK -1 anterior, byte por byte. 20 regressões unitárias e gate ALPM de resolução passaram. Nada instalado.
+
+### Dependência do produtor comum empacotado — 0.1.0-6 (final)
+
+O pacote real `rodin-host-capabilities-0.1.0-1-any.pkg.tar.zst` (SHA256 `40734ff5796763e44e6ff467f1fc928ebb87076634b5652c004863238a5b651f`) ficou disponível. Acrescentada dependência nominal `rodin-host-capabilities>=0.1.0` para que o ambiente entregue a leitura comum no caminho canônico. Nenhuma alteração do comportamento do shell/OSK, nem nova compilação do teclado.
+
+O mesmo solver ALPM real agora incluiu o pacote comum real no repo de staging: 235 entradas (SHA do plano `d68e9e1948f6251ffefa6e983cb386f9503e68f74b9124c8cced235f9b861adc`), zero Mesa/LLVM/libglvnd stock, providers nominais e produtor selecionado. Negativos sem provider e sem pacote comum falham na dependência. O script `tests/check-alpm.py` recebe adicionalmente o ALPM do produtor antes dos .SRCINFO.
+
+ALPM final `catacomb-rodin-0.1.0-6-aarch64.pkg.tar.zst`, SHA256 `1e867ed17fbc072b467669a132b73481b0342d7f8926199ba16d70dedb63dba5`. Substitui -1..-5; 20/20 testes continuam verdes; não foi instalado. Use com o mesmo OSK -1, sem promover runtime/DSI por resolução de dependências.
