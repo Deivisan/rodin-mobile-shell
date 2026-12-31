@@ -1,0 +1,75 @@
+{
+  "result": "PARTIAL",
+  "run_id": 52900610319,
+  "patch_commit": "f82413a7a9775495cf6523ef318cf19ebb68fb23",
+  "source": "native Rodin MT6899 private KWin parent + Hyprland child; llvmpipe, not DSI/Mali",
+  "initial_size": [
+    390,
+    868
+  ],
+  "output": {
+    "name": "WAYLAND-1",
+    "width": 390,
+    "height": 868,
+    "scale": 1,
+    "refreshRate": 60.0,
+    "reserved": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "layers": [
+    "omarchy-mobile-wallpaper",
+    "omarchy-mobile-home",
+    "omarchy-mobile-shade",
+    "omarchy-mobile-status",
+    "omarchy-mobile-drawer",
+    "omarchy-mobile-back",
+    "omarchy-mobile-back-right",
+    "omarchy-mobile-navigation"
+  ],
+  "settings_client": [
+    {
+      "mapped": true,
+      "xwayland": false,
+      "class": "org.quickshell",
+      "size": [
+        348,
+        790
+      ],
+      "at": [
+        21,
+        57
+      ]
+    }
+  ],
+  "settings_ipc": {
+    "panel": "appearance",
+    "picker": "",
+    "theme": "tokyo-night"
+  },
+  "unit": [
+    "ActiveState=inactive",
+    "MainPID=0",
+    "Result=success",
+    "ExecMainStatus=0",
+    "MemoryPeak=[not set]"
+  ],
+  "thermal": {
+    "sample_count": 13,
+    "max_soc_mc": 49380,
+    "max_battery_mc": 34800
+  },
+  "captures": {
+    "mobile-home.png": "b172221900c5e8e79e16a8dafa381635c5e965968621058fb2f0244528d2ce41",
+    "mobile-drawer.png": "d7549caa3dc62ba9da4ff21ee55d971f1869f1c83ae9ddbbd60c19fc0fbb9fac",
+    "mobile-settings.png": "cc87cade14a32567fafc17981207515bb892e3ea987aadf91a57b9dfe7a8a4c0"
+  },
+  "findings": [
+    "Initial 390x868 view no longer cut off at left or up. Corrected geometry before first configure.",
+    "Drawer is not yet a curated mobile catalog; partially drawn content in this sample.",
+    "Settings IPC appearance and mapped Wayland surface confirmed but requested third capture shows Home, not appearance. Rejected."
+  ]
+}

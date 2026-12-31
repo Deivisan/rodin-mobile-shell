@@ -26,10 +26,12 @@ clean(){
  for name in spid qpid app child parent bus; do local pid=${!name:-};[[ -z $pid ]] || kill "$pid" 2>/dev/null || :;done;wait 2>/dev/null || :; }
 trap clean EXIT
 vw=540;vh=960;initial=()
-if [[ -e /tmp/hypr-qa/mobile-size-500 ]];then
+if [[ -e /tmp/hypr-qa/mobile-size-500 || -e /tmp/hypr-qa/mobile-size-rodin ]];then
  [[ ${RODIN_OMARCHY_SHELL_QA:-} == 1 && ! -e /tmp/hypr-qa/parent-fit-enable && ! -e /tmp/hypr-qa/child-screencopy-enable ]]
  grep -q '^hyprland_binary_run=52890187492$' /tmp/hypr-candidate/sources.txt
- vw=500;vh=1112;initial=(RODIN_NESTED_SIZE=500x1112)
+ vw=500;vh=1112
+ if [[ -e /tmp/hypr-qa/mobile-size-rodin ]];then vw=390;vh=868;fi
+ initial=(RODIN_NESTED_SIZE="${vw}x${vh}")
 fi
 QT_QPA_PLATFORM=offscreen kwin_wayland --virtual --socket rodin-omarchy-qml --width "$vw" --height "$vh" --output-count 1 --no-lockscreen --no-global-shortcuts >/tmp/hypr-result/parent.log 2>&1 & parent=$!
 for i in {1..40};do [[ -S $XDG_RUNTIME_DIR/rodin-omarchy-qml ]] && break;kill -0 "$parent";sleep .25;done
