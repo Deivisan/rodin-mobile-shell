@@ -1,0 +1,45 @@
+#!/bin/sh
+# Stage only. Decline missing dependencies, do not fix them globally.
+set -eu
+base=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P)
+test "$(uname -m)" = aarch64 || { echo 'BLOCKED: Linux aarch64 required' >&2; exit 2; }
+wrapper=/opt/rodin-stage/pp/rodin-mesa-kbase-env.sh
+loader=/lib/ld-linux-aarch64.so.1
+test -x "$wrapper" && test -x "$loader" || { echo 'BLOCKED: validated Rodin Mesa wrapper/loader absent' >&2; exit 2; }
+case "${1-}" in
+  --check)
+    "$wrapper" --print-env >/dev/null
+    for elf in "$base/usr/bin/PPSSPPSDL" "$base/usr/bin/retroarch" \
+        "$base/usr/lib/libretro/mgba_libretro.so" "$base/usr/lib/libretro/snes9x_libretro.so"; do
+      printf '\n%s\n' "${elf##*/}"
+      "$wrapper" "$loader" --list "$elf" || exit 3
+    done
+    exit ;;
+  ppsspp|retroarch|mgba-canary) app=$1; shift ;;
+  *) echo 'usage: rodin-emulation --check|ppsspp|retroarch|mgba-canary' >&2; exit 2 ;;
+esac
+test "$#" -eq 0 || { echo 'arguments not accepted by this staged smoke profile' >&2; exit 2; }
+test -n "${XDG_RUNTIME_DIR-}" && test -n "${WAYLAND_DISPLAY-}" ||
+    { echo 'BLOCKED: no explicitly selected Wayland session' >&2; exit 2; }
+case "$WAYLAND_DISPLAY" in
+  /*) socket=$WAYLAND_DISPLAY ;;
+  */*) exit 2 ;;
+  *) socket=$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY ;;
+esac
+test -S "$socket" || { echo 'BLOCKED: Wayland socket missing' >&2; exit 2; }
+unset DISPLAY
+export SDL_VIDEODRIVER=wayland SDL_AUDIODRIVER=dummy
+export XDG_DATA_DIRS="$base/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+profile=${XDG_STATE_HOME:-"$HOME/.local/state"}/rodin-emulation-qa
+umask 077
+mkdir -p "$profile"
+export HOME="$profile"
+export XDG_CONFIG_HOME="$profile/config"
+export XDG_DATA_HOME="$profile/data"
+export XDG_CACHE_HOME="$profile/cache"
+case "$app" in
+  ppsspp) exec "$wrapper" "$base/usr/bin/PPSSPPSDL" ;;
+  retroarch) exec "$wrapper" "$base/usr/bin/retroarch" --config "$base/profile/retroarch.cfg" --menu ;;
+  mgba-canary) exec "$wrapper" "$base/usr/bin/retroarch" --config "$base/profile/retroarch.cfg" \
+    -L "$base/usr/lib/libretro/mgba_libretro.so" "$base/profile/rodin-gba-bars.gba" ;;
+esac

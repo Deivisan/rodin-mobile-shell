@@ -1,6 +1,6 @@
 # Emulação no Rodin nativo: o que testar primeiro
 
-Escopo: POCO X7 Pro 12 GB, MT6899/Dimensity 8400-Ultra, Arch ARM no kernel .166, Wayland sem XWayland. Esta é uma auditoria de fontes e recibos, não um benchmark novo: **não foi medida taxa de quadros de nenhum emulador no Rodin nativo**.
+Escopo: POCO X7 Pro 12 GB, MT6899/Dimensity 8400-Ultra, Arch ARM no kernel .166, Wayland sem XWayland. Esta é uma auditoria com prova funcional de bancada, não um benchmark físico novo: **não foi medida taxa de quadros de nenhum emulador no Rodin nativo**.
 
 ## Recomendação
 
@@ -34,4 +34,19 @@ Escopo: POCO X7 Pro 12 GB, MT6899/Dimensity 8400-Ultra, Arch ARM no kernel .166,
 4. **Comparação controlada:** repetir a mesma cena e entrada em GLES vs Vulkan, um fator por vez, mantendo o cache frio/quente separado. 60 FPS do jogo requer ~16,67 ms por frame; 30 FPS ~33,33 ms. Um compositor a 60 Hz pode repetir frames de um jogo de 30 FPS. Se apenas reduzir 2×→1× melhorar, investigar GPU; se ambas as resoluções falharem igualmente, investigar CPU/JIT/driver antes de atribuir a causa.
 5. **Camada Windows por fases:** reaproveitar recibos ELF, executar PE32/64 de console, depois GUI Wayland sem Direct3D, depois canário D3D11 mínimo, por fim D3D12. Conferir as features exatas contra a versão de DXVK: 3.x pede mais que o rótulo Vulkan 1.4. Não registrar binfmt nem modificar o driver global para passar. Diferenciar cliente Steam que abriu, jogo que desenhou e jogo sustentado.
 
-**Resultado desta auditoria:** pesquisa e desenho de prova concluídos, nenhuma mudança no aparelho, nenhum jogo/firmware baixado, nenhuma captura nova gerada e nenhum FPS de emulador declarado para o Arch.
+**Resultado da fase documental:** nenhuma mudança no aparelho, nenhum jogo/firmware baixado e nenhum FPS de emulador declarado para o Arch.
+
+## Instalação isolada e prova visual posterior
+
+Pacotes assinados de ALARM instalados **somente no PC, em rootfs descartável AArch64 sob QEMU-user e bubblewrap**: PPSSPP 1.20.4-4, RetroArch 1.22.2-6, mGBA 20261208.102528.g0756cfb071bf-1 e Snes9x 1:20261213.203041.gaf870e0e46e0-1. O sway headless 1.12 apresentou uma saída 960×540; a sessão não teve rede, DRM, input físico, som físico ou conexão com o Wayland/D-Bus do host. Mesa software de laboratório, não Mali. O pacote PSP caiu para OpenGL porque o ICD de Vulkan do laboratório não oferece WSI.
+
+| Prova | Resultado HW0 | Imagem capturada com grim |
+|---|---|---|
+| RetroArch / menu RGUI | Primeiro ensaio abriu via Wayland; dois seguintes falharam no arranque com SIGSEGV em QEMU. **Intermitente**, não aprovado como estável. | [Menu](images/emulacao-2026-12-31/retroarch-menu.png) |
+| RetroArch + mGBA | **PASS funcional** do core: fixture GBA original renderizou vermelho, verde e azul; verificação por pixels confirmou 145.800 pixels em cada faixa. | [Canário](images/emulacao-2026-12-31/mgba-canario.png) |
+| PPSSPP SDL | **PASS de janela/splash** em duas execuções; renderer OpenGL, menu completo e execução de PSP NOT_TESTED. | [Splash](images/emulacao-2026-12-31/ppsspp-splash.png) |
+| Snes9x | Pacote/core instalado, nenhum conteúdo executado. | — |
+
+[QA e código-fonte da ROM de teste](../visual-qa/emulacao/README.md). SHA-256 da ROM: `c4f3471a7cfd26a850f0bd1e03c41c3fd9517b78abc16c3316831609726f4fe8`. Em cada PNG há só a saída virtual de teste, sem conteúdo comercial ou conta de usuário.
+
+**Estágio nativo pronto para preflight, não instalado no aparelho.** `rodin-emulation-v1-alarm-aarch64.tar.zst`, 32 MiB (SHA-256 `5701985f44f1794203031a1e7af7b4a07cc82cd26b653f8925ffba247c0511fb`): pacote privado no PC com apps/assets/cores, manifestos e launcher, sem Mesa/GLVND/LLVM, drivers, serviços de boot ou alteração global. Acesso ao aparelho não foi estabelecido pelo transporte autorizado nessa janela, com outra equipe operando a coorte física. Antes de promover: validar ABI no alvo e testar só uma saída virtual autorizada. Benchmarks de jogo e áudio/controles físicos continuam NOT_TESTED.
