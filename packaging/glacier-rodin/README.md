@@ -1,0 +1,25 @@
+# Glacier-Rodin · Nemo Mobile
+
+**Shell adicional do Rodin, distinto do Sailfish OS.** Glacier é a Home aberta do [Nemo Mobile](https://nemomobile.net/glacier-home/). O código de [Glacier Home 2.1](https://github.com/nemomobile-ux/glacier-home/tree/d155aeaefae6724adc5818a5560adfaf3af5b6fe) usa **Qt 6, Lipstick Qt6 e Nemo.Controls**. Ele não abre a Home oficial da Jolla nem fornece o Android AppSupport. Não misture este runtime com o Sailfish Qt5.
+
+## O que esta variante modifica
+
+- O painel interno do POCO é identificado por `xiaomi,rodin` no device tree **e** pelo nome DSI explicitamente selecionado em `GLACIER_RODIN_INTERNAL_OUTPUT`. Um monitor externo ou virtual não herda o recorte por ter o mesmo tamanho. O nome sozinho não substitui a identificação física da saída.
+- Em **retrato normal**, o [envelope nativo](https://github.com/Deivisan/rodin-mobile-shell/blob/4d7533226026ce39920d0e8d9b225347a771b4ba/hardware/rodin/panel-profile.json) é convertido para a largura e a altura lógicas **uma vez**, arredondando para fora. Para 390×868 dá uma faixa de **33 unidades de altura** e intervalo horizontal **[182,208)**. Relógio e indicadores ficam em lados separados da faixa central. O gesto de abrir o painel é rejeitado dentro do recorte, não nas laterais. A Home, o painel de apps e a camada do compositor usam a mesma fórmula de altura; superfícies genuinamente fullscreen conservam a política do upstream.
+- O patch preserva a UI e aparência do Glacier; não adiciona desenho Android falso. Ângulos indefinidos, retrato invertido, paisagem e formatos incompatíveis preservam o comportamento original: **safe-area em paisagem permanece pendente**. Quando a área fica apertada, os grupos se limitam aos seus lados (ícones de menor prioridade podem ficar cortados); ainda não há política de overflow nem aprovação visual.
+- Só se prepara o **userspace**: sem flash, driver, mudança de Mesa, ConnMan no host ou alteração do BlueZ. O upstream tem backend de ConnMan, MCE e integração de classe Bluetooth; rodar o binário com o D-Bus de sistema do Arch e `/tmp` do host compartilhados seria uma prova inválida. Usar namespace com `/tmp` e barramentos privados; acesso aos serviços do Rodin só por leitura específica e depois da respectiva integração.
+
+## Evidência e reprodução
+
+| Prova | Resultado |
+|---|---|
+| Fonte e binário upstream | Tag 2.1 / commit `d155aeaefae6724adc5818a5560adfaf3af5b6fe`; a release OBS compila para AArch64. Os três arquivos QML-alvo no RPM oficial são byte a byte iguais à tag. |
+| Procedência | Chave da [API do projeto OBS](https://api.opensuse.org/public/source/devel:NemoMobile/_pubkey) com fingerprint `98F6048B3769B3BF5D746F141BCCAE7626E28283`, mesmo fingerprint na distribuição. Assinatura do índice via GPG, SHA-512 do primary e dos quatro RPMs e assinaturas individuais RPM verificadas em keyring temporário. [Lista e hashes](evidence/upstream-lock.json), [repomd](evidence/repomd.xml), [assinatura](evidence/repomd.xml.asc). Isso é verificação de proveniência, não teste do telefone. |
+| Componentes abertos verificados (não instalados no host) | `lipstick-glacier-home 2.1-1.2`, `glacier-settings 0.11.4-1.1`, `lipstick-qt6 1.8.0-1.1`, `qtquickcontrols-nemo 6.7.7-1.1`, todos AArch64. O ELF do compositor depende de `liblipstick-qt6.so.1.1`, Qt6Quick, Qt6WaylandCompositor etc. Não há garantia de compatibilidade entre estes RPMs do Tumbleweed e a base do Arch. |
+| Geometria | QtTest real, em bancada Qt 6.12.1 x86: três grupos de casos afirmativos/negativos, cinco resultados com init/cleanup, sem falha. Testa projeção em escalas fracionárias, bordas inclusive/exclusiva e não aplicação a saídas externas. **Não** é captura da DSI. |
+| Build da variante inteira | [CI AArch64](https://github.com/Deivisan/rodin-mobile-shell/actions/runs/52924736548), upstream congelado, imagem Tumbleweed ARM64 por digest. O job gera `glacier-rodin-2.1-aarch64` (binário e recursos da variante para um runtime separado). O log e a conclusão do job, não o mero link, determinam se compilou. |
+| Teste no POCO | **NOT_TESTED** para esse shell. Sem prova de composição acelerada, toque, aplicativos reais, gestos, painel físico ou redes e travamento pelo backend do Rodin. Nada aqui vale como captura do Sailfish ou como prova de Android. |
+
+Para reproduzir a parte geométrica: aplicar `glacier-2.1-rodin-panel.patch` sobre o commit exato, copiar `src/qml/RodinPanel.js` e `qa/tst_rodin.qml` para a mesma pasta temporária e executar `QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input PASTA`. O build pesado fica no CI. A [adaptação de upstream](https://nemomobile.net/pages/nemomobile-2025-june-to-december/) aponta o projeto OBS do Nemo, não o runtime fechado da Jolla.
+
+**Próxima prova física:** primeiro sessão Wayland privada no Rodin real e locale pt_BR (a tradução upstream existe, precisa medir cobertura); abrir Home e Settings e retornar por gesto; depois DSI, capturar relógio e shade respeitando a câmera, teclado e janelas de dois apps. Validar bateria e rede contra o host antes de expor indicadores. Remover apenas a camada privada para reverter.
