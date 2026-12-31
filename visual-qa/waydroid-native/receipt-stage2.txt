@@ -1,0 +1,34 @@
+2026-12-31T03:06:47Z | Rodin actual hardware, aarch64 .166
+original_init_sha256=9f2795ad06ffd93c544ad5c9b41baf50147118dd6af9071ef72e8330ebcb0921
+original_init=ELF64_AArch64_ET_DYN
+original_init_interpreter=/system/bin/bootstrap/linker64
+original_init_bionic_api=33
+original_init_DT_NEEDED=22
+original_libc_sha256=6aa289f3b6042793ccacd873ce3724dcaae240943112eec126f7be654f01e6cc
+private_compat_adapter_sha256=d5c6ececc85aeef7dfc3e0c5978f6912a055e39aa09c5cafe2f5c45d91e5d125
+private_compat_adapter_size=4216
+private_compat_adapter_DT_NEEDED=libc.so_only
+export=mknod@@LIBC
+fixtures=PASS (assertions cover exact device, kernel-log rejection, wrong types/ownership/mode, symlink, non-PID1/non-root, forwarding)
+official_system_vendor=read_only_and_idmapped
+compat_adapter=sha_verified_fifo_only_no_host_log
+adapter_linker_open=True
+adapter_validated_kmsg=True
+init_second_stage_exec=True
+init_pid_seen=True
+init.svc.servicemanager=running
+init.svc.hwservicemanager=running
+sys.boot_completed=NOT_OBSERVED
+private_guest_log: init first stage started!
+private_guest_log: init second stage started!
+private_guest_log: createProcessGroup(0, PID) failed for service 'linkerconfig': Read-only file system
+private_guest_log: createProcessGroup(0, PID) failed for service 'ueventd': Read-only file system
+private_guest_log: createProcessGroup(0, PID) failed for service 'apexd-bootstrap': Read-only file system
+private_guest_log: Service boringssl_self_test32_vendor has 'reboot_on_failure' option and failed, shutting down system.
+private_guest_log: createProcessGroup(1000, PID) failed for service 'blank_screen': Read-only file system
+init_refusal: mkdirat(AT_FDCWD, "/sys/fs/cgroup/uid_1000", 040775) = -1 EROFS
+peak_soc_mC=53162
+peak_bms_dC=351
+private_mounts=unmounted
+screenshot=NOT_TESTED
+workload_fps=NOT_TESTED

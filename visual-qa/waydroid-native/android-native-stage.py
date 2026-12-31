@@ -4,7 +4,7 @@ Input: private verified capsule path. Run with canonical hardware lease in a
 transient delegated unit: private mount/network/ipc/tmp, quota, timeout. No
 flash/reboot, host sysctl, driver, public network, ADB, playback or DSI.
 """
-import fcntl, hashlib, json, os, platform, re, signal, struct, subprocess as sp, sys, tempfile, time
+import base64, fcntl, hashlib, json, os, platform, re, signal, struct, subprocess as sp, sys, tempfile, time, threading, select
 from pathlib import Path
 def check(ok,why):
     if not ok: raise RuntimeError(why)
@@ -53,14 +53,25 @@ def main():
     check(capsule.parent==Path("/root/rodin-mobile-lab/waydroid-private-a13") and re.fullmatch(r"[a-f0-9]{64}\.erofs",capsule.name),"scope")
     check(capsule.stem==sys.argv[2],"capsule_pin_not_expected")
     check(capsule.is_file() and not capsule.is_symlink() and len(capsule.stem)==64 and capsule.stat().st_uid==0 and capsule.stat().st_mode&0o222==0,"unverified_staging")
+    compat=len(sys.argv) in (6,7) and sys.argv[3]=="trace-own-init" and sys.argv[4]=="compat-private-dev"
+    if len(sys.argv)>4:
+        check(compat,"unknown_extra_args")
+    shim=base64.b64decode(sys.argv[5],validate=True) if compat else None
+    if compat:
+        check(hashlib.sha256(shim).hexdigest()=="d5c6ececc85aeef7dfc3e0c5978f6912a055e39aa09c5cafe2f5c45d91e5d125","compat_pin")
+    delegate=compat and len(sys.argv)==7 and sys.argv[6]=="delegated-cgroup"
+    if len(sys.argv)==7:check(delegate,"unknown_cgroup_mode")
     base_id,nids=empty_subids()
     with tempfile.TemporaryDirectory(prefix="wd-android-") as t:
         b=Path(t);b.chmod(0o711)
         for n in ("capsule","raw","rawvendor","root","vendor","binders","androiddata","mp","agents/waydroid","xdg"): (b/n).mkdir(parents=True,mode=0o755)
-        mounts=[]; child=None
+        mounts=[]; child=None; pipes=[]; reader=None; stop=threading.Event(); private_log=bytearray()
         def mount(target,*a):
             run("mount",*a,target);mounts.append(target)
         try:
+            if delegate:
+                isolate_cgroup("wd-rodin-private-a13-pilot")
+                mounts.append(Path("/sys/fs/cgroup"))
             mount(b/"capsule","-t","erofs","-o","loop,ro,nodev,nosuid",capsule)
             mount(b/"raw","-t","ext4","-o","loop,ro,noload,nodev,nosuid",b/"capsule/images/system.img")
             mount(b/"rawvendor","-t","ext4","-o","loop,ro,noload,nodev,nosuid",b/"capsule/images/vendor.img")
@@ -81,7 +92,9 @@ def main():
             deny="init_module finit_module delete_module _sysctl kexec_file_load kexec_load reboot"
             sec=b/"waydroid.seccomp";sec.write_text("2\nblacklist\n"+deny.replace(" ","\n")+"\nopen_by_handle_at errno 38\nadjtimex errno 0\nclock_adjtime errno 0\nclock_adjtime64 errno 0\nclock_settime errno 0\nclock_settime64 errno 0\nsettimeofday errno 0\nstime errno 0\nadd_key errno 0\nkeyctl errno 0\nrequest_key errno 0\nswapoff errno 0\nswapon errno 0\n")
             cfg=[ "lxc.uts.name = wd-native-android", "lxc.arch = aarch64",f"lxc.rootfs.path = dir:{b}/root",f"lxc.rootfs.mount = {b}/mp",f"lxc.idmap = u 0 {base_id} {nids}",f"lxc.idmap = g 0 {base_id} {nids}",
-                  "lxc.net.0.type = empty","lxc.autodev = 0","lxc.console.path = none","lxc.tty.max = 0","lxc.pty.max = 4","lxc.no_new_privs = 1","lxc.cap.drop = sys_module sys_rawio sys_time sys_boot syslog audit_control mac_admin mac_override","lxc.cgroup2.devices.deny = a","lxc.mount.auto = proc:mixed cgroup:ro","lxc.init.cmd = /init",f"lxc.seccomp.profile = {sec}","lxc.seccomp.allow_nesting = 1"]
+                  "lxc.net.0.type = empty","lxc.autodev = 0","lxc.console.path = none","lxc.tty.max = 0","lxc.pty.max = 4","lxc.no_new_privs = 1","lxc.cap.drop = sys_module sys_rawio sys_time sys_boot syslog audit_control mac_admin mac_override","lxc.cgroup2.devices.deny = a",("lxc.mount.auto = proc:mixed cgroup:mixed:force" if delegate else "lxc.mount.auto = proc:mixed cgroup:ro"),"lxc.init.cmd = /init",f"lxc.seccomp.profile = {sec}","lxc.seccomp.allow_nesting = 1"]
+            if delegate:
+                cfg+=["lxc.cgroup.relative = 1","lxc.namespace.clone = mnt pid uts ipc net user cgroup"]
             def entry(src,dst,fs,opts):cfg.append(f"lxc.mount.entry = {src} {dst} {fs} {opts} 0 0")
             # No real Android B or host /data; this 'data' exists only in this
             # userspace test's private /tmp, and is removed after teardown.
@@ -93,17 +106,35 @@ def main():
                 entry("tmpfs",dst,"tmpfs","nosuid,nodev,mode=755,size=16M")
             entry("sysfs","sys","sysfs","ro,nosuid,nodev,noexec")
             entry(cmdline,"proc/cmdline","none","bind")
-            entry(bootcfg,"proc/bootconfig","none","bind,ro")
+            entry(bootcfg,"proc/bootconfig","none","bind" if compat else "bind,ro")
             # Initial-stage Android insists on creating these nodes itself.
             # Permit *creation only* for kernel-log major/minor: no read or write!
             # ProtectKernelLogs=yes is retained independently.
-            cfg.append("lxc.cgroup2.devices.allow = c 1:11 m")
-            for minor in (8,9):
-                cfg.append(f"lxc.cgroup2.devices.allow = c 1:{minor} rwm")
+            if not compat:
+                cfg.append("lxc.cgroup2.devices.allow = c 1:11 m")
+                for minor in (8,9):cfg.append(f"lxc.cgroup2.devices.allow = c 1:{minor} rwm")
+            else:
+                lib=b/"librodin_init_dev.so";lib.write_bytes(shim);lib.chmod(0o444)
+                entry(lib,"run/librodin_init_dev.so","none","bind,ro,create=file")
+                cfg.append("lxc.environment = LD_PRELOAD=/run/librodin_init_dev.so")
+                for name in ("kmsg","kmsg_debug"):
+                    path=b/(name+".fifo");os.mkfifo(path,0o600);os.chown(path,base_id,base_id)
+                    pipes.append(os.open(path,os.O_RDWR|os.O_NONBLOCK|os.O_CLOEXEC))
+                    entry(path,"dev/"+name,"none","bind,create=file")
+                def drain():
+                    while not stop.is_set():
+                        for fd in select.select(pipes,[],[],.08)[0]:
+                            try: data=os.read(fd,8192)
+                            except BlockingIOError: continue
+                            if data:
+                                private_log.extend(data)
+                                if len(private_log)>128*1024:del private_log[:len(private_log)-128*1024]
+                reader=threading.Thread(target=drain,daemon=True);reader.start()
+                print("compat_adapter=sha_verified_fifo_only_no_host_log",flush=True)
             for n,path,maj,mino in nodes:
                 entry(path,"dev/"+n,"none","bind,create=file")
                 cfg.append(f"lxc.cgroup2.devices.allow = c {maj}:{mino} rw")
-            for n in ("null","zero","full"):
+            for n in (("null","zero","full","random","urandom") if compat else ("null","zero","full")):
                 path=Path("/dev")/n;r=path.stat().st_rdev
                 entry(path,"dev/"+n,"none","bind,create=file")
                 cfg.append(f"lxc.cgroup2.devices.allow = c {os.major(r)}:{os.minor(r)} rw")
@@ -112,7 +143,7 @@ def main():
             lc=str(b/"capsule/bin/lxc-start"); attach=str(b/"capsule/bin/lxc-attach"); args=["-P",str(b/"agents"),"-n","waydroid"]
             thermal(temps)
             trace=(len(sys.argv)>3 and sys.argv[3]=="trace-own-init")
-            prefix=(["strace","-ff","-qq","-s","96","-e","trace=execve,execveat,exit_group,mount,umount2,mknod,mknodat,mkdir,mkdirat,chmod,fchmodat,openat,dup3,readlinkat,setuid,setgid,write","-o",str(b/"trace")] if trace else [])
+            prefix=(["strace","-ff","-qq","-s","96","-e","trace=execve,execveat,statx,exit_group,mount,umount2,mknod,mknodat,mkdir,mkdirat,chmod,fchmodat,openat,dup3,readlinkat,setuid,setgid,write","-o",str(b/"trace")] if trace else [])
             with (b/"stderr").open("wb") as err:
                 child=sp.Popen([*prefix,lc,*args,"-F","-o",str(b/"log"),"-l","INFO"],env=env,stdin=sp.DEVNULL,stdout=err,stderr=err)
                 services={};pid_seen=False
@@ -127,6 +158,8 @@ def main():
                     if not (proc/"uid_map").exists():continue
                     mapping=(proc/"uid_map").read_text().split()
                     if mapping!=["0",str(base_id),str(nids)]:raise RuntimeError("unexpected_guest_mapping")
+                    if delegate:
+                        check(os.stat(proc/"ns/cgroup").st_ino!=os.stat("/proc/self/ns/cgroup").st_ino,"guest_does_not_have_cgroup_namespace")
                     name=(proc/"comm").read_text().strip()
                     if name=="init":pid_seen=True
                     # Query fixed, non-personal properties only; no network.
@@ -140,6 +173,12 @@ def main():
             if child.poll() is None:
                 sp.run([str(b/"capsule/bin/lxc-stop"),*args,"-k"],env=env,timeout=7,capture_output=True)
                 child.wait(timeout=3)
+            if compat:
+                time.sleep(.2)
+                stop.set();reader.join(timeout=.3)
+                lines=private_log.decode(errors="replace").splitlines()
+                safe=[l[:300] for l in lines if re.search(r"(?i)init: (init |.+ failed|.+denied|.+fatal|.+abort|.+starting service|.+second stage)",l)]
+                print("private_android_init_log="+json.dumps(safe[:25]),flush=True)
             if trace:
                 # Only the /init exec in THIS process tree; do not report options,
                 # environment, personal paths or payloads from other processes.
@@ -149,6 +188,11 @@ def main():
                     pos=next((i for i,l in enumerate(lines) if ('execve("/init"' in l or 'execveat(' in l and '"/init"' in l) and l.endswith('= 0')),None)
                     if pos is None:continue
                     print("traced_android_init_exec=PASS",flush=True)
+                    if compat:
+                        seen=any('/run/librodin_init_dev.so"' in row and '= -1 ' not in row for row in lines[pos+1:])
+                        stage2=any('execve("/system/bin/init"' in row and 'second_stage' in row and '= 0' in row for row in lines[pos+1:])
+                        checked=any('statx(AT_FDCWD, "/dev/kmsg"' in row and '= 0' in row for row in lines[pos+1:])
+                        print("adapter_linker_open="+str(seen),"adapter_validated_kmsg="+str(checked),"init_second_stage_exec="+str(stage2),flush=True)
                     for l in lines[pos+1:]:
                         if (" = -1 " in l or "= -1 " in l) and l.startswith(("mknod","mount(","mkdir","fchmod","chmod")):
                             print("init_refusal: "+l[:300],flush=True)
@@ -162,6 +206,9 @@ def main():
                 print("lxc_diagnostics="+json.dumps(list(dict.fromkeys(errs))[:7]),flush=True)
                 raise RuntimeError("NO_ANDROID_BOOT_COMPLETED")
         finally:
+            stop.set()
+            if reader is not None:reader.join(timeout=.4)
+            for fd in pipes:os.close(fd)
             if child is not None and child.poll() is None:child.terminate();child.wait(timeout=5)
             for m in reversed(mounts):run("umount",m)
             print("private_mounts=unmounted",flush=True)
