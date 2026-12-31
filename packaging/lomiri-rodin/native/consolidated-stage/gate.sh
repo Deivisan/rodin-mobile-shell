@@ -16,10 +16,7 @@ python3 "$p/assemble.py" "$archive" "$staged" > "$work/owners.json"
 python3 "$p/../check.py" stage "$staged"
 cp -a "$staged/opt" "$sys/"
 export PKG_CONFIG_SYSROOT_DIR="$sys" PKG_CONFIG_LIBDIR="$sys/opt/lomiri-rodin/lib/pkgconfig:$sys/usr/lib/pkgconfig:$sys/usr/share/pkgconfig" PKG_CONFIG_PATH=
-for module in deviceinfo properties-cpp process-cpp gsettings-qt liblomiri-api lomiri-shell-application Qt5Sensors; do
-    printf '%s=%s\n' "$module" "$(pkg-config --modversion "$module")"
-done | tee "$work/versions.txt"
-pkg-config --exists 'lomiri-shell-application = 28' 'Qt5Sensors = 5.15.19'
+bash "$p/metadata.sh" | tee "$work/versions.txt"
 python3 "$p/../cross-deviceinfo/elf-audit.py" "$staged" "$sys" \
     --file bin/device-info --file lib/libdeviceinfo.so.0.2.0 \
     --file lib/libprocess-cpp.so.3.0.0 --file qa/process-probe-arm64 \

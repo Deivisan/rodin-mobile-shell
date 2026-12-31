@@ -37,3 +37,9 @@ O archive integrado preserva os cinco archives de entrada completos
 (fontes/receitas/licenças correspondentes) e o stage consolidado,
 sem glibc, Mesa ou outros arquivos do host. Não atribuir pacote ALPM
 instalável ao bundle.
+
+Revisão de rigor: metadata.sh exige cada .pc pela versão exata, não apenas
+imprime o resultado. Teste adicional prova falha para cada um dos sete
+módulos ausente e cada versão errada (14 negativos), e PASS para todos
+presentes. Gate completo repetido: owners, versions, missing e
+elf-evidence byte-a-byte iguais à primeira prova.
