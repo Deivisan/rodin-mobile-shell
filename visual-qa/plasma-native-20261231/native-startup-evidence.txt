@@ -1,0 +1,16 @@
+Target uname -m: aarch64
+Target uname -r: 6.6.166-android15-8-maybe-dirty-rodin-arch1
+Transfer: 381071360 bytes, rc0
+First private mount/critical SHA: rc0; bwrap bind placeholder mismatch, no session
+Corrected private mount/critical SHA:
+usr/bin/kwin_wayland: OK
+usr/bin/plasmashell: OK
+usr/bin/plasma-mobile-envmanager: OK
+usr/bin/plasma-keyboard: OK
+kbuildsycoca6 running...
+MESA-EGL: warning: Not allowed to force software rendering when API explicitly selects a hardware device.
+NATIVE_WAYLAND_SOCKET_READY
+Thermal supervisor: THERMAL_STOP rc9, 55.662 C at sample
+Session terminated, killing shell... ...killed.
+Native screenshots: 0
+Physical DSI: unchanged
