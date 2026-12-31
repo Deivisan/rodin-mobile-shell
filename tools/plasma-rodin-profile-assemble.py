@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 
 REPO=Path(__file__).resolve().parents[1]
@@ -37,6 +38,9 @@ def lock_from(path):
 def verify(root, usr=None, mesa=None):
     root=Path(root); lock=lock_from(root/'profile.lock.json')
     for name, meta in lock['artifacts'].items(): checked(root/name,meta['sha256'],meta.get('bytes'))
+    if (root/'config/kde-rodin.enabled').exists():
+        for name,h in lock['kde_rodin']['qrc_overlay'].items(): checked(root/'qrc'/name,h)
+        if not (root/'locales/pt_BR.utf8/LC_CTYPE').is_file(): raise ValueError('missing pt_BR locale')
     seen=set()
     for line in (root/'SHA256SUMS').read_text().splitlines():
         h, rel=line.split('  ',1); q=Path(rel)
@@ -87,12 +91,28 @@ def assemble(a):
           'tools/plasma-device-preset-normalize.py','tools/plasma-nm-readonly-proxy.sh',
           'tools/plasma-private-activation-env.sh','tools/plasma-rodin-profile-assemble.py',
           'tools/plasma-rodin-profile-session.sh','tools/plasma-rodin-profile-child.sh',
-          'tools/plasma-nm-active-profiles.py',
+          'tools/plasma-nm-active-profiles.py','tools/kde-rodin-seed.py',
           'patches/plasma-mobile/0002-recents-qt-default-argument-compat.patch',
           'patches/plasma-mobile/0003-actiondrawer-self-enum-compat.patch',
         )
         for name in extras:
             dest=stage/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(repo/name,dest)
+        if a.kde_rodin_qrc is not None:
+            if a.target_rootfs is None: raise ValueError('KDE-Rodin requires --target-rootfs for matching ARM64 locale')
+            for rel,h in lock['kde_rodin']['qrc_overlay'].items():
+                src=checked(a.kde_rodin_qrc/rel,h)
+                dst=stage/'qrc'/rel;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)
+            # Compile ONLY locale data on the build host with the target libc and localedef.
+            # The Rodin does not need a compiler, writable /usr or locale-gen.
+            target=a.target_rootfs.resolve();checked(target/'usr/bin/localedef',lock['kde_rodin']['localedef_sha256'])
+            if not (target/'usr/share/plasma/keyboard/layouts/pt_BR/main.qml').is_file(): raise ValueError('missing pt_BR keyboard')
+            loc=stage/'locales/pt_BR.utf8';loc.mkdir(parents=True)
+            cmd=['bwrap','--unshare-all','--ro-bind',str(target),'/','--proc','/proc','--dev','/dev','--tmpfs','/tmp',
+                 '--bind',str(loc.parent),'/tmp/locales','--clearenv','--setenv','PATH','/usr/bin']
+            subprocess.run(cmd+['--','/usr/bin/localedef','--no-archive','-i','pt_BR','-f','UTF-8','/tmp/locales/pt_BR.utf8'],check=True,timeout=120)
+            cm=subprocess.check_output(cmd+['--setenv','LOCPATH','/tmp/locales','--setenv','LC_ALL','pt_BR.UTF-8','--','/usr/bin/locale','charmap'],text=True,timeout=15)
+            if cm.strip()!='UTF-8': raise ValueError('target locale failed charmap')
+            (stage/'config/kde-rodin.enabled').write_text('KDE-Rodin\n')
         files=sorted(f for f in stage.rglob('*') if f.is_file())
         (stage/'SHA256SUMS').write_text(''.join(f'{digest(f)}  {f.relative_to(stage)}\n' for f in files))
         count=verify(stage); stage.rename(output)
@@ -106,6 +126,8 @@ def main():
     sub=p.add_subparsers(dest='cmd',required=True)
     c=sub.add_parser('assemble')
     for name in ('runtime','kwin-candidate','recents-base','nm-proxy','output'):c.add_argument('--'+name,required=True,type=Path)
+    c.add_argument('--kde-rodin-qrc',type=Path,help='Build KDE-Rodin flavor using pinned four-file CI overlay; base profile remains unchanged')
+    c.add_argument('--target-rootfs',type=Path,help='Existing build host ARM64 root with target localedef (requires binfmt on x86)')
     c.add_argument('--copy-runtime',action='store_true',help='explicitly duplicate EROFS for a different filesystem')
     v=sub.add_parser('verify');v.add_argument('bundle',type=Path);v.add_argument('--baseline-usr',type=Path);v.add_argument('--mesa-lib',type=Path)
     a=p.parse_args()

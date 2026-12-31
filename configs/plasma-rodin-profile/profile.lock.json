@@ -102,5 +102,16 @@
     "network": "status-only active profile non-secret reads; no scan, secrets, mutation, or global bus",
     "direct_drm": "NOT_TESTED",
     "persistent_release": "BLOCKED pending no-debug synchronization, cutout full icons, battery/energy/SNI, OSK/orientation and native session rollback"
+  },
+  "kde_rodin": {
+    "package": "kde-rodin",
+    "display_name": "KDE-Rodin",
+    "qrc_overlay": {
+      "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/ActionDrawer.qml": "5ba5b75950bf3af4dd3c8f80b2037b52e0c244b58106699b88ba6af7463fb420",
+      "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/actiondrawer/private/ContentContainer.qml": "83a4323324d88afc865ad6c737eeea2eaa40f8d7c13e1de717852a2ddcce3bab",
+      "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/actiondrawer/private/NotificationDrawer.qml": "9b18f21b61051d727ba0875f2f723f8aa43a6587de06170436c32d5dbabc3f37",
+      "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/libmobileshellplugin.so": "d422bfc576da12e0d4788ce6ec31d7d9b53cbdae77b642daa9ab04a6568bfa8c"
+    },
+    "localedef_sha256": "6f6747e2dce722859e34b539a0137821b5acace9238fe1c884e75568142ea7ca"
   }
 }

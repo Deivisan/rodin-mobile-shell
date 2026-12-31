@@ -28,6 +28,10 @@ for file in ('plasmamobilerc','kdeglobals','kwinrc'):
   rows[i:j]=[l for l in rows[i:j] if l.split('=',1)[0] not in values]+[k+'='+v for k,v in values.items()]
  dest.write_text('\n'.join(rows)+'\n');dest.chmod(0o600)
 PY
+if [[ -f /lab-profile-config/kde-rodin.enabled ]]; then
+    [[ $(locale charmap) == UTF-8 && ${LANG:-} == pt_BR.UTF-8 ]]
+    python3 /lab-kde-rodin-seed.py --ephemeral-home "$HOME" --applications /usr/share/applications
+fi
 /usr/lib/kactivitymanagerd & manager=$!
 QT_QPA_PLATFORM=wayland kwin_wayland --wayland-display /lab-runtime/parent-wayland --fullscreen \
     --socket rodin-plasma-dsi --width "$RODIN_LOGICAL_WIDTH" --height "$RODIN_LOGICAL_HEIGHT" --output-count 1 \

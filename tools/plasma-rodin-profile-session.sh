@@ -41,6 +41,17 @@ rt="$session/runtime"; h="$session/home"; preset="$session/presets"; mkdir -m700
 cp -a "$usr/share/plasma-mobile-device-presets/." "$preset/"
 python3 "$bundle/tools/plasma-device-preset-normalize.py" "$bundle/configs/plasma-mobile-device-presets/xiaomi,rodin.conf" --nested --parent-scale "$pscale" --kscreen-scale "$cscale" > "$preset/xiaomi,rodin.conf"
 args=()
+# Flavor is selected at assembly; never bind an arbitrary driver or directory.
+if [[ -f $bundle/config/kde-rodin.enabled ]]; then
+    qm=usr/lib/qt6/qml/org/kde/plasma/private/mobileshell
+    for rel in ActionDrawer.qml actiondrawer/private/ContentContainer.qml actiondrawer/private/NotificationDrawer.qml libmobileshellplugin.so; do
+        [[ -f $usr/${qm#usr/}/$rel && -f $bundle/qrc/$qm/$rel ]]
+        args+=(--ro-bind "$bundle/qrc/$qm/$rel" "/$qm/$rel")
+    done
+    args+=(--ro-bind "$bundle/tools/kde-rodin-seed.py" /lab-kde-rodin-seed.py
+           --ro-bind "$bundle/locales" /lab-runtime/locales --setenv LOCPATH /lab-runtime/locales
+           --setenv LANG pt_BR.UTF-8 --setenv LC_ALL pt_BR.UTF-8 --setenv LANGUAGE pt_BR:pt --setenv XKB_DEFAULT_MODEL abnt2 --setenv XKB_DEFAULT_LAYOUT br)
+fi
 if [[ ${RODIN_NM_STATUS_ONLY:-0} == 1 ]]; then
     mapfile -t active_profiles < <(python3 "$bundle/tools/plasma-nm-active-profiles.py")
     (( ${#active_profiles[@]}>=1 && ${#active_profiles[@]}<=8 ))
