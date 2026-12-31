@@ -1,0 +1,265 @@
+--- a/kcms/about-distro/src/CPUEntry.cpp
++++ b/kcms/about-distro/src/CPUEntry.cpp
+@@ -6,6 +6,7 @@
+ #include "CPUEntry.h"
+
+ #include <QMap>
++#include <QThread>
+
+ #include <solid/processor.h>
+
+@@ -14,11 +15,23 @@
+ CPUEntry::CPUEntry()
+     : Entry(KLocalizedString(), QString())
+ {
+-    m_label = ki18np("Processor:", "Processors:").subs(m_cpus.count());
++    if (m_cpus.isEmpty()) {
++        // Solid can have no processor records on ARM or a restricted namespace.
++        // Qt reports logical CPUs available to this process, not a SKU or core model.
++        m_availableLogicalCpuCount = QThread::idealThreadCount();
++        m_label = ki18n("Logical CPUs available to this session:");
++    } else {
++        m_label = ki18n("Processor devices visible to this session:");
++    }
+ }
+
+ QString CPUEntry::localizedValue(Language language) const
+ {
++    if (m_cpus.isEmpty()) {
++        return m_availableLogicalCpuCount > 0 ? localeForLanguage(language).toString(m_availableLogicalCpuCount)
++                                             : localize(ki18nc("@label, unavailable processor count", "Unknown"), language);
++    }
++
+     const KLocalizedString l10nUnknown = ki18nc("unknown CPU type/product name; presented as `Processors: 4 × Unknown Type'", "Unknown Type");
+     const QString unknownName = localize(l10nUnknown, language);
+
+--- a/kcms/about-distro/src/CPUEntry.h
++++ b/kcms/about-distro/src/CPUEntry.h
+@@ -17,6 +17,7 @@
+     QString localizedValue(Language language = Language::System) const override;
+
+ private:
++    int m_availableLogicalCpuCount = 0;
+     const QList<Solid::Device> m_cpus = Solid::Device::listFromType(Solid::DeviceInterface::Processor);
+ };
+
+--- a/kcms/about-distro/src/MemoryEntry.cpp
++++ b/kcms/about-distro/src/MemoryEntry.cpp
+@@ -21,7 +21,7 @@
+ #endif
+
+ MemoryEntry::MemoryEntry()
+-    : Entry(ki18n("Memory:"), QString() /* overridden here */)
++    : Entry(ki18n("Kernel-reported RAM:"), QString() /* overridden here */)
+ {
+ }
+
+--- a/kcms/about-distro/src/main.cpp
++++ b/kcms/about-distro/src/main.cpp
+@@ -25,10 +25,12 @@
+ #include <KLocalizedString>
+ #include <KOSRelease>
+ #include <KPluginFactory>
++#include <KRuntimePlatform>
+ #include <KQuickConfigModule>
+ #include <KSharedConfig>
+
+ #include "CPUEntry.h"
++#include "DeviceFacts.h"
+ #include "GPUEntry.h"
+ #include "GPUEntryFactory.h"
+ #include "GraphicsPlatformEntry.h"
+@@ -274,45 +276,60 @@
+
+         // hardware
+         addEntriesToGrid(m_hardwareEntries, {new CPUEntry, new MemoryEntry});
++        // This is the mounted root visible to the session, not physical UFS size.
++        // A private root may be an EROFS/overlay; do not claim the device capacity.
++        const QString filesystem = DeviceFacts::sessionFilesystem(QStorageInfo::root());
++        addEntriesToGrid(m_hardwareEntries,
++                         {new Entry(ki18n("Session root filesystem (available / total):"),
++                                    filesystem.isEmpty() ? i18nc("@label, unavailable root filesystem capacity", "Unknown") : filesystem)});
+         addEntriesToGrid(m_hardwareEntries, GPUEntryFactory::factorize());
+
+-        KAuth::Action action(QStringLiteral("org.kde.kinfocenter.dmidecode.systeminformation"));
+-        action.setHelperId(QStringLiteral("org.kde.kinfocenter.dmidecode"));
+-        KAuth::ExecuteJob *job = action.execute();
+-        connect(job, &KJob::result, this, [this, job, addEntriesToGrid] {
+-            QVariantMap data = job->data();
+-            static const QString systemSerialNumberKey = QStringLiteral("system-serial-number");
+-            const QString systemSerialNumber = data.take(systemSerialNumberKey).toString();
+-            for (auto it = data.cbegin(); it != data.cend(); ++it) {
+-                addEntriesToGrid(m_hardwareEntries, {new Entry(systemInfoKey(it.key()), it.value().toString())});
+-            }
+-            // Insert hidden entries at the end so it doesn't look weird visually to have a button mid-layout.
+-            if (!systemSerialNumber.isEmpty()) {
+-                addEntriesToGrid(m_hardwareEntries, {new Entry(systemInfoKey(systemSerialNumberKey), systemSerialNumber, Entry::Hidden::Yes)});
+-            }
++        // On a mobile profile don't report host DMI/FDT as the handset.
++        // The common exporter validates the exact native Arch root and cohort.
++        if (KRuntimePlatform::runtimePlatform().contains(QStringLiteral("handset"))) {
++            const QString model = DeviceFacts::nativeRodinModel();
++            addEntriesToGrid(m_hardwareEntries, {new Entry(ki18n("Native Rodin device:"),
++                model.isEmpty() ? i18nc("@label, native Rodin identity unverified", "Unverified") : model)});
++        } else {
++            KAuth::Action action(QStringLiteral("org.kde.kinfocenter.dmidecode.systeminformation"));
++            action.setHelperId(QStringLiteral("org.kde.kinfocenter.dmidecode"));
++            KAuth::ExecuteJob *job = action.execute();
++            connect(job, &KJob::result, this, [this, job, addEntriesToGrid] {
++                QVariantMap data = job->data();
++                static const QString systemSerialNumberKey = QStringLiteral("system-serial-number");
++                const QString systemSerialNumber = data.take(systemSerialNumberKey).toString();
++                for (auto it = data.cbegin(); it != data.cend(); ++it) {
++                    addEntriesToGrid(m_hardwareEntries, {new Entry(systemInfoKey(it.key()), it.value().toString())});
++                }
++                // Insert hidden entries at the end so it doesn't look weird visually to have a button mid-layout.
++                if (!systemSerialNumber.isEmpty()) {
++                    addEntriesToGrid(m_hardwareEntries, {new Entry(systemInfoKey(systemSerialNumberKey), systemSerialNumber, Entry::Hidden::Yes)});
++                }
+
+-            Q_EMIT changed();
+-        });
+-        job->start();
++                Q_EMIT changed();
++            });
++            job->start();
+
+ #if defined(Q_OS_LINUX) || defined(Q_OS_ANDROID)
+-        // FDT nodes should be relative to fdtBase/. Note the lack of leading slashes.
+-        // Keep nodes which contain personal information at the bottom of the list to avoid mid-layout buttons.
+-        static const QStringList fdtSupportedInfo = {QStringLiteral("model"), QStringLiteral("chosen/u-boot,version"), QStringLiteral("serial-number")};
+-
+-        for (const auto &fdtNode : fdtSupportedInfo) {
+-            const QString fdtValue = fdtGetValue(fdtNode);
+-            if (!fdtValue.isEmpty()) {
+-                if (fdtNode == "serial-number") {
+-                    addEntriesToGrid(m_hardwareEntries, {new Entry(fdtNodeName(fdtNode), fdtValue, Entry::Hidden::Yes)});
+-                } else {
+-                    addEntriesToGrid(m_hardwareEntries, {new Entry(fdtNodeName(fdtNode), fdtValue)});
++            // FDT nodes should be relative to fdtBase/. Note the lack of leading slashes.
++            // Keep nodes which contain personal information at the bottom of the list to avoid mid-layout buttons.
++            static const QStringList fdtSupportedInfo = {QStringLiteral("model"), QStringLiteral("chosen/u-boot,version"), QStringLiteral("serial-number")};
++
++            for (const auto &fdtNode : fdtSupportedInfo) {
++                const QString fdtValue = fdtGetValue(fdtNode);
++                if (!fdtValue.isEmpty()) {
++                    if (fdtNode == "serial-number") {
++                        addEntriesToGrid(m_hardwareEntries, {new Entry(fdtNodeName(fdtNode), fdtValue, Entry::Hidden::Yes)});
++                    } else {
++                        addEntriesToGrid(m_hardwareEntries, {new Entry(fdtNodeName(fdtNode), fdtValue)});
++                    }
+                 }
++                Q_EMIT changed();
+             }
+-            Q_EMIT changed();
+-        }
+ #endif // Q_OS_LINUX || Q_OS_ANDROID
+
++        }
++
+         Q_EMIT changed();
+     }
+
+--- a/kcms/about-distro/src/CMakeLists.txt
++++ b/kcms/about-distro/src/CMakeLists.txt
+@@ -7,6 +7,7 @@
+ set(kcm_SRCS
+     CPUEntry.cpp
+     CPUEntry.h
++    DeviceFacts.h
+     Entry.cpp
+     Entry.h
+     FancyString.cpp
+--- /dev/null
++++ b/kcms/about-distro/src/DeviceFacts.h
+@@ -0,0 +1,90 @@
++/*
++    SPDX-FileCopyrightText: 2026 DeivSub
++    SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++*/
++#pragma once
++
++#include <QCryptographicHash>
++#include <QFile>
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QLocale>
++#include <QProcess>
++#include <QStorageInfo>
++#include <QString>
++
++namespace DeviceFacts
++{
++// Exact cohort and schema returned by the canonical native_identity() API.
++// No SKU/CPU model inferred from DT compatible, hostname, environment or host.
++inline QString nativeModelForIdentity(const QByteArray &json)
++{
++    if (json.size() > 1024) {
++        return {};
++    }
++    const QJsonObject id = QJsonDocument::fromJson(json).object();
++    if (id.value(QStringLiteral("platform")) != QStringLiteral("arch-native")
++        || id.value(QStringLiteral("codename")) != QStringLiteral("rodin")
++        || id.value(QStringLiteral("soc")) != QStringLiteral("mt6899")
++        || id.value(QStringLiteral("kernel_base")) != QStringLiteral("6.6.166")
++        || id.value(QStringLiteral("cohort_tag")) != QStringLiteral("015870cf3f8a4237")) {
++        return {};
++    }
++    if (id.value(QStringLiteral("product")) == QStringLiteral("poco-x7-pro-global")) {
++        return QStringLiteral("POCO X7 Pro Global");
++    }
++    return id.value(QStringLiteral("product")).isNull() ? QStringLiteral("Rodin (MT6899)") : QString();
++}
++
++inline bool pinned(const QString &path, const QByteArray &expected)
++{
++    QFile file(path);
++    if (!file.open(QIODevice::ReadOnly)) {
++        return false;
++    }
++    const QByteArray data = file.read(262145);
++    return data.size() <= 262144 && QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex() == expected;
++}
++
++inline QString nativeRodinModel()
++{
++    // Reuse the installed, exact host contract implementation. Never execute an
++    // arbitrary script from HOME, PATH, a caller-supplied file or a different cohort.
++    const QString base = QStringLiteral("/usr/share/rodin-host-capabilities/");
++    if (!pinned(base + QStringLiteral("export.py"), "1ad3f68d180b365c28796bb40c7ef5748bf0e71dbe0b9dd3ac5cac083d61c815")
++        || !pinned(base + QStringLiteral("presentation.py"), "612d6bdc1d4bbd9d80d9e6f4fad7282948a2aa1b243b5c6b06d166308558dd3c")
++        || !pinned(base + QStringLiteral("catalog.json"), "87389a6f86eb02bcab1784ffd63c5168b6f0538f39d78811cdd31a17707aa756")) {
++        return {};
++    }
++    QProcess query;
++    // Only native_identity(), not sample(): do not read BMS or network for About.
++    query.start(QStringLiteral("/usr/bin/python3"),
++                {QStringLiteral("-I"), QStringLiteral("-B"), QStringLiteral("-c"),
++                 QStringLiteral("import sys,json;from pathlib import Path;sys.path.insert(0,'/usr/share/rodin-host-capabilities');"
++                                "from export import native_identity,read_json,ROOT;"
++                                "print(json.dumps(native_identity(Path('/'),read_json(ROOT/'catalog.json')['target'])))")});
++    if (!query.waitForStarted(150) || !query.waitForFinished(850)) {
++        query.kill();
++        query.waitForFinished(100);
++        return {};
++    }
++    if (query.exitStatus() != QProcess::NormalExit || query.exitCode() != 0) {
++        return {};
++    }
++    return nativeModelForIdentity(query.readAllStandardOutput());
++}
++
++inline QString sessionFilesystem(const QStorageInfo &root, const QLocale &locale = QLocale())
++{
++    if (!root.isValid() || !root.isReady()) {
++        return {};
++    }
++    const auto total = root.bytesTotal();
++    const auto available = root.bytesAvailable();
++    if (total <= 0 || available < 0 || available > total) {
++        return {};
++    }
++    return QStringLiteral("%1 / %2").arg(locale.formattedDataSize(available, 1, QLocale::DataSizeIecFormat),
++                                       locale.formattedDataSize(total, 1, QLocale::DataSizeIecFormat));
++}
++}

@@ -36,12 +36,18 @@ class Profile(unittest.TestCase):
             sp.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                     P / 'tests/project-cutout.c', '-lm', '-o', binary], check=True)
             sp.run([binary], check=True)
+    def test_topbar_reserves_safe_height(self):
+        with tempfile.TemporaryDirectory() as d:
+            binary=Path(d)/"topbar"
+            sp.run(["cc","-std=c11","-Wall","-Wextra","-Werror","-I",P/"data",
+                    P/"tests/topbar.c","-lm","-o",binary],check=True)
+            sp.run([binary],check=True)
     def test_panel_probe_fixed_native_entry(self):
         import hashlib
         with tempfile.TemporaryDirectory() as temp:
             stage = STAGE or Path(temp)/"stage"
             if not STAGE:
-                sp.run([P/"stage.sh",stage],check=True)
+                sp.run([P/"stage.sh","--bundle-legacy",stage],check=True)
             entry=stage/"usr/lib/phosh-rodin/panel-probe.py"
             probe = __import__("runpy").run_path(str(entry))
             for name,digest in probe["CHECKSUMS"].items():
@@ -50,6 +56,11 @@ class Profile(unittest.TestCase):
             p = sp.run([sys.executable,'-I','-B',entry,'/tmp/fake-dt'], capture_output=True, timeout=3)
             self.assertEqual(p.returncode,3)
             self.assertEqual(p.stdout,b'')
+    def test_session_locale(self):
+        env = dict(os.environ)
+        if STAGE:
+            env["PHOSH_LOCALE_TEST_ENTRY"] = str(STAGE/"usr/lib/phosh-rodin/session-locale")
+        sp.run([sys.executable,P/"tests/session-locale.py"],env=env,check=True)
     def test_optional_radio_presence(self):
         sp.run(["/usr/bin/python3", P / "tests/radio.py"], check=True)
     def test_touch_layout(self):

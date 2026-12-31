@@ -1,0 +1,1 @@
+../../configs/gnome-rodin/doctor.py

@@ -1,0 +1,67 @@
+# Lightweight profile for the 2026-12-31 GNOME-Rodin integration, including #129.
+pkgname=gnome-rodin-profile
+pkgver=51.2.mobile.27.r129
+pkgrel=1
+pkgdesc='GNOME-Rodin: perfil, indicadores passivos, entrada de sessão e aparência'
+arch=('aarch64')
+url='https://github.com/Deivisan/rodin-mobile-shell'
+license=('LicenseRef-Rodin-project-internal')
+# Exact paired provider is NOT built by this recipe. Stock gnome-shell cannot
+# satisfy it, even though the session file has the standard gnome-session Exec.
+depends=("gnome-rodin-runtime=$pkgver-$pkgrel" 'gnome-session' 'gsettings-desktop-schemas' 'glib2' 'python' 'python-gobject')
+optdepends=('gnome-control-center: settings interface; Rodin companion available after its build')
+makedepends=('coreutils')
+options=('!strip' '!debug')
+_pin=4d7533226026ce39920d0e8d9b225347a771b4ba
+_raw=https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/$_pin/hardware/rodin
+source=(
+ 'stage-profile.sh' 'stage-readout.py' 'doctor.py' 'rodin-display.py'
+ 'gnome-rodin.desktop' '91_gnome_rodin.gschema.override' 'horizonte.svg'
+ 'gnome-rodin-backgrounds.xml'
+ "export.py::$_raw/export.py" "presentation.py::$_raw/presentation.py" "catalog.json::$_raw/catalog.json"
+ 'NOTICE'
+)
+sha256sums=(
+ 'df238a24cf376958bd7c53fcaf522f0142beea741b3f34b32f4a95f3436e7693'
+ '2c7465284efb450499dfbe875496b7d3820756ebd779c1d5a0aef8dee9aae885'
+ '91dd28ef2e51f294227a04b98454403418cea90890842f6d0f97fee521f0fb89'
+ '3c5fd14611e695c54d39bb91ac139db35de9d3edadc877c2618d16725e8a698b'
+ '68616e06ff062f18065fb8560cdecc96c7a391c913930b90988dcae4241ff943'
+ 'f5a6f91df4d7ea474469f71e66cc4e1a627669239825ff763b4dfb86f489ca0c'
+ 'cd53ee4ace941354353a3fc9078594a585a0cd901de5875d31da040b8db96c26'
+ '41bd77cd6641dff91e0ccdf5c0868d4dce5ad4b78970a23c161cd23effd1f82a'
+ '1ad3f68d180b365c28796bb40c7ef5748bf0e71dbe0b9dd3ac5cac083d61c815'
+ '612d6bdc1d4bbd9d80d9e6f4fad7282948a2aa1b243b5c6b06d166308558dd3c'
+ '87389a6f86eb02bcab1784ffd63c5168b6f0538f39d78811cdd31a17707aa756'
+ '6e0bef770f842000c82582ffc6203537832eeeba84ce2d68df2c1edbd9ca1358'
+)
+
+prepare() {
+  cd "$srcdir"
+  mkdir -p assets
+  for name in gnome-rodin.desktop 91_gnome_rodin.gschema.override horizonte.svg gnome-rodin-backgrounds.xml; do
+    install -m644 "$name" "assets/$name"
+  done
+}
+
+check() {
+  # The actual payload is only staged scripts/data. No fake Shell or Mutter.
+  cd "$srcdir"
+  python -B - <<'PY'
+import ast, pathlib, xml.etree.ElementTree as ET
+for name in ('doctor.py', 'rodin-display.py', 'stage-readout.py', 'export.py', 'presentation.py'):
+    ast.parse(pathlib.Path(name).read_text(),filename=name)
+wallpaper = ET.parse('assets/gnome-rodin-backgrounds.xml').getroot()
+assert wallpaper.find('./wallpaper/filename').text == '/usr/share/backgrounds/gnome-rodin/horizonte.svg'
+svg = ET.parse('assets/horizonte.svg').getroot()
+assert (svg.attrib['width'], svg.attrib['height']) == ('1220', '2712')
+session = pathlib.Path('assets/gnome-rodin.desktop').read_text()
+assert 'Name=GNOME-Rodin\n' in session and 'DesktopNames=GNOME-Rodin;GNOME;\n' in session
+PY
+}
+
+package() {
+  cd "$srcdir"
+  bash stage-profile.sh "$pkgdir" "$srcdir"
+  install -Dm644 NOTICE "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
+}

@@ -1,0 +1,7 @@
+GNOME-Rodin profile — private development/verification package.
+Project-owned files are used in this owner-controlled test. No broad right
+to redistribute the unpublished Rodin code or assets is inferred by the recipe.
+The pinned shared Rodin host-capabilities sources are kept with their original
+notices. GNOME Shell, Mutter, GNOME Control Center, their binaries and translated
+resources are not distributed in this package. A separately licensed, audited
+runtime provider is required before installation.

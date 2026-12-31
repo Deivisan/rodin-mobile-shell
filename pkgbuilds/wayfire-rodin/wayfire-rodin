@@ -1,0 +1,147 @@
+#!/usr/bin/python3 -I
+"""Opt-in Wayfire session. No changes to a running compositor or display manager."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+DATA = Path("/usr/share/wayfire-rodin")
+CONTRACT = Path("/usr/share/rodin-host-capabilities")
+PIN = {
+    "export.py": "1ad3f68d180b365c28796bb40c7ef5748bf0e71dbe0b9dd3ac5cac083d61c815",
+    "presentation.py": "612d6bdc1d4bbd9d80d9e6f4fad7282948a2aa1b243b5c6b06d166308558dd3c",
+    "catalog.json": "87389a6f86eb02bcab1784ffd63c5168b6f0538f39d78811cdd31a17707aa756",
+    "panel-profile.json": "a29bc033583d0f7371403bc0397b879517e9394718bbf52bd1a281c6e85a7678",
+}
+
+
+def identity(root=Path("/"), contract=CONTRACT):
+    """Canonical native cohort; fail closed on absent/changed provider bytes."""
+    import types
+    previous = sys.modules.get("presentation")
+    try:
+        data = {}
+        for name, digest in PIN.items():
+            with (contract / name).open("rb") as stream:
+                raw = stream.read(65537)
+            if hashlib.sha256(raw).hexdigest() != digest:
+                return None
+            data[name] = raw
+        for name in ("presentation", "export"):
+            module = types.ModuleType(name)
+            module.__file__ = str(contract / (name + ".py"))
+            if name == "presentation":
+                sys.modules[name] = module
+            exec(compile(data[name + ".py"], module.__file__, "exec"), module.__dict__)
+        target = json.loads(data["catalog.json"])["target"]
+        result = module.native_identity(root, target)
+        if result and result["platform"] == "arch-native" and result["codename"] == "rodin":
+            return json.loads(data["panel-profile.json"])
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    finally:
+        if previous is None:
+            sys.modules.pop("presentation", None)
+        else:
+            sys.modules["presentation"] = previous
+    return None
+
+
+def native_panel(profile, drm):
+    """Never force a mode/refresh; choose fractional scale only for proven topology."""
+    if not profile:
+        return None
+    try:
+        connected = [p for p in drm.glob("card*-*/status") if p.read_text().strip() == "connected"]
+        if len(connected) != 1:
+            return None
+        out = connected[0].parent
+        connector = re.fullmatch(r"card[0-9]+-(DSI-[1-9][0-9]*)", out.name)
+        mode = "x".join(map(str, profile["panel_native_px"]))
+        # If another geometry is advertised, do not assume auto mode picks the right one.
+        if connector and set((out / "modes").read_text().splitlines()) == {mode}:
+            return connector[1]
+    except OSError:
+        pass
+    return None
+
+
+def local_seat(env):
+    session = env.get("XDG_SESSION_ID", "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", session):
+        return False
+    try:
+        proc = subprocess.run(["/usr/bin/loginctl", "show-session", session,
+                               "-p", "Active", "-p", "Remote", "-p", "Seat", "-p", "Class", "-p", "Type"],
+                              capture_output=True, text=True, timeout=2)
+        fields = dict(line.split("=", 1) for line in proc.stdout.splitlines() if "=" in line)
+        return (proc.returncode == 0 and fields.get("Active") == "yes" and
+                fields.get("Remote") == "no" and fields.get("Seat") == "seat0" and
+                fields.get("Class") == "user" and fields.get("Type") in ("wayland", "tty"))
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def prepare(argv, env, root=Path("/"), contract=CONTRACT, seat=local_seat):
+    if argv not in ([], ["--nested"]):
+        raise ValueError("uso: wayfire-rodin [--nested]")
+    nested = bool(argv)
+    parent = env.get("WAYLAND_DISPLAY")
+    if nested and not parent:
+        raise ValueError("modo aninhado requer compositor Wayland pai")
+    if not nested and (parent or env.get("DISPLAY") or env.get("WAYLAND_SOCKET")):
+        raise ValueError("há sessão gráfica; use --nested")
+    rd = env.get("XDG_RUNTIME_DIR")
+    if not rd:
+        raise ValueError("XDG_RUNTIME_DIR ausente")
+    runtime = Path(rd).resolve()
+    if not runtime.is_dir() or runtime.stat().st_uid != os.getuid() or runtime.stat().st_mode & 0o077:
+        raise ValueError("runtime dir não é privado do usuário")
+    profile = None if nested else identity(root, contract)
+    if not nested and (not profile or not seat(env)):
+        raise ValueError("coorte Rodin ou seat local ativo não comprovado; use --nested para laboratório")
+    out = native_panel(profile, root / "sys/class/drm")
+    clean = env.copy()
+    for key in ("_WAYFIRE_SOCKET", "WAYFIRE_SOCKET", "WAYLAND_SOCKET", "WLR_BACKENDS",
+                "WLR_WL_OUTPUTS", "WLR_RENDERER_ALLOW_SOFTWARE", "WLR_LIBINPUT_NO_DEVICES",
+                "WLR_DRM_DEVICES", "DISPLAY", "WAYFIRE_CONFIG_FILE", "WAYFIRE_CONFIG_BACKEND",
+                "WAYFIRE_DEFAULT_CONFIG_BACKEND"):
+        clean.pop(key, None)
+    clean.update(XDG_CURRENT_DESKTOP="Wayfire-Rodin:Wayfire", XDG_SESSION_DESKTOP="Wayfire-Rodin",
+                 XDG_SESSION_TYPE="wayland", GDK_BACKEND="wayland", QT_QPA_PLATFORM="wayland",
+                 WAYFIRE_PLUGIN_PATH="/usr/lib/wayfire",
+                 WAYFIRE_PLUGIN_XML_PATH="/usr/share/wayfire/metadata")
+    if nested:
+        clean["WLR_BACKENDS"] = "wayland"
+        clean["WLR_WL_OUTPUTS"] = "1"
+    else:
+        clean.pop("WAYLAND_DISPLAY", None)
+    return runtime, out, clean
+
+
+def launch(argv):
+    try:
+        runtime, out, env = prepare(argv, os.environ)
+        with tempfile.TemporaryDirectory(dir=runtime, prefix="wayfire-rodin-") as tmp:
+            tmp = Path(tmp)
+            conf = tmp / "wayfire.ini"
+            config = (DATA / "wayfire.ini").read_text()
+            if out:
+                # No refresh, rotation, VRR, KMS mode or device mutation.
+                config += f"\n[output:{out}]\nscale = 3.125\n"
+            conf.write_text(config)
+            env["_WAYFIRE_SOCKET"] = str(tmp / "ipc.sock")
+            os.umask(0o077)
+            return subprocess.run(["/usr/bin/dbus-run-session", "--", "/usr/bin/wayfire",
+                                   "--config", str(conf)], env=env).returncode
+    except (OSError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(launch(sys.argv[1:]))

@@ -1,0 +1,7 @@
+KDE-Rodin profile packaging is internal to the Deivisan Rodin development tree.
+The package contains repository-owned profile files and scripts plus existing
+source patches; upstream patches retain their respective source license terms.
+It contains no proprietary driver, device credentials, KDE/Qt
+binary, kernel, raw recovery image or runtime EROFS. Do not redistribute before
+reviewing source attribution and license terms. No service activation or login
+entry is provided by this profile package.

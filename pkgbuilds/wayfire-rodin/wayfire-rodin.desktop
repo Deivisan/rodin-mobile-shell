@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Wayfire-Rodin
+Comment=Wayland móvel experimental com overview e gestos
+Exec=/usr/bin/wayfire-rodin
+TryExec=/usr/bin/wayfire-rodin
+Type=Application
+DesktopNames=Wayfire-Rodin;Wayfire;

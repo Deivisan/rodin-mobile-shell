@@ -1,0 +1,26 @@
+# Maintainer: DeivSub <deivsub@users.noreply.github.com>
+# This is a binary-stage recipe for a locally verified cross artifact, not a native build.
+pkgname=lomiri-api-rodin
+pkgver=0.3.2
+pkgrel=1
+pkgdesc='Private Lomiri Qt5 Application API v28 for Rodin (cross-staged)'
+arch=('aarch64')
+url='https://gitlab.com/ubports/development/core/lomiri-api'
+license=('LGPL-3.0-only' 'GPL-3.0-only')
+depends=('glib2=2.90.3-1' 'qt5-base=5.15.19+kde+r97-1'
+         'glibc=2.43+r22+g8362e8ce10b2-2'
+         'libstdc++=16.1.1+r12+g301eb08fa2c5-1'
+         'libgcc=16.1.1+r12+g301eb08fa2c5-1')
+# Private prefix: do not satisfy unmodified system package dependencies.
+options=('!strip' '!debug')
+source=('lomiri-rodin-api28-arm64.tar.gz')
+sha256sums=('47425eaab79d0e5c15c8239b793132700e917d7b639d9b2bd52071898a7da39d')
+
+package() {
+    local prefix="$pkgdir/opt/lomiri-rodin"
+    install -d "$prefix"
+    cp -a "$srcdir/opt/lomiri-rodin/include" "$prefix/"
+    cp -a "$srcdir/opt/lomiri-rodin/lib" "$prefix/"
+    install -Dm644 "$srcdir/source/lomiri-api/COPYING" "$prefix/share/licenses/$pkgname/COPYING"
+    install -Dm644 "$srcdir/source/lomiri-api/debian/copyright" "$prefix/share/licenses/$pkgname/copyright"
+}
