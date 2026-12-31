@@ -30,6 +30,9 @@ for file in ('plasmamobilerc','kdeglobals','kwinrc'):
 PY
 if [[ -f /lab-profile-config/kde-rodin.enabled ]]; then
     [[ $(locale charmap) == UTF-8 && ${LANG:-} == pt_BR.UTF-8 ]]
+    if [[ ${RODIN_PRIVATE_DSI_CHILD:-} == WL-0 ]]; then
+        printf '[Panel]\ninternalOutput=WL-0\n' >"$HOME/.config/kde-rodin.ini"
+    fi
     python3 /lab-kde-rodin-seed.py --ephemeral-home "$HOME" --applications /usr/share/applications
 fi
 /usr/lib/kactivitymanagerd & manager=$!

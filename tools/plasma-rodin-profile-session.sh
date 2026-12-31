@@ -43,6 +43,21 @@ python3 "$bundle/tools/plasma-device-preset-normalize.py" "$bundle/configs/plasm
 args=()
 # Flavor is selected at assembly; never bind an arbitrary driver or directory.
 if [[ -f $bundle/config/kde-rodin.enabled ]]; then
+    if [[ ${RODIN_CONFIRMED_PARENT_OUTPUT:-} == DSI-1 ]]; then
+        # Never apply an internal camera hole to a virtual, docked or external output.
+        # These checks apply only to this already-coordinated private DSI diagnostic.
+        [[ $parent == /run/user/$(id -u)/wayland-0 ]]
+        outs=$(WAYLAND_DISPLAY=wayland-0 umbriel outputs --json)
+        python3 - "$outs" "$pscale" "$width" "$height" <<'PARENTGEOM'
+import json,sys
+outputs=json.loads(sys.argv[1]);o=next(v for v in outputs if v['name']=='DSI-1')
+scale=float(sys.argv[2]); w,h=map(int,sys.argv[3:])
+assert o.get('enabled') is True and o.get('powered') is True and o.get('focused') is True
+assert abs(float(o['scale'])-scale)<.01 and 2.45<=scale<=3.3
+assert abs(w - 1220/scale)<=1.1 and abs(h - 2712/scale)<=1.1
+PARENTGEOM
+        args+=(--setenv RODIN_PRIVATE_DSI_CHILD WL-0)
+    elif [[ -n ${RODIN_CONFIRMED_PARENT_OUTPUT:-} ]]; then echo "not a supported internal output" >&2;exit 66; fi
     tile=usr/share/plasma/quicksettings/org.kde.plasma.quicksetting.battery/contents/ui/main.qml
     printf '%s  %s\n' '047c40b14be2464b5917c1398da32bcddc096fdb0556d78d7882d1f75e2a5cc7' "$usr/${tile#usr/}" | sha256sum --strict --status -c -
     args+=(--ro-bind "$bundle/kde-overlays/$tile" "/$tile")
