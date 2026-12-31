@@ -1,0 +1,52 @@
+# Catacomb Rodin · candidato de laboratório
+
+Uma sessão de telefone diferente de GNOME, Plasma e Sway: o [Catacomb](https://catacombing.org/) compõe com **Smithay** e já tem overview, troca e organização de janelas por gestos. O perfil entrega barra, gaveta tocável e teclado em português; não instala greeter, substitui a sessão padrão, altera permissões, remove apps nem inicia nada automaticamente.
+
+| Superfície | Comportamento preparado | Limite da evidência |
+|---|---|---|
+| Tela | 1220×2712, retrato, 3,125× (375/120 exato), 390×868 lógicos. Reserve o topo **uma vez**, 102 px físicos → 33 lógicos. O fullscreen de 1.7.1 herda a reserva global. | A caixa Android `[571,0,649,102)` é um envelope conservador, não medição óptica. A sessão recusa saída só virtual, modo inesperado e múltiplos conectores. Sysfs não demonstra scanout. |
+| Barra | 44 lógicos de altura; relógio à esquerda, gaveta **Apps** à direita, centro vazio. Sem rádio, áudio ou nível de bateria fictícios. | Usa Waybar pelos protocolos de layer shell, não IPC de Sway. A aparência física não foi medida. |
+| Gestos | Handle nativo de 16 lógicos (50 físicos a 3,125×). O gesto nativo de subir o handle abre o overview; nenhum atalho global captura Vol±, Power ou swipes de apps. | Alvo de aceitação: voltar ao overview, alternar duas janelas e retornar ao app, com toque Goodix no DSI. |
+| Teclado | wvkbd privado, `ç/Ç` direto depois de L sem alargar a fileira. Ctrl, Esc, Tab e acentos por Compose preservados. XKB externo `br`, `pc105`. Altura inicial 264 lógicos; autoexibição depende de o app emitir text-input. | ELF ARM64 real; teste da tabela de teclas em ARM e x86. Não prova interação com um terminal/app real, nem OSK manual para apps sem text-input. |
+| Gaveta | Tocar **Apps** abre Tzompantli; a lista vem do XDG da conta, não de IDs inventados. | Não altera atalhos de outros shells ou as categorias de aplicativos. |
+
+**Por que não Maui/Cask?** O [repositório Maui Shell](https://github.com/Nitrux/maui-shell) está arquivado. O [comunicado do projeto Nitrux](https://nxos.org/news/a-modern-desktop-the-workspace-environment/) distingue Cask/Zpace dos componentes de desktop novos. Não basta empacotar MauiKit para se obter um compositor mobile mantido.
+
+**Por que não ativar Epitaph completo?** O [painel upstream](https://git.sr.ht/~undeadleech/epitaph) permite alinhar indicadores e ocultar o centro, mas na versão fixada o drawer instancia GPS, brilho e outras funções à parte da configuração da barra. Para um primeiro teste, a barra Rodin mostra só hora e Apps; sem permissões de PinePhone/Fairphone nem suposição de modem/lanterna. Epitaph foi verificado como alternativa, não é uma dependência. Este perfil não pede `catacomb-meta`, login automático, Mesa stock nem kernel.
+
+## Construir/verificar sem usar o aparelho
+
+Na pasta deste README:
+
+```sh
+make test
+stage=$(mktemp -d)
+make stage DESTDIR="$stage"
+"$stage/usr/bin/catacomb-rodin" plan
+```
+
+Em contêiner limpo **Arch Linux ARM**, com dependências de build já provisionadas, use `makepkg` em `osk/` (binário wvkbd separado do sistema) e depois aqui (perfil `any`). Nenhum teste exige instalar os pacotes com pacman no host. Para conferir os três pacotes originais, use `./verify-upstream DIRETORIO_DOS_PACOTES CHAVEIRO.gpg` com os `.sig` e o chaveiro do commit abaixo. Os dois pacotes Rodin gerados nesta bancada são **locais, sem assinatura oficial**.
+
+## Sessão isolada, não é instrução de promoção
+
+O mesmo pacote contém `catacomb-rodin plan`, que não tem acesso a hardware, e o modo operacional `catacomb-rodin session`, que exige explicitamente **conta de laboratório sem privilégios, seat/VT livre, programas instalados e initrc escolhido pelo operador**. O compositor stock busca exclusivamente `$XDG_CONFIG_HOME/catacomb/initrc` ou `/etc/catacomb/initrc`; o wrapper verifica a identidade do arquivo antes de abrir o seat. Não é necessária uma nova árvore XDG: os programas preservam as preferências da própria conta.
+
+Somente no laboratório dedicado, com conta e seat já provisionados: se não existir um initrc pessoal, criar um link simbólico a `/usr/share/rodin/catacomb/initrc` sob `${XDG_CONFIG_HOME:-$HOME/.config}/catacomb/initrc`. Não usar substituição forçada. Iniciar `catacomb-rodin session` a partir do VT dedicado. O perfil não ativa, substitui ou encerra outras sessões. Para desfazer o opt-in, remover **apenas o link criado**, após encerrar a sessão.
+
+O backend de 1.7.1 é **DRM/GBM/EGL + libseat + libinput**, sem backend headless/nested para simular DSI. Antes de promover: sessão exclusiva no seat; comprovar visibilidade/render e flip em DSI com a pilha Mesa-kbase existente; verificar barra/cutout, handle, launcher e OSK físico (ç, Ç, Ctrl-C, acentos), aplicativos em fullscreen e encerramento limpo. Com VKMS + DSI simultâneos, o wrapper aborta por falta de seletor comprovado nesta versão. Se o EGL da coorte recusar GBM, registrar o erro e manter o perfil como candidato. Nenhuma mudança de slot, módulo, rede ou display manager faz parte desta entrega.
+
+## Origens e recibos (31/12/2026)
+
+| Componente | Pin fonte | Artefato |
+|---|---|---|
+| [Catacomb](https://git.sr.ht/~undeadleech/catacomb) | `v1.7.1` → `77410c3af91f3d311b7ac7176629907a61e64de2` | ALARM do mantenedor 1.7.1-2 |
+| [Epitaph](https://git.sr.ht/~undeadleech/epitaph) | `v1.5.0` → `b7bcbc0fd6870488652250e61856ee6c4100f924` | ALARM do mantenedor 1.5.0-1 (opcional; não ativado) |
+| [Tzompantli](https://git.sr.ht/~undeadleech/tzompantli) | `v1.3.1` → `0b6fd11893f5e0776e52c6f21c690706aa87534f` | ALARM do mantenedor 1.3.1-2 |
+| [Pacotes e keyring](https://git.sr.ht/~undeadleech/catacomb_packages) | `12c0bd20583b4648292eb40855adfa558540dd26` | [Repo aarch64 do projeto](https://catacombing.org/catacomb/aarch64/), não o oficial do Arch. 3/3 assinaturas, SHA-256 e ELF AArch64/glibc conferidos. Hashes das cargas e chaveiro em `verify-upstream`. |
+| [wvkbd](https://git.sr.ht/~proycon/wvkbd) | `a7a1d7fd0af0a0bb0bb5e193eb849078ad9095a6` (release 0.21.1; o próprio binário anuncia 0.21) | `osk/PKGBUILD` + patch da variante `rodinbr`. A configuração mobintl do usuário não é alterada. |
+| Waybar | ALARM extra 0.16.0-3 aarch64 no índice usado | Dependência do perfil; isso não prova render em Smithay no aparelho. |
+
+- `make test`: 7 testes passam no host; incluem entrada instalada, geometria, rejeição de saída virtual/ambígua, recusa de init avulso, preservação do initrc alheio e tratamento do erro IPC que o upstream por vezes retorna como exit 0.
+- `makepkg` real em staging, sem instalar: perfil `catacomb-rodin-0.1.0-1-any.pkg.tar.zst` SHA-256 `282c858a67ed5e5543c638ddc29f6fe551e99e999b6f45ce7a5d2467598bf05e`; `wvkbd-rodinbr-0.21.1-1-aarch64.pkg.tar.zst` SHA-256 `b832e6e0f74ead36d59e7cdc1b43c0405f0f16bdb8224d27928ed3231268c2c2`. Índices ALARM core `9461522e9f0ef73c956673134f28b7335dea6cf97f45efbb99674e2ac82c22fe`, extra `b05e8406c9bccd1b49f64c1eb630afa8a660d97a56001a7f39b0ba58a2d71595`. Teste cruzado; makepkg sem resolução/instalação de dependências.
+- O ELF do OSK extraído do **pacote** tem SHA-256 `73f22f0b49f2e48fe950d19b9e737b76ced489f08b3dc546b269a6d17dcb6a67`. QEMU **user-mode** executou `--version` / `--help`; o executável de `tests/check-layout.c` validou a tabela C real e largura da fileira sob AArch64 e x86-64. Isso não conecta a compositor e não simula o hardware.
+- No mesmo QEMU user-mode, o ELF **assinado** Catacomb 1.7.1 executou. `tests/check-ipc-parser` passou 6 vetores da configuração pelo parser de verdade até a recusa intencional por ausência de display (exit 101); flag inválida foi rejeitada pelo parser (exit 2). Não houve socket IPC, compositor ou DSI. A biblioteca GBM usada nesse ensaio ficou só no diretório temporário do emulador; nada foi instalado no aparelho.

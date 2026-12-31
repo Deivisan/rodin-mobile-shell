@@ -1,0 +1,12 @@
+{
+  "name": "catacomb-rodin",
+  "layer": "top",
+  "position": "top",
+  "height": 44,
+  "exclusive": true,
+  "modules-left": ["clock"],
+  "modules-center": [],
+  "modules-right": ["custom/apps"],
+  "clock": {"format": "{:%H:%M}", "tooltip": false},
+  "custom/apps": {"format": "Apps  ▦", "on-click": "tzompantli", "tooltip": false}
+}

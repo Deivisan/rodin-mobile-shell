@@ -1,0 +1,5 @@
+* { font-family: "Noto Sans", sans-serif; }
+window#waybar { background-color: #14212c; color: #eff7fa; }
+#clock { padding: 0 16px; font-weight: bold; }
+#custom-apps { padding: 0 14px; margin: 2px 8px 2px 0; border-radius: 12px;
+  color: #eaf9ff; background-color: #20485a; font-weight: bold; }

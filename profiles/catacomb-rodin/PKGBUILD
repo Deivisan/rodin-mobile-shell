@@ -1,0 +1,21 @@
+pkgname=catacomb-rodin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Opt-in mobile portrait session for Rodin, without a default seat takeover"
+arch=('any')
+url='https://github.com/Deivisan/rodin-mobile-shell'
+license=('MIT')
+depends=('python' 'catacomb>=1.7.1' 'tzompantli' 'waybar' 'wvkbd-rodinbr')
+source=('Makefile' 'catacomb-rodin' 'initrc' 'panel.json' 'panel.css' 'LICENSE')
+sha256sums=(
+  'aa1845cc1d14654ccc03567fb37bac52878c5efad658205dc5c1d3a6eea85fe9'
+  '7689f35dedf8f4d9a4356e28d8459694dc42b0eddd771d39a406680300b011b4'
+  'fceab512a7e08f78402cab45579f1362b130c60f312cd010aaa60784fec9d8e1'
+  '3ca08ca31e8105df4c90d005b2734d9273f8dba117b91b378a892e4faa1fbc70'
+  '8d8ee59b8bb6bdae7c7bcfd1f47b223560e40e8b10fe1c961a885458923e1175'
+  'b42c402309bb2f9f30775613dfa21d834e7729362edc183ac8985ad295867919'
+)
+package() {
+  make -C "$srcdir" DESTDIR="$pkgdir" stage
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
