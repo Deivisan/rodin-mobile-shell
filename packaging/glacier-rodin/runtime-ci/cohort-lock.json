@@ -1,0 +1,465 @@
+{
+  "schema": "glacier-obs-reference-cohort/1",
+  "observed_utc": "2026-12-31T12:12:46Z",
+  "not_alarm_native": true,
+  "repo": "https://download.opensuse.org/repositories/devel:/NemoMobile/openSUSE_Tumbleweed",
+  "repomd_sha256": "3d075a4a5d2750637e092d86a766d61e336eaa242b0ebb0fe600f7ba1f4e5e45",
+  "primary_sha512": "a6f9c10c5081e2e9c4bb08bc5844ac2a709dd28f7f122cd2d7af14157da94a5962f2ff9e84ca464aede054360752ca3f870aea0e8c92100c1496350d04ca3e0b",
+  "signer": "98F6048B3769B3BF5D746F141BCCAE7626E28283",
+  "qt_version": "6.12.1",
+  "source_pins": {
+    "lipstick": "fcaf60bf746854986d9dac29986620137dd2159f",
+    "glacier": "d155aeaefae6724adc5818a5560adfaf3af5b6fe",
+    "rodin_profile": "771d64d0bcf70f83f4fb0270595261f8133171f6"
+  },
+  "nemo_pkgconfig_owners": {
+    "connman-qt6": "libconnman-qt-devel",
+    "contentaction6": "libcontentaction-qt6-devel",
+    "dsme_dbus_if": "libdsme0-devel",
+    "thermalmanager_dbus_if": "libdsme0-devel",
+    "mce-qt6": "libmce-qt6-devel",
+    "ngf-qt6": "libngf-qt6-devel",
+    "libresourceqt6": "libresourceqt6-devel",
+    "usb-moded-qt6": "libusb-moded-qt6-devel",
+    "mce": "mce-headers",
+    "mlite6": "mlite6-devel",
+    "keepalive": "nemo-keepalive-qt6-devel",
+    "nemoconnectivity": "nemo-qml-plugin-connectivity-devel",
+    "nemodevicelock": "nemo-qml-plugin-devicelock-devel",
+    "systemsettings-qt6": "nemo-qml-plugin-systemsettings-devel",
+    "timed-qt6": "timed-qt6-devel",
+    "usb_moded": "usb-moded-devel"
+  },
+  "packages": {
+    "amber-qml-plugin-mpris-qt6": {
+      "version": "1.2.9-5.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "b701ffc0c80f3e7e1b3ce1a694247def7f208dcb0bbf37ed765d939ead73cc386d0ef610a77e1423e1ff32ba2ca5d65c964b416c47057cf5e2e6ff09d1bbdce6",
+      "rpm": "aarch64/amber-qml-plugin-mpris-qt6-1.2.9-5.1.aarch64.rpm",
+      "source_rpm": "amber-mpris-1.2.9-5.1.src.rpm"
+    },
+    "glacier-packagemanager": {
+      "version": "0.6.8-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "93477206ec5ccf9f12ae31eb86e89dd1f62b987eb0566572b54c37cd75aa5155d7ad972e19174827f3c730902d6e82e3c4ba3cee3b0b98c4c90a009eb8023efa",
+      "rpm": "aarch64/glacier-packagemanager-0.6.8-1.1.aarch64.rpm",
+      "source_rpm": "glacier-packagemanager-0.6.8-1.1.src.rpm"
+    },
+    "glacier-settings": {
+      "version": "0.11.4-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "90062ca04657c3445562db3d6b128c08ebd8da2c8503580c294f9ec7250741cd130db2c66c11702388ae92dcfb5f2b6fd238d4a3bb98a22eaf6ca7041faba231",
+      "rpm": "aarch64/glacier-settings-0.11.4-1.1.aarch64.rpm",
+      "source_rpm": "glacier-settings-0.11.4-1.1.src.rpm"
+    },
+    "glacier-settings-devel": {
+      "version": "0.11.4-1.1",
+      "epoch": "0",
+      "arch": "noarch",
+      "digest_type": "sha512",
+      "digest": "801c7006af87e5d26e090b1971a5855cdf68d8d19daee86546cec7c251af253d3c3d6015a34c62a48482c894491d9c6d757bc6bc9498b6a5d6dfb7578cc4ca97",
+      "rpm": "noarch/glacier-settings-devel-0.11.4-1.1.noarch.rpm",
+      "source_rpm": "glacier-settings-0.11.4-1.1.src.rpm"
+    },
+    "glacier-settings-developermode": {
+      "version": "0.1.6-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "00a9bd8cc04b7b5cb329777ab0ae5e0203d025bb899e29b9504764ee862fec308d5be2d26eb1df63fed8b24383db963e37043967de20467c9b2647619b59753b",
+      "rpm": "aarch64/glacier-settings-developermode-0.1.6-1.1.aarch64.rpm",
+      "source_rpm": "glacier-settings-developermode-0.1.6-1.1.src.rpm"
+    },
+    "libconnman-qt-declarative": {
+      "version": "1.4.28-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "bb8062e5e53e799a79df42295c22cc9cf04af11bfe5fe0e490e7864a602c6344e16ec874d0b54d1786d601375b88ec0b6617b5b512ac4aa34549222bd74ccd6e",
+      "rpm": "aarch64/libconnman-qt-declarative-1.4.28-1.1.aarch64.rpm",
+      "source_rpm": "libconnman-qt-1.4.28-1.1.src.rpm"
+    },
+    "libconnman-qt-devel": {
+      "version": "1.4.28-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "135e0329c4ddcca1698bafee0d8a51456aac84451142a6674228fb6a461f013e7db4feacdd67d29c2461d3ffffc40a1d3ab5aefa56f0fd30286e9ff91f1bd7c8",
+      "rpm": "aarch64/libconnman-qt-devel-1.4.28-1.1.aarch64.rpm",
+      "source_rpm": "libconnman-qt-1.4.28-1.1.src.rpm"
+    },
+    "libcontentaction-qt6-devel": {
+      "version": "0.4.13-1.13",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "dabcc3e42127e52a401c318544dd56b97cda6012a580e5b754bc10a4550eba06cfd3ca2253e45bf12416c582853da04b6a1ffcff74bbaa448b37f60a7ada16d5",
+      "rpm": "aarch64/libcontentaction-qt6-devel-0.4.13-1.13.aarch64.rpm",
+      "source_rpm": "libcontentaction-qt6-0.4.13-1.13.src.rpm"
+    },
+    "libdsme0-devel": {
+      "version": "0.67.0-3.14",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "bf7155f1b9b13bb197466fa851ea6ede6c95b0cf194a7d52546346463b89eff91bc6a9d94d020a96a872c448aef3dbc4573aedcd17c2aa0b113eddfb23a7cbce",
+      "rpm": "aarch64/libdsme0-devel-0.67.0-3.14.aarch64.rpm",
+      "source_rpm": "libdsme0-0.67.0-3.14.src.rpm"
+    },
+    "libmce-qt6-declarative": {
+      "version": "1.5.3-1.11",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "6c013e9c0d49176609b71b1d342fa37fcf0d93f23e049d8711f2b335c1c8232c8c6d19407dd19a9683b655071408cde53ffcc18e30a8405c01959d943cd105a8",
+      "rpm": "aarch64/libmce-qt6-declarative-1.5.3-1.11.aarch64.rpm",
+      "source_rpm": "libmce-qt6-1.5.3-1.11.src.rpm"
+    },
+    "libmce-qt6-devel": {
+      "version": "1.5.3-1.11",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "6e0deae8630fb47c5b9af1f0fd1db95bd65dab4a5b74efb33dc945fa0b2824da0b0a4a4c2d4d224287ef3a0b2047ce731358980a2c27a7c94bd8d820b562dbe2",
+      "rpm": "aarch64/libmce-qt6-devel-1.5.3-1.11.aarch64.rpm",
+      "source_rpm": "libmce-qt6-1.5.3-1.11.src.rpm"
+    },
+    "libngf-qt6-declarative": {
+      "version": "0.9.3-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "bbb6def0ff7abceaa16ea72d85893743f2808ac91fb2184b6131dd89a8a21412c220e63c46f34819b1fb3548dbb358d672db8773828d00e2fdfc602a65408ffe",
+      "rpm": "aarch64/libngf-qt6-declarative-0.9.3-1.1.aarch64.rpm",
+      "source_rpm": "libngf-qt6-0.9.3-1.1.src.rpm"
+    },
+    "libngf-qt6-devel": {
+      "version": "0.9.3-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "40b713def45d8be42b9ad4b8604c5924aaad97b36c195e69068333af2383360a885fd3aba4366383f3d289ebfb04aeda389bc38649d55e7ce3599157494b9ca6",
+      "rpm": "aarch64/libngf-qt6-devel-0.9.3-1.1.aarch64.rpm",
+      "source_rpm": "libngf-qt6-0.9.3-1.1.src.rpm"
+    },
+    "libqofono-qt6-declarative": {
+      "version": "0.133-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "c531c044591e32a5466fac9f7c9778db2ebaf15891f96a9023a3fc16216eeabedeb39e97ae123d66804b1f513c9d6b5a2ad8c26edf53f437a360bd0e6a7289ee",
+      "rpm": "aarch64/libqofono-qt6-declarative-0.133-1.1.aarch64.rpm",
+      "source_rpm": "libqofono-qt6-0.133-1.1.src.rpm"
+    },
+    "libresourceqt6-devel": {
+      "version": "1.33.0-1.16",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "03da0ce99ce3d87c4f46c9e7631dc7c01879333de1d8cd050ae8f9a28a8f6dd6f421d6e7db26e67e7181fa8ff71582899f81aa98b86eee91c85cc9892e659a57",
+      "rpm": "aarch64/libresourceqt6-devel-1.33.0-1.16.aarch64.rpm",
+      "source_rpm": "libresourceqt6-1.33.0-1.16.src.rpm"
+    },
+    "libusb-moded-qt6-devel": {
+      "version": "1.13-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "48d41890755666cad8e3ff3e545cfc62a5fe11cf3efdac48fae1261ec2a0f384099723598dae764a77f295110c68b2e9715247bb8b415dca219900a3ca24dff8",
+      "rpm": "aarch64/libusb-moded-qt6-devel-1.13-1.1.aarch64.rpm",
+      "source_rpm": "libusb-moded-qt6-1.13-1.1.src.rpm"
+    },
+    "lipstick-glacier-home": {
+      "version": "2.1.0-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "55a5336b5084016a6781a73cc9efd81d21d03f02a9bd26e360865337940b5d0ae802264cb18897ccf61dfd0d67461d426fee2e06358a41477920fbc3c3ed09cc",
+      "rpm": "aarch64/lipstick-glacier-home-2.1.0-1.1.aarch64.rpm",
+      "source_rpm": "lipstick-glacier-home-2.1.0-1.1.src.rpm"
+    },
+    "lipstick-qt6": {
+      "version": "1.8.0-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "876e03403ba584ebf2444757135a3665b27d60d521fce97798acf90030301036ea3b60eb4bd3523d06793035c3e701aa771c3bcaea037768af165e9cc4337e0f",
+      "rpm": "aarch64/lipstick-qt6-1.8.0-1.1.aarch64.rpm",
+      "source_rpm": "lipstick-qt6-1.8.0-1.1.src.rpm",
+      "qt_private_api_requirements": [
+        "libQt6Gui.so.6(Qt_6.12.1_PRIVATE_API)(64bit)",
+        "libQt6WaylandCompositor.so.6(Qt_6.12.1_PRIVATE_API)(64bit)"
+      ]
+    },
+    "lipstick-qt6-devel": {
+      "version": "1.8.0-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "3797993d7705431965cdbe7e03448f646adaf81c882a3f937981d2d0f7076054c591ee768fd5b962e31b36a38304a9ad21d3942a44e6780d52ffe9a154ed6cc1",
+      "rpm": "aarch64/lipstick-qt6-devel-1.8.0-1.1.aarch64.rpm",
+      "source_rpm": "lipstick-qt6-1.8.0-1.1.src.rpm"
+    },
+    "mce-headers": {
+      "version": "1.36.0-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "5f9e556211faa400f6e3fabf2c09eba8038e00fa6efd663db10f292a4fe25921306d09d4fa87f0bae9e593372f3e27a3bb3c00222d018438b005c16463fda87f",
+      "rpm": "aarch64/mce-headers-1.36.0-1.1.aarch64.rpm",
+      "source_rpm": "mce-headers-1.36.0-1.1.src.rpm"
+    },
+    "mlite6": {
+      "version": "0.5.5-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "2a174be0719fb9b0b2d8c86f0458440bdc106dca806d2b364b5a140b9616f1a1b5e4340573826e088afc14e9669bd62f620bfc948c20f5bf5e445ed8a4af2d38",
+      "rpm": "aarch64/mlite6-0.5.5-1.1.aarch64.rpm",
+      "source_rpm": "mlite6-0.5.5-1.1.src.rpm"
+    },
+    "mlite6-devel": {
+      "version": "0.5.5-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "08a60f46d84542f04fb172604dccec79150c995ea6f97abbd089e3db4e88f9a7583d2d8f44faa51c248d571413e7e4f87f7246038f4a9a920d790ffa46a1a8ad",
+      "rpm": "aarch64/mlite6-devel-0.5.5-1.1.aarch64.rpm",
+      "source_rpm": "mlite6-0.5.5-1.1.src.rpm"
+    },
+    "nemo-keepalive-qt6-devel": {
+      "version": "1.8.13-5.2",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "23d17b341b4c8dad588afefc3e80c4e846a84d9af2cd71730ff91dd297bed4f844ce12f4277713149ab44e7414786ae0b0d863f0c1771153ee7757e07c6332a3",
+      "rpm": "aarch64/nemo-keepalive-qt6-devel-1.8.13-5.2.aarch64.rpm",
+      "source_rpm": "nemo-keepalive-qt6-1.8.13-5.2.src.rpm"
+    },
+    "nemo-qml-plugin-configuration-qt6": {
+      "version": "0.2.11-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "2d5a6018ea12f61094e41c8b8146d1a508d2d3e186a58ded113fd67d9ece1289c235602264103b44d62e8a3e7cc0cc6c57229ed778270468976f635295b1fd68",
+      "rpm": "aarch64/nemo-qml-plugin-configuration-qt6-0.2.11-1.1.aarch64.rpm",
+      "source_rpm": "nemo-qml-plugin-configuration-qt6-0.2.11-1.1.src.rpm"
+    },
+    "nemo-qml-plugin-connectivity": {
+      "version": "0.3.4-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "7c2033151e7491a6a8cfdc2b4b5ef76cd4b4ea71060dbf3131521dbea095682bbccb41ba7daadcbc8e2e8cdb0a36c100f7c2f7c4257b853378c071df023b8c34",
+      "rpm": "aarch64/nemo-qml-plugin-connectivity-0.3.4-1.1.aarch64.rpm",
+      "source_rpm": "nemo-qml-plugin-connectivity-0.3.4-1.1.src.rpm"
+    },
+    "nemo-qml-plugin-connectivity-devel": {
+      "version": "0.3.4-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "16b61018c62ebe3846de3fb88666f39beabfc68c1639e6f1589dd408cc1f2f22e426f7580af7345261cfa3f7f3b359a591c639eb23dc4910797b39f92fa23c64",
+      "rpm": "aarch64/nemo-qml-plugin-connectivity-devel-0.3.4-1.1.aarch64.rpm",
+      "source_rpm": "nemo-qml-plugin-connectivity-0.3.4-1.1.src.rpm"
+    },
+    "nemo-qml-plugin-dbus": {
+      "version": "2.1.39-2.23",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "91d4fba2e462b74e9b229316559c10d474d57aaab2423b4fe550e2f7b67611ffb2efd73a92f1f99e99137dc1fd955245efb89a87273fce1da2fe892dbe636807",
+      "rpm": "aarch64/nemo-qml-plugin-dbus-2.1.39-2.23.aarch64.rpm",
+      "source_rpm": "nemo-qml-plugin-dbus-2.1.39-2.23.src.rpm"
+    },
+    "nemo-qml-plugin-devicelock": {
+      "version": "0.4.8-4.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "ea5b7b3d00d907553a9abeb65eea45a95689d31022686ae088e45ef1ee8eed1a040240d26da0849f36acd0e03b1cd86068860783a51b9275f1165e7213820a98",
+      "rpm": "aarch64/nemo-qml-plugin-devicelock-0.4.8-4.1.aarch64.rpm",
+      "source_rpm": "nemo-qml-plugin-devicelock-0.4.8-4.1.src.rpm"
+    },
+    "nemo-qml-plugin-devicelock-devel": {
+      "version": "0.4.8-4.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "342dc53c285f0b372941d3379df3eac8ea2d82c79ce704a9a9b5d2c4037ff73b5cd61586363b27dffa7096df1ae7ce9b3bfdc079f1a8df7b8fb76669f8068be8",
+      "rpm": "aarch64/nemo-qml-plugin-devicelock-devel-0.4.8-4.1.aarch64.rpm",
+      "source_rpm": "nemo-qml-plugin-devicelock-0.4.8-4.1.src.rpm"
+    },
+    "nemo-qml-plugin-notifications-qt6": {
+      "version": "1.2.33-1.12",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "5a07ebc593f1d3023ca89d13d54d83116ae60ad2ae75a14356a68cfe7c02a92e2f9d72edb593d39dc17840b91821388bff457877bb0f605cc72f46f38269ea40",
+      "rpm": "aarch64/nemo-qml-plugin-notifications-qt6-1.2.33-1.12.aarch64.rpm",
+      "source_rpm": "nemo-qml-plugin-notifications-qt6-1.2.33-1.12.src.rpm"
+    },
+    "nemo-qml-plugin-statusnotifier-qt6": {
+      "version": "1.0.1-5.12",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "e92297623d4ddd23f274241ac5a604d1e98b93ffa5b9c441758751cc27e9cca85aa2363517494aeae204f902151b1753fefad4ca52a78846028a7ef21adc19d4",
+      "rpm": "aarch64/nemo-qml-plugin-statusnotifier-qt6-1.0.1-5.12.aarch64.rpm",
+      "source_rpm": "nemo-qml-plugin-statusnotifier-qt6-1.0.1-5.12.src.rpm"
+    },
+    "nemo-qml-plugin-systemsettings": {
+      "version": "1.2.6-1.2",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "31f08de32192c12c1bd76769f9d7df7ac1806ed87b57dd261f4f78f81b8bd0a7c0382cd3a342bb70af4f5e717e688a158f425b9d402f4f6f6cd5d15f7edcc7b5",
+      "rpm": "aarch64/nemo-qml-plugin-systemsettings-1.2.6-1.2.aarch64.rpm",
+      "source_rpm": "nemo-qml-plugin-systemsettings-1.2.6-1.2.src.rpm"
+    },
+    "nemo-qml-plugin-systemsettings-devel": {
+      "version": "1.2.6-1.2",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "e29dbc95ca5da305d66e4eaf34273f6a7b54a9bfd459e50ddaa16e41c39d03fbf9465fc9fd555b40008d35aa4b4f89fffa68e16f8390db3b023d436c4e60dc08",
+      "rpm": "aarch64/nemo-qml-plugin-systemsettings-devel-1.2.6-1.2.aarch64.rpm",
+      "source_rpm": "nemo-qml-plugin-systemsettings-1.2.6-1.2.src.rpm"
+    },
+    "nemo-qml-plugin-time-qt6": {
+      "version": "0.1.9-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "03d687bf83d8ba71e6e8beeca80acf14f19904ff1b797134f676ef2a22f696a6c1f051586287dc6227594772c87498d5e9762ec0b03c027a66605f5593767f21",
+      "rpm": "aarch64/nemo-qml-plugin-time-qt6-0.1.9-1.1.aarch64.rpm",
+      "source_rpm": "nemo-qml-plugin-time-qt6-0.1.9-1.1.src.rpm"
+    },
+    "qtquickcontrols-nemo": {
+      "version": "6.7.7-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "919df98dd6e3ec4428b0db9270099f9b9c3e6b3b62e389bf07b96e37bb906cbe46b795521d5c88aac24d97d6a79e861b18dc68581f5dd2bc232e86ab6d15399d",
+      "rpm": "aarch64/qtquickcontrols-nemo-6.7.7-1.1.aarch64.rpm",
+      "source_rpm": "qtquickcontrols-nemo-6.7.7-1.1.src.rpm",
+      "qt_private_api_requirements": [
+        "libQt6Qml.so.6(Qt_6.12.1_PRIVATE_API)(64bit)"
+      ]
+    },
+    "timed-qt6": {
+      "version": "3.6.25-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "2996676720ca84da9748c5fea31d369aec91d1f50641c326b6619452b6b7202fbdeee427e5add745eeda165a52546a8f771c32c4985e73818337254516cd48a4",
+      "rpm": "aarch64/timed-qt6-3.6.25-1.1.aarch64.rpm",
+      "source_rpm": "timed-qt6-3.6.25-1.1.src.rpm"
+    },
+    "timed-qt6-devel": {
+      "version": "3.6.25-1.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "c4fc24134e2673f3353e19a43668040a4db794121142a68c7559a99ca4721e7d263d0fb3032c1a7989790eb35be69bbd2c2315d553d01c9dd1df9d936d0c5179",
+      "rpm": "aarch64/timed-qt6-devel-3.6.25-1.1.aarch64.rpm",
+      "source_rpm": "timed-qt6-3.6.25-1.1.src.rpm"
+    },
+    "usb-moded-devel": {
+      "version": "0.86.0+mer71-3.1",
+      "epoch": "0",
+      "arch": "aarch64",
+      "digest_type": "sha512",
+      "digest": "244860a2442e54a540920758803ac790e55d0aae1433114427b24078e2817dbf76642e65f26325f4985b375cdd48037675c65539107e62ab91e47b6021838a4f",
+      "rpm": "aarch64/usb-moded-devel-0.86.0+mer71-3.1.aarch64.rpm",
+      "source_rpm": "usb-moded-0.86.0+mer71-3.1.src.rpm"
+    }
+  },
+  "install_exact_nemo_packages": [
+    "amber-qml-plugin-mpris-qt6",
+    "glacier-packagemanager",
+    "glacier-settings",
+    "glacier-settings-devel",
+    "glacier-settings-developermode",
+    "libconnman-qt-declarative",
+    "libconnman-qt-devel",
+    "libcontentaction-qt6-devel",
+    "libdsme0-devel",
+    "libmce-qt6-declarative",
+    "libmce-qt6-devel",
+    "libngf-qt6-declarative",
+    "libngf-qt6-devel",
+    "libqofono-qt6-declarative",
+    "libresourceqt6-devel",
+    "libusb-moded-qt6-devel",
+    "lipstick-qt6",
+    "lipstick-qt6-devel",
+    "mce-headers",
+    "mlite6",
+    "mlite6-devel",
+    "nemo-keepalive-qt6-devel",
+    "nemo-qml-plugin-configuration-qt6",
+    "nemo-qml-plugin-connectivity",
+    "nemo-qml-plugin-connectivity-devel",
+    "nemo-qml-plugin-dbus",
+    "nemo-qml-plugin-devicelock",
+    "nemo-qml-plugin-devicelock-devel",
+    "nemo-qml-plugin-notifications-qt6",
+    "nemo-qml-plugin-statusnotifier-qt6",
+    "nemo-qml-plugin-systemsettings",
+    "nemo-qml-plugin-systemsettings-devel",
+    "nemo-qml-plugin-time-qt6",
+    "qtquickcontrols-nemo",
+    "timed-qt6",
+    "timed-qt6-devel",
+    "usb-moded-devel"
+  ],
+  "changed_since_148": {
+    "libconnman-qt-declarative": {
+      "previous": "1.4.25-1.13",
+      "current": "1.4.28-1.1"
+    },
+    "libconnman-qt-devel": {
+      "previous": "1.4.25-1.13",
+      "current": "1.4.28-1.1"
+    },
+    "libngf-qt6-declarative": {
+      "previous": "0.9.2-3.1",
+      "current": "0.9.3-1.1"
+    },
+    "lipstick-glacier-home": {
+      "previous": "2.1-1.2",
+      "current": "2.1.0-1.1"
+    },
+    "mlite6": {
+      "previous": "0.5.4-2.22",
+      "current": "0.5.5-1.1"
+    },
+    "mlite6-devel": {
+      "previous": "0.5.4-2.22",
+      "current": "0.5.5-1.1"
+    },
+    "nemo-qml-plugin-configuration-qt6": {
+      "previous": "0.2.8-2.17",
+      "current": "0.2.11-1.1"
+    },
+    "nemo-qml-plugin-time-qt6": {
+      "previous": "0.1.7-4.12",
+      "current": "0.1.9-1.1"
+    },
+    "timed-qt6": {
+      "previous": "3.6.24-10.2",
+      "current": "3.6.25-1.1"
+    },
+    "timed-qt6-devel": {
+      "previous": "3.6.24-10.2",
+      "current": "3.6.25-1.1"
+    }
+  }
+}
