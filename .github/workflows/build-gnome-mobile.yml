@@ -3,6 +3,10 @@ name: GNOME Mobile
 on:
   workflow_dispatch:
     inputs:
+      rodin:
+        description: "Gerar GNOME-Rodin com perfil mobile real (somente pins .27)"
+        type: boolean
+        default: false
       mode:
         description: "pinned (packaging/versions.env) ou latest (última tag/branch)"
         type: choice
@@ -34,6 +38,7 @@ jobs:
       run:
         shell: bash
     env:
+      GNOME_RODIN: ${{ inputs.rodin && '1' || '0' }}
       MODE: ${{ github.event_name == 'schedule' && 'latest' || inputs.mode }}
       CUSTOM_REF: ${{ inputs.custom_ref }}
     steps:
@@ -58,7 +63,7 @@ jobs:
       - name: Publicar artefato
         uses: actions/upload-artifact@v7
         with:
-          name: gnome-mobile-aarch64-alarm-${{ github.run_number }}
+          name: ${{ inputs.rodin && 'GNOME-Rodin' || 'gnome-mobile' }}-aarch64-alarm-${{ github.run_number }}
           path: |
             dist/
           retention-days: 7

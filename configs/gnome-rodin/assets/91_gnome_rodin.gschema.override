@@ -1,0 +1,15 @@
+# Session defaults only; never override a user's own settings.
+[org.gnome.desktop.interface:GNOME-Rodin]
+color-scheme='prefer-dark'
+accent-color='blue'
+
+[org.gnome.desktop.input-sources:GNOME-Rodin]
+sources=[('xkb','br')]
+
+[org.gnome.desktop.background:GNOME-Rodin]
+picture-uri='file:///usr/share/backgrounds/gnome-rodin/horizonte.svg'
+picture-uri-dark='file:///usr/share/backgrounds/gnome-rodin/horizonte.svg'
+picture-options='zoom'
+
+[org.gnome.shell:GNOME-Rodin]
+favorite-apps=['firefox.desktop','ai.opencode.desktop.dev.desktop','org.telegram.desktop.desktop','vlc.desktop']

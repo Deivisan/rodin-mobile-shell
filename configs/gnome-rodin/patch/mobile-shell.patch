@@ -1,0 +1,161 @@
+diff --git a/js/js-resources.gresource.xml b/js/js-resources.gresource.xml
+index e071202..83cb311 100644
+--- a/js/js-resources.gresource.xml
++++ b/js/js-resources.gresource.xml
+@@ -109,6 +109,7 @@
+     <file>ui/padOsd.js</file>
+     <file>ui/pageIndicators.js</file>
+     <file>ui/panel.js</file>
++    <file>ui/rodinProfile.js</file>
+     <file>ui/panelMenu.js</file>
+     <file>ui/phoneShade.js</file>
+     <file>ui/pointerA11yTimeout.js</file>
+diff --git a/js/ui/appDisplay.js b/js/ui/appDisplay.js
+index 6eb91e0..7996782 100644
+--- a/js/ui/appDisplay.js
++++ b/js/ui/appDisplay.js
+@@ -10,6 +10,7 @@ import Shell from 'gi://Shell';
+ import St from 'gi://St';
+ 
+ import * as AppFavorites from './appFavorites.js';
++import {appAllowed} from './rodinProfile.js';
+ import {AppMenu} from './appMenu.js';
+ import * as DND from './dnd.js';
+ import * as GrabHelper from './grabHelper.js';
+@@ -1850,6 +1851,7 @@ export class AppDisplay extends BaseAppView {
+     }
+ 
+     _loadApps() {
++        const rodin = (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin');
+         const appIcons = [];
+         this._appInfoList = Shell.AppSystem.get_default().get_installed().filter(appInfo => {
+             try {
+@@ -1857,7 +1859,7 @@ export class AppDisplay extends BaseAppView {
+             } catch {
+                 return false;
+             }
+-            return !this._appFavorites.isFavorite(appInfo.get_id()) &&
++            return (rodin ? appAllowed(appInfo.get_id()) : !this._appFavorites.isFavorite(appInfo.get_id())) &&
+                 this._parentalControlsManager.shouldShowApp(appInfo);
+         });
+ 
+diff --git a/js/ui/main.js b/js/ui/main.js
+index 937b728..31e1d6e 100644
+--- a/js/ui/main.js
++++ b/js/ui/main.js
+@@ -454,6 +454,12 @@ function _getStylesheet(name) {
+ /** @returns {string} */
+ export function getStyleVariant() {
+     const {colorScheme} = St.Settings.get();
++    // Mobile Settings maps the light button to DEFAULT. Prefer-dark otherwise keeps a
++    // dark shell even when GTK has switched to light. Leave greeter/lock/H-C policies intact.
++    if (sessionMode.currentMode === 'user' &&
++        (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin'))
++        return colorScheme === St.SystemColorScheme.PREFER_DARK ? 'dark' : 'light';
++
+     switch (sessionMode.colorScheme) {
+     case 'force-dark':
+         return 'dark';
+diff --git a/js/ui/panel.js b/js/ui/panel.js
+index 29d0139..11017df 100644
+--- a/js/ui/panel.js
++++ b/js/ui/panel.js
+@@ -1,6 +1,8 @@
+ import Atk from 'gi://Atk';
+ import Clutter from 'gi://Clutter';
+ import GLib from 'gi://GLib';
++import Gio from 'gi://Gio';
++import {fromDisplayConfig, safePanel} from './rodinProfile.js';
+ import GObject from 'gi://GObject';
+ import Graphene from 'gi://Graphene';
+ import Meta from 'gi://Meta';
+@@ -567,6 +569,25 @@ export class Panel extends St.Widget {
+         this.add_action(this._panGesture);
+ 
+         Main.layoutManager.panelBox.add_child(this);
++        this._rodinSerial = 0;
++        this._rodinDisplay = null;
++        if ((GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin')) {
++            // Asynchronous: never call the compositor's own D-Bus service synchronously.
++            Main.layoutManager.connectObject('monitors-changed',
++                () => this._refreshRodinMonitor(), this);
++            const watch = Gio.bus_watch_name(Gio.BusType.SESSION,
++                'org.gnome.Mutter.DisplayConfig', Gio.BusNameWatcherFlags.NONE,
++                () => this._refreshRodinMonitor(), () => {
++                    this._rodinSerial++;
++                    this._rodinDisplay = null;
++                    this.queue_relayout();
++                });
++            this.connect('destroy', () => {
++                this._rodinSerial++;
++                Gio.bus_unwatch_name(watch);
++            });
++        }
++
+         Main.ctrlAltTabManager.addGroup(this,
+             _('Top Bar'), 'shell-focus-top-bar-symbolic',
+             {sortGroup: CtrlAltTab.SortGroup.TOP});
+@@ -622,6 +643,35 @@ export class Panel extends St.Widget {
+             this.statusArea.quickSettings.menu.panelPanCancel(gesture);
+     }
+ 
++    async _refreshRodinMonitor() {
++        const serial = ++this._rodinSerial;
++        this._rodinDisplay = null;
++        this.queue_relayout();
++        try {
++            const reply = await Gio.DBus.session.call('org.gnome.Mutter.DisplayConfig',
++                '/org/gnome/Mutter/DisplayConfig', 'org.gnome.Mutter.DisplayConfig',
++                'GetCurrentState', null, null, Gio.DBusCallFlags.NO_AUTO_START, 2000, null);
++            const [, monitors, logical] = reply.deepUnpack();
++            if (serial === this._rodinSerial) {
++                this._rodinDisplay = fromDisplayConfig(monitors, logical);
++                this.queue_relayout();
++            }
++        } catch {
++            // Service absent/denied: do not invent a DSI or borrow the host panel.
++        }
++    }
++
++    _rodinInset() {
++        const primary = Main.layoutManager.primaryMonitor;
++        return primary && safePanel(this._rodinDisplay, primary.width, primary.height);
++    }
++
++    vfunc_get_preferred_height(forWidth) {
++        const [minimum, natural] = super.vfunc_get_preferred_height(forWidth);
++        const height = this._rodinInset()?.height ?? 0;
++        return [Math.max(minimum, height), Math.max(natural, height)];
++    }
++
+     vfunc_get_preferred_width(_forHeight) {
+         const primaryMonitor = Main.layoutManager.primaryMonitor;
+ 
+@@ -647,6 +697,8 @@ export class Panel extends St.Widget {
+             return;
+         }
+ 
++        this._leftBox.clip_to_allocation = false;
++        this._rightBox.clip_to_allocation = false;
+         const centerWidth = centerNaturalWidth;
+ 
+         // get workspace area and center date entry relative to it
+@@ -700,8 +752,16 @@ export class Panel extends St.Widget {
+     // workspace indicator) moves into the space between them when it can't
+     // stay centered, squeezed and clipped when even that space is too small
+     _allocatePhoneBoxes(allocWidth, allocHeight, leftNatural, centerNatural, rightNatural) {
+-        const rightWidth = Math.min(rightNatural, allocWidth);
+-        const leftWidth = Math.min(leftNatural, allocWidth - rightWidth);
++        const safe = this._rodinInset();
++        // The phone layout has an empty centre. Keep status actors on either side of
++        // the camera even when a long clock/extra privacy indicators overrun their box.
++        const rtlLayout = this.get_text_direction() === Clutter.TextDirection.RTL;
++        const startCap = safe ? (rtlLayout ? allocWidth - safe.right : safe.left) : allocWidth;
++        const endCap = safe ? (rtlLayout ? safe.left : allocWidth - safe.right) : allocWidth;
++        this._leftBox.clip_to_allocation = !!safe;
++        this._rightBox.clip_to_allocation = !!safe;
++        const rightWidth = Math.min(rightNatural, endCap);
++        const leftWidth = Math.min(leftNatural, startCap, allocWidth - rightWidth);
+         const centerWidth = Math.min(centerNatural,
+             allocWidth - leftWidth - rightWidth);
+         const centerX = Math.max(leftWidth, Math.min(
