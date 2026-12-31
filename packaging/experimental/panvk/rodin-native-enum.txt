@@ -1,0 +1,16 @@
+prefix/lib/libvulkan_panfrost.so: OK
+prefix/panvk.json: OK
+rodin-enum-only: OK
+native-enum.sh: OK
+start_thermal_mC soc=45794 battery=35200
+sandbox_preflight=PASS
+thermal_mC soc=46927 battery=35200
+sandbox_preflight=PASS
+create_instance=0
+candidate_mapped=1 other_icds=0
+WARNING: panvk is not a conformant Vulkan implementation, testing use only.
+enumerate_physical=0 count=1
+device=Mali-G720 MC7 vendor=13b5 api=1.4.0 driver=panvk conformance=0.0.0.0
+PASS_ENUM_ONLY logical_device=0 submissions=0 surfaces=0 frames=0
+end_thermal_mC soc=44136 battery=35200
+kernel_fault_markers_interval=0
