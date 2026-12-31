@@ -1,6 +1,6 @@
 # Sxmo-Rodin: o que de fato foi compilado
 
-O perfil separado (0.1.0-4) usa **este runtime**; não depende de um APK Alpine/musl. Os quatro projetos vêm dos repositórios originais:
+O perfil separado (0.1.0-5) usa **este runtime**; não depende de um APK Alpine/musl. Os quatro projetos vêm dos repositórios originais:
 
 | Componente | Commit | O que entrou |
 |---|---|---|
@@ -32,15 +32,17 @@ cc test-output.c $(pkg-config --cflags --libs wayland-client) -o "$tmp/test-outp
 
 ### Closure medida (metadados reais, sem instalar)
 
-Dois planos completos de `pacman -Sp` em banco local *vazio*, mesma arquitetura aarch64, perfil 0.1.0-4/runtime 0.1.0-3 e snapshots core/extra/alarm. As listas em [stock.txt](closure/stock.txt) e [rodin.txt](closure/rodin.txt) registram repositório, pacote, versão e **bytes do arquivo comprimido**. São planos de um rootfs vazio, não downloads necessários sobre o Arch já instalado.
+Dois planos completos de `pacman -Sp` em banco local *vazio*, mesma arquitetura aarch64, perfil 0.1.0-5/runtime 0.1.0-3 e snapshots core/extra/alarm. As listas em [stock.txt](closure/stock.txt) e [rodin.txt](closure/rodin.txt) registram repositório, pacote, versão e **bytes do arquivo comprimido**. São planos de um rootfs vazio, não downloads necessários sobre o Arch já instalado.
 
 | Escolha explícita | Pacotes | Bytes de arquivos |
 |---|---:|---:|
-| Mesa e libglvnd stock | 178 | 204551650 |
-| mesa-kbase-provider + rodin-libglvnd | 173 | 152073968 |
+| Mesa e libglvnd stock | 179 | 204573385 |
+| mesa-kbase-provider + rodin-libglvnd | 174 | 152095703 |
 
 Diferença **52.477.682 bytes / 50,05 MiB**. Na segunda resolução saem mesa, llvm-libs, libglvnd, libedit, libxxf86vm, lm_sensors e spirv-tools stock; entram mesa-kbase-provider e rodin-libglvnd. O índice temporário foi produzido por repo-add dos dois pacotes Sxmo e das duas receitas GPU já existentes no repo. Fonte real libglvnd oficial SHA `15c792ef5fa3c937693f8a581f8ced9d9b60710a4fa61bdaa5e5a16b434bee6b`. Só na cópia de bancada de rodin-libglvnd usamos cp sem preservar *ownership* porque o fakeroot restrito não permite chown; o solver consultou seus campos de dependências/provides reais e os arquivos upstream, não um provedor virtual inventado. Não foram executados scripts de instalação nem baixados os 173/178 pacotes.
 
 Snapshot SHA-256: core `9461522e9f0ef73c956673134f28b7335dea6cf97f45efbb99674e2ac82c22fe`, extra `b05e8406c9bccd1b49f64c1eb630afa8a660d97a56001a7f39b0ba58a2d71595`, alarm `b6b07e8ade4c16762a2e69a925027faf44a0734115eca9e79428bf9cd721720a`. Fonte: [espelho ALARM, aarch64](https://de3.mirror.archlinuxarm.org/aarch64/). Compare as receitas [mesa-kbase-provider](../mesa-kbase-provider/README.md) e [rodin-libglvnd](../rodin-libglvnd/PKGBUILD). Um pacote que fornece mesa/GBM **não garante** que os arquivos dinâmicos em /opt/mesa-kbase, seus símbolos/ABI ou a sessão gráfica estão funcionais **no aparelho**. Esse é o próximo gate. Não remova mesa do sistema para replicar uma simulação.
 
 O perfil -4 reaproveita diretamente native_identity/boot_epoch do produtor compartilhado para admitir o DT genérico mediatek,MT6899 apenas na coorte nativa comprovada; o SoC por si só não basta. O teste integrado executa a função verdadeira sobre a fixture do contrato e recusa o tag de outro boot. Runtime -3 permanece byte-idêntico. Perfil -3 substituído por -4; sem alteração DSI.
+
+Perfil -5 (runtime -3 inalterado) acrescenta dependência nominal rodin-host-capabilities>=0.1.0; a closure de pacote inclui o produtor único, não precisa staging manual extra. O gate genérico e os indicadores continuam fail-closed.

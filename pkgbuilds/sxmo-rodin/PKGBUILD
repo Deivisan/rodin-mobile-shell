@@ -1,13 +1,13 @@
 # Downstream profile for an independently supplied/audited Sxmo ARM64 runtime.
 pkgname=sxmo-rodin
 pkgver=0.1.0
-pkgrel=4
+pkgrel=5
 pkgdesc='Sxmo-Rodin: mobile Sway session profile for POCO X7 Pro'
 arch=('aarch64')
 url='https://sxmo.org/'
 license=('AGPL-3.0-only')
 # Do not replace system Mesa. The dependency plan must be reviewed on the Rodin.
-depends=('sxmo-rodin-runtime>=0.1.0-3' 'sway' 'jq' 'systemd')
+depends=('rodin-host-capabilities>=0.1.0' 'sxmo-rodin-runtime>=0.1.0-3' 'sway' 'jq' 'systemd')
 makedepends=('git' 'patch')
 _up=910d05d995d4eba7049a00f99d4bdcf92cdf0da0
 source=("sxmo-utils::git+https://git.sr.ht/~mil/sxmo-utils#commit=$_up"

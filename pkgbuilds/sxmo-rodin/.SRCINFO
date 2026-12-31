@@ -1,12 +1,13 @@
 pkgbase = sxmo-rodin
 	pkgdesc = Sxmo-Rodin: mobile Sway session profile for POCO X7 Pro
 	pkgver = 0.1.0
-	pkgrel = 4
+	pkgrel = 5
 	url = https://sxmo.org/
 	arch = aarch64
 	license = AGPL-3.0-only
 	makedepends = git
 	makedepends = patch
+	depends = rodin-host-capabilities>=0.1.0
 	depends = sxmo-rodin-runtime>=0.1.0-3
 	depends = sway
 	depends = jq
