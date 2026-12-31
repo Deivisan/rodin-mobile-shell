@@ -1,0 +1,48 @@
+name: Rodin native Hyprland nested candidate
+on:
+  push:
+    branches: [deivao/omarchy-hypr-native-aq-20261231]
+    paths:
+      - packaging/omarchy-native/**
+      - .github/workflows/omarchy-hypr-nested.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: omarchy-native-hyprland
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    container: menci/archlinuxarm:base-devel
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      CCACHE_DIR: /tmp/rodin-ccache
+      CCACHE_MAXSIZE: 800M
+    steps:
+      - name: Arch ARM build dependencies
+        run: |
+          grep -q '^DisableSandbox' /etc/pacman.conf || sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
+          sed -i 's/^CheckSpace/#CheckSpace/' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed git ccache zstd cmake ninja aquamarine hyprland hyprland-protocols hyprwayland-scanner wayland-protocols glslang mesa
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: /tmp/rodin-ccache
+          key: omarchy-aarch64-${{ hashFiles('packaging/omarchy-native/*.patch') }}
+          restore-keys: omarchy-aarch64-
+      - run: packaging/omarchy-native/build-ci.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hyprland-aquamarine-rodin-${{ github.run_id }}
+          path: |
+            dist/omarchy-nested-aarch64.tar.zst
+            dist/bundle.sha256
+            dist/ABI.txt
+            dist/sources.txt
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
