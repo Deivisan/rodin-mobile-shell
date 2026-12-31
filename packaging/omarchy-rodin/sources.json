@@ -72,7 +72,7 @@
     },
     "overlay/mobile/shell.qml": {
       "upstream_sha256": "26c92ac4d286b2c088440cfabb66c314955034c9b4416bd51ce295c100171be3",
-      "profile_sha256": "a7cb8ab1d4b0ad3fff194bac11a6253191d72c7537d2b02c59d20a62d4ffa7fe"
+      "profile_sha256": "ff99410fe5096783bdd24a481d6b7c78164f5d8c97b615726a2ef895161a9d58"
     },
     "overlay/mobile/volume.py": {
       "upstream_sha256": "bdb732eae3a2d7927e98ac4e01421c3e8d80e81b5716651fe89b8faba7bdea2f",

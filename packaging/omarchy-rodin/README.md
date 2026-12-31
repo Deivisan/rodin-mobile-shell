@@ -167,3 +167,28 @@ também têm SHA verificado. 17 arquivos QML preparados passam no qmlcachegen.
 O QuickToggle real foi instanciado no Qt Quick/software com 85/92/109
 unidades, verificando texto/accessibilidade e bloqueio do clique desabilitado.
 Nenhum teste toca rede, LED, som, DSI ou a sessão real do Rodin.
+
+### #40 · Gaveta compacta e contraste da Home
+
+Na bancada Qt Quick a 320 unidades, a gaveta deixava 272 úteis e forçava
+cinco colunas: a primeira e a quinta ultrapassavam as bordas. A grade agora
+escolhe três, quatro ou cinco colunas conforme o espaço disponível no modo
+emoldurado (320/390/444 unidades nos casos testados). A altura de margem
+considera **o maior** entre teclado e navegação, em vez de descontá-los duas
+vezes. Quando a lista não cabe, há uma régua passiva mesmo antes do primeiro
+gesto; ela some quando a busca tem só um resultado. A última fileira e o
+rótulo ficam acessíveis até o fim.
+
+[Antes e depois efetivamente renderizados no Qt Quick](evidence/drawer-before-after-320.png):
+código da grade extraído do shell preparado, ícones de teste, x86_64
+software/offscreen, painel reduzido para representar o teclado. Não é
+captura do telefone, sessão completa ou resultado da DSI. Para gerar
+novamente use `RODIN_DRAWER_CAPTURE` com destino novo junto das variáveis
+Qt da suíte.
+
+O fundo escuro por trás do rótulo na Home **já estava no trabalho de DeiVão**.
+Em vez de mexer no papel de parede, o teste renderiza o próprio trecho de
+`HomeScreen.qml` sobre branco e mede pixels do fundo e das letras: **12,03:1**
+no host Qt 6.8.2 com DejaVu Sans (limite de regressão 4,5:1). Esse número
+não caracteriza todos os wallpapers/fontes/painéis. O conteúdo editado pelo
+usuário, ordem dos apps e imagens pessoais não são regravados.

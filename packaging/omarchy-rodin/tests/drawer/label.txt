@@ -1,0 +1,10 @@
+import QtQuick
+Rectangle {
+    id: tile; color: "white"; width: 145; height: 70
+    readonly property bool isWidget: false
+    readonly property bool isFolder: false
+    readonly property var entry: ({name:"Telegram"})
+    QtObject { id: home; readonly property var layout: ({labels:true}) }
+    Item { id: iconTile; width: 44; height: 26 }
+    @LABEL@
+}
