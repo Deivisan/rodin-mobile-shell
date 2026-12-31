@@ -79,3 +79,60 @@ com a versão Android instalada.
 **Resultado desta frente:** 0 capturas elegíveis para a galeria, 0 instalações,
 0 alterações no aparelho. O próximo trabalho é compor e validar a adaptação
 ARM64; testar uma VM x86 não fecha nenhum desses gates físicos.
+
+## 31/12 · avanço: catálogo ARM64 Sailfish 5.2.0.22
+
+A busca adicional confirmou o [port nativo Pine64](https://forum.sailfishos.org/t/sailfish-community-news-1st-december-pine-logs/13664)
+e o port do PineTab2 [documentado pelo projeto](https://pine64.org/documentation/PineTab2/Software/Releases/#sailfish_os);
+o [script comunitário](https://github.com/sailfish-on-dontbeevil/flash-it/tree/ec0a8718d1464ff0c45ffbd8a940f554aae0c6b6)
+é referência de empacotamento, não deve ser executado no Rodin. Estes ports
+comprovam a abordagem nativa em outros dispositivos, não a compatibilidade
+do kernel ou BSP deles com o nosso.
+
+Foi possível obter somente a **metadata** do catálogo Jolla 5.2.0.22 (ARM64,
+3.759 entradas) e do OBS native-common ARM64 (127 entradas). O repomd Jolla
+tem assinatura verificada contra a chave publicada (fingerprint
+`BE6885DC16FA9420BA2DA558CB2904D42F7DA79C`); a autenticidade dessa chave é
+baseada no HTTPS do próprio repositório e deve ser confirmada independentemente
+antes de instalar. O repomd do OBS apresentou HTTP 404 para assinatura
+destacada e chave nesses endpoints; seu SHA e os dados comprimidos foram
+fixados, não se atribui confiança criptográfica de assinatura a esse índice.
+
+O [manifesto de staging](sailfish-native/manifest.json), extraído desses
+catálogos, registra 35 RPMs candidatos/impedidos (nome, arquitetura, versão,
+licença declarada, caminho, SHA e contagem de dependências diretas).
+A licença e a localização foram medidas, não inferidas:
+
+| Pacote | Licença declarada / decisão |
+|---|---|
+| `lipstick-qt5` (0.37.6.2), Qt 5.6.3, glibc 2.41, Wayland 1.24 | Revisar código/licenças livres, dependências e ABI ARM64; candidatos da base Qt, não interface completa |
+| `lipstick-jolla-home-qt5` (1.27.18.2), `jolla-settings` (1.2.5), `sailfishsilica-qt5` (1.2.157), `sailfish-shell-libs` e `sailfish-window-manager-libs` | **Proprietary**, em `non-oss/`; bloqueados para staging/redistribuição sem os termos adequados |
+| `mesa-libEGL`, `mesa-libgbm`, `mesa-dri-drivers` e Qt Wayland do native-common | Fontes da rota genérica; índice sem assinatura verificada. Mesmo com assinatura, a Mesa genérica não substituiria a nossa mesa-kbase. |
+
+O [verificador](sailfish-native/validate.py) é offline: exige os hashes
+pinados, compara as entradas, testa o fingerprint e a assinatura Jolla com
+uma chave temporária. O [coletor](sailfish-native/fetch-metadata.sh) baixa só
+metadados em diretório novo e não instala pacote algum.
+
+```sh
+cd research/sailfish-native
+./fetch-metadata.sh /tmp/rodin-sailfish-meta
+./validate.py /tmp/rodin-sailfish-meta
+python -B -m unittest -q
+```
+
+**Aceite medido:** assinatura Jolla, os dois hashes de índices e os 35
+registros conferidos; sete testes offline (hash inválido, classificação
+proprietária/non-oss, índice não assinado, licença/chave ausente). A seleção
+não é fecho de dependências, rootfs ou permissão de redistribuição, e os
+7 RPMs native-common permanecem bloqueados. Nenhum RPM foi baixado.
+
+A próxima etapa concreta é resolver um fecho somente de componentes
+permitidos em CI, verificando assinaturas individuais e aplicando a análise
+de ABI Qt/QPA, EGL/GBM e da configuração pinada .166. Um cliente Qt próprio
+num namespace isolado no Rodin seria prova de integração básica, **não**
+prova de Sailfish completo. O homescreen e as Configurações reais exigem
+explicitamente os componentes não livres acima, acesso sob seus termos e
+adaptação própria; sem isso não se executa a sessão. Glacier/Nemo é outra
+interface aberta, com nome e validação próprios. Não tocar na sessão DSI
+nem nos drivers globais para tentar desbloquear o port.

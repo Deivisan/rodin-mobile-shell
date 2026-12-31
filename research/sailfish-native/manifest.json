@@ -1,0 +1,626 @@
+{
+  "schema": 1,
+  "release": "5.2.0.22",
+  "target": "rodin-arm64",
+  "captured_at": "2026-12-31",
+  "purpose": "metadata-only staging shortlist; not dependency closure or license grant",
+  "repos": {
+    "core": {
+      "base_url": "https://releases.jolla.com/releases/5.2.0.22/jolla/aarch64",
+      "repomd_sha256": "d0d733df4cf9670818ec75b061ed22c20085dd0b3335008cbae5bd3cf941f090",
+      "primary_location": "repodata/1e21dcf68cd4b98fe2555ecc5509b957a1446ba3a1565c8edf01ebbcd0f37ee4-primary.xml.gz",
+      "primary_sha256": "1e21dcf68cd4b98fe2555ecc5509b957a1446ba3a1565c8edf01ebbcd0f37ee4",
+      "packages_count": 3759,
+      "signature_status": "verified_against_published_key",
+      "key_fingerprint": "BE6885DC16FA9420BA2DA558CB2904D42F7DA79C",
+      "packages": [
+        {
+          "name": "dbus",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "1.16.2+git1",
+            "rel": "1.8.3.jolla"
+          },
+          "license": "GPLv2+ or AFL",
+          "location": "oss/aarch64/dbus-1.16.2+git1-1.8.3.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "beaf52b3d483412beb19be74bf6d8fe1ee5c5519061fd616d7fbb39e14efc9d2"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 20
+        },
+        {
+          "name": "dsme",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "0.84.9",
+            "rel": "1.14.1.jolla"
+          },
+          "license": "LGPLv2+",
+          "location": "oss/aarch64/dsme-0.84.9-1.14.1.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "45c6f29ce79b69db44406e5ca6218da57ecb23023313fbabccf06c5343325cd1"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 22
+        },
+        {
+          "name": "filesystem",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "3.16+git5",
+            "rel": "1.9.1.jolla"
+          },
+          "license": "Public Domain",
+          "location": "oss/aarch64/filesystem-3.16+git5-1.9.1.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "a2512ccb5615cfcd9d400f4826df8e1c5b188ee73a8dcf0a1d46ef778ddee4e6"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 1
+        },
+        {
+          "name": "glibc",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "2.41+git5",
+            "rel": "1.11.3.jolla"
+          },
+          "license": "LGPLv2+ and LGPLv2+ with exceptions and GPLv2+",
+          "location": "oss/aarch64/glibc-2.41+git5-1.11.3.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "b976fefb6922924778e9c897bef2899eca9d1a750fcc2b13f32d4159c6e7d71f"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 1
+        },
+        {
+          "name": "jolla-settings",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "1.2.5",
+            "rel": "1.14.1.jolla"
+          },
+          "license": "Proprietary",
+          "location": "non-oss/aarch64/jolla-settings-1.2.5-1.14.1.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "c59d967f3935ed7068bc664f72d893f6d5dc1c5ff9c0af61426822ab3967aed2"
+          },
+          "disposition": "blocked_proprietary",
+          "requires_count": 39
+        },
+        {
+          "name": "libdrm",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "2.4.122+git1",
+            "rel": "1.7.3.jolla"
+          },
+          "license": "MIT",
+          "location": "oss/aarch64/libdrm-2.4.122+git1-1.7.3.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "303c8fe9efb6726785f9f52c7709a4d3b6329b632baf7f63465e7d293490c11b"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 5
+        },
+        {
+          "name": "libgcc",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "13.4.0+git2",
+            "rel": "1.9.3.jolla"
+          },
+          "license": "GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD",
+          "location": "oss/aarch64/libgcc-13.4.0+git2-1.9.3.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "90a721e621af3b16509881424fda2876f64377691bf80cc153dc382b193cdfdb"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 1
+        },
+        {
+          "name": "libstdc++",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "13.4.0+git2",
+            "rel": "1.9.3.jolla"
+          },
+          "license": "GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD",
+          "location": "oss/aarch64/libstdc++-13.4.0+git2-1.9.3.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "937dd5e65a8bd93017561b4577420e9801dd45c925a60268bf5a0c5d6cbe5b10"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 13
+        },
+        {
+          "name": "lipstick-jolla-home-qt5",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "1.27.18.2",
+            "rel": "1.58.1.jolla"
+          },
+          "license": "Proprietary",
+          "location": "non-oss/aarch64/lipstick-jolla-home-qt5-1.27.18.2-1.58.1.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "7ddca2ed04b4561fb91d016058418c473839f97d78c10a666a06c29066acb35d"
+          },
+          "disposition": "blocked_proprietary",
+          "requires_count": 110
+        },
+        {
+          "name": "lipstick-qt5",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "0.37.6.2",
+            "rel": "1.32.1.jolla"
+          },
+          "license": "LGPLv2",
+          "location": "oss/aarch64/lipstick-qt5-0.37.6.2-1.32.1.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "432af51b854964615a763ca07f4e6b4f9941f0a62ca75a882b88f87f7348a9e3"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 56
+        },
+        {
+          "name": "mce",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "1.117.6",
+            "rel": "1.29.1.jolla"
+          },
+          "license": "LGPLv2",
+          "location": "oss/aarch64/mce-1.117.6-1.29.1.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "cbf7e8ac3daf5bac2ffb2937672db6ad4b26d846291f4fe325918e6e8cd434a7"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 24
+        },
+        {
+          "name": "qt5-qtcore",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "5.6.3+git60",
+            "rel": "1.19.6.jolla"
+          },
+          "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+          "location": "oss/aarch64/qt5-qtcore-5.6.3+git60-1.19.6.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "bead0a1375cb4d130a672bc33105b6859aa56fdbde08a04958d1b61426c30adf"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 22
+        },
+        {
+          "name": "qt5-qtdbus",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "5.6.3+git60",
+            "rel": "1.19.6.jolla"
+          },
+          "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+          "location": "oss/aarch64/qt5-qtdbus-5.6.3+git60-1.19.6.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "5586378305d468296a3b6484b3fff41edb8a09e8722f7aa187ca60b33cbf5bec"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 15
+        },
+        {
+          "name": "qt5-qtdeclarative",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "5.6.3+git28",
+            "rel": "1.9.3.jolla"
+          },
+          "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+          "location": "oss/aarch64/qt5-qtdeclarative-5.6.3+git28-1.9.3.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "d059edb70bc978cbc1d396602ffb441b3a62f8bc769264a55dc4ae781f4d9a4c"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 23
+        },
+        {
+          "name": "qt5-qtdeclarative-import-qtquick2plugin",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "5.6.3+git28",
+            "rel": "1.9.3.jolla"
+          },
+          "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+          "location": "oss/aarch64/qt5-qtdeclarative-import-qtquick2plugin-5.6.3+git28-1.9.3.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "f6e02cc2cd49e9a0110c4f439dab231d0149b294f4d4df3d6c38698ba3f32739"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 12
+        },
+        {
+          "name": "qt5-qtdeclarative-import-window2",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "5.6.3+git28",
+            "rel": "1.9.3.jolla"
+          },
+          "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+          "location": "oss/aarch64/qt5-qtdeclarative-import-window2-5.6.3+git28-1.9.3.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "90bcba0a746f0a7364d442a8dcb9c65cad92fab20944aec905f7536fc915c360"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 12
+        },
+        {
+          "name": "qt5-qtdeclarative-qmlscene",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "5.6.3+git28",
+            "rel": "1.9.3.jolla"
+          },
+          "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+          "location": "oss/aarch64/qt5-qtdeclarative-qmlscene-5.6.3+git28-1.9.3.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "4556dec1513de8108243187ef8fabf4ddea987875f1b91526ed9e1852b0adc18"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 19
+        },
+        {
+          "name": "qt5-qtgui",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "5.6.3+git60",
+            "rel": "1.19.6.jolla"
+          },
+          "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+          "location": "oss/aarch64/qt5-qtgui-5.6.3+git60-1.19.6.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "c87e3beabee79e59d8d1c7c863c6f145ea305e521a7b832ec2b155d769d45f3e"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 20
+        },
+        {
+          "name": "qt5-qtopengl",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "5.6.3+git60",
+            "rel": "1.19.6.jolla"
+          },
+          "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+          "location": "oss/aarch64/qt5-qtopengl-5.6.3+git60-1.19.6.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "779f2b4dc62a37989f09c631e7778e2c3a06fd0465db0875d90545061893e99c"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 20
+        },
+        {
+          "name": "qt5-qtwayland-wayland_egl",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "5.6.3+git6",
+            "rel": "1.11.2.jolla"
+          },
+          "license": "LGPLv2 with exception or GPLv3 or Qt Commercial",
+          "location": "oss/aarch64/qt5-qtwayland-wayland_egl-5.6.3+git6-1.11.2.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "da78accaa9292527370719b56438d883d476f86314c90e6018e192cc15c7a49a"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 33
+        },
+        {
+          "name": "rpm",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "4.16.1.3+git20",
+            "rel": "1.13.4.jolla"
+          },
+          "license": "GPLv2+",
+          "location": "oss/aarch64/rpm-4.16.1.3+git20-1.13.4.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "1d3a5a3558e62528373b939a51922058de4acf87ff1a99e4ad565eb9a028a213"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 26
+        },
+        {
+          "name": "sailfish-shell-libs",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "0.1.5",
+            "rel": "1.6.1.jolla"
+          },
+          "license": "Proprietary",
+          "location": "non-oss/aarch64/sailfish-shell-libs-0.1.5-1.6.1.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "da62d018bb9f37197d7a412b2731963917d5572382c18bd4ea0475861932047d"
+          },
+          "disposition": "blocked_proprietary",
+          "requires_count": 25
+        },
+        {
+          "name": "sailfish-window-manager-libs",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "0.1.5",
+            "rel": "1.6.1.jolla"
+          },
+          "license": "Proprietary",
+          "location": "non-oss/aarch64/sailfish-window-manager-libs-0.1.5-1.6.1.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "36a4b4dfcbd68efbc8e514194f5af1e8683f57c3c28667d9758ecb82f9fc0fe8"
+          },
+          "disposition": "blocked_proprietary",
+          "requires_count": 24
+        },
+        {
+          "name": "sailfishsilica-qt5",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "1.2.157",
+            "rel": "1.39.1.jolla"
+          },
+          "license": "Proprietary",
+          "location": "non-oss/aarch64/sailfishsilica-qt5-1.2.157-1.39.1.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "422b375a1fac463f488b20fa0c3b3c287d21130c0f3a69820e593faddf2855f3"
+          },
+          "disposition": "blocked_proprietary",
+          "requires_count": 51
+        },
+        {
+          "name": "systemd-config-sailfish",
+          "arch": "noarch",
+          "version": {
+            "epoch": "0",
+            "ver": "0.11.21.3",
+            "rel": "1.20.1.jolla"
+          },
+          "license": "Proprietary",
+          "location": "non-oss/noarch/systemd-config-sailfish-0.11.21.3-1.20.1.jolla.noarch.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "bad99eee647ea8cf01cd9af34e9bec4e483d32247f83b3713dc50faf3b2e66d3"
+          },
+          "disposition": "blocked_proprietary",
+          "requires_count": 1
+        },
+        {
+          "name": "wayland",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "1.24.0+git1",
+            "rel": "1.9.3.jolla"
+          },
+          "license": "MIT",
+          "location": "oss/aarch64/wayland-1.24.0+git1-1.9.3.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "8c8b3fcd9e9f09b52e990fc3757853acf471c3c55f7bf55c874fc925f899a665"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 12
+        },
+        {
+          "name": "wayland-egl",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "1.24.0+git1",
+            "rel": "1.9.3.jolla"
+          },
+          "license": "MIT",
+          "location": "oss/aarch64/wayland-egl-1.24.0+git1-1.9.3.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "57dd46198f62ef1e4ae396644738e7e51152464f1b47b3be27a20990c5c156a0"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 4
+        },
+        {
+          "name": "zypper",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "1.14.68+git1",
+            "rel": "1.7.3.jolla"
+          },
+          "license": "GPLv2+",
+          "location": "oss/aarch64/zypper-1.14.68+git1-1.7.3.jolla.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "7e080c58b5b830cb248a4583b14be24d05eae9a47e1a39094785a6981d9c56be"
+          },
+          "disposition": "review_foss_candidate",
+          "requires_count": 35
+        }
+      ]
+    },
+    "native": {
+      "base_url": "https://repo.sailfishos.org/obs/nemo:/devel:/hw:/native-common/sailfish_latest_aarch64",
+      "repomd_sha256": "2c7a9cf47b6966c7b72b460e823835732d7893dbd6d80d3f94c41f354ff57a64",
+      "primary_location": "repodata/4a428145d99fc9656575f20bbb598b523f232c9a1fbba8c1a189bbe439883e71-primary.xml.gz",
+      "primary_sha256": "4a428145d99fc9656575f20bbb598b523f232c9a1fbba8c1a189bbe439883e71",
+      "packages_count": 127,
+      "signature_status": "no_detached_signature_at_published_repo",
+      "key_fingerprint": null,
+      "packages": [
+        {
+          "name": "mesa-dri-drivers",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "25.1.8+git7",
+            "rel": "1.83.2.bso"
+          },
+          "license": "MIT",
+          "location": "aarch64/mesa-dri-drivers-25.1.8+git7-1.83.2.bso.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "bf72b039aab2d717f78d6631bd6dd97f90061ea6f895c310d0ba3287fbc31293"
+          },
+          "disposition": "blocked_unsigned_native",
+          "requires_count": 29
+        },
+        {
+          "name": "mesa-libEGL",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "25.1.8+git7",
+            "rel": "1.83.2.bso"
+          },
+          "license": "MIT",
+          "location": "aarch64/mesa-libEGL-25.1.8+git7-1.83.2.bso.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "bb184fc723c67c7fa5aa0896e9a9e33a25b96536d66d7f8ada82328445d298f5"
+          },
+          "disposition": "blocked_unsigned_native",
+          "requires_count": 14
+        },
+        {
+          "name": "mesa-libGLESv2",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "25.1.8+git7",
+            "rel": "1.83.2.bso"
+          },
+          "license": "MIT",
+          "location": "aarch64/mesa-libGLESv2-25.1.8+git7-1.83.2.bso.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "d82eb1a580e1c969a029b2c99e3acd7844775f952eff33c1d2c01c2bc3e1becb"
+          },
+          "disposition": "blocked_unsigned_native",
+          "requires_count": 4
+        },
+        {
+          "name": "mesa-libgbm",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "25.1.8+git7",
+            "rel": "1.83.2.bso"
+          },
+          "license": "MIT",
+          "location": "aarch64/mesa-libgbm-25.1.8+git7-1.83.2.bso.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "659c652ab7f40b6528b5cdd5e7c232110e3cbebe74a9ddc84ccc7d5a84c1233b"
+          },
+          "disposition": "blocked_unsigned_native",
+          "requires_count": 12
+        },
+        {
+          "name": "qt5-qtwayland-wayland_egl",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "5.6.3+git5+mer.5.6.20260408112914.1.g74d65775",
+            "rel": "1.13.3.bso"
+          },
+          "license": "LGPLv2 with exception or GPLv3 or Qt Commercial",
+          "location": "aarch64/qt5-qtwayland-wayland_egl-5.6.3+git5+mer.5.6.20260408112914.1.g74d65775-1.13.3.bso.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "bf26acf806ed29ac2fe856a98b6f4fc746017a7b3fc2554a9e083911438ae573"
+          },
+          "disposition": "blocked_unsigned_native",
+          "requires_count": 33
+        },
+        {
+          "name": "wayland",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "1.24.0+1.24.0+git1.20250919224701.b09a127",
+            "rel": "1.8.3.bso"
+          },
+          "license": "MIT",
+          "location": "aarch64/wayland-1.24.0+1.24.0+git1.20250919224701.b09a127-1.8.3.bso.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "38d9f4262daad7b9f8dc2100c9b6282d4595919ccc7cd865fcd20f593108a5a3"
+          },
+          "disposition": "blocked_unsigned_native",
+          "requires_count": 12
+        },
+        {
+          "name": "wayland-egl",
+          "arch": "aarch64",
+          "version": {
+            "epoch": "0",
+            "ver": "1.24.0+1.24.0+git1.20250919224701.b09a127",
+            "rel": "1.8.3.bso"
+          },
+          "license": "MIT",
+          "location": "aarch64/wayland-egl-1.24.0+1.24.0+git1.20250919224701.b09a127-1.8.3.bso.aarch64.rpm",
+          "checksum": {
+            "type": "sha256",
+            "value": "155548117a992de401dbee39763d00c1116c56944ade7059da793e655fa7fe65"
+          },
+          "disposition": "blocked_unsigned_native",
+          "requires_count": 4
+        }
+      ]
+    }
+  }
+}
