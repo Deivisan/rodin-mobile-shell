@@ -62,7 +62,9 @@ class Profile(unittest.TestCase):
             self.assertEqual(output('gsettings', 'get', 'org.gnome.desktop.notifications',
                                     'show-in-lock-screen', env=env).decode().strip(), 'false')
     def test_lockart(self):
-        xml=ET.fromstring(read('lockscape.svg'))
+        asset = (STAGE/'usr/share/phosh-rodin/lockscape.svg') if STAGE else (P/'data/lockscape.svg')
+        sp.run(['/usr/bin/python3', P/'tests/lock-contrast.py', asset], check=True)
+        xml=ET.fromstring(asset.read_bytes())
         self.assertFalse(any(el.tag.endswith(('text','image','script','foreignObject')) for el in xml.iter()))
     def test_app_policy(self):
         spec=importlib.util.spec_from_file_location('phosh_rodin_setup',P/'bin/setup.py')
@@ -85,6 +87,8 @@ class Profile(unittest.TestCase):
             profile=root/'profile'; profile.write_text('file-db:'+str(packed/'defaults')+'\n')
             env={**os.environ,'DCONF_PROFILE':str(profile),'XDG_CONFIG_HOME':d,'HOME':d}
             expect={'mobi/phosh/shell/favorites':'@as []','mobi/phosh/shell/force-adaptive':'@as []','mobi/phosh/shell/shell-layout':"'device'",'org/gnome/desktop/screensaver/lock-enabled':'true','mobi/phosh/shell/lockscreen/require-unlock':'true','org/gnome/desktop/input-sources/sources':"[('xkb', 'br')]",'org/gnome/desktop/wm/preferences/button-layout':"':close'",'org/gnome/desktop/interface/font-name':"'Noto Sans 11'",'mobi/phosh/osk/terminal/shortcuts':"['Tab', 'Escape', '<ctrl>', 'Left', 'Right']"}
+            for key in ('screensaver/picture-uri', 'background/picture-uri', 'background/picture-uri-dark'):
+                expect['org/gnome/desktop/' + key] = "'file:///usr/share/phosh-rodin/lockscape.svg'"
             for k,v in expect.items(): self.assertEqual(output('dconf','read','/'+k,env=env).decode().strip(),v)
     @unittest.skipUnless(STAGE,'real ELFs & catalog only in ARM post-build stage')
     def test_arm_payload(self):
