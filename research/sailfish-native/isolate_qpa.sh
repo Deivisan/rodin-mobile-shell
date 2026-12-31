@@ -19,6 +19,13 @@ trap q_cleanup EXIT
 runuser -u rodin -- dbus-daemon --nofork --nopidfile --config-file="$d/bus-conf" > /dev/null 2>&1 & bus_pid=$!
 for i in $(seq 1 30); do [[ -S "$d/bus/probe" ]] && break; sleep .05;done
 test -S "$d/bus/probe"
+platform=offscreen; render_opts=()
+if [[ ${SF_RENDER_DIAG:-0} == 1 ]];then
+    platform=minimalegl
+    render_opts=(--setenv LD_PRELOAD /sf/lib/librodin_test_pbuffer.so --setenv EGL_PLATFORM surfaceless
+                 --setenv LIBGL_DRIVERS_PATH /sf/dri --setenv GALLIUM_DRIVER softpipe --setenv LIBGL_ALWAYS_SOFTWARE 1
+                 --setenv LP_NUM_THREADS 1 --setenv QSG_RENDER_LOOP basic --setenv DEBUG_COMPOSITOR_HANDOVER yes)
+fi
 cmd=(runuser -u rodin -- bwrap --unshare-all --die-with-parent --new-session --clearenv
      --ro-bind "$d/m" /sf --proc /proc --dev /dev --tmpfs /tmp
      --bind "$d/bus" /bus --bind "$d/xdg" /run/user --ro-bind "$d/test-machine-id" /etc/machine-id
@@ -27,7 +34,7 @@ cmd=(runuser -u rodin -- bwrap --unshare-all --die-with-parent --new-session --c
      --setenv QT_DEBUG_PLUGINS 1 --setenv QT_LOGGING_TO_CONSOLE 1 --setenv QT_FORCE_STDERR_LOGGING 1
      --setenv USER sfprobe --setenv HOME /tmp --setenv XDG_RUNTIME_DIR /run/user
      --setenv DBUS_SESSION_BUS_ADDRESS unix:path=/bus/probe --setenv DBUS_SYSTEM_BUS_ADDRESS unix:path=/bus/probe
-     --setenv QT_QPA_PLATFORM offscreen --setenv QT_PLUGIN_PATH /sf/plugins --setenv QML2_IMPORT_PATH /sf/qml
+     "${render_opts[@]}" --setenv QT_QPA_PLATFORM "$platform" --setenv QT_PLUGIN_PATH /sf/plugins --setenv QML2_IMPORT_PATH /sf/qml
      --chdir /sf -- "${l[@]}" /sf/simplecompositor)
 # Bound heap/coredumps/time and CPU shares; no lingering native services.
 ulimit -c 0
@@ -46,4 +53,11 @@ printf 'QPA diagnostic exit=%d wl_compositor_roundtrip=%d\n' "$rc" "$probe"
 sed -E 's#(/tmp/sf-link-lab\.)[A-Za-z0-9]+#\1<temp>#g' "$d/qlog" | tail -36 || true
 if (( probe == 0 ));then echo 'BLOCKED: no verified private wl_compositor socket; no frame/no gallery';fi
 sample
+if [[ ${SF_RENDER_DIAG:-0} == 1 ]];then
+    grep -E 'GL_RENDERER|GL_READBACK_MATCH|Could not|Failed to|egl|EGL' "$d/qlog" | tail -16 || true
+    if [[ -f "$d/xdg/observed.ppm" && ! -L "$d/xdg/observed.ppm" && $(stat -c %s "$d/xdg/observed.ppm") == 288015 ]];then
+        echo "FRAME_SHA256=$(sha256sum "$d/xdg/observed.ppm" | cut -d' ' -f1)"
+        printf 'FRAME_PPM_B64=';base64 -w0 "$d/xdg/observed.ppm";printf '\n'
+    else echo 'NO_VERIFIED_FRAME';exit 11;fi
+fi
 (( probe == 1 )) || exit 10

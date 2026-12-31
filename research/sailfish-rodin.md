@@ -1,6 +1,6 @@
 # Sailfish OS no Rodin · avaliação da adaptação nativa
 
-**Estado físico em 31/12/2026 UTC: o compositor de exemplo aberto do Lipstick iniciou e atendeu um cliente Wayland real no Rodin; a interface Sailfish e o boot do sistema não. Zero capturas da interface.** O
+**Estado físico em 31/12/2026 UTC: o exemplo aberto do Lipstick iniciou no Rodin, atendeu um cliente Wayland e produziu um frame em software; a interface Sailfish e o boot do sistema não. Zero capturas da interface.** O
 kernel Rodin .166 é candidato à adaptação nativa. Não foi localizada uma imagem
 ou adaptação Sailfish específica para o Rodin pronta para instalar. Isso é um
 resultado da busca nas fontes consultadas, não prova de que inexista um port
@@ -143,7 +143,8 @@ nem nos drivers globais para tentar desbloquear o port.
 |---|---|
 | Compatibilidade básica | **PASS**: kernel nativo 6.6.166, AArch64 e DT MT6899. Loader, glibc 2.41, libffi e ambos os lados de Wayland 1.24 do repositório Sailfish completaram um round-trip e enumeraram `wl_shm` no socket privado. Sem QEMU e sem usar o display Arch. |
 | Executável e framework | **PASS**: catálogo core assinado; plano de 79 RPMs livres (36.173.317 bytes). O prefixo final contém 77 loaders/bibliotecas ELF no caminho real de carregamento. O loader resolve o binário upstream `simplecompositor`; `dlopen(RTLD_NOW)` resolve `liblipstick-qt5.so.0` e `qVersion()` responde **5.6.3** usando apenas bibliotecas do prefixo. É prova de ABI, não de composição. |
-| Inicialização do exemplo LGPL | **PASS para serviço Wayland**: com o Qt offscreen, o cliente independente enumerou `wl_compositor` na saída privada e a cena QtQuick upstream executou temporizadores. O primeiro SIGABRT era o plugin QPA sem FreeType: incluímos seus três SONAMEs (FreeType, fontconfig e bzip2). O supervisor encerrou a sessão no timeout, não foi travamento espontâneo. **Ainda sem prova de framebuffer**: o exemplo aponta para dois JPEGs do álbum Jolla não fornecidos. Não é teste de Mali, DSI ou da UI proprietária. |
+| Inicialização do exemplo LGPL | **PASS para serviço Wayland**: com o Qt offscreen, o cliente independente enumerou `wl_compositor` na saída privada e a cena QtQuick upstream executou temporizadores. O primeiro SIGABRT era o plugin QPA sem FreeType: incluímos seus três SONAMEs (FreeType, fontconfig e bzip2). O supervisor encerrou a sessão no timeout, não foi travamento espontâneo. O exemplo original aponta para dois JPEGs do álbum Jolla não fornecidos; a prova de pixels do próximo gate usa somente padrões próprios. Não é teste de Mali, DSI ou da UI proprietária. |
+| Pixels do exemplo aberto | **PASS em CPU**: o 4º swap do EGL contém as duas camadas do padrão, 240 × 400. O renderer identificado foi **softpipe**; não implica Mali, DSI, toque ou UI Jolla. |
 | Interface Jolla, Settings e Silica; boot; apps Android | **NOT TESTED**. Nenhum RPM proprietário foi baixado, nenhum termo foi aceito e não há rootfs pronto para iniciar. Zero imagens elegíveis para a galeria. |
 
 A medida é de integridade pelo SHA-256 do pacote fixado no catálogo cuja assinatura
@@ -196,5 +197,47 @@ como AppSupport/Exchange. Antes de obter a UI fechada para uso pessoal,
 confirmar a rota de obtenção independentemente do produto, os termos aplicáveis
 e o aceite do titular; para distribuição, verificar as permissões da imagem
 comunitária para os pacotes exatos. Não extrair de um produto licenciado para
-outro aparelho, nem confundir o exemplo aberto com a UI Jolla. O próximo
-experimento puramente livre é coletar pixels reais e identificáveis do exemplo por meio de um backend Qt com renderização, sem usar imagens Jolla ou confundir um padrão de ensaio com o Home.
+outro aparelho, nem confundir o exemplo aberto com a UI Jolla. O próximo salto é uma receita HADK por dispositivo e a sessão Jolla correspondente sob os termos aplicáveis: este laboratório não tem rootfs de boot ou Home oficial.
+
+
+### O frame diagnóstico (não entra na galeria de interfaces)
+
+<a href="sailfish-native/native-lipstick-test-frame.png"><img src="sailfish-native/native-lipstick-test-frame.png" width="144" alt="Frame nativo do exemplo Lipstick: duas camadas de padrões de teste, não o Home Sailfish" /></a>
+
+O álbum Jolla referido pela [cena exemplo upstream](https://github.com/sailfishos/lipstick/blob/3d242d6359b853ec4b51cea784a484c0eff0bb77/tools/simple-compositor/simplecompositor.qml)
+não acompanha os pacotes livres. Preservamos a lógica de imagens sobrepostas e
+temporizador, trocando **só as duas URLs de entrada** por um xadrez e anéis
+procedurais nossos. O programa que produziu o frame foi o executável ARM64
+`simplecompositor` da Jolla no **Rodin**, não um desenho montado no PC.
+O adaptador de ensaio transforma a solicitação de janela nativa nula do
+plugin `minimalegl` em um pbuffer EGL **real** de 240 × 400; não desenha a cena.
+Ele lê os pixels em `eglSwapBuffers`. A cena iniciou usando o modo de
+diagnóstico de handover do próprio Lipstick, sem fingir que o serviço de
+energia ou sensores estava presente. A biblioteca de rasterização da Jolla
+rodou **somente na cápsula**, sem dispositivos de GPU e com renderer
+`softpipe`. Nenhum driver do Arch foi atualizado.
+
+O frame 4 teve 54.000 pixels na faixa fria e 17.602 na faixa dourada. O PNG
+publicado contém exatamente os RGB do PPM capturado; o host converteu o
+contêiner, não os pixels. SHA-256 do PPM:
+`40a85e00fc728ae3937554577b111a267b8712e482bb1ace0ee14df0f84c5909`;
+do PNG: `a685f688c0534f163bfb69943d4fe581e6022cfbef6eda55053f0ee59175851e`.
+O teste registrou cliente Wayland independente e o timeout esperado; não
+restaram processos nem diretórios de sessão. Sem prova de interface oficial,
+aceleração Mali, painel físico, multitarefa, toque ou boot.
+
+Para reproduzir o ensaio de pixels após preparar o prefixo acima:
+```sh
+python3 prep_render_diag.py "$d/md" "$d/rpms" "$d/prefix"
+python3 add_plugin_libs.py "$d/full" "$d/prefix"
+mkfs.erofs -zlz4 -T 0 -U 87815b48-1c56-4799-9079-b656b92b273a "$d/render.erofs" "$d/prefix"
+fsck.erofs "$d/render.erofs"
+```
+Na **mesma** sessão controlada do runner QPA, usar essa imagem, seu SHA/tamanho
+atuais e `SF_RENDER_DIAG=1`. Só o processo sandboxado recebe as opções de
+EGL e o adaptador de testes. Capturar o stdout localmente, sem imprimir a linha
+base64; `python3 verify_frame.py RECIBO NOVO.png` exige prova nativa, resposta
+do compositor, dimensão certa, SHA dos pixels e as duas cores antes de salvar.
+Não instalar o adaptador em uma sessão normal. Critério para uma **interface**
+Sailfish: Home e Settings verdadeiros e interativos em userspace autorizado,
+não este frame.

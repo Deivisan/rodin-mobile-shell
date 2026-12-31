@@ -4,7 +4,7 @@ import argparse,os,re,subprocess
 from pathlib import Path
 ap=argparse.ArgumentParser();ap.add_argument('staging',type=Path);ap.add_argument('prefix',type=Path);a=ap.parse_args()
 def refs(p):return re.findall(r'\(NEEDED\).*?\[([^\]]+)\]',subprocess.check_output(['readelf','-d',p],text=True))
-todo=list((a.prefix/'plugins').rglob('*.so'))+list((a.prefix/'qml').rglob('*.so'))
+todo=list((a.prefix/'plugins').rglob('*.so'))+list((a.prefix/'qml').rglob('*.so'))+list((a.prefix/'dri').glob('*.so'))
 seen=set();added=[]
 while todo:
     p=todo.pop()

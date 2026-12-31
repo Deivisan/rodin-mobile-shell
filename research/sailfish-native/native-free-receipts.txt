@@ -38,3 +38,18 @@ file:///sf/simplecompositor.qml:36:5: QML Image: Cannot open: file:///home/nemo/
 qml: All done setting sources...
 thermal sample soc_mC=43939 bms_dC=352
 temporary_directories_remaining=0
+
+Render adaptado com ativos de teste livres; não é Home nem teste da GPU:
+thermal sample soc_mC=43589 bms_dC=353
+thermal sample soc_mC=49844 bms_dC=353
+thermal sample soc_mC=49167 bms_dC=353
+QPA diagnostic exit=137 wl_compositor_roundtrip=1
+GL_RENDERER=softpipe
+GL_READBACK_MATCH: blue=54000 warm=17602 frame=4
+thermal sample soc_mC=42867 bms_dC=353
+GL_RENDERER=softpipe
+GL_READBACK_MATCH: blue=54000 warm=17602 frame=4
+FRAME_SHA256=40a85e00fc728ae3937554577b111a267b8712e482bb1ace0ee14df0f84c5909
+PNG_SHA256=a685f688c0534f163bfb69943d4fe581e6022cfbef6eda55053f0ee59175851e
+leftover_session_directories=0
+leftover_test_processes=0
