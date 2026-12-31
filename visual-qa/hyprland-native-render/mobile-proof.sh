@@ -16,8 +16,13 @@ mobile(){ quickshell -p "$lab/qml" ipc call mobile "$@"; }
 settings(){ quickshell -p "$lab/settings" ipc call settings "$@"; }
 capture(){
  local step=$1
- python3 /tmp/hypr-qa/capture-v0.py "$XDG_RUNTIME_DIR" "$step.png"
- cp "$XDG_RUNTIME_DIR"/"$step".{json,png} "$result/"
+ if [[ -e /tmp/hypr-qa/child-screencopy-enable ]] && command -v grim >/dev/null 2>&1 && timeout -k 1 6 grim -o WAYLAND-1 "$result/$step.png" >"$result/$step-grim.log" 2>&1; then
+  printf '{"source":"Hyprland child wl_screencopy","output":"WAYLAND-1"}\n' >"$result/$step.json"
+ else
+  test ! -e "$result/$step.png" || rm "$result/$step.png"
+  python3 /tmp/hypr-qa/capture-v0.py "$XDG_RUNTIME_DIR" "$step.png"
+  cp "$XDG_RUNTIME_DIR"/"$step".{json,png} "$result/"
+ fi
 }
 ready=0
 for i in {1..64};do

@@ -62,6 +62,15 @@ done
 python3 -c 'import json; x=json.load(open("/tmp/hypr-result/outputs.json"));assert len(x)==1 and x[0]["width"]>0 and x[0]["height"]>0 and not x[0].get("disabled",False)'
 if [[ ${RODIN_OMARCHY_SHELL_QA:-} == 1 ]];then
  python3 -c 'import json; x=json.load(open("/tmp/hypr-result/outputs.json"))[0];assert x["width"]==540 and x["height"]==960'
+ if [[ -r /tmp/hypr-qa/parent-fit.js && -e /tmp/hypr-qa/parent-fit-enable ]];then
+  sid=$(busctl --address="$DBUS_SESSION_BUS_ADDRESS" call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/hypr-qa/parent-fit.js rodin-qa-parent-fit | awk '{print $2}')
+  if [[ $sid =~ ^[0-9]+$ ]];then
+   busctl --address="$DBUS_SESSION_BUS_ADDRESS" call org.kde.KWin "/Scripting/Script$sid" org.kde.kwin.Script run > /tmp/hypr-result/parent-fit.txt
+  fi
+  sleep 1
+  hyprctl -j monitors >/tmp/hypr-result/outputs.json
+  python3 -c 'import json; x=json.load(open("/tmp/hypr-result/outputs.json"))[0];assert x["width"]==540 and x["height"]==960'
+ fi
  source /tmp/hypr-qa/mobile-proof.sh
  exit 0
 fi
