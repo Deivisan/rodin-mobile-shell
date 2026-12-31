@@ -264,3 +264,11 @@ Todas capturas reais da janela fullscreen DSI com Mali. **UX FAIL** da barra bai
 | <img src="https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/df90ccc/visual-qa/plasma-native-20261231/dsi-density-3125-statusbar-before.png" width="390" alt="Barra original desalinhada"> | <img src="https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/df90ccc/visual-qa/plasma-native-20261231/dsi-density-3125-statusbar-nm-corrected.png" width="390" alt="Barra corrigida com Wi-Fi real"> |
 
 Rodei o perfil 3,125× no Rodin e normalizei a geometria aninhada conforme a escala real medida. Relógio y≈52→17, Wi-Fi vindo do NetworkManager, confirmação humana do alinhamento. Recortes visuais reais, sem SSID. O cache real de AP do host e do proxy tem apenas 1 rede; a descoberta de outras redes ainda depende de investigação de driver. O perfil testado é leitura de status, não gestão de conexões. [Recibo](https://github.com/Deivisan/rodin-mobile-shell/blob/df90ccc/docs/kwin-native-linear-fallback-20261231.md#correção-de-alinhamento-e-rede-real-seguimento-no-rodin).
+
+## VLC — reprodução de vídeo confirmada no KWin do Rodin
+
+| **00:00.933** | **00:02.500** |
+|:---:|:---:|
+| <img src="https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/9e045f50a2e7846144fc6640f3eb5f64324c050e/visual-qa/vlc-native-20261231/final-frame1.png" width="300" alt="Primeiro quadro do vídeo H264 no VLC"> | <img src="https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/9e045f50a2e7846144fc6640f3eb5f64324c050e/visual-qa/vlc-native-20261231/final-frame2.png" width="300" alt="Segundo quadro do vídeo H264 no VLC"> |
+
+VLC 3.0.24, saída virtual KWin 640×480 no aparelho real, dois plugins ARM64 adicionais para Wayland estável e ownership de buffer, vídeo sintético H264 640×360/30fps/8s mudo, avcodec software/SHM, 221 attaches e encerramento RC0. Os índices são do vídeo, não FPS de benchmark. Não prova áudio, GPU de vídeo, interface Qt ou DSI. [Recibo](https://github.com/Deivisan/rodin-mobile-shell/blob/9e045f50a2e7846144fc6640f3eb5f64324c050e/docs/vlc3-stable-wayland-rodin-20261231.md). Duas imagens adicionais de vídeo, separadas das interfaces e jogos.
