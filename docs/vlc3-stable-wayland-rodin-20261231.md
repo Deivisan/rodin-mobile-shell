@@ -41,3 +41,23 @@ vlc --intf dummy --extraintf none --vout rodin_wl_shm \
 A interface dummy prova o caminho vídeo sem fingir que os controles Qt6 já foram corrigidos. Houve avisos de D-Bus/hotkeys intencionalmente ausentes no sandbox. Eles não impediram o RC0. Pico amostrado do replay: SoC 52,778 °C, bateria 35,9 °C; zero marcadores de falha de kernel no intervalo. Nenhuma avaliação térmica sustentada. A sessão e o tmpfs do ensaio foram encerrados e limpos.
 
 [Recibo JSON](../visual-qa/vlc-native-20261231/receipt.json). Não é implantação padrão. Próximo gate: interface Qt em Wayland; depois DSI, decode hardware e áudio como gates próprios.
+
+## Perfil Qt para o menu Rodin (candidato, não instalação)
+
+O ensaio acima abria VLC com `--intf dummy`; nunca poderia provar botões de reprodução. O [novo perfil](../packaging/experimental/vlc/qt-profile/vlc-rodin) executa o **VLC Qt real** como usuário da sessão Wayland. Pede vídeo em janela separada (`--no-embedded-video`), saída `rodin_wl_shm` e decodificação de referência por CPU; não desativa áudio. A [interface Qt correspondente à fonte](https://github.com/videolan/vlc/blob/6de05adcbaf2e8b85fe86aad4169393098628119/modules/gui/qt/qt.cpp#L760-L792) declina janelas standalone, deixando o provider XDG estável criá-las. São **duas janelas** (controle e vídeo) neste primeiro candidato, não controles sobrepostos ao vídeo. Qt, DSI e áudio ainda não têm recibo neste perfil.
+
+O identificador é `vlc.desktop`, sem duplicar o ícone. O arquivo fica numa camada XDG **exclusiva da sessão Rodin**, não substitui o desktop nem as associações MIME globais de VLC. O menu pode abrir os controles sem arquivo ou passar arquivos **locais** via `%F`; espaços, '%' e nomes que começam com '-' não viram comandos. Streaming não é desativado no player; apenas não é aceito como argumento do lançador de arquivos locais. Não altera Mesa, driver, escala do shell nem os demais aplicativos.
+
+**Preparar na estação com os dois resultados da compilação anterior:**
+
+```sh
+python3 packaging/experimental/vlc/qt-profile/stage-profile.py \
+  "$SDK_USR" "$XDG_BUILD/librodin_xdg_stable_plugin.so" \
+  "$SHM_BUILD/librodin_wl_shm_plugin.so" ./vlc-rodin-pkgroot
+```
+
+A pasta de saída deve **não existir**. O script verifica os três SHAs do recibo, copia somente os dois plugins, o lançador e a entrada de menu, e não usa rede nem instala nada. O alvo precisa do VLC/Qt do mesmo conjunto Arch Linux ARM, de Python ≥3.11, plugin QPA Wayland de Qt e de um compositor rodando. O caminho previsto para o plugin GUI de VLC é `/usr/lib/vlc/plugins/gui/libqt_plugin.so`; o lançador relata sua ausência em vez de passar para dummy. Aplique a árvore **apenas** ao staging da sessão Rodin. Nessa sessão, preceda o `XDG_DATA_DIRS` existente por `/usr/share/rodin-mobile` (preservando `/usr/local/share:/usr/share` se vazio); o ID padrão continua compatível com a curadoria. Para rollback, retire essa camada da sessão e o menu volta à entrada original. O perfil não registra reprodutor padrão nem instala serviços.
+
+**Novo gate físico, sem recompilar kernel nem reinstalar o shell:** no boot Arch funcional, abra pelo menu, toque em Abrir, escolha o [clipe do projeto](../visual-qa/vlc-native-20261231/rodin-test-video.mp4), pause e retome pelos controles, alterne entre as duas janelas, feche e reabra. Em DSI real confira dois números de quadro avançando e controles alcançáveis em retrato; diferencie saída física de captura Virtual-0. Esse clipe é mudo: não serve para aprovar áudio. Na sessão isolada conserve o log local (`-vv` de diagnóstico passado diretamente ao binário, não via entrada .desktop), confirme `qt`, `rodin_xdg_stable`, `rodin_wl_shm` e avcodec antes de atribuir o resultado ao perfil. Descrever o primeiro gate que falhou, não publicar dados da biblioteca pessoal. FPS, aceleração hardware e áudio ficam separados.
+
+**Verificação local da entrega:** `python3 packaging/experimental/vlc/qt-profile/test-profile.py -v`. Dez testes de perfil/argumentos/staging e validação Desktop Entry, com socket e bytes de pacote como fixtures; não abrem VLC. A leitura do clipe pelo FFmpeg da bancada produziu 240 quadros com 240 hashes diferentes: confirma que a mídia de teste se move, não que VLC já desenhou esses quadros no painel. Os plugins alvo reais não são rastreados nesta branch; sem o estágio anterior, o pacote não é considerado produzido.
