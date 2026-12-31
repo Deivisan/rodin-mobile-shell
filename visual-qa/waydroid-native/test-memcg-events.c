@@ -10,7 +10,9 @@ int main(void){
  cur=initial;cur.high++;assert(wd_event_delta(initial,cur)==WD_MEM_HIGH);
  cur=initial;cur.max++;assert(wd_event_delta(initial,cur)==WD_MEM_CRITICAL);
  cur=initial;cur.oom++;assert(wd_event_delta(initial,cur)==WD_MEM_CRITICAL);
- cur=initial;cur.oom_kill++;assert(wd_event_delta(initial,cur)==WD_MEM_CRITICAL);
+ cur=initial;cur.oom_kill++;assert(wd_event_delta(initial,cur)==WD_MEM_NONE);
+ cur.high++;assert(wd_event_delta(initial,cur)==WD_MEM_HIGH);
+ cur.max++;assert(wd_event_delta(initial,cur)==WD_MEM_CRITICAL);
  cur=initial;cur.high++;cur.max++;assert(wd_event_delta(initial,cur)==WD_MEM_CRITICAL);
  cur=initial;cur.max--;assert(wd_event_delta(initial,cur)==WD_MEM_INVALID);
  assert(!parse("oom 2\nmax 3\nhigh 4\noom_kill 1\n",&cur));

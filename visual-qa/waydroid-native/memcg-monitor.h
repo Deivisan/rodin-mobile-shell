@@ -12,8 +12,19 @@
 #include <cstring>
 #include <fcntl.h>
 #include <sys/statfs.h>
+#include <sys/epoll.h>
 #include <unistd.h>
 #include <linux/magic.h>
+
+// Charge/usage is hierarchical, but only a notification for the guest's OWN
+// boundary authorizes a guest-wide reclaim decision. Do not fall back to
+// memory.events where application subgroups' events are counted too.
+constexpr const char *RODIN_BUDGET_EVENTS = "memory.events.local";
+static inline bool rodin_budget_notification(uint32_t events) {
+    // kernfs may combine EPOLLERR with EPOLLPRI on a normal change.
+    // A HUP or ERR alone is a lost/invalid source, not pressure.
+    return (events & EPOLLPRI) && !(events & EPOLLHUP);
+}
 
 struct RodinMemcgSnapshot {
     wd_mem_events counters;
@@ -89,7 +100,7 @@ public:
         if(!mapped_uid0())return false;
         dirfd_=open("/sys/fs/cgroup",O_DIRECTORY|O_RDONLY|O_CLOEXEC|O_NOFOLLOW);
         if(!cgroupfs(dirfd_)){close_all();return false;}
-        eventfd_=node("memory.events");currentfd_=node("memory.current");
+        eventfd_=node(RODIN_BUDGET_EVENTS);currentfd_=node("memory.current");
         highfd_=node("memory.high");maxfd_=node("memory.max");
         if(!snapshot(&prev_)){close_all();return false;}
         return true;
