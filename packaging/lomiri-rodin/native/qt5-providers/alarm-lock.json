@@ -1,0 +1,233 @@
+{
+  "double-conversion": {
+    "repo": "extra",
+    "file": "double-conversion-3.4.0-2-aarch64.pkg.tar.xz",
+    "version": "3.4.0-2",
+    "bytes": 53252,
+    "sha256": "d2c15b183c86048e332592fbc34ff2148a78b071ce412bd4bfa940d758b37010"
+  },
+  "libgssglue": {
+    "repo": "extra",
+    "file": "libgssglue-0.9-2-aarch64.pkg.tar.xz",
+    "version": "0.9-2",
+    "bytes": 26560,
+    "sha256": "1b4b05a6bb48bc70eb6f64a19f81b72a03853bb81c79880d8dcba1ef6ff30bb6"
+  },
+  "libsysprof-capture": {
+    "repo": "extra",
+    "file": "libsysprof-capture-51.0-1-aarch64.pkg.tar.xz",
+    "version": "51.0-1",
+    "bytes": 49352,
+    "sha256": "d5c360fd8aa347c781ce96ce53e33e0137ce1bc5ad0a6876dda56c6ef0e93e64"
+  },
+  "qt5-base": {
+    "repo": "extra",
+    "file": "qt5-base-5.15.19+kde+r97-1-aarch64.pkg.tar.xz",
+    "version": "5.15.19+kde+r97-1",
+    "bytes": 13207736,
+    "sha256": "24795089882c6086446649cabfda8a2d3843d887e6ee6a39ef172733c89eeae8"
+  },
+  "qt5-declarative": {
+    "repo": "extra",
+    "file": "qt5-declarative-5.15.19+kde+r23-1-aarch64.pkg.tar.xz",
+    "version": "5.15.19+kde+r23-1",
+    "bytes": 4819844,
+    "sha256": "0439a9563dd769493800d8941dbf6b32179fea81f1dd5cc02172d91a2d8032f6"
+  },
+  "glib2": {
+    "repo": "core",
+    "file": "glib2-2.90.3-1-aarch64.pkg.tar.xz",
+    "version": "2.90.3-1",
+    "bytes": 4966184,
+    "sha256": "255762560652515bc23f257fbfe90349f45e4ebdfab51cbb66afe6af6ab44ed5"
+  },
+  "icu": {
+    "repo": "core",
+    "file": "icu-78.3-1-aarch64.pkg.tar.xz",
+    "version": "78.3-1",
+    "bytes": 10800876,
+    "sha256": "314cb2fecde9fd2a64ca9b6652c4c0e517bec0dceeafaf7e6a0cd578c607357f"
+  },
+  "krb5": {
+    "repo": "core",
+    "file": "krb5-1.22.5-1-aarch64.pkg.tar.xz",
+    "version": "1.22.5-1",
+    "bytes": 1258580,
+    "sha256": "17b7bad07a275563ccccc1be6cf20197e86ea6db93f741280ad58932f36db073"
+  },
+  "libcap": {
+    "repo": "core",
+    "file": "libcap-2.78-1-aarch64.pkg.tar.xz",
+    "version": "2.78-1",
+    "bytes": 715424,
+    "sha256": "828383fe196cb3bbd4ea0a7cb4385e8184ea8b281b8833eee613837eda507643"
+  },
+  "libffi": {
+    "repo": "core",
+    "file": "libffi-3.8.3-1-aarch64.pkg.tar.xz",
+    "version": "3.8.3-1",
+    "bytes": 54400,
+    "sha256": "51f67b7909ddabd2daf2a0016d7fe2f23e573d8797818098fedd9b75b34acf20"
+  },
+  "libgcrypt": {
+    "repo": "core",
+    "file": "libgcrypt-1.12.5-1-aarch64.pkg.tar.xz",
+    "version": "1.12.5-1",
+    "bytes": 605496,
+    "sha256": "c471781b83c1753d21b74d204439b3cd544381b8f6ccf3ef0cf3c2cb8391a094"
+  },
+  "libgpg-error": {
+    "repo": "core",
+    "file": "libgpg-error-1.62-1-aarch64.pkg.tar.xz",
+    "version": "1.62-1",
+    "bytes": 252892,
+    "sha256": "36edaa7e7e37fd4c6f6f05154774e29561046191b87dab431c1ecdb863b75be4"
+  },
+  "libxcrypt": {
+    "repo": "core",
+    "file": "libxcrypt-4.5.2-1-aarch64.pkg.tar.xz",
+    "version": "4.5.2-1",
+    "bytes": 89676,
+    "sha256": "e699156589561ac0c6bfc7da42891e3945647ecdd178b907f7742696fb01a0c5"
+  },
+  "openssl": {
+    "repo": "core",
+    "file": "openssl-4.1.1-1-aarch64.pkg.tar.xz",
+    "version": "4.1.1-1",
+    "bytes": 6030884,
+    "sha256": "2f201469046a709735bab331dffee38f0b60577a8cbd013e5c23311a1682dad6"
+  },
+  "pcre2": {
+    "repo": "core",
+    "file": "pcre2-10.50-1-aarch64.pkg.tar.xz",
+    "version": "10.50-1",
+    "bytes": 1366356,
+    "sha256": "27942ba53670209b0450a23be6a4e2c324c4491edfdce7f5b7b3f20fb75ec7d1"
+  },
+  "systemd-libs": {
+    "repo": "core",
+    "file": "systemd-libs-263-1-aarch64.pkg.tar.xz",
+    "version": "263-1",
+    "bytes": 1367820,
+    "sha256": "bc56125b0f8a1c2b2d11b3d8cdc8a46cc6353096ca73f10218e15efe1420de9a"
+  },
+  "util-linux-libs": {
+    "repo": "core",
+    "file": "util-linux-libs-2.42.4-1-aarch64.pkg.tar.xz",
+    "version": "2.42.4-1",
+    "bytes": 505908,
+    "sha256": "fc33959229b44ee81ab4c66177783b65cae4390868552a81493dc94be0cf9c60"
+  },
+  "zlib": {
+    "repo": "core",
+    "file": "zlib-1:1.4-1-aarch64.pkg.tar.xz",
+    "version": "1:1.4-1",
+    "bytes": 78200,
+    "sha256": "41599dc1681537721b80178a567fe11ea93eb45fc025417fb63e6efc6ed2f7d9"
+  },
+  "zstd": {
+    "repo": "core",
+    "file": "zstd-1.6.0-1-aarch64.pkg.tar.xz",
+    "version": "1.6.0-1",
+    "bytes": 387800,
+    "sha256": "5868e065483ccee3f35fd8c79fa4dfb385c8c3883b30c2af311a29efd5118d0e"
+  },
+  "c-ares": {
+    "repo": "extra",
+    "file": "c-ares-1.34.9-1-aarch64.pkg.tar.xz",
+    "version": "1.34.9-1",
+    "bytes": 235836,
+    "sha256": "54cd10512e4dfe96018aef00af4a7ee951870c4778a33710ea230eb77f2da66a"
+  },
+  "libproxy": {
+    "repo": "extra",
+    "file": "libproxy-0.5.12-2-aarch64.pkg.tar.xz",
+    "version": "0.5.12-2",
+    "bytes": 28408,
+    "sha256": "e9b9af6fbf175c28939f16bd4d55355fd986385cf4a1cf3505e145a6186dd993"
+  },
+  "brotli": {
+    "repo": "core",
+    "file": "brotli-1.2.1-1-aarch64.pkg.tar.xz",
+    "version": "1.2.1-1",
+    "bytes": 397120,
+    "sha256": "4ecc05235d5625e9adade827fbf775d28176679048aec072ee70d10f113db693"
+  },
+  "curl": {
+    "repo": "core",
+    "file": "curl-8.24.0-1-aarch64.pkg.tar.xz",
+    "version": "8.24.0-1",
+    "bytes": 1307332,
+    "sha256": "540dff248f2fe8dede77082ef040b4dae685593fcd8f119799b9cba6e9ff72cd"
+  },
+  "keyutils": {
+    "repo": "core",
+    "file": "keyutils-1.6.3-4-aarch64.pkg.tar.xz",
+    "version": "1.6.3-4",
+    "bytes": 102664,
+    "sha256": "7ee05c67895771b838dc035219290095e79866c61ce63bd726b002df7dfbfdd5"
+  },
+  "libidn2": {
+    "repo": "core",
+    "file": "libidn2-2.3.8-1-aarch64.pkg.tar.xz",
+    "version": "2.3.8-1",
+    "bytes": 146036,
+    "sha256": "43224d721d0afb6bc99af5c7a546dd0c7cff44b597224fc5f5f8d6c5a7c14d89"
+  },
+  "libnghttp2": {
+    "repo": "core",
+    "file": "libnghttp2-1.72.0-1-aarch64.pkg.tar.xz",
+    "version": "1.72.0-1",
+    "bytes": 98380,
+    "sha256": "1631fbc7ceb7e37f798d6596273104df756a18bb0370c8c4ca80cdd291e5b98c"
+  },
+  "libnghttp3": {
+    "repo": "core",
+    "file": "libnghttp3-1.20.0-1-aarch64.pkg.tar.xz",
+    "version": "1.20.0-1",
+    "bytes": 83564,
+    "sha256": "2e6a09e5e4965458c7ee4a49aff46ff33618c90188282f2b693c7170890ecc75"
+  },
+  "libngtcp2": {
+    "repo": "core",
+    "file": "libngtcp2-1.27.1-1-aarch64.pkg.tar.xz",
+    "version": "1.27.1-1",
+    "bytes": 190444,
+    "sha256": "040746953bc480ee54e87b56f628259fca7e2a42b01b6a625e804a9b228692fd"
+  },
+  "libpsl": {
+    "repo": "core",
+    "file": "libpsl-0.21.5-2-aarch64.pkg.tar.xz",
+    "version": "0.21.5-2",
+    "bytes": 84892,
+    "sha256": "8b565fcb0128be8c4c16ab82b3f9379348db6aeeffc3c639937eeedbe00fa500"
+  },
+  "libssh2": {
+    "repo": "core",
+    "file": "libssh2-1.11.1-8-aarch64.pkg.tar.xz",
+    "version": "1.11.1-8",
+    "bytes": 242316,
+    "sha256": "2d5ace5c2b3115377582acc46ff65d81dbbafd05e9b266f5d40b68c0cff9e345"
+  },
+  "libunistring": {
+    "repo": "core",
+    "file": "libunistring-1.5-1-aarch64.pkg.tar.xz",
+    "version": "1.5-1",
+    "bytes": 588484,
+    "sha256": "f92160077b8d81e841459f14a055eefa508dab3cec6cdfba98fd655b8dfcc25c"
+  },
+  "duktape": {
+    "repo": "extra",
+    "file": "duktape-2.7.0-7-aarch64.pkg.tar.xz",
+    "version": "2.7.0-7",
+    "bytes": 163804,
+    "sha256": "1e3c597a3290017cfef0aec1300fc9a4212a5af3680857807431bf881f3cf64d"
+  },
+  "e2fsprogs": {
+    "repo": "core",
+    "file": "e2fsprogs-1.47.4-1-aarch64.pkg.tar.xz",
+    "version": "1.47.4-1",
+    "bytes": 1195448,
+    "sha256": "153046071f8abf1caf546a0352c7d268fb07a5b0ba0abd996de382adc8692842"
+  }
+}

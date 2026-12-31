@@ -1,0 +1,38 @@
+{
+  "libdouble-conversion3": {
+    "file": "pool/main/d/double-conversion/libdouble-conversion3_3.4.0-1+b1_amd64.deb",
+    "version": "3.4.0-1+b1",
+    "bytes": 40744,
+    "sha256": "854885d55a2705c15be4719a30022b5362e4d9057c95b0d0d5bdf948c271a448"
+  },
+  "libicu78": {
+    "file": "pool/main/i/icu/libicu78_78.3-2_amd64.deb",
+    "version": "78.3-2",
+    "bytes": 10035420,
+    "sha256": "dc918ea6cbe7bb6feea43aac3920a86a29dcc5faf4c56d8f0948408f9076d866"
+  },
+  "libpcre2-16-0": {
+    "file": "pool/main/p/pcre2/libpcre2-16-0_10.49-1_amd64.deb",
+    "version": "10.49-1",
+    "bytes": 295232,
+    "sha256": "b0fb10610e5670b324b6c46ef16bdf2b760a53045f310b78f767120df2abe2ab"
+  },
+  "libqt5core5t64": {
+    "file": "pool/main/q/qtbase-opensource-src/libqt5core5t64_5.15.19+dfsg-12_amd64.deb",
+    "version": "5.15.19+dfsg-12",
+    "bytes": 1979168,
+    "sha256": "786a0d9a141efdf46d3ae395179b8a0f823d0ef8a57738345724f9cc2ea1bd37"
+  },
+  "libqt5dbus5t64": {
+    "file": "pool/main/q/qtbase-opensource-src/libqt5dbus5t64_5.15.19+dfsg-12_amd64.deb",
+    "version": "5.15.19+dfsg-12",
+    "bytes": 218284,
+    "sha256": "893d89ba663c28f21d6761dd790974df1f9d08554732bd60d6716e5101a896c8"
+  },
+  "qtbase5-dev-tools": {
+    "file": "pool/main/q/qtbase-opensource-src/qtbase5-dev-tools_5.15.19+dfsg-12_amd64.deb",
+    "version": "5.15.19+dfsg-12",
+    "bytes": 811908,
+    "sha256": "3307ac2d4fe0dea5011c606c1b1d79071292d4b9a473426e2bc4d092276d4417"
+  }
+}
