@@ -1,8 +1,26 @@
 #!/usr/bin/env python3
 """Build an exact Omarchy-Rodin source overlay in a NEW directory; never modify the original or install."""
 from pathlib import Path
-import argparse, hashlib, json, os, shutil, subprocess, tempfile
+import argparse, hashlib, json, os, re, shutil, subprocess, tempfile
 HERE=Path(__file__).resolve().parent
+def render_catalog(template, catalog):
+    marker = "/* RODIN_DAILY_IDS */ []"
+    if template.count(marker) != 1 or not isinstance(catalog, list) or not catalog:
+        raise ValueError("invalid catalog marker or groups")
+    groups, seen = [], set()
+    for group in catalog:
+        if not isinstance(group, list) or not group:
+            raise ValueError("empty catalog group")
+        ids = []
+        for name in group:
+            if not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.+-]*[.]desktop", name) or name in seen:
+                raise ValueError("invalid or duplicate desktop filename")
+            seen.add(name)
+            ids.append(name.removesuffix(".desktop"))
+        groups.append(ids)
+    return template.replace(marker, json.dumps(groups, ensure_ascii=True, separators=(",", ":")))
+
+
 def build(upstream,out):
     source=upstream.resolve(strict=True); out=out.absolute()
     if out.exists() or out.is_symlink():raise ValueError("Destination already exists; choose a new profile")
@@ -15,8 +33,10 @@ def build(upstream,out):
             b=p.read_bytes()
             if hashlib.sha256(b).hexdigest()!=hashes['upstream_sha256']:raise ValueError('Different upstream source: '+name)
             dest=stage/name; dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(b)
-        for patch in ('0001-mobile-profile.patch', '0002-voice-locale.patch', '0003-network-proof.patch', '0004-qt6-qml.patch', '0005-wifi-state.patch'):
+        for patch in ('0001-mobile-profile.patch', '0002-voice-locale.patch', '0003-network-proof.patch', '0004-qt6-qml.patch', '0005-wifi-state.patch', '0006-catalog.patch'):
             subprocess.run(['patch','--posix','--batch','--forward','--fuzz=0','-p1','-i',str(HERE/patch)],cwd=stage,check=True,stdout=subprocess.DEVNULL)
+        shell=stage/'overlay/mobile/shell.qml'
+        shell.write_text(render_catalog(shell.read_text(),json.loads((HERE/'daily.json').read_text())))
         for name, hashes in pin['files'].items():
             if hashlib.sha256((stage/name).read_bytes()).hexdigest()!=hashes['profile_sha256']:raise ValueError('Wrong patched source: '+name)
         shutil.copyfile(HERE/'rodin.lua',stage/'rodin.lua')
