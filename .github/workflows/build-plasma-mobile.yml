@@ -13,6 +13,10 @@ on:
         type: string
         required: false
         default: ""
+      build_kwin_linear_fallback:
+        description: "CI-only KWin 6.8.4 opt-in software nested candidate (does not install)"
+        type: boolean
+        default: false
   schedule:
     - cron: "17 8 * * 4" # semanal, escalonado; execuções agendadas usam mode=latest
 
@@ -36,6 +40,7 @@ jobs:
     env:
       MODE: ${{ github.event_name == 'schedule' && 'latest' || inputs.mode }}
       CUSTOM_REF: ${{ inputs.custom_ref }}
+      BUILD_VARIANT: ${{ (inputs.build_kwin_linear_fallback || inputs.custom_ref == 'kwin-linear-udmabuf') && 'kwin-linear-fallback' || 'plasma-mobile' }}
     steps:
       - name: Preparar pacman (Arch Linux ARM)
         run: |
@@ -49,16 +54,21 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .ccache
-          key: ccache-build-plasma-mobile-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ccache-build-plasma-mobile-
+          key: ccache-build-${{ env.BUILD_VARIANT }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-build-${{ env.BUILD_VARIANT }}-
 
       - name: Compilar
-        run: packaging/ci/build-plasma-mobile.sh
+        run: |
+          case "$BUILD_VARIANT" in
+            kwin-linear-fallback) packaging/ci/build-kwin-linear-fallback.sh ;;
+            plasma-mobile) packaging/ci/build-plasma-mobile.sh ;;
+            *) exit 2 ;;
+          esac
 
       - name: Publicar artefato
         uses: actions/upload-artifact@v7
         with:
-          name: plasma-mobile-aarch64-alarm-${{ github.run_number }}
+          name: ${{ env.BUILD_VARIANT }}-aarch64-alarm-${{ github.run_number }}
           path: |
             dist/
           retention-days: 7
@@ -69,4 +79,4 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: .ccache
-          key: ccache-build-plasma-mobile-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ccache-build-${{ env.BUILD_VARIANT }}-${{ github.run_id }}-${{ github.run_attempt }}
