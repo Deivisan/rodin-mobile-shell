@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-P,R=(pathlib.Path(x).resolve() for x in sys.argv[1:]);sys.argv[1:]=[]
+P,R=(pathlib.Path(x).resolve() for x in sys.argv[1:3]); CONTRACT=pathlib.Path(sys.argv[3]).resolve() if len(sys.argv)>3 else None;sys.argv[1:]=[]
 class RuntimeTests(unittest.TestCase):
     def setUp(self):
         self.t=tempfile.TemporaryDirectory(); self.addCleanup(self.t.cleanup)
@@ -104,6 +104,10 @@ class RuntimeTests(unittest.TestCase):
         dt=self.td/'compatible';dt.write_bytes(b'xiaomi,rodin\0mediatek,mt6899\0')
         script=self.td/'session'
         text=text.replace('/proc/device-tree/compatible',str(dt)).replace('/usr/lib/sxmo-rodin/rodin-goodix',str(self.td/'goodix'))
+        support=CONTRACT or self.td/'missing-contract'
+        fixture_root=self.td/'host'
+        text=text.replace('/usr/share/rodin-host-capabilities',str(support)).replace('/usr/bin/python3','python3')
+        text=text.replace('root = Path("/")',f'root = Path("{fixture_root}")')
         # Test host may run as its real ordinary user or uid=0 in a sandbox.
         text=text.replace("""[ "$(id -u)" != 0 ] || fail 'use a normal seat user'""", 'true # no real login in this fixture')
         script.write_text(text)
@@ -123,6 +127,25 @@ class RuntimeTests(unittest.TestCase):
         self.assertNotIn("SXMO_STATE=",env);self.assertIn("XDG_RUNTIME_DIR="+str(rt)+"/rodin-sxmo.",env)
         p=sp.run(['sh',str(script)],env=dict(e,WAYLAND_SOCKET="4"),capture_output=True)
         self.assertNotEqual(p.returncode,0)
+        dt.write_bytes(b'mediatek,mt6899\0')
+        p=sp.run(['sh',str(script)],env=e,capture_output=True)
+        self.assertNotEqual(p.returncode,0) # generic SoC by itself never selects the profile
+        if CONTRACT:
+            # Exercise the canonical evaluator and its full generic-DT fixture,
+            # not a hand-invented positive receipt.
+            import importlib
+            sys.path.insert(0,str(CONTRACT))
+            try:
+                fixture=importlib.import_module("test_export")
+                for name,value in fixture.FILES.items():
+                    fp=fixture_root/name;fp.parent.mkdir(parents=True,exist_ok=True);fp.write_text(value)
+            finally:
+                sys.path.pop(0)
+            sp.run(['sh',str(script)],env=e,check=True)
+            self.assertIn("SXMO_DEVICE_NAME=xiaomi,rodin",(self.td/'env').read_text())
+            (fixture_root/'run/rodin-boot-tag').write_text("another-cohort")
+            p=sp.run(['sh',str(script)],env=e,capture_output=True)
+            self.assertNotEqual(p.returncode,0)
     def test_status_bar_is_bottom_before_ipc_and_font_not_inside_colors(self):
         s=(R/'usr/share/sxmo/appcfg/sway_template').read_text()
         bar=s.split('\nbar {',1)[1].split('\n}\n',1)[0]

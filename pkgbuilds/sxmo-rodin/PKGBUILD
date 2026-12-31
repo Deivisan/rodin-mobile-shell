@@ -1,7 +1,7 @@
 # Downstream profile for an independently supplied/audited Sxmo ARM64 runtime.
 pkgname=sxmo-rodin
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc='Sxmo-Rodin: mobile Sway session profile for POCO X7 Pro'
 arch=('aarch64')
 url='https://sxmo.org/'
@@ -16,7 +16,7 @@ source=("sxmo-utils::git+https://git.sr.ht/~mil/sxmo-utils#commit=$_up"
 # The VCS commit is fixed; the file extracted from it is independently checked.
 sha256sums=('SKIP'
             '809a8f06b60dc0d0cc139fb329c69d117d37af0dc0a30c2cfdff91ee317fcff9'
-            'b8523b39e79568ce9979255b63284f5b5aa5b337899e87f87973d1e922b987d1'
+            'e266628a37357daf7b7148952e4f342cbf1b914e62b1039d5c54dc60da7dddb2'
             '5976223122499baaf810b294668f368199d4cb29f374de23e8ec47c264b46da7'
             'ecc97209a9814fd069503cee96f7547a9529b756c77f9a5d71aa4a0e6657163f'
             '9b30331e0f67cda5d25bc75c5ce9adbfb2cb9ad805e0a56b11fd0e507382994d'

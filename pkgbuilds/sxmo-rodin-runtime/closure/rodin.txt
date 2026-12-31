@@ -170,4 +170,4 @@ core libssh2 1.11.1-8 242316
 core curl 8.24.0-1 1307332
 core libelf 0.197-1 579016
 core systemd 263-1 10378056
-rodin sxmo-rodin 0.1.0-3 18149
+rodin sxmo-rodin 0.1.0-4 18565

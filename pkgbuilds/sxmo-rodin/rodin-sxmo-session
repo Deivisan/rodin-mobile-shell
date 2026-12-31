@@ -5,8 +5,26 @@ fail() { echo "Sxmo-Rodin: $*" >&2; exit 1; }
 # Select only this downstream session. A Mali SoC string or a foreign phone is not proof.
 [ "$(id -u)" != 0 ] || fail 'use a normal seat user'
 [ -r /proc/device-tree/compatible ] || fail 'no device tree'
-board=$(tr '\0' '\n' < /proc/device-tree/compatible | head -n 1)
-[ "$board" = 'xiaomi,rodin' ] || fail 'unrecognized first DT compatible; do not force the profile'
+compatible=$(tr '\0' '\n' < /proc/device-tree/compatible)
+board=$(printf '%s\n' "$compatible" | head -n 1)
+if [ "$board" != xiaomi,rodin ]; then
+    # Actual Rodin native boot may expose only the generic MT6899 tree.
+    # Do not accept this SoC by itself. The host producer verifies root+kernel+tag.
+    printf '%s\n' "$compatible" | grep -Fxiq mediatek,mt6899 || fail 'unrecognized DT'
+    [ -r /usr/share/rodin-host-capabilities/export.py ] || fail 'generic DT requires the staged host contract'
+    timeout -k 1 2 /usr/bin/python3 -B -I -c '
+import sys
+from pathlib import Path
+support = Path("/usr/share/rodin-host-capabilities")
+sys.path.insert(0, str(support))
+from export import native_identity, read_json, boot_epoch
+root = Path("/")
+identity = native_identity(root, read_json(support/"catalog.json")["target"])
+sys.exit(0 if identity and identity["platform"] == "arch-native"
+         and identity["codename"] == "rodin" and boot_epoch(root) else 1)
+' || fail 'generic DT is not the pinned Rodin Arch root'
+    board=xiaomi,rodin
+fi
 # This is a separate login session. Do not reuse another live Sway/X session or
 # the stock Sxmo PID/lock/supervisor files when its upstream init runs cleanup.
 [ -z "${WAYLAND_DISPLAY:-}${SWAYSOCK:-}${DISPLAY:-}${WAYLAND_SOCKET:-}" ] || fail 'launch from an available login seat, not another compositor'

@@ -175,4 +175,4 @@ core kbd 2.10.0-1 1312688
 core kmod 34.4-1 116852
 core hwdata 0.414-1 1715676
 core systemd 263-1 10378056
-rodin sxmo-rodin 0.1.0-3 18149
+rodin sxmo-rodin 0.1.0-4 18565
