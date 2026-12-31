@@ -24,6 +24,12 @@ class Profile(unittest.TestCase):
         z=c.getfloat('output:DSI-1','scale'); self.assertEqual(z,3.125)
         self.assertEqual([round(v/z) for v in (1220,2712)], [390,868])
         self.assertEqual([math.floor(571/z),math.ceil(649/z),math.ceil(102/z)],[182,208,33])
+    def test_runtime_cutout_projection(self):
+        with tempfile.TemporaryDirectory() as d:
+            binary = Path(d) / 'project-cutout'
+            sp.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
+                    P / 'tests/project-cutout.c', '-lm', '-o', binary], check=True)
+            sp.run([binary], check=True)
     def test_touch_layout(self):
         j=json.loads(read('br.json')); self.assertEqual(j['locale'],'pt-BR')
         keys=lambda row: ''.join(k[0] for k in row)
