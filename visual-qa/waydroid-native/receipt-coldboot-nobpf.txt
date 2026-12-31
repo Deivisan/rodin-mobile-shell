@@ -26,7 +26,7 @@ private_rlimit_memlock=1073741824; bpf_syscall_denied
 # memlock is a limit only, no 1GiB allocation. CPU and memory cgroup cap retained.
 child bpfloader exec=0
 setrlimit(RLIMIT_MEMLOCK, {rlim_cur=1073741824, rlim_max=1073741824}) = 0
-BPF_MAP_CREATE -> EPERM (seccomp and dropped capabilities)
+BPF_MAP_CREATE observed (two traced entries); seccomp configured errno 1 and dropped capabilities; the recorded trace truncated the return suffix, so exact errno was NOT directly retained
 child bpfloader exit_group(0)
 bpf.progs_loaded=1 (written by original upstream binary, NOT by launcher or observer)
 init.svc.bpfloader=stopped

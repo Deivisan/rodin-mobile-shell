@@ -230,7 +230,11 @@ def main():
                                     if target=="/system/bin/ueventd" and row.startswith(("socket(","setsockopt(","getsockopt(","bind(")) and ("NETLINK_KOBJECT_UEVENT" in row or "SO_RCVBUF" in row or "SO_RCVBUFFORCE" in row or "AF_NETLINK" in row):
                                         print("uevent_socket_proof="+row[:240],flush=True)
                                     if target=="/system/bin/bpfloader" and row.startswith(("bpf(","setrlimit(","prlimit64(")):
-                                        print("bpfloader_guest_trace="+row[:240],flush=True)
+                                        if row.startswith("bpf("):
+                                            operation=row.split("(",1)[1].split(",",1)[0].strip()
+                                            result=row.rsplit(" = ",1)[-1][:110] if " = " in row else "not_retained"
+                                            print("bpfloader_guest_trace="+operation+" => "+result,flush=True)
+                                        else:print("bpfloader_guest_trace="+row[:240],flush=True)
                                     if row.startswith("exit_group("):
                                         errs.append(row[:120])
                                     if row.startswith(("openat(","mount(","mkdir","statx(")) and (" EACCES " in row or " EPERM " in row or (" ENOENT " in row and ("/apex/" in row or ".so" in row or "ld.config.txt" in row))):
