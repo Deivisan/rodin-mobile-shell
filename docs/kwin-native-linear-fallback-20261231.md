@@ -110,3 +110,13 @@ Com o gate anterior, o KWin candidato foi iniciado por 100,312s na DSI, ainda ne
 <img src="../visual-qa/plasma-native-20261231/dsi-kbase-panfrost-home.png" width="300" alt="Plasma Mobile compositado por hardware Mali no Rodin"/>
 
 [Recibo de apresentação, renderer, captura e rollback](../visual-qa/plasma-native-20261231/kwin-kbase-native-dsi-sync.json). Próximo gate: Qt Quick em OpenGL, aplicativos com perfis de teste e validação de sincronização sem debug, preservando o kernel/driver/Mesa global.
+
+### Qt Quick GPU e correção da ativação dos aplicativos
+
+Na sessão separada com KWin Mali e **Qt Quick OpenGL**, `plasmashell` apresentou `QSG_RHI_BACKEND=opengl`, ausência de `QT_QUICK_BACKEND=software`, Mesa-kbase libgallium mapeada e FD próprio de `/dev/mali0`. DSI e KWin hardware continuaram confirmados, 141,814s, unit/guard RC0, zero novos faults e rollback. Não há benchmark de FPS. O usuário havia observado melhoria forte/sumiço dos artefatos no teste do KWin hardware anterior.
+
+A janela Telegram sumia porque a instância D-Bus ativada **não tinha sessão Wayland**: processo vivo, `QT_QPA_PLATFORM=offscreen`, sem WAYLAND_DISPLAY, mapeou libqoffscreen e reportou QRhiGles2/OpenGLWidget falhando; não era crash de GPU. O daemon privado iniciava antes do compositor, com ambiente provisório para o envmanager. Atualizei o ambiente de ativação exclusivamente no barramento privado, após verificar o listener do KWin; encerrei apenas a própria instância offscreen e relancei. Agora processo em Wayland (libqwayland), janela maximizada **Welcome to Telegram Desktop / Start Messaging**. Sem entrar em conta. O [helper restrito](../tools/plasma-private-activation-env.sh) fixa essa etapa do launcher; teste negativo rejeita barramento global.
+
+<img src="../visual-qa/plasma-native-20261231/dsi-telegram-wayland-welcome.png" width="300" alt="Telegram Desktop real após correção Wayland"/>
+
+Firefox: janela e teclado visíveis, DNS do Google resolveu pela rede normal do dispositivo (sem alteração de rede; namespace de apps de teste apenas compartilha rede e cópia RO de DNS). O onboarding inicial não mostrou Google. Mensagem de canal encerrado após o stop controlado não comprova crash. VLC instalado, mas módulo Qt da interface não inicializou; a primeira rodada não provou vídeo. Próxima prova específica: perfil Firefox pré-configurado sem onboarding e URL explícita, VLC vout GLES2 com interface dummy, decoder software e clipe sintético mudo (640×360, 30fps, 8s). Nenhum desses resultados é prova de áudio ou hardware decode. [Recibo de QtQuick, Telegram e apps parciais](../visual-qa/plasma-native-20261231/kwin-kbase-qtquick-telegram-repair.json).
