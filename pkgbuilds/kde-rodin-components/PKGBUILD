@@ -1,0 +1,49 @@
+# KDE-Rodin overlay payload only; no stock or runtime replacement.
+pkgname=kde-rodin-components
+pkgver=6.8.4.r155
+pkgrel=1
+pkgdesc='KDE-Rodin: quatro componentes móveis aprovados em ABI estática, overlay privado'
+arch=('aarch64')
+url='https://github.com/Deivisan/rodin-mobile-shell'
+license=('custom:KDE-upstream-mixed')
+depends=('kde-rodin-runtime=6.8.4.r81-1')
+makedepends=('coreutils' 'python')
+options=('!strip' '!debug')
+source=('kde-rodin-components-r155-stage.tar.zst')
+sha256sums=('49624fa1bc24af2fd59ffa273abe1d8741f8e7a0b513d44a6a2bab8c3c0ace00')
+
+check() {
+  cd "$srcdir/kde-rodin-components-r155-stage"
+  sha256sum --strict -c SHA256SUMS
+  python - <<'CHECK'
+import hashlib,json
+from pathlib import Path
+p=Path('.')
+m=json.loads((p/'share/manifest.json').read_text())
+assert m['package']=='kde-rodin-components' and m['version']=='6.8.4.r155-1'
+assert m['requires_runtime']=='kde-rodin-runtime=6.8.4.r81-1'
+assert m['scope']=='PRIVATE_OVERLAY_ONLY' and m['activation']=='NONE'
+assert m['hardware']==m['dsi']=='NOT_TESTED'
+assert set(m['targets'])=={'settings','navigation','folio','colors'}
+assert m['excluded']['about']['included'] is False
+assert not any(f.is_symlink() for f in p.rglob('*'))
+actual={str(f.relative_to(p/'overlay')) for f in (p/'overlay').rglob('*') if f.is_file()}
+assert actual=={v['path'] for v in m['targets'].values()}
+inventory={line.split('  ',1)[1] for line in (p/'SHA256SUMS').read_text().splitlines()}
+assert inventory=={str(f.relative_to(p)) for f in p.rglob('*') if f.is_file() and f.name!='SHA256SUMS'} | {'share/52981647505/SHA256SUMS','share/52983318134/SHA256SUMS'}
+for v in m['targets'].values():
+    f=p/'overlay'/v['path']; b=f.read_bytes()
+    assert v['abi']=='PASS_STATIC_EXACT_BASELINE'
+    assert hashlib.sha256(b).hexdigest()==v['candidate_sha256']
+    assert b[:6]==b'\x7fELF\x02\x01' and int.from_bytes(b[18:20],'little')==183
+CHECK
+}
+
+package() {
+  cd "$srcdir/kde-rodin-components-r155-stage"
+  install -d "$pkgdir/usr/lib/$pkgname" "$pkgdir/usr/share/$pkgname" "$pkgdir/usr/share/licenses/$pkgname"
+  cp -a --no-preserve=ownership overlay "$pkgdir/usr/lib/$pkgname/"
+  cp -a --no-preserve=ownership share/. "$pkgdir/usr/share/$pkgname/"
+  cp -a --no-preserve=ownership licenses/. "$pkgdir/usr/share/licenses/$pkgname/"
+  install -Dm644 SHA256SUMS "$pkgdir/usr/share/$pkgname/stage.SHA256SUMS"
+}
