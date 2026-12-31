@@ -1,0 +1,25 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC
+Item {
+    id: root
+    property bool before: false
+    property alias viewport: appList
+    readonly property var report: ({ cols: section.children[0].columns, overflow: appList.contentHeight-appList.height })
+    property var entries: ["Firefox","Chrome","Ladybird","OpenCode","Telegram","VLC"]
+    function launch() {}
+    function closeDrawer() {}
+    QtObject { id: home; function addApp() {} }
+    Flickable {
+        id: appList; anchors.fill: parent; clip: true; contentWidth: width; contentHeight: contents.height
+        @INDICATOR@
+        Column {
+            id: contents; width: appList.width
+            Item {
+                id: section; width: contents.width; height: children[0].implicitHeight
+                readonly property var modelData: ({apps: root.entries.map(name=>({id:name, name:name,icon:""}))})
+                @GRID@
+            }
+        }
+    }
+}

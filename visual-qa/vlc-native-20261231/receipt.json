@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "status": "PASS_BOUNDED_SOFTWARE_PLAYBACK",
+  "native": {
+    "device": "Rodin MT6899",
+    "architecture": "aarch64",
+    "kernel": "6.6.166-android15-8-maybe-dirty-rodin-arch1",
+    "compositor": "KWin 6.8.4 private Virtual-0 software",
+    "resolution": [
+      640,
+      480
+    ],
+    "physical_panel": false,
+    "xdg_wm_base_server": 6,
+    "xdg_wm_base_client": 1,
+    "gpu_device_for_vlc": false,
+    "qemu": false
+  },
+  "packages": {
+    "vlc": "3.0.24-8",
+    "libvlccore_sha256": "140f133966e2190b13e37346a2c8b0a8a43ffdb6ff2c6cf1ba04204313e09cf1",
+    "stock_window_plugin_sha256": "f2dde69fda1398df40a36efd804757b1d5088b57f8e78e28a32e44e205d4a650",
+    "source_commit": "6de05adcbaf2e8b85fe86aad4169393098628119"
+  },
+  "plugins": {
+    "rodin_xdg_stable": {
+      "sha256": "b0f7792462031c39b3384a15087569f7fc5e5c40862baaa170cf5f9a10231f77",
+      "needed": [
+        "libvlccore.so.9",
+        "libwayland-client.so.0",
+        "libc.so.6"
+      ],
+      "export": "vlc_entry__3_0_0f",
+      "rebuild_byte_identical": true
+    },
+    "rodin_wl_shm": {
+      "sha256": "b14c825b599ff486e97e7592cece22e6615e2b8153d32887c3f3f2cc503b6dd5",
+      "export": "vlc_entry__3_0_0f",
+      "rebuild_byte_identical": true,
+      "ownership_fixture": {
+        "debug": 6,
+        "release": 6,
+        "passed": 12
+      }
+    }
+  },
+  "attempts": [
+    {
+      "state": "FAIL_BEFORE_LAUNCH",
+      "reason": "VLC3 does not expose --window CLI flag; KWin xdg_wm_base v6 observed"
+    },
+    {
+      "state": "PLAYBACK_PASS_CLEANUP_FAIL",
+      "plugins": [
+        "rodin_xdg_stable",
+        "wl_shm stock"
+      ],
+      "non_null_buffer_attach_count": 222,
+      "exit_code": 134,
+      "teardown_message": "free(): double free detected in tcache 2"
+    },
+    {
+      "state": "PASS",
+      "plugins": [
+        "rodin_xdg_stable",
+        "rodin_wl_shm"
+      ],
+      "decoder": "avcodec software",
+      "source": {
+        "file": "rodin-test-video.mp4",
+        "sha256": "8bfd602ed596f84e72547ab11c3b0085a1f75c102b62f0d2bc274e149b8c404d",
+        "codec": "H264",
+        "duration_s": 8,
+        "fps_nominal": 30,
+        "resolution": [
+          640,
+          360
+        ],
+        "audio_tracks": 0
+      },
+      "wayland": {
+        "non_null_buffer_attach": 221,
+        "buffer_release": 220,
+        "xdg_surface_ack_configure": true,
+        "wl_shm": true,
+        "measured_presentation_fps": null
+      },
+      "visual": {
+        "source_timestamp_1": "00:00:00.933",
+        "source_timestamp_2": "00:00:02.500",
+        "distinct_rgb_pixels": 53322,
+        "captures": [
+          {
+            "file": "final-frame1.png",
+            "sha256": "e26abce60684a9c3b09bac7d5ec046b2381032b4dd302686d3857937838dfb11"
+          },
+          {
+            "file": "final-frame2.png",
+            "sha256": "827f36290c6f1e111f1654ad7721f9ac66ac9d2a54b04b014df1f45c45f1b84d"
+          }
+        ]
+      },
+      "exit_code": 0,
+      "end_of_playlist": true,
+      "double_free_observed": false,
+      "peak_sampled_soc_c": 52.778,
+      "peak_sampled_battery_c": 35.9,
+      "kernel_fault_markers": 0,
+      "cleanup": "owned private tmpfs removed; no running tagged units or mounted owned image/overlay"
+    }
+  ],
+  "not_tested": [
+    "Qt interface",
+    "physical DSI",
+    "audio playback",
+    "GLES2 output",
+    "hardware decode",
+    "presentation FPS",
+    "long playback"
+  ]
+}

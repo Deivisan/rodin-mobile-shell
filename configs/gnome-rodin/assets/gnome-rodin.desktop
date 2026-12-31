@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=GNOME-Rodin
+Comment=GNOME Mobile no POCO X7 Pro
+Exec=gnome-session --session=gnome
+TryExec=gnome-session
+Type=Application
+DesktopNames=GNOME-Rodin;GNOME;
+X-GDM-SessionRegisters=true

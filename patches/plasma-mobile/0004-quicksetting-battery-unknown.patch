@@ -1,0 +1,17 @@
+--- a/quicksettings/battery/contents/ui/main.qml
++++ b/quicksettings/battery/contents/ui/main.qml
+@@ -8,8 +8,12 @@
+ 
+ QS.QuickSetting {
+     text: i18n("Battery")
+-    status: i18n("%1%", MobileShell.BatteryInfo.percent)
+-    icon: "battery-full" + (MobileShell.BatteryInfo.pluggedIn ? "-charging" : "")
++    // This nested profile exposes NetworkManager, not a trusted power provider.
++    // Do not infer charging from external power, or turn a missing model into 0%.
++    readonly property int reportedPercent: MobileShell.BatteryInfo.percent
++    readonly property bool hasReading: MobileShell.BatteryInfo.isVisible && reportedPercent >= 0 && reportedPercent <= 100
++    status: hasReading ? i18n("%1%", reportedPercent) : "—"
++    icon: hasReading ? "battery-" + (Math.floor(reportedPercent / 10) * 10).toString().padStart(3, "0") : "battery-missing"
+     enabled: false
+     settingsCommand: "plasma-open-settings kcm_mobile_power"
+ }

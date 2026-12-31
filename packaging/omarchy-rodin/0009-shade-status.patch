@@ -1,0 +1,473 @@
+diff --git a/overlay/mobile/MobileStatus.qml b/overlay/mobile/MobileStatus.qml
+index 209d492..0fe3fe3 100644
+--- a/overlay/mobile/MobileStatus.qml
++++ b/overlay/mobile/MobileStatus.qml
+@@ -12,16 +12,14 @@ Singleton {
+     // Brightness, flashlight, vibration and the alert slider (omarchy-mobile-controls).
+     property alias controls: controlsProbe.state
+     property bool dnd: false
+-    // The always-on display is showing (omarchy-mobile-display ambient).
++    // The always-on presentation state (this does not drive the physical LED).
+     property bool ambient: false
+     // Its brightness, on the slider's scale: dim, but readable indoors.
+     readonly property int ambientLevel: 15
+     function setAmbient(on) {
+         if (on === ambient) return;
+         ambient = on;
+-        // The level is not remembered; leaving restores the user's own.
+-        if (on) brightness(ambientLevel, false);
+-        else control(["restore"]);
++        // The presentation state alone does not own the physical LED.
+     }
+     // Set while the shade's performance page is open.
+     property bool statsShown: false
+@@ -36,9 +34,10 @@ Singleton {
+     }
+     property string prefsInput: ""
+     // Control actions run one at a time. A newer action of the same kind
+-    // replaces one still waiting, so a brightness drag sends only its latest.
++    // replaces one still waiting. Direct display writers are not part of this profile.
+     property var controlQueue: []
+     function control(args) {
++        if (!Array.isArray(args) || ["brightness", "remember", "auto", "auto-run", "restore", "serve"].indexOf(args[0]) >= 0) return;
+         controlQueue = controlQueue.filter(waiting => waiting[0] !== args[0]).concat([args]);
+         if (!controlRunner.running) controlNext();
+     }
+@@ -59,37 +58,9 @@ Singleton {
+             status.controlNext();
+         }
+     }
+-    // Brightness during a drag goes to one resident writer: starting a
+-    // process per step made the screen lag the slider. The final level of a
+-    // drag is remembered.
+-    function brightness(level, final) {
+-        if (!brightnessWriter.running) brightnessWriter.running = true;
+-        brightnessWriter.write((final ? "remember " : "brightness ") + Math.round(level) + "\n");
+-        if (final) brightnessRefresh.restart();
+-    }
+-    Process {
+-        id: brightnessWriter
+-        command: [Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-controls", "serve"]
+-        stdinEnabled: true
+-        running: true
+-    }
+-    Timer { id: brightnessRefresh; interval: 100; onTriggered: controlsProbe.refresh() }
+-    // Automatic brightness (the shade's sun icon): a resident follower of the
+-    // light sensor while it is on. Each change it makes moves the slider
+-    // through a status refresh; the slider's final level teaches it.
+-    readonly property bool autoBrightness: controlsProbe.state.auto === true
+-    // Paused while the always-on display holds its own dim level.
+-    readonly property bool followLight: autoBrightness && !ambient
+-    onFollowLightChanged: autoFollower.running = followLight
+-    Process {
+-        id: autoFollower
+-        command: [Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-controls", "auto-run"]
+-        stdout: SplitParser {
+-            onRead: data => { if (data.trim().length) brightnessRefresh.restart(); }
+-        }
+-        onExited: if (status.followLight) autoRetry.start()
+-    }
+-    Timer { id: autoRetry; interval: 10000; onTriggered: autoFollower.running = status.followLight }
++    // Rodin's authorized LED observation is NOT a writable Pixel backlight.
++    // Keep the donor calls inert until a Rodin write mediator is paired to the seat.
++    function brightness(level, rememberLevel) { return; }
+     StatusProbe {
+         id: controlsProbe
+         sampleCommand: [Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-controls", "status"]
+@@ -97,8 +68,6 @@ Singleton {
+         eventCommand: [Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-controls", "watch"]
+         pollInterval: 60000
+     }
+-    // The screen comes up at the panel's default; bring back the user's level.
+-    Component.onCompleted: control(["restore"])
+     StatusProbe {
+         id: batteryProbe
+         sampleCommand: [Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-battery"]
+diff --git a/overlay/mobile/NotificationShade.qml b/overlay/mobile/NotificationShade.qml
+index c98f247..d9666e1 100644
+--- a/overlay/mobile/NotificationShade.qml
++++ b/overlay/mobile/NotificationShade.qml
+@@ -20,6 +20,8 @@ PanelWindow {
+     property var networks: []
+     property string networkMessage: ""
+     property var weather: ({configured: false})
++    readonly property bool weatherAvailable: !!weather && weather.available === true && !!weather.current
++        && Number.isFinite(weather.current.temperature_2m)
+     property string weatherMessage: ""
+     property string pendingInput: ""
+     property string weatherInput: ""
+@@ -97,6 +99,48 @@ PanelWindow {
+     // so the on-screen keyboard above the shade would never get a tap.
+     WlrLayershell.keyboardFocus: detail === "wifi" || detail === "reply" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+     function amount(value, unit, decimals) { return value === null || value === undefined ? "—" : Number(value).toFixed(decimals || 0) + " " + unit; }
++    function radioState(w) {
++        if (!w || w.available !== true || typeof w.radio !== "boolean") return "Indisponível";
++        if (!w.radio) return "Desligado";
++        if (w.connected === true) return "Conectado";
++        return w.connected === false ? "Sem rede" : "Ligado";
++    }
++    function brightnessReading(result) {
++        if (!result || result.schema !== "org.rodin.host-capabilities/1" || result.scope !== "host-readonly"
++            || result.view !== "snapshot" || result.allows_actions !== false || !result.epoch
++            || !result.capabilities) return -1;
++        const row = result.capabilities["display.brightness_read"];
++        if (!row || row.visible !== true || row.state !== "measured" || row.unit !== "%"
++            || row.source !== "leds:lcd-backlight/brightness,max_brightness" || !Number.isFinite(row.value)
++            || row.value < 0 || row.value > 100) return -1;
++        return row.value;
++    }
++    property real ledPercent: -1
++    property int lightEpoch: 0
++    onOpenedChanged: {
++        lightEpoch += 1; ledPercent = -1;
++        if (opened && !ledRead.running) { ledRead.epoch = lightEpoch; ledRead.running = true; }
++    }
++    Timer {
++        interval: 10000; running: shade.opened; repeat: true
++        onTriggered: {
++            shade.ledPercent = -1;
++            if (!ledRead.running) { ledRead.epoch = shade.lightEpoch; ledRead.running = true; }
++        }
++    }
++    Process {
++        id: ledRead; property int epoch: -1
++        command: ["timeout", "2", "python3", "/usr/share/rodin-host-capabilities/export.py",
++                  "--only", "display.brightness_read"]
++        stdout: StdioCollector {}
++        onExited: (code, status) => {
++            if (!shade.opened) return;
++            if (epoch !== shade.lightEpoch) { epoch = shade.lightEpoch; running = true; return; }
++            if (code !== 0) { shade.ledPercent = -1; return; }
++            try { shade.ledPercent = shade.brightnessReading(JSON.parse(stdout.text)); }
++            catch (e) { shade.ledPercent = -1; }
++        }
++    }
+     function begin() { opening(); motion.begin(); MobileStatus.refresh(); }
+     function move(distance, velocity) { motion.update(distance, velocity); }
+     function release() { motion.finish(); }
+@@ -153,7 +197,7 @@ PanelWindow {
+         if (screenshotPrivacy && (name === "wifi" || name === "weather" || name === "clipboard")) return;
+         if (!opened) open();
+         closeDetail(); detail = name;
+-        if (name === "wifi") networkAction("scan", {});
++        // A tap opens the details; a scan needs a separate deliberate tap.
+         if (name === "weather") fetchWeather("status", {});
+         if (name === "calendar") month = new Date(clock.date.getFullYear(), clock.date.getMonth(), 1);
+         if (name === "stats") MobileStatus.refresh();
+@@ -176,7 +220,14 @@ PanelWindow {
+     }
+     function networkAction(action, values) {
+         if (networkProcess.running) return;
+-        if (action !== "radio" && !wifi.interface) return;
++        if (!wifi || wifi.available !== true || !values) return;
++        if (action === "radio") {
++            if (typeof wifi.radio !== "boolean" || values.enabled !== !wifi.radio) return;
++        } else {
++            if (["scan", "connect", "disconnect"].indexOf(action) < 0 || wifi.radio !== true || !wifi.interface) return;
++            if (action === "disconnect" && wifi.connected !== true) return;
++            if (action === "connect" && (!selectedNetwork || !values.bssid || values.bssid !== selectedNetwork.bssid)) return;
++        }
+         values.interface = wifi.interface || "";
+         pendingInput = JSON.stringify(values) + "\n";
+         networkProcess.command = [Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-wifi", action];
+@@ -262,8 +313,8 @@ PanelWindow {
+             try {
+                 const result = JSON.parse(stdout.text);
+                 shade.weatherMessage = result.error || "";
+-                if (result.configured !== undefined) shade.weather = result;
+-            } catch (e) { shade.weatherMessage = "Weather unavailable"; }
++                shade.weather = code === 0 && result && typeof result.configured === "boolean" ? result : {configured: false};
++            } catch (e) { shade.weather = {configured: false}; shade.weatherMessage = "Weather unavailable"; }
+         }
+     }
+     // keyboard-bridge's ReplyService cancels it in Android (the watcher's
+@@ -329,13 +380,14 @@ PanelWindow {
+                 TouchButton { anchors.right: parent.right; y: 19; implicitWidth: 46; implicitHeight: 46; label: "⌃"; onClicked: shade.close() }
+             }
+             GridLayout {
+-                Layout.fillWidth: true; columns: 4; columnSpacing: 10; rowSpacing: 10
++                Layout.fillWidth: true; columns: width < 380 ? 3 : 4; columnSpacing: 10; rowSpacing: 10
+                 QuickToggle {
+                     Layout.fillWidth: true; Layout.preferredWidth: 1
+                     symbol: "󰖩"; label: "Wi-Fi"
+-                    active: shade.wifi.available === true && shade.wifi.radio === true
+-                    enabled: shade.wifi.available === true && typeof shade.wifi.radio === "boolean"
+-                    onClicked: shade.networkAction("radio", {enabled: shade.wifi.radio === false})
++                    stateText: shade.radioState(shade.wifi)
++                    active: stateText === "Conectado"
++                    enabled: !shade.screenshotPrivacy
++                    onClicked: shade.showDetail("wifi")
+                 }
+                 QuickToggle {
+                     Layout.fillWidth: true; Layout.preferredWidth: 1
+@@ -348,9 +400,13 @@ PanelWindow {
+                 }
+                 QuickToggle {
+                     Layout.fillWidth: true; Layout.preferredWidth: 1
+-                    symbol: shade.volume.muted ? "󰝟" : "󰕾"; label: shade.volume.muted ? "Muted" : "Sound"
+-                    active: shade.volume.available === true && !shade.volume.muted
+-                    enabled: shade.volume.available === true
++                    symbol: shade.volume.muted ? "󰝟" : "󰕾"; label: "Áudio"
++                    readonly property bool identified: shade.volume.available === true
++                        && ["alsa", "bluez5"].indexOf(shade.volume.outputKind) >= 0 && typeof shade.volume.muted === "boolean"
++                    stateText: identified ? (shade.volume.muted ? "Mudo" : shade.volume.percent + "%")
++                                          : shade.volume.outputKind === "virtual" ? "Virtual" : "Indisponível"
++                    active: identified && !shade.volume.muted
++                    enabled: identified
+                     onClicked: shade.volumeRequested("mute")
+                 }
+                 QuickToggle {
+@@ -375,106 +431,17 @@ PanelWindow {
+                 }
+             }
+             RowLayout {
+-                Layout.fillWidth: true; spacing: 12
+-                visible: !!MobileStatus.controls.backlight
+-                // Tap for automatic brightness, where there is a light sensor.
+-                Item {
+-                    readonly property bool auto: MobileStatus.controls.auto === true
+-                    implicitWidth: 40; implicitHeight: 40
+-                    Text {
+-                        anchors.centerIn: parent
+-                        font.family: MobileTheme.fontFamily; font.pixelSize: 20
+-                        text: parent.auto ? "󰃡" : "󰃞"
+-                        color: parent.auto ? MobileTheme.accent : MobileTheme.secondary
+-                    }
+-                    TapHandler {
+-                        enabled: MobileStatus.controls.light === true
+-                        onTapped: MobileStatus.control(["auto", parent.auto ? "off" : "on"])
+-                    }
+-                }
+-                Slider {
+-                    id: brightness
+-                    Layout.fillWidth: true
+-                    // Released level not yet confirmed by the helper, or -1.
+-                    property real pending: -1
+-                    from: 1; to: 100; stepSize: 1
+-                    onMoved: brightnessThrottle.want(Math.round(value), false)
+-                    onPressedChanged: if (!pressed) {
+-                        pending = value;
+-                        brightnessSettle.restart();
+-                        brightnessThrottle.want(Math.round(value), true);
+-                    }
+-                    background: Rectangle {
+-                        x: brightness.leftPadding; y: brightness.topPadding + (brightness.availableHeight - height) / 2
+-                        implicitWidth: 200; implicitHeight: 12
+-                        width: brightness.availableWidth; height: 12; radius: MobileTheme.radius(6)
+-                        color: MobileTheme.muted
+-                        Rectangle {
+-                            width: parent.width * brightness.visualPosition; height: parent.height
+-                            radius: MobileTheme.radius(6); color: MobileTheme.accent
+-                        }
+-                    }
+-                    handle: Rectangle {
+-                        x: brightness.leftPadding + brightness.visualPosition * (brightness.availableWidth - width)
+-                        y: brightness.topPadding + (brightness.availableHeight - height) / 2
+-                        implicitWidth: 22; implicitHeight: 34
+-                        radius: MobileTheme.radius(11)
+-                        color: MobileTheme.foreground
+-                    }
+-                    // Follow the screen's level, but neither pull the handle
+-                    // mid-drag nor snap it back before the new level lands.
+-                    Binding {
+-                        target: brightness
+-                        property: "value"
+-                        value: MobileStatus.controls.backlight ? MobileStatus.controls.backlight.percent : 50
+-                        when: !brightness.pressed && brightness.pending < 0
+-                        restoreMode: Binding.RestoreNone
+-                    }
+-                    Connections {
+-                        target: MobileStatus
+-                        function onControlsChanged() {
+-                            const light = MobileStatus.controls.backlight;
+-                            if (brightness.pending >= 0 && light && Math.abs(light.percent - brightness.pending) <= 1)
+-                                brightness.pending = -1;
+-                        }
+-                    }
+-                    Timer { id: brightnessSettle; interval: 2000; onTriggered: brightness.pending = -1 }
+-                    // A level at once when the drag starts, then about one per
+-                    // frame, then the last. Each is a panel command; from
+-                    // kernel #194 they wait for frames instead of flickering
+-                    // (80 ms apart before it).
+-                    Timer {
+-                        id: brightnessThrottle
+-                        property int wanted: -1
+-                        property int sent: -1
+-                        property bool sendLast: false
+-                        function want(level, last) {
+-                            wanted = level;
+-                            sendLast = sendLast || last;
+-                            if (!running) send();
+-                        }
+-                        function send() {
+-                            sent = wanted;
+-                            MobileStatus.brightness(wanted, sendLast);
+-                            sendLast = false;
+-                            start();
+-                        }
+-                        interval: 16
+-                        onTriggered: if (wanted !== sent || sendLast) send()
+-                    }
++                Layout.fillWidth: true; spacing: 8; visible: shade.ledPercent >= 0
++                Text { text: "Brilho · leitura"; color: MobileTheme.foreground; font.family: MobileTheme.fontFamily }
++                ProgressBar {
++                    Layout.fillWidth: true; from: 0; to: 100; value: Math.max(0, shade.ledPercent)
++                    Accessible.name: "Brilho do painel, somente leitura"
+                 }
+-                Text { font.family: MobileTheme.fontFamily; text: "󰃠"; color: MobileTheme.secondary; font.pixelSize: 20 }
++                Text { text: Math.round(shade.ledPercent) + "%"; color: MobileTheme.foreground }
+             }
+-            // Wi-Fi, battery, time and weather in one row of small tiles
+-            // (the 2x2 cards pushed the notifications off the screen).
++            // The network has one entry point; details own the explicit radio/scan actions.
+             GridLayout {
+-                Layout.fillWidth: true; columns: 4; columnSpacing: 8; rowSpacing: 8
+-                ShadeTile {
+-                    Layout.fillWidth: true; Layout.preferredWidth: 1
+-                    symbol: "⌁"; title: !shade.screenshotPrivacy && shade.wifi.connected ? shade.wifi.ssid || shade.wifi.connection : "Wi-Fi"
+-                    subtitle: shade.wifi.radio === false ? "Radio off" : shade.wifi.connected ? "Connected · " + shade.amount(shade.wifi.signal, "%") : shade.wifi.available === true ? "Escolher rede" : "Indisponível"
+-                    highlight: shade.wifi.connected === true; onClicked: shade.showDetail("wifi")
+-                }
++                Layout.fillWidth: true; columns: shade.weatherAvailable ? 3 : 2; columnSpacing: 8; rowSpacing: 8
+                 ShadeTile {
+                     Layout.fillWidth: true; Layout.preferredWidth: 1
+                     symbol: shade.battery.charging ? "ϟ" : "▯"; title: shade.amount(shade.battery.capacity, "%")
+@@ -493,10 +460,10 @@ PanelWindow {
+                 }
+                 ShadeTile {
+                     Layout.fillWidth: true; Layout.preferredWidth: 1
+-                    visible: shade.weather.available === true
++                    visible: shade.weatherAvailable
+                     symbol: WeatherIcons.glyph(shade.weather.kind || "")
+-                    title: shade.weather.available ? shade.amount(shade.weather.current.temperature_2m, "°F") : "Weather"
+-                    subtitle: shade.weather.available ? (shade.weather.condition || shade.weatherName(shade.weather.current.weather_code)) + (shade.weather.stale ? " · Offline" : "") : "Set a location"
++                    title: shade.weatherAvailable ? shade.amount(shade.weather.current.temperature_2m, "°F") : "Weather"
++                    subtitle: shade.weatherAvailable ? (shade.weather.condition || shade.weatherName(shade.weather.current.weather_code)) + (shade.weather.stale ? " · Offline" : "") : "Set a location"
+                     onClicked: shade.showDetail("weather")
+                 }
+             }
+@@ -727,7 +694,14 @@ PanelWindow {
+                 }
+                 ColumnLayout {
+                     visible: shade.detail === "wifi"; Layout.fillWidth: true; spacing: 12
+-                    Text { font.family: MobileTheme.fontFamily; Layout.fillWidth: true; text: shade.wifi.connected ? shade.wifi.ssid || shade.wifi.connection : "Not connected"; textFormat: Text.PlainText; color: MobileTheme.accent; font.pixelSize: 20; elide: Text.ElideRight }
++                    Text { font.family: MobileTheme.fontFamily; Layout.fillWidth: true; text: shade.radioState(shade.wifi) === "Conectado" ? shade.wifi.ssid || shade.wifi.connection || "Conectado" : shade.radioState(shade.wifi); textFormat: Text.PlainText; color: MobileTheme.accent; font.pixelSize: 20; elide: Text.ElideRight }
++                    TouchButton {
++                        Layout.fillWidth: true
++                        label: shade.wifi.radio === false ? "Ativar Wi-Fi" : "Desativar Wi-Fi"
++                        visible: shade.wifi.available === true && typeof shade.wifi.radio === "boolean"
++                        enabled: visible && !networkProcess.running
++                        onClicked: shade.networkAction("radio", {enabled: shade.wifi.radio === false})
++                    }
+                     DetailRow { Layout.fillWidth: true; label: "IPv4"; value: (shade.wifi.ipv4 || []).join("\n") || "—" }
+                     DetailRow { Layout.fillWidth: true; label: "IPv6"; value: (shade.wifi.ipv6 || []).join("\n") || "—" }
+                     DetailRow { Layout.fillWidth: true; label: "Gateway"; value: shade.wifi.gateway || "—" }
+@@ -877,7 +851,7 @@ PanelWindow {
+                         TapHandler { onTapped: shade.settingsRequested("weather") }
+                     }
+                     RowLayout {
+-                        visible: shade.weather.available === true
++                        visible: shade.weatherAvailable
+                         Layout.fillWidth: true; spacing: 14
+                         Text { text: WeatherIcons.glyph(shade.weather.kind || ""); color: MobileTheme.accent; font.family: MobileTheme.fontFamily; font.pixelSize: 52 }
+                         ColumnLayout {
+@@ -889,7 +863,7 @@ PanelWindow {
+                     // The next 24 hours; swipe sideways for the rest.
+                     ListView {
+                         id: hourly
+-                        visible: shade.weather.available === true && count > 0
++                        visible: shade.weatherAvailable && count > 0
+                         Layout.fillWidth: true; implicitHeight: 104
+                         orientation: ListView.Horizontal; spacing: 8; clip: true
+                         boundsBehavior: Flickable.StopAtBounds
+@@ -906,9 +880,9 @@ PanelWindow {
+                             }
+                         }
+                     }
+-                    DetailRow { visible: shade.weather.available === true; Layout.fillWidth: true; label: "Feels like"; value: shade.weather.available ? shade.amount(shade.weather.current.apparent_temperature, "°F") : "—" }
+-                    DetailRow { visible: shade.weather.available === true; Layout.fillWidth: true; label: "Humidity"; value: shade.weather.available ? shade.amount(shade.weather.current.relative_humidity_2m, "%") : "—" }
+-                    DetailRow { visible: shade.weather.available === true; Layout.fillWidth: true; label: "Wind"; value: shade.weather.available ? shade.amount(shade.weather.current.wind_speed_10m, "mph") : "—" }
++                    DetailRow { visible: shade.weatherAvailable; Layout.fillWidth: true; label: "Feels like"; value: shade.weather.available ? shade.amount(shade.weather.current.apparent_temperature, "°F") : "—" }
++                    DetailRow { visible: shade.weatherAvailable; Layout.fillWidth: true; label: "Humidity"; value: shade.weather.available ? shade.amount(shade.weather.current.relative_humidity_2m, "%") : "—" }
++                    DetailRow { visible: shade.weatherAvailable; Layout.fillWidth: true; label: "Wind"; value: shade.weather.available ? shade.amount(shade.weather.current.wind_speed_10m, "mph") : "—" }
+                     Repeater {
+                         model: shade.weather.available ? (shade.weather.daily_forecast || []) : []
+                         Rectangle {
+diff --git a/overlay/mobile/QuickToggle.qml b/overlay/mobile/QuickToggle.qml
+index d75d787..de16dba 100644
+--- a/overlay/mobile/QuickToggle.qml
++++ b/overlay/mobile/QuickToggle.qml
+@@ -5,7 +5,10 @@ Rectangle {
+     property string symbol: ""
+     property string label: ""
+     property bool active: false
+-    property bool enabled: true
++    property string stateText: ""
++    Accessible.role: Accessible.Button
++    Accessible.name: label + (stateText ? ": " + stateText : "")
++    Accessible.onPressAction: if (enabled) clicked()
+     signal clicked()
+     implicitHeight: 72
+     radius: MobileTheme.radius(18)
+@@ -15,7 +18,8 @@ Rectangle {
+     border.color: MobileTheme.accent
+     Column {
+         anchors.centerIn: parent
+-        spacing: 4
++        width: Math.max(0, parent.width - 8)
++        spacing: 2
+         Text {
+             anchors.horizontalCenter: parent.horizontalCenter
+             text: toggle.symbol
+@@ -25,11 +29,20 @@ Rectangle {
+         }
+         Text {
+             anchors.horizontalCenter: parent.horizontalCenter
++            width: parent.width; horizontalAlignment: Text.AlignHCenter
++            elide: Text.ElideRight; textFormat: Text.PlainText
+             text: toggle.label
+             color: MobileTheme.foreground
+             font.family: MobileTheme.fontFamily
+             font.pixelSize: 12
+         }
++        Text {
++            objectName: "rodinTileState"
++            width: parent.width; horizontalAlignment: Text.AlignHCenter
++            visible: toggle.stateText.length > 0; text: toggle.stateText
++            color: MobileTheme.foreground; font.family: MobileTheme.fontFamily
++            font.pixelSize: 10; elide: Text.ElideRight; textFormat: Text.PlainText
++        }
+     }
+     TapHandler { id: tap; enabled: toggle.enabled; onTapped: toggle.clicked() }
+ }
+diff --git a/overlay/mobile/volume.py b/overlay/mobile/volume.py
+index 3ae283d..8d2c88a 100644
+--- a/overlay/mobile/volume.py
++++ b/overlay/mobile/volume.py
+@@ -87,0 +88,16 @@ def output(objects):
++def output_kind(objects, out):
++    """Classify the reported sink, not whether a loudspeaker was physically heard."""
++    if not out.get('id') or not out.get('name'):
++        return 'unknown'
++    for node in objects:
++        props = (node.get('info') or {}).get('props') or {}
++        if (str(node.get('id')) != out['id'] or props.get('node.name') != out['name']
++                or props.get('media.class') != 'Audio/Sink'):
++            continue
++        if out['name'] == 'auto_null' or props.get('factory.name') == 'support.null-audio-sink':
++            return 'virtual'
++        api = props.get('device.api')
++        return api if api in ('alsa', 'bluez5') else 'unknown'
++    return 'unknown'
++
++
+@@ -146 +162,3 @@ def main(args):
+-    follow_output(ids, out)
++    action, group, percent = parse(args, keys)
++    if action != 'status':
++        follow_output(ids, out)
+@@ -149 +166,0 @@ def main(args):
+-    action, group, percent = parse(args, keys)
+@@ -173 +190 @@ def main(args):
+-    return {**groups['media'], 'keys': keys, 'changed': group, 'groups': groups, 'output': out}
++    return {**groups['media'], 'keys': keys, 'changed': group, 'groups': groups, 'output': out, 'outputKind': output_kind(objects, out)}

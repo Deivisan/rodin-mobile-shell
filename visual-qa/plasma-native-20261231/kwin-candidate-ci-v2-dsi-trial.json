@@ -1,0 +1,31 @@
+{
+  "source": "native Rodin .166 ARM64",
+  "hardware_trial": "nested KWin v2 with explicit udmabuf LINEAR fallback (not direct DRM)",
+  "run_id": 52890062671,
+  "artifact_candidate_sha": "486f9b9340777bb154c419d2f1e3a704ab43012d139b0561b73ea94b944e0828",
+  "trial_result": "FAIL_NOT_PROVEN",
+  "sha_pair_on_phone": "PASS",
+  "loader_version": "6.8.4",
+  "dsi_focus_and_power": "PASS",
+  "session_runtime_s": 31.373,
+  "service_rc": 1,
+  "cpu_consumed_s": 14.557,
+  "memory_peak_reported_M": 618.6,
+  "socket_or_fifo_observed": false,
+  "window_verified": false,
+  "capture_saved": false,
+  "fallback_marker_in_log": false,
+  "thermal_samples": 16,
+  "soc_max_mC": 52304,
+  "battery_max_mC": 35200,
+  "thermal_stop": false,
+  "rollback": {
+    "focus": "Virtual-1",
+    "dsi_powered": false,
+    "dsi_workspace": "ws-1",
+    "virtual_workspace": "ws-2",
+    "nested_windows": 0
+  },
+  "warning": "MESA-EGL: Not allowed to force software rendering when API explicitly selects a hardware device. Also seen in successful native virtual KWin runs; insufficient diagnosis.",
+  "note": "User reported visual interaction/slow animations around the same time; could have seen transient presentation before owned service gate; automated window, frame and startup completion were not verified."
+}

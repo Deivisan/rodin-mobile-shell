@@ -1,0 +1,50 @@
+{
+  "states": {
+    "home": {
+      "page": "",
+      "progress": 0,
+      "moving": false,
+      "atHome": true,
+      "shade": false,
+      "keyboard": false
+    },
+    "apps": {
+      "page": "apps",
+      "progress": 1,
+      "moving": false,
+      "atHome": true,
+      "shade": false,
+      "keyboard": false
+    },
+    "dismiss": {
+      "page": "",
+      "progress": 0,
+      "moving": false,
+      "atHome": true,
+      "shade": false,
+      "keyboard": false
+    },
+    "controls": {
+      "page": "",
+      "progress": 0,
+      "moving": false,
+      "atHome": true,
+      "shade": true,
+      "keyboard": false
+    },
+    "spaces": {
+      "page": "spaces",
+      "progress": 1,
+      "moving": false,
+      "atHome": true,
+      "shade": false,
+      "keyboard": false
+    }
+  },
+  "pixels_changed_vs_home": {
+    "home": 0,
+    "apps": 320498,
+    "shade": 103224,
+    "spaces": 805545
+  }
+}

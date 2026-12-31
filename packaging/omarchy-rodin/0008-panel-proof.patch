@@ -1,0 +1,131 @@
+diff --git a/overlay/mobile/shell.qml b/overlay/mobile/shell.qml
+index 6d85839..c6c1340 100644
+--- a/overlay/mobile/shell.qml
++++ b/overlay/mobile/shell.qml
+@@ -1971,13 +1971,101 @@ ShellRoot {
+     PanelWindow {
+         id: statusBar
+         anchors { top: true; left: true; right: true }
+-        // Cutout bounding box in native portrait pixels: x571..649, y0..102.
+-        // Compute from *this* output, not Qt's parent/nested reported DPR.
+-        readonly property real pixel: width / 1220
+-        readonly property bool portrait: !screen || screen.width <= screen.height
+-        readonly property int cameraL: Math.floor(571 * pixel)
+-        readonly property int cameraR: Math.ceil(649 * pixel)
+-        implicitHeight: portrait ? Math.max(32, Math.ceil(102 * pixel)) : 32
++        // The Android overlay describes a board, not every screen the board drives.
++        // A renderer running on the phone can still be nested or on VKMS / HDMI.
++        property string boardIds: ""
++        FileView {
++            path: "/sys/firmware/devicetree/base/compatible"
++            printErrors: false
++            onLoaded: statusBar.boardIds = text()
++            onLoadFailed: statusBar.boardIds = ""
++        }
++        readonly property var panelProfile: /* RODIN_PANEL_PROFILE */ ({})
++        property var outputList: []
++        property int outputEpoch: 0
++        function refreshOutput() {
++            outputEpoch += 1;
++            outputList = [];
++            if (!outputRetry || !panelProfile) return; // children may still be constructing
++            if (boardIds.split("\u0000").indexOf(panelProfile.board) >= 0
++                && screen && /^DSI-[1-9][0-9]*$/.test(screen.name)) outputRetry.restart();
++            else outputRetry.stop();
++        }
++        Timer {
++            id: outputRetry; interval: 75
++            onTriggered: {
++                if (outputProbe.running) return;  // the completion checks the epoch
++                outputProbe.epoch = statusBar.outputEpoch;
++                outputProbe.running = true;
++            }
++        }
++        Process {
++            id: outputProbe
++            property int epoch: -1
++            command: ["timeout", "2", "hyprctl", "-j", "monitors", "all"]
++            stdout: StdioCollector {}
++            onExited: (code, status) => {
++                if (epoch !== statusBar.outputEpoch) {
++                    // Re-evaluate the new output before issuing another request.
++                    statusBar.refreshOutput();
++                } else if (code === 0) {
++                    try { const list = JSON.parse(stdout.text);
++                          if (Array.isArray(list)) statusBar.outputList = list; }
++                    catch (e) { statusBar.outputList = []; }
++                }
++            }
++        }
++        function rodinTopCutout(ids, name, viewW, viewH, layerW, monitors, profile) {
++            if (!Array.isArray(monitors)) return null;
++            const selected = monitors.filter(m => m && m.name === name);
++            if (selected.length !== 1) return null;
++            const ipc = selected[0];
++            if (!profile.panel_native_px || !profile.cutout_envelope_xyxy_px
++                || ids.split("\u0000").indexOf(profile.board) < 0 || !/^DSI-[1-9][0-9]*$/.test(name)
++                || !ipc || ipc.name !== name || !ipc.hardwareDetails
++                || ipc.hardwareDetails.backend !== "drm" || ipc.mirrorOf !== "none"
++                || ipc.disabled !== false || ipc.dpmsStatus !== true || ipc.transform !== 0)
++                return null;
++            if (!Number.isInteger(ipc.id) || monitors.some(m => !m || (m !== ipc &&
++                (m.disabled !== true && (typeof m.mirrorOf !== "string" || m.mirrorOf === String(ipc.id)))))) return null;
++            const pw = profile.panel_native_px[0], ph = profile.panel_native_px[1];
++            if (ipc.width !== pw || ipc.height !== ph || layerW !== viewW
++                || !Number.isFinite(ipc.scale) || ipc.scale <= 0
++                // IPC prints scale to two decimals. Permit enclosure at either rounding edge.
++                || Math.abs(pw - viewW * ipc.scale) > ipc.scale + viewW * 0.005
++                || Math.abs(ph - viewH * ipc.scale) > ipc.scale + viewH * 0.005
++                || !Number.isInteger(viewW) || !Number.isInteger(viewH)
++                || viewW <= 0 || viewH <= 0 || viewW > 32768 || viewH > 32768
++                || Math.abs(viewW * ph - viewH * pw) > pw + ph)
++                return null;
++            const box = profile.cutout_envelope_xyxy_px;
++            return [Math.floor(box[0] * viewW / pw), Math.floor(box[1] * viewH / ph),
++                    Math.ceil(box[2] * viewW / pw), Math.ceil(box[3] * viewH / ph)];
++        }
++        readonly property var topCutout: rodinTopCutout(boardIds, screen ? screen.name : "",
++            screen ? screen.width : 0, screen ? screen.height : 0, width,
++            outputList, panelProfile)
++        readonly property int leftEnd: topCutout ? topCutout[0] - 8 : Math.floor(width / 2)
++        readonly property int rightStart: topCutout ? topCutout[2] + 8 : Math.floor(width / 2)
++        implicitHeight: topCutout ? Math.max(32, topCutout[3]) : 32
++        // Refresh source information when layout or the same-size orientation changes.
++        // Workspaces/focus/notifications do not trigger monitor polling.
++        Connections {
++            target: Hyprland
++            function onRawEvent(event) {
++                if (["monitoradded", "monitoraddedv2", "monitorremoved", "monitorremovedv2",
++                     "configreloaded"].indexOf(event.name) >= 0)
++                    statusBar.refreshOutput();
++            }
++        }
++        Connections {
++            target: statusBar.screen
++            function onGeometryChanged() { statusBar.refreshOutput(); }
++            function onOrientationChanged() { statusBar.refreshOutput(); }
++        }
++        onBoardIdsChanged: refreshOutput()
++        onScreenChanged: refreshOutput()
++        Component.onCompleted: refreshOutput()
+         exclusiveZone: implicitHeight
+         color: MobileTheme.background
+         WlrLayershell.namespace: "omarchy-mobile-status"
+@@ -1988,7 +2076,7 @@ ShellRoot {
+             enabled: !root.statusHidden
+             // Each side clips at its own safe boundary, even with large fonts.
+             Item {
+-                x: 12; width: Math.max(0,statusBar.cameraL - 8 - x); height: parent.height; clip: true
++                x: 12; width: Math.max(0,statusBar.leftEnd - x); height: parent.height; clip: true
+                 Text { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
+                     text: Qt.formatTime(clock.date, "HH:mm"); color: MobileTheme.foreground
+                     font.family: MobileTheme.fontFamily; font.pixelSize: 15; font.bold: true
+@@ -2003,7 +2091,7 @@ ShellRoot {
+                 }
+             }
+             Item {
+-                x: statusBar.cameraR + 8; width: Math.max(0,parent.width - x - 12); height: parent.height; clip: true
++                x: statusBar.rightStart; width: Math.max(0,parent.width - x - 12); height: parent.height; clip: true
+                 Row {
+                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: 6
+                     WifiStatus { TapHandler { onTapped: shade.showDetail("wifi") } }

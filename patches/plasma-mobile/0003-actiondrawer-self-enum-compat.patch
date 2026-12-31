@@ -1,0 +1,158 @@
+--- a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml
++++ b/components/mobileshell/qml/actiondrawer/ActionDrawer.qml
+@@ -98,7 +98,12 @@
+     /**
+      * The mode of the action drawer (portrait or landscape).
+      */
+-    property int mode: (height > width && width <= largePortraitThreshold) ? MobileShell.ActionDrawer.Portrait : MobileShell.ActionDrawer.Landscape
++    // Resolve orientation on the instance rather than importing this QML type
++    // through its own module alias. The public Mode enum values stay intact.
++    readonly property int portraitMode: 0
++    readonly property int landscapeMode: 1
++    property int mode: (height > width && width <= largePortraitThreshold) ? portraitMode : landscapeMode
++    readonly property bool portraitModeActive: mode === portraitMode
+
+     /**
+      * At some point, even if the screen is technically portrait, if we have a ton of width it'd be best to just show the landscape mode.
+@@ -107,7 +112,7 @@
+
+     enum Mode {
+         Portrait = 0,
+-        Landscape
++        Landscape = 1
+     }
+
+     /**
+--- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
++++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
+@@ -83,14 +83,14 @@
+         // Proxy in the layout that switches between landscape and portrait mode.
+         ColumnLayout {
+             anchors.fill: parent
+-            visible: root.actionDrawer.mode != MobileShell.ActionDrawer.Portrait
++            visible: !root.actionDrawer.portraitModeActive
+             LayoutItemProxy { target: contentContainerLoader }
+         }
+
+         // Mouse area for dismissing action drawer in portrait mode when background is clicked.
+         MouseArea {
+             anchors.fill: parent
+-            visible: root.actionDrawer.mode == MobileShell.ActionDrawer.Portrait
++            visible: root.actionDrawer.portraitModeActive
+
+             // dismiss drawer when background is clicked
+             onClicked: root.actionDrawer.close();
+@@ -106,8 +106,8 @@
+
+             anchors {
+                 topMargin: notificationDrawer.height + 1
+-                leftMargin: actionDrawer.mode == MobileShell.ActionDrawer.Portrait ? 0 : 10
+-                rightMargin: actionDrawer.mode == MobileShell.ActionDrawer.Portrait ? 0 : notificationDrawer.notificationWidget.anchors.rightMargin + Kirigami.Units.gridUnit - notificationDrawer.anchors.leftMargin + 370
++                leftMargin: actionDrawer.portraitModeActive ? 0 : 10
++                rightMargin: actionDrawer.portraitModeActive ? 0 : notificationDrawer.notificationWidget.anchors.rightMargin + Kirigami.Units.gridUnit - notificationDrawer.anchors.leftMargin + 370
+                 top: parent.top
+                 left: parent.left
+                 right: parent.right
+@@ -170,8 +170,8 @@
+             top: parent.top
+             left: parent.left
+             right: parent.right
+-            rightMargin: root.actionDrawer.mode == MobileShell.ActionDrawer.Portrait ? 0 : 360
+-            leftMargin: actionDrawer.mode == MobileShell.ActionDrawer.Portrait ? 0 : notificationDrawer.minWidthHeight * 0.06
++            rightMargin: root.actionDrawer.portraitModeActive ? 0 : 360
++            leftMargin: actionDrawer.portraitModeActive ? 0 : notificationDrawer.minWidthHeight * 0.06
+         }
+     }
+
+@@ -185,8 +185,8 @@
+             left: parent.left
+             right: parent.right
+         }
+-        height: root.actionDrawer.mode === MobileShell.ActionDrawer.Portrait ? actionDrawer.offsetResistance : root.height
+-        interactive: root.actionDrawer.mode === MobileShell.ActionDrawer.Portrait
++        height: root.actionDrawer.portraitModeActive ? actionDrawer.offsetResistance : root.height
++        interactive: root.actionDrawer.portraitModeActive
+
+         onSwipeStarted: root.startSwipe()
+         onSwipeEnded: root.endSwipe()
+@@ -199,7 +199,7 @@
+         // Proxy in the layout that switches between landscape and portrait mode.
+         ColumnLayout {
+             anchors.fill: parent
+-            visible: root.actionDrawer.mode == MobileShell.ActionDrawer.Portrait
++            visible: root.actionDrawer.portraitModeActive
+             LayoutItemProxy { target: contentContainerLoader }
+         }
+     }
+@@ -219,7 +219,7 @@
+         readonly property real minimizedToFullProgress: root.actionDrawer.openToPinnedMode ? (root.actionDrawer.opened ? applyMinMax(offsetDist / totalOffsetDist) : 0) : 1
+
+         asynchronous: true
+-        sourceComponent: root.actionDrawer.mode == MobileShell.ActionDrawer.Portrait ? portraitContentContainer : landscapeContentContainer
++        sourceComponent: root.actionDrawer.portraitModeActive ? portraitContentContainer : landscapeContentContainer
+     }
+
+     // The portrait content container.
+@@ -256,7 +256,7 @@
+         id: quickSettings
+         actionDrawer: root.actionDrawer
+         quickSettingsModel: root.quickSettingsModel
+-        fullViewProgress: (root.actionDrawer.mode == MobileShell.ActionDrawer.Portrait) ? contentContainerLoader.minimizedToFullProgress : 1.0
++        fullViewProgress: (root.actionDrawer.portraitModeActive) ? contentContainerLoader.minimizedToFullProgress : 1.0
+     }
+
+     property MobileShell.StatusBar statusBar: MobileShell.StatusBar {
+@@ -265,9 +265,9 @@
+         Kirigami.Theme.inherit: false
+
+         backgroundColor: "transparent"
+-        showSecondRow: root.actionDrawer.mode == MobileShell.ActionDrawer.Portrait
++        showSecondRow: root.actionDrawer.portraitModeActive
+         showDropShadow: false
+-        showTime: root.actionDrawer.mode == MobileShell.ActionDrawer.Portrait
++        showTime: root.actionDrawer.portraitModeActive
+
+         opacity: brightnessPressedValue
+     }
+--- a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml
++++ b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml
+@@ -24,8 +24,8 @@
+     property alias notificationWidget: notificationWidget
+     property real contentY: notificationWidget.listView.contentY
+
+-    property real topPadding: actionDrawer.mode == MobileShell.ActionDrawer.Portrait ? Kirigami.Units.largeSpacing : date.y + date.height + Kirigami.Units.smallSpacing * 6
+-    property real topMargin: actionDrawer.mode == MobileShell.ActionDrawer.Portrait ? actionDrawer.offsetResistance + 1 : 0
++    property real topPadding: actionDrawer.portraitModeActive ? Kirigami.Units.largeSpacing : date.y + date.height + Kirigami.Units.smallSpacing * 6
++    property real topMargin: actionDrawer.portraitModeActive ? actionDrawer.offsetResistance + 1 : 0
+
+     readonly property real minWidthHeight: Math.min(actionDrawer.width, actionDrawer.height)
+     readonly property bool hasNotifications: notificationWidget.hasNotifications
+@@ -48,8 +48,8 @@
+         id: notificationWidget
+         anchors.fill: parent
+         anchors.topMargin: root.topMargin
+-        anchors.rightMargin: actionDrawer.mode == MobileShell.ActionDrawer.Portrait ? 0 : Math.max(root.width - Kirigami.Units.gridUnit * 25, 0)
+-        anchors.leftMargin: actionDrawer.mode == MobileShell.ActionDrawer.Portrait ? 0 : -Kirigami.Units.gridUnit
++        anchors.rightMargin: actionDrawer.portraitModeActive ? 0 : Math.max(root.width - Kirigami.Units.gridUnit * 25, 0)
++        anchors.leftMargin: actionDrawer.portraitModeActive ? 0 : -Kirigami.Units.gridUnit
+
+         historyModel: actionDrawer.notificationModel
+         historyModelType: actionDrawer.notificationModelType
+@@ -57,7 +57,7 @@
+         actionsRequireUnlock: actionDrawer.restrictedPermissions
+         onUnlockRequested: actionDrawer.permissionsRequested()
+         topPadding: root.topPadding
+-        showHeader: actionDrawer.mode != MobileShell.ActionDrawer.Portrait
++        showHeader: !actionDrawer.portraitModeActive
+         listView.interactive: !actionDrawer.dragging && root.listOverflowing
+
+         cardColorScheme: Kirigami.Theme.View
+@@ -153,7 +153,7 @@
+     Item {
+         id: landscapeModeHeader
+         anchors.fill: parent
+-        visible: actionDrawer.mode != MobileShell.ActionDrawer.Portrait
++        visible: !actionDrawer.portraitModeActive
+
+         transform: [
+             Translate {

@@ -1,0 +1,22 @@
+{
+  "home": {
+    "width": 610,
+    "height": 1356,
+    "colors": 657
+  },
+  "apps": {
+    "width": 610,
+    "height": 1356,
+    "colors": 7153
+  },
+  "shade": {
+    "width": 610,
+    "height": 1356,
+    "colors": 5691
+  },
+  "spaces": {
+    "width": 610,
+    "height": 1356,
+    "colors": 478
+  }
+}

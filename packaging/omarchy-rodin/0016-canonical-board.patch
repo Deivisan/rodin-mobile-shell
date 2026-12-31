@@ -1,0 +1,111 @@
+diff --git a/overlay/mobile/about.py b/overlay/mobile/about.py
+index 4cd8f00..9f3f1b2 100644
+--- a/overlay/mobile/about.py
++++ b/overlay/mobile/about.py
+@@ -3,0 +4 @@ import json
++import hashlib
+@@ -7,0 +9,3 @@ import sys
++import subprocess
++import time
++import uuid
+@@ -49 +53,31 @@ def latest_backup(root):
+-def snapshot(proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None, dt=Path('/sys/firmware/devicetree/base')):
++def native_board(proc=Path('/proc'), run=subprocess.run, clock=None):
++    # The actual MT6899 DT can lack a Xiaomi board alias. Ask the canonical
++    # producer to validate the OS, ext4 root, image, PID1, marker, boot tag
++    # and SoC together. It has no network/actions; no brightness/BMS required.
++    try:
++        boot = uuid.UUID((proc / 'sys/kernel/random/boot_id').read_text().strip())
++        if boot.int == 0:
++            return False
++        epoch = hashlib.sha256(b'rodin-host-cap-v1:' + boot.bytes).hexdigest()[:24]
++        command = ['/usr/bin/python3', '-E', '-s', '-B',
++                   '/usr/share/rodin-host-capabilities/export.py', '--only', 'power.battery_level']
++        result = run(command, capture_output=True, timeout=1.5, check=True, env={'LC_ALL':'C'})
++        if not result.stdout or len(result.stdout) > 65536:
++            return False
++        data = json.loads(result.stdout)
++        identity = data.get('identity')
++        start, expiry = data.get('sampled_boottime_ms'), data.get('expires_boottime_ms')
++        now = int(time.clock_gettime(time.CLOCK_BOOTTIME) * 1000) if clock is None else clock()
++        return (data.get('schema') == 'org.rodin.host-capabilities/1' and
++                data.get('view') == 'snapshot' and data.get('scope') == 'host-readonly' and
++                data.get('allows_actions') is False and data.get('epoch') == epoch and
++                type(start) is int and type(expiry) is int and 0 <= start <= now < expiry <= start + 15000 and
++                isinstance(identity, dict) and
++                all(identity.get(k) == value for k,value in
++                    dict(platform='arch-native', codename='rodin', soc='mt6899',
++                         kernel_base='6.6.166', cohort_tag='015870cf3f8a4237').items()))
++    except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError):
++        return False
++
++
++def snapshot(proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None, dt=Path('/sys/firmware/devicetree/base'), board_probe=native_board):
+@@ -55,4 +89 @@ def snapshot(proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None, dt=P
+-    try:
+-        rodin = b'xiaomi,rodin' in (dt / 'compatible').read_bytes().split(b'\0')
+-    except OSError:
+-        rodin = False
++    rodin = board_probe(proc)
+@@ -76 +107 @@ def snapshot(proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None, dt=P
+-        'rodin_dt': rodin,
++        'rodin_proven': rodin,
+@@ -100 +131 @@ def report(data):
+-def main(argv=None, proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None, dt=Path('/sys/firmware/devicetree/base')):
++def main(argv=None, proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None, dt=Path('/sys/firmware/devicetree/base'), board_probe=native_board):
+@@ -102 +133,3 @@ def main(argv=None, proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=Non
+-    data = snapshot(proc=proc, etc=etc, state=state, uname=uname, dt=dt)
++    if argv == ['board']:
++        return {'board':'xiaomi,rodin' if board_probe(proc) else ''}
++    data = snapshot(proc=proc, etc=etc, state=state, uname=uname, dt=dt, board_probe=board_probe)
+diff --git a/overlay/mobile/kit/AboutPage.qml b/overlay/mobile/kit/AboutPage.qml
+index 1533375..ae3afbf 100644
+--- a/overlay/mobile/kit/AboutPage.qml
++++ b/overlay/mobile/kit/AboutPage.qml
+@@ -80,2 +80,2 @@ Flickable {
+-                  page.about.rodin_dt === true ?
+-                  "Runtime · árvore de dispositivos Rodin detectada; saída de vídeo não verificada." :
++                  page.about.rodin_proven === true ?
++                  "Runtime · coorte nativa Rodin confirmada; saída de vídeo não verificada." :
+@@ -88 +88 @@ Flickable {
+-        DetailRow { width: parent.width; visible: !!page.about.model && page.about.rodin_dt === true; label: "Modelo (DT)"; value: page.about.model || "—" }
++        DetailRow { width: parent.width; visible: !!page.about.model && page.about.rodin_proven === true; label: "Modelo (DT)"; value: page.about.model || "—" }
+diff --git a/overlay/mobile/shell.qml b/overlay/mobile/shell.qml
+index dc92301..21e8b5f 100644
+--- a/overlay/mobile/shell.qml
++++ b/overlay/mobile/shell.qml
+@@ -1977,6 +1977,13 @@ ShellRoot {
+-        property string boardIds: ""
+-        FileView {
+-            path: "/sys/firmware/devicetree/base/compatible"
+-            printErrors: false
+-            onLoaded: statusBar.boardIds = text()
+-            onLoadFailed: statusBar.boardIds = ""
++        property string confirmedBoard: ""
++        Process {
++            id: boardProof
++            // One fresh local proof per session, not another hardware poll.
++            running: true
++            command: ["timeout", "2", Quickshell.env("HOME") + "/.local/bin/omarchy-mobile-about", "board"]
++            stdout: StdioCollector {}
++            onExited: code => {
++                try {
++                    const data = JSON.parse(stdout.text);
++                    statusBar.confirmedBoard = code === 0 && data && data.board === "xiaomi,rodin" ? data.board : "";
++                } catch (e) { statusBar.confirmedBoard = ""; }
++            }
+@@ -1991 +1998 @@ ShellRoot {
+-            if (boardIds.split("\u0000").indexOf(panelProfile.board) >= 0
++            if (confirmedBoard === panelProfile.board
+@@ -2019 +2026 @@ ShellRoot {
+-        function rodinTopCutout(ids, name, viewW, viewH, layerW, monitors, profile) {
++        function rodinTopCutout(board, name, viewW, viewH, layerW, monitors, profile) {
+@@ -2025 +2032 @@ ShellRoot {
+-                || ids.split("\u0000").indexOf(profile.board) < 0 || !/^DSI-[1-9][0-9]*$/.test(name)
++                || board !== profile.board || !/^DSI-[1-9][0-9]*$/.test(name)
+@@ -2046 +2053 @@ ShellRoot {
+-        readonly property var topCutout: rodinTopCutout(boardIds, screen ? screen.name : "",
++        readonly property var topCutout: rodinTopCutout(confirmedBoard, screen ? screen.name : "",
+@@ -2067 +2074 @@ ShellRoot {
+-        onBoardIdsChanged: refreshOutput()
++        onConfirmedBoardChanged: refreshOutput()

@@ -1,0 +1,20 @@
+# Recompilação do init (opção permanente após o experimento subir)
+
+As duas OTAs oficiais Waydroid A13 (ARM64 misto e arm64-only) contêm precisamente:
+
+- TQ3A.230901.001, Android SDK 33, incremental eng.aleast.20260927.082710, data 2026-09-27.
+- init SHA256 9f2795ad06ffd93c544ad5c9b41baf50147118dd6af9071ef72e8330ebcb0921, BuildID 8a264ce5e3c8662a9161ea62741a6dbb, ELF64 PIE, interpretador Bionic bootstrap, 22 DT_NEEDED.
+- libc bootstrap SHA256 6aa289f3b6042793ccacd873ce3724dcaae240943112eec126f7be654f01e6cc.
+
+As OTAs não publicam nessa resposta JSON um manifesto de cada git remoto/commit Soong. Portanto fontes datadas não provam *match* binário. Não apresentar o checkout HEAD como reprodução exata do OTA. O primeiro patch de fonte foi validado em LineageOS/android_system_core@c0500ffe2cc283d61f1e3db1b2c979bfbd9beb8c + patch Waydroid lineage-20 do android_vendor_waydroid@4dced17d9528ba07f6a6eab11b78a8ed38a36067 (pino de fonte **do experimento**, não da produção OTA). O produto [lineage_waydroid_arm64_only](https://github.com/waydroid/android_device_waydroid_waydroid/tree/2234f4b75220be7065546a2a23f9a4091b8c77d4/waydroid_arm64_only) usa somente arm64-v8a.
+
+## Pré-requisitos de um build Soong real
+
+1. Usar máquina de build **x86_64 Linux** com fonte LineageOS 20 + [manifesto Waydroid SDK33](https://github.com/waydroid/android_vendor_waydroid/tree/4dced17d9528ba07f6a6eab11b78a8ed38a36067/manifest_scripts/manifests-33) e cache Soong aquecidos, ou runner CI dedicado. Não iniciar sync cego neste PC (12 GiB disponíveis no NVMe, 21 GiB no SATA nesta rodada); D8 ARM64 não é automaticamente compatível com prebuilts Linux x86-64 de Android. O [guia upstream](https://source.android.com/docs/setup/start/requirements) exige recursos substanciais, dependentes da versão e checkout.
+2. Obter o manifesto **resolvido** da compilação original do fornecedor se quiser reproduzir o OTA exatamente. Em outro build de pesquisa, obrigatoriamente usar nome e manifesto próprios, fixar todos commits, aplicar os [patches SDK33 compatíveis](https://github.com/waydroid/android_vendor_waydroid/tree/4dced17d9528ba07f6a6eab11b78a8ed38a36067/waydroid-patches/base-patches-33/system/core), registrar Clang/LLD/JDK, Build ID e árvore. Não sobrescrever nenhum trabalho.
+3. Após sincronizar e aplicar os patches de Waydroid, copiar somente [rodin_private_dev.h](rodin_private_dev.h) para system/core/init/ e aplicar git apply --check + [first-stage-private-dev.patch](first-stage-private-dev.patch) na revisão esperada. Adicionar -DRODIN_WAYDROID_PRIVATE_DEV **apenas** aos CFLAGS da variante de libinit que compila first_stage_init.cpp para produto de laboratório, mediante inspeção do Android.bp exato. Não habilitar no build de ROM geral.
+4. Após source build/envsetup.sh, escolher lunch lineage_waydroid_arm64_only-userdebug (confirmar produto disponível na revisão) e gerar alvo **init** com m init -jN dentro do orçamento. Não assumir que compilar só o alvo reduz arbitrariamente o espaço de checkout. A árvore Soong determina se system-as-root usa init dinâmico ou first-stage estático; aceitar somente out/target/product/.../system/bin/init AArch64 PIE correspondente ao perfil.
+5. Verificar SHA, ELF class/machine/interpreter, 22 DT_NEEDED esperadas ou relatório de delta, relocations, símbolos importados/versões contra bibliotecas originais e flags ELF (sem executable stack, RELRO/BIND_NOW). Compatibilidade do ELF não garante compatibilidade privada C++. Publicar fonte/patch/manifesto, não libc ou outros binários da OTA.
+6. Montar o candidato como override privado independente da cápsula de origem; nunca editar imagens assinadas. Só validar sob mesmas travas do teste (UID mapeado, cgroup delegado, device allowlist sem host kmsg, rede isolada, CPU limitada, BMS/SoC monitoradas). O ramo sem patch e hashes originais devem ser preservados.
+
+Para o teste atual, a [biblioteca pequena Bionic](build-private-dev-adapter.sh) já foi efetivamente compilada e usada no aparelho, sem substituir o init original. Binder services em segunda etapa é prova física; nenhum build Soong completo foi iniciado ou alegado.

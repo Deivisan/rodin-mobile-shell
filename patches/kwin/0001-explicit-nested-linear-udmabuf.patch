@@ -1,0 +1,283 @@
+diff --git a/src/backends/wayland/wayland_backend.cpp b/src/backends/wayland/wayland_backend.cpp
+index f43f03d..a9ebc4f 100644
+--- a/src/backends/wayland/wayland_backend.cpp
++++ b/src/backends/wayland/wayland_backend.cpp
+@@ -14,6 +14,7 @@
+ #include "core/renderdevice.h"
+ #include "input.h"
+ #include "wayland-client/linuxdmabuf.h"
++#include "wayland-client/rodin_linear_fallback_contract.h"
+ #include "wayland_display.h"
+ #include "wayland_egl_backend.h"
+ #include "wayland_logging.h"
+@@ -447,6 +448,18 @@ bool WaylandBackend::initialize()
+ 
+     if (WaylandClient::LinuxDmabufV1 *dmabuf = m_display->linuxDmabuf()) {
+         m_renderDevice = GpuManager::self()->compatibleRenderDevice(dmabuf->mainDevice());
++        const auto *manager = GpuManager::self();
++        RenderDevice *software = manager->softwareDevice();
++        const auto &devices = manager->renderDevices();
++        const bool softwareOnly = software && software->isSoftwareDevice()
++            && devices.size() == 1 && devices.front().get() == software;
++        const bool optedIn = qEnvironmentVariable("KWIN_WAYLAND_UDMABUF_LINEAR_FALLBACK") == QStringLiteral("1");
++        if (WaylandClient::RodinLinearFallback::eligible(optedIn, m_renderDevice != nullptr,
++                                                       softwareOnly, dmabuf->mainDeviceLinearFormats())) {
++            m_renderDevice = software;
++            m_softwareLinearFallback = true;
++            qCWarning(KWIN_WAYLAND_BACKEND, "Explicit software-only udmabuf LINEAR fallback for nested Wayland enabled");
++        }
+     }
+ 
+     createOutputs();
+@@ -533,7 +546,7 @@ std::unique_ptr<InputBackend> WaylandBackend::createInputBackend()
+ 
+ std::unique_ptr<EglBackend> WaylandBackend::createOpenGLBackend(RenderDevice *device)
+ {
+-    return std::make_unique<WaylandEglBackend>(this, device);
++    return std::make_unique<WaylandEglBackend>(this, m_softwareLinearFallback ? m_renderDevice : device);
+ }
+ 
+ WaylandOutput *WaylandBackend::findOutput(KWayland::Client::Surface *nativeSurface) const
+@@ -703,6 +716,25 @@ RenderDevice *WaylandBackend::renderDevice() const
+     return m_renderDevice;
+ }
+ 
++bool WaylandBackend::isSoftwareLinearFallback() const
++{
++    return m_softwareLinearFallback;
++}
++
++FormatModifierMap WaylandBackend::parentBufferFormats() const
++{
++    const auto dmabuf = m_display->linuxDmabuf();
++    if (!dmabuf) {
++        return {};
++    }
++    if (!m_softwareLinearFallback) {
++        return dmabuf->formats();
++    }
++    // Feedback can be replaced; do not widen or silently relax the contract.
++    const auto formats = dmabuf->mainDeviceLinearFormats();
++    return WaylandClient::RodinLinearFallback::complete(formats) ? formats : FormatModifierMap{};
++}
++
+ WaylandBuffer::WaylandBuffer(wl_buffer *handle, GraphicsBuffer *graphicsBuffer)
+     : m_graphicsBuffer(graphicsBuffer)
+     , m_handle(handle)
+diff --git a/src/backends/wayland/wayland_backend.h b/src/backends/wayland/wayland_backend.h
+index 9e9c4e7..60de155 100644
+--- a/src/backends/wayland/wayland_backend.h
++++ b/src/backends/wayland/wayland_backend.h
+@@ -13,6 +13,7 @@
+ 
+ // KWin
+ #include "core/backendoutput.h"
++#include "core/drm_formats.h"
+ #include "core/inputbackend.h"
+ #include "core/inputdevice.h"
+ #include "core/outputbackend.h"
+@@ -252,6 +253,8 @@ public:
+         m_eglBackend = eglBackend;
+     }
+     RenderDevice *renderDevice() const;
++    bool isSoftwareLinearFallback() const;
++    FormatModifierMap parentBufferFormats() const;
+ 
+ Q_SIGNALS:
+     void pointerLockChanged(bool locked);
+@@ -269,6 +272,7 @@ private:
+     QList<WaylandOutput *> m_outputs;
+     bool m_pointerLockRequested = false;
+     RenderDevice *m_renderDevice = nullptr;
++    bool m_softwareLinearFallback = false;
+     std::map<GraphicsBuffer *, std::unique_ptr<WaylandBuffer>> m_buffers;
+ };
+ 
+diff --git a/src/backends/wayland/wayland_egl_backend.cpp b/src/backends/wayland/wayland_egl_backend.cpp
+index c47d685..b0a601c 100644
+--- a/src/backends/wayland/wayland_egl_backend.cpp
++++ b/src/backends/wayland/wayland_egl_backend.cpp
+@@ -55,6 +55,9 @@ GLFramebuffer *WaylandEglLayer::fbo() const
+ 
+ std::optional<OutputLayerBeginFrameInfo> WaylandEglLayer::beginFrame(OutputFrame *frame)
+ {
++    if (m_backend->backend()->isSoftwareLinearFallback() && m_backend->backend()->parentBufferFormats().isEmpty()) {
++        return std::nullopt;
++    }
+     if (!m_backend->openglContext()->makeCurrent()) {
+         qCCritical(KWIN_WAYLAND_BACKEND) << "Make Context Current failed";
+         return std::nullopt;
+@@ -67,7 +70,7 @@ std::optional<OutputLayerBeginFrameInfo> WaylandEglLayer::beginFrame(OutputFrame
+ 
+     const QSize nativeSize = targetRect().size();
+     if (!m_swapchain || m_swapchain->size() != nativeSize) {
+-        const FormatModifierMap formatTable = m_backend->backend()->display()->linuxDmabuf()->formats();
++        const FormatModifierMap formatTable = m_backend->backend()->parentBufferFormats();
+         const auto suitableFormats = filterAndSortFormats(formatTable, m_requiredAlphaBits, m_output->colorPowerTradeoff());
+         for (const auto &candidate : suitableFormats) {
+             auto it = formatTable.constFind(candidate.drmFormat);
+@@ -78,7 +81,7 @@ std::optional<OutputLayerBeginFrameInfo> WaylandEglLayer::beginFrame(OutputFrame
+                 .size = nativeSize,
+                 .format = it.key(),
+                 .modifiers = it.value(),
+-                .software = false,
++                .software = m_backend->backend()->isSoftwareLinearFallback(),
+                 .scanout = false,
+             };
+             m_swapchain = EglSwapchain::create(m_backend->renderDevice(), options);
+@@ -140,18 +143,21 @@ bool WaylandEglLayer::endFrame(const Region &renderedDeviceRegion, const Region
+ 
+ bool WaylandEglLayer::earlyScanoutChecks()
+ {
+-    return test();
++    return !m_backend->backend()->isSoftwareLinearFallback() && test();
+ }
+ 
+ bool WaylandEglLayer::importScanoutBuffer(GraphicsBuffer *buffer, FileDescriptor &&syncFd, const std::shared_ptr<OutputFrame> &frame)
+ {
++    if (m_backend->backend()->isSoftwareLinearFallback()) {
++        return false;
++    }
+     setBuffer(buffer, Region::infinite());
+     return true;
+ }
+ 
+ FormatModifierMap WaylandEglLayer::supportedDrmFormats() const
+ {
+-    return m_backend->backend()->display()->linuxDmabuf()->formats();
++    return m_backend->backend()->parentBufferFormats();
+ }
+ 
+ void WaylandEglLayer::releaseBuffers()
+@@ -173,6 +179,9 @@ WaylandEglCursorLayer::~WaylandEglCursorLayer()
+ 
+ std::optional<OutputLayerBeginFrameInfo> WaylandEglCursorLayer::beginFrame(OutputFrame *frame)
+ {
++    if (m_backend->backend()->isSoftwareLinearFallback() && m_backend->backend()->parentBufferFormats().isEmpty()) {
++        return std::nullopt;
++    }
+     if (!m_backend->openglContext()->makeCurrent()) {
+         qCCritical(KWIN_WAYLAND_BACKEND) << "Make Context Current failed";
+         return std::nullopt;
+@@ -180,7 +189,7 @@ std::optional<OutputLayerBeginFrameInfo> WaylandEglCursorLayer::beginFrame(Outpu
+ 
+     const auto bufferSize = targetRect().size();
+     if (!m_swapchain || m_swapchain->size() != bufferSize) {
+-        const FormatModifierMap formatTable = m_backend->backend()->display()->linuxDmabuf()->formats();
++        const FormatModifierMap formatTable = m_backend->backend()->parentBufferFormats();
+         const auto suitableFormats = filterAndSortFormats(formatTable, m_requiredAlphaBits, m_output->colorPowerTradeoff());
+         for (const auto &candidate : suitableFormats) {
+             auto it = formatTable.constFind(candidate.drmFormat);
+@@ -191,7 +200,7 @@ std::optional<OutputLayerBeginFrameInfo> WaylandEglCursorLayer::beginFrame(Outpu
+                 .size = bufferSize,
+                 .format = it.key(),
+                 .modifiers = it.value(),
+-                .software = false,
++                .software = m_backend->backend()->isSoftwareLinearFallback(),
+                 .scanout = false,
+             };
+             m_swapchain = EglSwapchain::create(m_backend->renderDevice(), options);
+@@ -241,7 +250,8 @@ bool WaylandEglCursorLayer::endFrame(const Region &renderedDeviceRegion, const R
+ 
+ FormatModifierMap WaylandEglCursorLayer::supportedDrmFormats() const
+ {
+-    return m_backend->supportedFormats();
++    return m_backend->backend()->isSoftwareLinearFallback()
++        ? m_backend->backend()->parentBufferFormats() : m_backend->supportedFormats();
+ }
+ 
+ void WaylandEglCursorLayer::releaseBuffers()
+diff --git a/src/wayland-client/linuxdmabuf.cpp b/src/wayland-client/linuxdmabuf.cpp
+index 5b323f6..3a5ff9b 100644
+--- a/src/wayland-client/linuxdmabuf.cpp
++++ b/src/wayland-client/linuxdmabuf.cpp
+@@ -4,6 +4,7 @@
+     SPDX-License-Identifier: GPL-2.0-or-later
+ */
+ #include "linuxdmabuf.h"
++#include "rodin_linear_fallback_contract.h"
+ #include "core/gpumanager.h"
+ #include "core/graphicsbuffer.h"
+ #include "wayland-client/waylandclientlogging.h"
+@@ -166,6 +167,11 @@ FormatModifierMap LinuxDmabufV1::formats() const
+     return m_defaultFeedback->formats();
+ }
+ 
++FormatModifierMap LinuxDmabufV1::mainDeviceLinearFormats() const
++{
++    return RodinLinearFallback::mainDeviceLinearFormats(m_defaultFeedback->tranches(), mainDevice());
++}
++
+ void LinuxDmabufV1::format(void *data, struct zwp_linux_dmabuf_v1 *zwp_linux_dmabuf_v1, uint32_t format)
+ {
+     // Not sent in v4 and onward.
+diff --git a/src/wayland-client/linuxdmabuf.h b/src/wayland-client/linuxdmabuf.h
+index f185840..bce6c28 100644
+--- a/src/wayland-client/linuxdmabuf.h
++++ b/src/wayland-client/linuxdmabuf.h
+@@ -81,6 +81,7 @@ public:
+     zwp_linux_dmabuf_v1 *handle() const;
+     dev_t mainDevice() const;
+     FormatModifierMap formats() const;
++    FormatModifierMap mainDeviceLinearFormats() const;
+     /**
+      * NOTE that it's up to the calling client to take care of the
+      * life time of the graphics buffer and wl_buffer!
+diff --git a/src/wayland-client/rodin_linear_fallback_contract.h b/src/wayland-client/rodin_linear_fallback_contract.h
+new file mode 100644
+index 0000000..ec5a027
+--- /dev/null
++++ b/src/wayland-client/rodin_linear_fallback_contract.h
+@@ -0,0 +1,52 @@
++/*
++    SPDX-License-Identifier: GPL-2.0-or-later
++*/
++#pragma once
++
++#include <cstdint>
++#include <initializer_list>
++#include <libdrm/drm_fourcc.h>
++#include <type_traits>
++
++namespace KWin::WaylandClient::RodinLinearFallback
++{
++// Do not rely on LinuxDmabufFeedbackV1::formats() here. In an isolated
++// namespace both device lookups can be null and unrelated tranches can merge.
++template<typename Tranches, typename Device>
++auto mainDeviceLinearFormats(const Tranches &tranches, Device mainDevice)
++{
++    using FormatMap = std::remove_cvref_t<decltype(tranches.front().formats)>;
++    FormatMap result;
++    if (mainDevice == 0) {
++        return result;
++    }
++    for (const auto &tranche : tranches) {
++        if (tranche.device != mainDevice || tranche.scanout) {
++            continue;
++        }
++        for (uint32_t format : {DRM_FORMAT_ARGB8888, DRM_FORMAT_XRGB8888}) {
++            const auto it = tranche.formats.constFind(format);
++            if (it != tranche.formats.constEnd() && it.value().contains(DRM_FORMAT_MOD_LINEAR)) {
++                result[format].insert(DRM_FORMAT_MOD_LINEAR);
++            }
++        }
++    }
++    return result;
++}
++
++template<typename FormatMap>
++bool complete(const FormatMap &formats)
++{
++    return formats.value(DRM_FORMAT_ARGB8888).contains(DRM_FORMAT_MOD_LINEAR)
++        && formats.value(DRM_FORMAT_XRGB8888).contains(DRM_FORMAT_MOD_LINEAR);
++}
++
++// Keep normal hardware routing untouched. Opt-in only when the sole
++// available RenderDevice is the existing KWin software udmabuf device.
++template<typename FormatMap>
++bool eligible(bool explicitlyEnabled, bool hasExactCompatibleDevice,
++              bool softwareOnly, const FormatMap &formats)
++{
++    return explicitlyEnabled && !hasExactCompatibleDevice && softwareOnly && complete(formats);
++}
++}

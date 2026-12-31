@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="2712" viewBox="0 0 1220 2712">
+<title>Horizonte azul · Rodin</title>
+<defs><linearGradient id="s" x2=".3" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#08131d"/><stop offset=".6" stop-color="#152d3f"/><stop offset="1" stop-color="#154a62"/></linearGradient><linearGradient id="r" x2="1" y2=".3"><stop stop-color="#162a37"/><stop offset=".68" stop-color="#314e5a"/><stop offset="1" stop-color="#79a9ac"/></linearGradient></defs>
+<path fill="url(#s)" d="M0 0h1220v2712H0z"/><path fill="#243d4f" d="m0 1690 210-197 251 124 300-305 136 148 323-202v1454H0z"/><path fill="url(#r)" d="m0 1850 312-225 235 35 386-276 287 201v1127H0z"/><path fill="#102735" d="m0 1701 255 118 138-25 317 143 220-164 290 137v802H0z"/><path fill="#0b202c" d="M0 1980q320-94 695-8t525-49v789H0z"/></svg>

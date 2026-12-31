@@ -1,0 +1,6 @@
+#!/usr/bin/python3
+import json,sys
+from pathlib import Path
+if len(sys.argv)>1 and sys.argv[1] not in ('status',):
+ print(json.dumps({'available':False,'error':'History/control not available in virtual QA'}));raise SystemExit
+print(json.dumps(json.loads(Path('/tmp/omarchy-result/readout.json').read_text())['battery']))

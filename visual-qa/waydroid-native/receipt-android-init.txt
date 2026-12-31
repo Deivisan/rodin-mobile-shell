@@ -1,0 +1,33 @@
+2026-12-31T03:02:54Z  native Rodin .166 (ARM64), CPU-limited delegated transient unit, no graphics
+official_zip_hashes_verified=2/2
+image_envelope=erofs-readonly
+verified_on_device_sha256=8f91121ed542e297569bd868cb75c46df6372486295260b900cb18c0dd213d10
+envelope_bytes=1339002880
+official_system_vendor=read_only_and_idmapped
+lxc_version=7.0.0
+real_android_init_exec=PASS (original system.img /init -> /system/bin/init, tracer attached only to the launched LXC tree)
+guest_pid1_observed=yes
+guest_uid0_to_host_uid0=no
+boot_property_observed=no
+servicemanager_observed=no
+screenshot=NOT_TESTED
+workload_fps=NOT_TESTED
+# Earlier private-only early logging collected the guest's explicit reason:
+init: Init encountered errors starting first stage, aborting
+# Last controlled trial used a private cmdline/bootconfig and allowed create-only
+# for kmsg device number; no access to the host log at any point.
+fchmodat("/proc/bootconfig",0440) = EROFS   # private copy deliberately mounted RO; NOT the host file
+mknodat("/dev/kmsg",1:11) = EPERM
+mknodat("/dev/kmsg_debug",1:11) = EPERM
+mknodat("/dev/random",1:8) = EPERM
+mknodat("/dev/urandom",1:9) = EPERM
+# A prior trial preprovided isolated kmsg, random and urandom; original first
+# stage treated EEXIST on these nodes as fatal too. No host-global workaround.
+peak_soc_mC=47664
+peak_bms_dC=353
+postcheck_unit=inactive/not-found
+postcheck_host_test_mounts=0
+postcheck_test_loop_devices=0
+postcheck_lxc_start_monitor_processes=0
+postcheck_host_binderfs_mounts=0
+persisted_data=one read-only capsule cache; no guest processes, Android account, global packages, network or kernel changes

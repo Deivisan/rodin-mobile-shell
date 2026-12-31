@@ -1,0 +1,94 @@
+diff --git a/src/models/homescreenappmodel.cpp b/src/models/homescreenappmodel.cpp
+index 6a71e80..8ad330a 100644
+--- a/src/models/homescreenappmodel.cpp
++++ b/src/models/homescreenappmodel.cpp
+@@ -31,6 +31,7 @@
+ 
+ #include "homescreenappmodel.h"
+ #include "rodindesktopentry.h"
++#include "rodinuiprofile.h"
+ 
+ #include <QDir>
+ #include <QFile>
+@@ -45,10 +46,7 @@
+ 
+ static bool rodinDailyProfile()
+ {
+-    if (qEnvironmentVariableIsSet("GLACIER_RODIN_DAILY_APPS"))
+-        return qgetenv("GLACIER_RODIN_DAILY_APPS") == "1";
+-    QFile board(QStringLiteral("/proc/device-tree/compatible"));
+-    return board.open(QIODevice::ReadOnly) && board.readAll().split('\0').contains("xiaomi,rodin");
++    return RodinUiProfile::enabledFor("GLACIER_RODIN_DAILY_APPS");
+ }
+ 
+ HomescreenAppModel::HomescreenAppModel(QObject* parent)
+diff --git a/src/models/rodinhoststatus.cpp b/src/models/rodinhoststatus.cpp
+index ec8d0c4..d3487ad 100644
+--- a/src/models/rodinhoststatus.cpp
++++ b/src/models/rodinhoststatus.cpp
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: MIT
+ #include "rodinhoststatus.h"
++#include "rodinuiprofile.h"
+ #include <QCryptographicHash>
+ #include <QFile>
+ #include <QJsonDocument>
+@@ -29,13 +30,8 @@ bool measured(const QJsonObject &r, const QString &source, const QString &qualit
+ }
+ 
+ bool RodinHostStatus::detectProfile() {
+-    if (qEnvironmentVariableIsSet("GLACIER_RODIN_HOST_STATUS"))
+-        return qgetenv("GLACIER_RODIN_HOST_STATUS") == "1";
+-    // The exporter independently verifies identity; this chooses which UI to use,
+-    // never authorizes a device or fabricates a measurement.
+-    return readBounded(QStringLiteral("/proc/device-tree/compatible")).split('\0').contains("xiaomi,rodin")
+-        || readBounded(QStringLiteral("/etc/rodin-persist-marker")).trimmed()
+-            == "rodin-arch-root94-populated-2026-12-25";
++    // Exporter independently validates root/boot/cohort. This only picks the UI.
++    return RodinUiProfile::enabledFor("GLACIER_RODIN_HOST_STATUS");
+ }
+ 
+ qint64 RodinHostStatus::boottimeMs() {
+diff --git a/src/models/rodinuiprofile.h b/src/models/rodinuiprofile.h
+new file mode 100644
+index 0000000..0841b1e
+--- /dev/null
++++ b/src/models/rodinuiprofile.h
+@@ -0,0 +1,37 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++#include <QByteArray>
++#include <QFile>
++#include <QList>
++#include <QString>
++
++namespace RodinUiProfile {
++inline QByteArray bounded(const QString &path, qsizetype max)
++{
++    QFile file(path);
++    if (!file.open(QIODevice::ReadOnly))
++        return {};
++    const QByteArray value = file.read(max + 1);
++    return value.size() <= max ? value : QByteArray();
++}
++
++inline bool matches(const QByteArray &compatible, const QByteArray &marker)
++{
++    const auto entries = compatible.toLower().split('\0');
++    // Explicit board DT is sufficient to choose UI style. Generic MT6899 needs
++    // the exact local Arch marker; neither a generic SoC nor a marker alone suffices.
++    return entries.contains("xiaomi,rodin")
++        || (entries.contains("mediatek,mt6899")
++            && marker.trimmed() == "rodin-arch-root94-populated-2026-12-25");
++}
++
++inline bool enabledFor(const char *overrideName)
++{
++    if (qEnvironmentVariableIsSet(overrideName))
++        return qgetenv(overrideName) == "1";
++    QByteArray compatible = bounded(QStringLiteral("/sys/firmware/devicetree/base/compatible"), 8192);
++    if (compatible.isEmpty())
++        compatible = bounded(QStringLiteral("/proc/device-tree/compatible"), 8192);
++    return matches(compatible, bounded(QStringLiteral("/etc/rodin-persist-marker"), 1024));
++}
++} // namespace RodinUiProfile

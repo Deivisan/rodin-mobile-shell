@@ -1,0 +1,5 @@
+Trial after successful portrait session: changed two variables (private parent KWin window geometry/fullscreen and attempted child grim capture).
+grim: failed to screenshoot all sources
+Fallback parent image: 540x960, single black color, rejected.
+Child process emitted segmentation fault during subsequent Omarchy action; unit failed, ExecMainStatus=255, MainPID=0.
+No attribution to either variable independently. Both trial variants now opt-in; next trial isolate only parent geometry, no direct child screencopy. No further equivalent negative test.

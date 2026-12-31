@@ -1,0 +1,388 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 751d313..3426ad0 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -2,6 +2,8 @@ file(GLOB_RECURSE QML_JS_FILES *.qml *.js)
+
+ set(SRC
+     main.cpp
++    models/rodinhoststatus.cpp
++    models/rodinhoststatus.h
+     fileutils.cpp
+     fileutils.h
+     pkgutils.cpp
+diff --git a/src/main.cpp b/src/main.cpp
+index 0aa4829..0e698f2 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -40,6 +40,7 @@
+ #include "models/glacierwindowmodel.h"
+ #include "models/homescreenappmodel.h"
+ #include "models/searchmodel.h"
++#include "models/rodinhoststatus.h"
+ #include "swipedetector.h"
+
+ #ifdef USE_GEOCLUE2
+@@ -151,6 +152,8 @@ int main(int argc, char** argv)
+     app.engine()->rootContext()->setContextProperty("pkgUtils", pkgUtils);
+     app.engine()->rootContext()->setContextProperty("mceConnect", mceConnect);
+     app.engine()->rootContext()->setContextProperty("sailjailPromptAgent", sailjailPromptAgent);
++    RodinHostStatus *hostStatus = new RodinHostStatus(RodinHostStatus::detectProfile(), &app);
++    app.engine()->rootContext()->setContextProperty("rodinHostStatus", hostStatus);
+     app.engine()->addImportPath("/usr/lib/qt6/qml");
+
+     qmlRegisterType<GlacierWindowModel>("org.nemomobile.glacier", 1, 0, "GlacierWindowModel");
+diff --git a/src/models/rodinhoststatus.cpp b/src/models/rodinhoststatus.cpp
+new file mode 100644
+index 0000000..ec8d0c4
+--- /dev/null
++++ b/src/models/rodinhoststatus.cpp
+@@ -0,0 +1,159 @@
++// SPDX-License-Identifier: MIT
++#include "rodinhoststatus.h"
++#include <QCryptographicHash>
++#include <QFile>
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QRegularExpression>
++#include <QUuid>
++#include <cmath>
++#include <time.h>
++
++namespace {
++constexpr qint64 maxAgeMs = 15000; // 4d75332 producer contract
++constexpr qsizetype maxPayload = 128 * 1024;
++
++QByteArray readBounded(const QString &path) {
++    QFile f(path);
++    return f.open(QIODevice::ReadOnly) ? f.read(1024) : QByteArray();
++}
++bool integer(const QJsonValue &v, double min, double max) {
++    const double n = v.toDouble(-1);
++    return v.isDouble() && std::isfinite(n) && n >= min && n <= max && std::floor(n) == n;
++}
++bool measured(const QJsonObject &r, const QString &source, const QString &quality, const QString &unit) {
++    return r.value("state") == QStringLiteral("measured") && r.value("visible").isBool()
++        && r.value("visible").toBool() && r.value("source") == source
++        && r.value("quality") == quality && r.value("unit") == unit;
++}
++}
++
++bool RodinHostStatus::detectProfile() {
++    if (qEnvironmentVariableIsSet("GLACIER_RODIN_HOST_STATUS"))
++        return qgetenv("GLACIER_RODIN_HOST_STATUS") == "1";
++    // The exporter independently verifies identity; this chooses which UI to use,
++    // never authorizes a device or fabricates a measurement.
++    return readBounded(QStringLiteral("/proc/device-tree/compatible")).split('\0').contains("xiaomi,rodin")
++        || readBounded(QStringLiteral("/etc/rodin-persist-marker")).trimmed()
++            == "rodin-arch-root94-populated-2026-12-25";
++}
++
++qint64 RodinHostStatus::boottimeMs() {
++    struct timespec t {};
++    // Monotonic over suspend as well: same time base as the host exporter.
++    return clock_gettime(CLOCK_BOOTTIME, &t) == 0
++        ? qint64(t.tv_sec) * 1000 + t.tv_nsec / 1000000 : -1;
++}
++QString RodinHostStatus::bootEpoch() {
++    const QUuid id(QString::fromLatin1(readBounded(QStringLiteral("/proc/sys/kernel/random/boot_id")).trimmed()));
++    if (id.isNull()) return {};
++    return QString::fromLatin1(QCryptographicHash::hash(QByteArray("rodin-host-cap-v1:") + id.toRfc4122(),
++                                        QCryptographicHash::Sha256).toHex().left(24));
++}
++
++RodinHostStatus::RodinHostStatus(bool e, QObject *parent)
++    : RodinHostStatus(e, QStringLiteral("/usr/bin/python3"),
++          {QStringLiteral("-E"), QStringLiteral("-s"), QStringLiteral("-B"), QStringLiteral("/usr/share/rodin-host-capabilities/export.py"),
++           QStringLiteral("--wifi-link")}, parent) {}
++
++RodinHostStatus::RodinHostStatus(bool e, const QString &program, const QStringList &arguments, QObject *parent)
++    : QObject(parent), m_enabled(e) {
++    m_process.setProgram(program);
++    m_process.setArguments(arguments);
++    m_process.setStandardErrorFile(QProcess::nullDevice());
++    connect(&m_process, &QProcess::readyReadStandardOutput, this, &RodinHostStatus::collect);
++    connect(&m_process, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
++        m_timeout.stop();
++        collect();
++        if (!m_invalid && code == 0 && status == QProcess::NormalExit) accept();
++        else clear();
++    });
++    connect(&m_process, &QProcess::errorOccurred, this, [this] {
++        m_invalid = true;
++        m_timeout.stop();
++        clear();
++    });
++    m_timeout.setSingleShot(true);
++    m_timeout.setInterval(2500);
++    connect(&m_timeout, &QTimer::timeout, this, [this] {
++        m_invalid = true;
++        clear();
++        m_process.kill();
++    });
++    m_poll.setInterval(5000);
++    connect(&m_poll, &QTimer::timeout, this, &RodinHostStatus::refresh);
++    m_expiry.setInterval(500);
++    connect(&m_expiry, &QTimer::timeout, this, &RodinHostStatus::expire);
++    if (e) {
++        m_poll.start();
++        m_expiry.start();
++        refresh();
++    }
++}
++void RodinHostStatus::refresh() {
++    expire();
++    if (m_process.state() != QProcess::NotRunning) return;
++    m_payload.clear();
++    m_invalid = false;
++    m_process.start();
++    m_timeout.start();
++}
++void RodinHostStatus::collect() {
++    const QByteArray chunk = m_process.readAllStandardOutput();
++    if (!m_invalid && chunk.size() <= maxPayload - m_payload.size()) {
++        m_payload.append(chunk);
++    } else if (!m_invalid) {
++        m_invalid = true;
++        clear();
++        if (m_process.state() != QProcess::NotRunning) m_process.kill();
++    }
++}
++void RodinHostStatus::expire() {
++    const qint64 now = boottimeMs();
++    if (now < 0 || now >= m_expires) clear();
++}
++void RodinHostStatus::clear() {
++    m_expires = -1;
++    setReadings(-1, false);
++}
++void RodinHostStatus::setReadings(int level, bool associated) {
++    if (m_battery == level && m_wifi == associated) return;
++    m_battery = level;
++    m_wifi = associated;
++    emit changed();
++}
++void RodinHostStatus::accept() {
++    QJsonParseError error;
++    const QJsonDocument doc = QJsonDocument::fromJson(m_payload, &error);
++    const QJsonObject r = doc.object();
++    const QJsonObject identity = r.value("identity").toObject();
++    const qint64 now = boottimeMs();
++    const QString epoch = bootEpoch();
++    const QJsonValue sample = r.value("sampled_boottime_ms");
++    const QJsonValue until = r.value("expires_boottime_ms");
++    if (error.error != QJsonParseError::NoError || !doc.isObject()
++        || r.value("schema") != QStringLiteral("org.rodin.host-capabilities/1")
++        || r.value("view") != QStringLiteral("snapshot") || r.value("scope") != QStringLiteral("host-readonly")
++        || !r.value("allows_actions").isBool() || r.value("allows_actions").toBool()
++        || epoch.isEmpty() || r.value("epoch") != epoch || now < 0
++        || !integer(sample, 0, double(now)) || !integer(until, double(now + 1), double(now + maxAgeMs))
++        || until.toDouble() - sample.toDouble() > maxAgeMs
++        || identity.value("platform") != QStringLiteral("arch-native") || identity.value("codename") != QStringLiteral("rodin")
++        || identity.value("soc") != QStringLiteral("mt6899") || identity.value("kernel_base") != QStringLiteral("6.6.166")
++        || identity.value("cohort_tag") != QStringLiteral("015870cf3f8a4237")
++        || !r.value("capabilities").isObject()) {
++        clear();
++        return;
++    }
++    const QJsonObject caps = r.value("capabilities").toObject();
++    const QJsonObject power = caps.value("power.battery_level").toObject();
++    const QJsonObject network = caps.value("wifi.link").toObject();
++    const bool havePower = measured(power, QStringLiteral("power_supply:bms/capacity"),
++                              QStringLiteral("provider_reported"), QStringLiteral("%"))
++                        && integer(power.value("value"), 0, 100);
++    const bool haveLink = measured(network, QStringLiteral("nl80211:iw/wlan0/link"),
++                              QStringLiteral("association_observed"), QStringLiteral("associated"))
++                        && network.value("value").isBool() && network.value("value").toBool();
++    m_expires = qint64(until.toDouble());
++    setReadings(havePower ? power.value("value").toInt() : -1, haveLink);
++}
+diff --git a/src/models/rodinhoststatus.h b/src/models/rodinhoststatus.h
+new file mode 100644
+index 0000000..90f1dd4
+--- /dev/null
++++ b/src/models/rodinhoststatus.h
+@@ -0,0 +1,39 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++#include <QObject>
++#include <QProcess>
++#include <QTimer>
++
++class RodinHostStatus : public QObject {
++    Q_OBJECT
++    Q_PROPERTY(int battery READ battery NOTIFY changed)
++    Q_PROPERTY(bool wifi READ wifi NOTIFY changed)
++    Q_PROPERTY(bool enabled READ enabled CONSTANT)
++public:
++    explicit RodinHostStatus(bool enabled, QObject *parent = nullptr);
++    // Native test seam: fake producer, not exposed to QML or an environment override.
++    RodinHostStatus(bool enabled, const QString &program, const QStringList &arguments, QObject *parent = nullptr);
++    static bool detectProfile();
++    static qint64 boottimeMs();
++    static QString bootEpoch();
++    int battery() const { return m_battery; } // -1 = unknown (0% is a valid measurement)
++    bool wifi() const { return m_wifi; } // false = no current association evidence
++    bool enabled() const { return m_enabled; }
++signals:
++    void changed();
++private:
++    void refresh();
++    void clear();
++    void accept();
++    void collect();
++    void expire();
++    void setReadings(int level, bool associated);
++    const bool m_enabled;
++    QProcess m_process;
++    QTimer m_poll, m_timeout, m_expiry;
++    QByteArray m_payload;
++    bool m_invalid = false;
++    qint64 m_expires = -1;
++    int m_battery = -1;
++    bool m_wifi = false;
++};
+diff --git a/src/qml/Statusbar.qml b/src/qml/Statusbar.qml
+index 0b0b42c..84a2eb9 100644
+--- a/src/qml/Statusbar.qml
++++ b/src/qml/Statusbar.qml
+@@ -50,6 +50,8 @@ Item {
+     width: parent.width
+     anchors.top: parent.top
+
++    readonly property var nativeReadout: typeof rodinHostStatus === "undefined" ? null : rodinHostStatus
++    readonly property bool hostProfile: !!nativeReadout && nativeReadout.enabled
+     property real opacityStart: 0.0
+     // The date of the notification pages has the same size
+     readonly property alias clockFontSize: hours.font.pixelSize
+@@ -153,44 +155,31 @@ Item {
+                 }
+             }
+
+-            BatteryIndicator{
+-                id: batteryIndicator
++            RodinHostReadout {
++                source: root.hostProfile ? root.nativeReadout : null
++                lineHeight: statusbarRight.height
++                textColor: Theme.textColor
+             }
+
+-            PowerSaveModeIndicator{
+-                id: powerSaveModeIndicator
+-            }
+-
+-            SimIndicator{
+-                id: simIndicator
+-            }
+-
+-            DataStatusItem{
+-                id: dataStatus
+-            }
+-
+-            WifiIndicator{
+-                id: wifiStatus
+-            }
+-
+-            BluetoothIndicator{
+-                id: bluetoothIndicator
+-            }
+-
+-            NfcIndicator {
+-                id: nfcIndicator
+-            }
+-
+-            LocationIndicator{
+-                id: locationIndicator
+-            }
+-
+-            DeveloperModeIndicator{
+-                id: developerModeIndicator
+-            }
+-
+-            USBModeIndicator{
+-                id: usbModedIndicator
++            // The original indicators retain one Row and its own geometry.
++            Loader {
++                active: !root.hostProfile
++                visible: active
++                sourceComponent: Row {
++                    height: statusbarRight.height
++                    spacing: rightStatusBar.spacing
++                    layoutDirection: Qt.RightToLeft
++                    BatteryIndicator {}
++                    PowerSaveModeIndicator {}
++                    SimIndicator {}
++                    DataStatusItem {}
++                    WifiIndicator {}
++                    BluetoothIndicator {}
++                    NfcIndicator {}
++                    LocationIndicator {}
++                    DeveloperModeIndicator {}
++                    USBModeIndicator {}
++                }
+             }
+         }
+     }
+diff --git a/src/qml/statusbar/RodinHostReadout.qml b/src/qml/statusbar/RodinHostReadout.qml
+new file mode 100644
+index 0000000..62a9e8c
+--- /dev/null
++++ b/src/qml/statusbar/RodinHostReadout.qml
+@@ -0,0 +1,35 @@
++// SPDX-License-Identifier: MIT
++import QtQuick
++
++Row {
++    id: readout
++    property var source
++    required property real lineHeight
++    required property color textColor
++    readonly property bool haveBattery: !!source && Number.isInteger(source.battery) &&
++                                        source.battery >= 0 && source.battery <= 100
++    readonly property bool haveWifi: !!source && source.wifi === true
++    layoutDirection: Qt.RightToLeft
++    visible: haveBattery || haveWifi
++    spacing: lineHeight / 3
++    Text {
++        objectName: "rodinBattery"
++        visible: readout.haveBattery
++        text: visible ? readout.source.battery + "%" : ""
++        color: readout.textColor
++        font.pixelSize: readout.lineHeight
++        height: readout.lineHeight
++        verticalAlignment: Text.AlignVCenter
++        Accessible.name: visible ? qsTr("Battery %1").arg(text) : ""
++    }
++    Text {
++        objectName: "rodinWifi"
++        visible: readout.haveWifi
++        text: visible ? "Wi-Fi" : ""
++        color: readout.textColor
++        font.pixelSize: readout.lineHeight * 0.85
++        height: readout.lineHeight
++        verticalAlignment: Text.AlignVCenter
++        Accessible.name: visible ? qsTr("Wi-Fi associated") : ""
++    }
++}
+diff --git a/translations/glacier-home_pt_BR.ts b/translations/glacier-home_pt_BR.ts
+index 7774eab..0a043bd 100644
+--- a/translations/glacier-home_pt_BR.ts
++++ b/translations/glacier-home_pt_BR.ts
+@@ -408,6 +408,17 @@
+         <translation type="unfinished"></translation>
+     </message>
+ </context>
++<context>
++    <name>RodinHostReadout</name>
++    <message>
++        <source>Battery %1</source>
++        <translation>Bateria %1</translation>
++    </message>
++    <message>
++        <source>Wi-Fi associated</source>
++        <translation>Wi-Fi associado</translation>
++    </message>
++</context>
+ <context>
+     <name>RotateButton</name>
+     <message>
