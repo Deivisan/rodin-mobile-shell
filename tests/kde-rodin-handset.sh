@@ -25,6 +25,12 @@ bwrap --unshare-all --die-with-parent --tmpfs / --ro-bind "$target/usr" /usr --s
         ! python3 /lab-seed.py --ephemeral-home /tmp --applications /usr/share/applications >/dev/null 2>&1
         python3 /lab-seed.py --ephemeral-home /home/lab --applications /usr/share/applications >/tmp/roles.json
         python3 -c "import json; d=json.load(open(\"/tmp/roles.json\")); assert d[\"masked\"]==2 and d[\"package_removals\"]==0 and all(len(v)==1 for v in d[\"visible\"].values())"
+        rule=b0ea4614-4317-4a05-b315-f3c4fe0c6c0b
+        getrule(){ kreadconfig6 --file kwinrulesrc --group "$rule" --key "$1"; }
+        [[ $(getrule wmclass) == org.kde.mobile.plasmasettings && $(getrule types) == 1 ]]
+        [[ $(getrule maximizevertrule) == 3 && $(getrule maximizehorizrule) == 3 ]]
+        [[ $(getrule decorationpolicy) == none && $(getrule decorationpolicyrule) == 3 ]]
+        [[ -z $(getrule fullscreenrule) ]]
         for p in AC Battery LowBattery; do
             [[ $(kreadconfig6 --file powerdevilrc --group "$p" --group SuspendAndShutdown --key AutoSuspendAction) == 0 ]]
             [[ $(kreadconfig6 --file powerdevilrc --group "$p" --group Display --key DimDisplayIdleTimeoutSec) == 120 ]]

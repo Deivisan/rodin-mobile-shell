@@ -27,6 +27,46 @@ def role(name,d):
     if name=='org.kde.mobile.plasmasettings.desktop': return 'settings'
     return None
 
+# KWin 6.8.4: ExactMatch=1, Rules::Apply=3 (not Force), NET::NormalMask=1.
+# Only maximize the working area. A fullscreen rule would cover system bars.
+SETTINGS_RULE_ID='b0ea4614-4317-4a05-b315-f3c4fe0c6c0b'
+SETTINGS_RULE=f"""[{SETTINGS_RULE_ID}]
+Description=KDE-Rodin: Mobile Settings
+wmclass=org.kde.mobile.plasmasettings
+wmclassmatch=1
+wmclasscomplete=false
+types=1
+maximizevert=true
+maximizevertrule=3
+maximizehoriz=true
+maximizehorizrule=3
+decorationpolicy=none
+decorationpolicyrule=3
+"""
+
+def seed_settings_window(config):
+    dest=config/'kwinrulesrc'
+    text=dest.read_text() if dest.is_file() else ''
+    # Preserve generated rules/comments and operator choices. KWin finds groups
+    # itself, except when migrating its obsolete explicit General/rules list.
+    # If present, append to both lists at the lowest priority.
+    lines=text.splitlines(keepends=True); group=None
+    if f'[{SETTINGS_RULE_ID}]' in text.splitlines():
+        return 'present'
+    if '[$i]' in text:
+        return 'kept-immutable-rules'
+    for i,line in enumerate(lines):
+        stripped=line.strip()
+        if stripped.startswith('['):
+            group=stripped
+        elif group=='[General]':
+            key,sep,val=line.rstrip('\r\n').partition('=')
+            if sep and key in ('rules','Order') and SETTINGS_RULE_ID not in val.split(','):
+                lines[i]=key+'='+val+(',' if val else '')+SETTINGS_RULE_ID+'\n'
+    original=''.join(lines)
+    dest.write_text(original+('\n' if original else '')+SETTINGS_RULE)
+    return 'seeded'
+
 def kit(home, apps):
     config=home/'.config'; config.mkdir(exist_ok=True)
     data=home/'.local/share/applications'; data.mkdir(parents=True,exist_ok=True)
@@ -66,7 +106,8 @@ def kit(home, apps):
     for p in ('AC','Battery','LowBattery'):
         text+=f'[{p}][Display]\nDimDisplayWhenIdle=true\nDimDisplayIdleTimeoutSec=120\nTurnOffDisplayWhenIdle=true\nTurnOffDisplayIdleTimeoutSec=300\n\n[{p}][SuspendAndShutdown]\nAutoSuspendAction=0\n\n'
     (config/'powerdevilrc').write_text(text)
-    return dict(package='kde-rodin',visible=found,masked=len(masked),package_removals=0)
+    window_rule=seed_settings_window(config) if found['settings'] else 'settings-not-installed'
+    return dict(package='kde-rodin',visible=found,masked=len(masked),package_removals=0,settings_window=window_rule)
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
