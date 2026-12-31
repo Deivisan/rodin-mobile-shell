@@ -3,6 +3,9 @@
 @@ -23 +23 @@
 -font "Sxmo 11"
 +font pango:DejaVu Sans 11
+@@ -27 +27 @@
+-exec_always dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP
++exec_always dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
 @@ -40,16 +39,0 @@
 -# Mode specifically for use with Nokia N900 hardware keyboard
 -mode "N900" {
@@ -35,6 +38,9 @@
 +    position bottom
 +    height 44
 +    font pango:DejaVu Sans 11
+@@ -234 +211 @@
+-    status_command sxmo_status_watch.sh -o pango
++    status_command rodin-sxmo-periodics
 @@ -239,4 +216,4 @@
 -        statusline #ffffff
 -        background #323232
@@ -53,3 +59,6 @@
 -bindsym --input-device="1:1:TWL4030_Keypad" Shift+space mode "N900"
 -
 +# No hardware unlock injection or keypad bindings from a different handset.
+@@ -279 +250 @@
+-include /etc/sway/config.d/*
++## This profile has no global Sway session extension imports.

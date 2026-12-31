@@ -1,17 +1,18 @@
 # AArch64 userspace for the separately versioned Sxmo-Rodin session.
 pkgname=sxmo-rodin-runtime
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc='Rodin Sway runtime: Sxmo tools, lisgd, wvkbd-mobintl and superd'
 arch=('aarch64')
 url='https://sxmo.org/source/'
 license=('AGPL-3.0-only' 'GPL-3.0-only' 'GPL-3.0-or-later' 'MIT')
 depends=('glibc' 'libinput' 'wayland' 'libxkbcommon' 'pango' 'cairo' 'harfbuzz' 'glib2'
-         'busybox' 'dbus' 'coreutils' 'util-linux' 'procps-ng' 'sway' 'jq' 'bemenu-wayland'
+         'python' 'busybox' 'dbus' 'coreutils' 'util-linux' 'procps-ng' 'sway' 'jq' 'bemenu-wayland'
          'inotify-tools' 'findutils' 'grep' 'sed' 'gawk' 'foot' 'fontconfig' 'ttf-dejavu' 'xdg-user-dirs')
 makedepends=('git' 'go' 'pkgconf' 'patch' 'python')
 conflicts=('sxmo-utils' 'lisgd' 'wvkbd' 'superd')
 # Do not claim an X11 runtime, general-purpose telephony/power stack or policy provider.
+optdepends=('iw: canonical host exporter can read an existing WLAN association')
 options=('!debug' '!strip' '!lto')
 _sx=910d05d995d4eba7049a00f99d4bdcf92cdf0da0
 _li=506ef43884269cdc16bb3b46358b643fd7ed8c18
@@ -26,12 +27,12 @@ source=("sxmo::git+https://git.sr.ht/~mil/sxmo-utils#commit=$_sx"
 sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP'
             'c0496139013c5a89931d711a4c4ea0dfe435ff94e714b8a7e7a245b202b149ce'
             '42ae4bcc325bc0def9e98681cb341ad2b7f8320f47555d1b24a7ff4cadb856d5'
-            '27bd414c5409e0b3ffdc4affe762a5e718bef315e6bcd52805b1be3d76b85f05'
+            'a75aa85ee4b0cf1dc13975be33d4915537299c5299d8a071e2bbd00265cf8d65'
             'aeced4465598972d750346a7a9d766190111928f98dc8e71cc9195a5969d47f9'
             '2bfdeea4f3c72fb9783881170e2822c15b3c4750051be2fae08e372d252d17f8'
-            'f9f1f957ee5ff28a65916af7b6a4aa8bd117a89478124f3ac0ab519c912996c4'
-            '21129e2c6889dc23ce445c641f2df7ec11bf7ee4ee551c38476926110879a3d5'
-            'e1316ced982d22828354a36f07ac163156d3e9a5cc3e6868853456a2e2ccd311'
+            '5f0f2382dcf6c56cfd278a552cf61b353c954112dcc3c1fc2b47525f46ec65d0'
+            '9752981f0ef7b9d7a6f92273a30b0bc04fe8d4616bbdf2d8dcabdf36226c0921'
+            '2efa799ae609c4a4aaeba6a40f86c7b9be97acfe39e88673e50a7c9845127345'
 )
 prepare() {
   cd "$srcdir"

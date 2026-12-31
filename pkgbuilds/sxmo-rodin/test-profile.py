@@ -53,10 +53,17 @@ esac''')
         self.assertEqual(rc,0)
         self.assertIn('-- output DSI-1 scale 3',commands)
         self.assertIn('-- input 0:0:Goodix_Touchscreen map_to_output DSI-1',commands)
+        self.assertIn('-- bar bar-0 output DSI-1',commands)
         self.assertIn('-- bar bar-0 position bottom',commands)
         self.assertIn('-- bar bar-0 height 44',commands)
         self.assertFalse(any('Virtual' in x or 'tablet' in x or 'type:touch' in x for x in commands))
 
+    def test_inverted_cutout_preserves_full_free_edge(self):
+        rc,commands=self.run_hook(outputs=[dict(PANEL,transform="180"),VKMS])
+        self.assertEqual(rc,0)
+        self.assertIn('-- bar bar-0 position top',commands)
+        self.assertIn('-- bar bar-0 output DSI-1',commands)
+        self.assertNotIn('-- bar bar-0 position bottom',commands)
     def test_no_or_ambiguous_panel(self):
         for outputs in ([VKMS], [dict(PANEL,active=False)], [PANEL,dict(PANEL,name='DSI-2')],
                         [dict(PANEL,current_mode={'width':720,'height':1280})]):

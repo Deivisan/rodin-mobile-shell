@@ -10,19 +10,23 @@
 +	panel=$(rodin-sxmo-panel) || return 1
 +	set -- $panel
 +	printf '%s\n' "$1"
-@@ -80 +84,2 @@
+@@ -80 +84,3 @@
 -	swaymsg -- output "-" transform 180
 +	panel=$(swayfocusedname) || return 1
 +	swaymsg -- output "$panel" transform 180 || return 1
-@@ -104 +109,2 @@
++	rodin-sxmo-map-panel || return 1
+@@ -104 +110,3 @@
 -	swaymsg -- output "-" transform 0
 +	panel=$(swayfocusedname) || return 1
 +	swaymsg -- output "$panel" transform 0 || return 1
-@@ -128 +134,2 @@
++	rodin-sxmo-map-panel || return 1
+@@ -128 +136,3 @@
 -	swaymsg -- output "-" transform 90
 +	panel=$(swayfocusedname) || return 1
 +	swaymsg -- output "$panel" transform 90 || return 1
-@@ -152 +159,2 @@
++	rodin-sxmo-map-panel || return 1
+@@ -152 +162,3 @@
 -	swaymsg -- output "-" transform 270
 +	panel=$(swayfocusedname) || return 1
 +	swaymsg -- output "$panel" transform 270 || return 1
++	rodin-sxmo-map-panel || return 1

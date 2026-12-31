@@ -1,13 +1,13 @@
 # Downstream profile for an independently supplied/audited Sxmo ARM64 runtime.
 pkgname=sxmo-rodin
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc='Sxmo-Rodin: mobile Sway session profile for POCO X7 Pro'
 arch=('aarch64')
 url='https://sxmo.org/'
 license=('AGPL-3.0-only')
 # Do not replace system Mesa. The dependency plan must be reviewed on the Rodin.
-depends=('sxmo-rodin-runtime' 'sway' 'jq' 'systemd')
+depends=('sxmo-rodin-runtime>=0.1.0-3' 'sway' 'jq' 'systemd')
 makedepends=('git' 'patch')
 _up=910d05d995d4eba7049a00f99d4bdcf92cdf0da0
 source=("sxmo-utils::git+https://git.sr.ht/~mil/sxmo-utils#commit=$_up"
@@ -16,9 +16,9 @@ source=("sxmo-utils::git+https://git.sr.ht/~mil/sxmo-utils#commit=$_up"
 # The VCS commit is fixed; the file extracted from it is independently checked.
 sha256sums=('SKIP'
             '809a8f06b60dc0d0cc139fb329c69d117d37af0dc0a30c2cfdff91ee317fcff9'
-            '11ef219d10c54dd8d10cb86125922dd246b3bc51baf9d6fe9f2249c554abb4a1'
+            'b8523b39e79568ce9979255b63284f5b5aa5b337899e87f87973d1e922b987d1'
             '5976223122499baaf810b294668f368199d4cb29f374de23e8ec47c264b46da7'
-            '5d7a57015438c77fef0630858e61eca52bdd49a6a602b3533e525a6f1a21eb1e'
+            'ecc97209a9814fd069503cee96f7547a9529b756c77f9a5d71aa4a0e6657163f'
             '9b30331e0f67cda5d25bc75c5ce9adbfb2cb9ad805e0a56b11fd0e507382994d'
             'c5c685bb09699ae240ac85a7eb782f930948dd3d3815a0cd89a080be42e866de'
             '5fc4a66768a421d5db84d95dfd3ddedac540944652b9a3abdca1aaf4656508aa'

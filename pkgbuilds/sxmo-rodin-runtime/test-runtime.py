@@ -69,44 +69,69 @@ class RuntimeTests(unittest.TestCase):
     def test_rotation_ignores_focused_virtual_output(self):
         self.geom('normal')
         self.stub('swaymsg','if [ "$1" = -r ]; then cat "$T/outputs"; else echo "$*" >> "$T/ops"; fi')
-        self.stub('superctl','exit 0'); self.stub('sxmo_hook_rotate.sh','exit 0')
+        self.stub('superctl','exit 0'); self.stub('sxmo_hook_rotate.sh','exit 0'); self.stub('rodin-sxmo-map-panel','touch "$T/geometry-updated"')
         rotate=str(R/'usr/bin/sxmo_rotate.sh')
         sp.run([rotate,'rotright'],env=self.env,check=True)
         self.assertEqual((self.td/'ops').read_text().strip(),'-- output DSI-2 transform 90')
+        self.assertTrue((self.td/'geometry-updated').exists())
         (self.td/'outputs').write_text('[]')
         p=sp.run([rotate,'rotleft'],env=self.env,capture_output=True)
         self.assertNotEqual(p.returncode,0)
         self.assertEqual(len((self.td/'ops').read_text().splitlines()),1)
-    def test_real_status_aggregate_does_not_guess_battery_or_connectivity(self):
-        # Only the sysfs path is relocated; execute the actual sxmo_status.sh fallback.
-        self.env['XDG_RUNTIME_DIR']=str(self.td/'run')
-        sysroot=self.td/'sys'
-        src=(R/'usr/bin/rodin-sxmo-periodics').read_text()
-        self.assertEqual(src.count('sys=/sys'),1)
-        tick=self.td/'tick';tick.write_text(src.replace('sys=/sys','sys="$T/sys"'))
-        self.stub('date','printf "12:34\\n"')
-        def feed(path,value):
-            p=sysroot/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(value+'\n')
-        def observed():
-            sp.run(['sh',str(tick)],env=self.env,check=True)
-            return sp.check_output(['sxmo_status.sh','-s'],env=self.env,text=True).split()
-        self.assertEqual(observed(),['12:34'])
-        feed('class/power_supply/battery/type','Battery');feed('class/power_supply/battery/capacity','47')
-        feed('class/power_supply/stylus/type','Battery');feed('class/power_supply/stylus/scope','Device')
-        feed('class/net/wlan6/operstate','up');(sysroot/'class/net/wlan6/wireless').mkdir()
-        self.assertEqual(observed(),['47%','Wi-Fi','12:34'])
-        feed('class/power_supply/secondary/type','Battery');feed('class/net/wlan6/operstate','dormant')
-        self.assertEqual(observed(),['12:34'])
-        feed('class/power_supply/secondary/present','0');feed('class/power_supply/battery/capacity','101')
-        self.assertEqual(observed(),['12:34'])
+    def test_canonical_status_projection_and_staleness(self):
+        import importlib.machinery, importlib.util
+        from unittest import mock
+        l=importlib.machinery.SourceFileLoader("status",str(R/'usr/bin/rodin-sxmo-periodics'))
+        m=importlib.util.module_from_spec(importlib.util.spec_from_loader(l.name,l));l.exec_module(m)
+        report={"schema":"org.rodin.host-capabilities/1","scope":"host-readonly","view":"cards",
+                "epoch":"x","sampled_boottime_ms":10_000,"expires_boottime_ms":25_000,
+                "items":[{"id":"power.battery_level","source":"power_supply:bms/capacity","text":"47%"},
+                         {"id":"wifi.link","source":"nl80211:iw/wlan0/link","text":"Conectado"}]}
+        self.assertEqual(m.projection(report,"x",11_000),["47%","Wi-Fi"])
+        for epoch,t in (("y",11000),("x",9999),("x",25000),("x",19001),(None,11000)):
+            self.assertEqual(m.projection(report,epoch,t),[])
+        report["items"][1]["source"]="sysfs:operstate"
+        self.assertEqual(m.projection(report,"x",11000),["47%"])
+        report["items"].append(report["items"][0]);self.assertEqual(m.projection(report,"x",11000),[])
+        report["items"]=[];self.assertEqual(m.projection(report,"x",11000),[])
+        with mock.patch.object(m,"EXPORTER",self.td/'missing'):
+            self.assertEqual(m.read_cards(),[])
+            self.assertRegex(m.line(),r"^\d\d:\d\d$")
+    def test_session_discards_parent_dbus_before_explicit_private_bus(self):
+        import stat
+        text=(P/'usr/bin/rodin-sxmo-session').read_text()
+        # Relocate immutable paths in the exact script under test, not the logic.
+        dt=self.td/'compatible';dt.write_bytes(b'xiaomi,rodin\0mediatek,mt6899\0')
+        script=self.td/'session'
+        text=text.replace('/proc/device-tree/compatible',str(dt)).replace('/usr/lib/sxmo-rodin/rodin-goodix',str(self.td/'goodix'))
+        # Test host may run as its real ordinary user or uid=0 in a sandbox.
+        text=text.replace("""[ "$(id -u)" != 0 ] || fail 'use a normal seat user'""", 'true # no real login in this fixture')
+        script.write_text(text)
+        for k in ('sway','swaymsg','udevadm','lisgd','wvkbd-mobintl','superd','superctl','bemenu','sxmo_swayinit.sh','dbus-run-session'):
+            self.stub(k,'exit 0')
+        self.stub('goodix','echo /dev/input/fixture')
+        self.stub('flock', """printf '%s\\n' "$@" >"$T/argv"
+          printenv >"$T/env" """)
+        rt=self.td/'run';rt.mkdir(mode=0o700)
+        e=dict(self.env,XDG_CACHE_HOME=str(self.td/'cache'),XDG_CONFIG_HOME=str(self.td/'config'),XDG_RUNTIME_DIR=str(rt),DBUS_SESSION_BUS_ADDRESS="fixture-parent-bus",DBUS_STARTER_ADDRESS="fixture-parent-starter")
+        e.pop("WAYLAND_DISPLAY",None);e.pop("DISPLAY",None);e.pop("SWAYSOCK",None);e.pop("WAYLAND_SOCKET",None)
+        sp.run(['sh',str(script)],env=e,check=True)
+        args=(self.td/'argv').read_text().splitlines()
+        self.assertEqual(args[-3:],['dbus-run-session','--','sxmo_swayinit.sh'])
+        env=(self.td/'env').read_text()
+        self.assertNotIn("fixture-parent-bus",env);self.assertNotIn("fixture-parent-starter",env)
+        self.assertNotIn("SXMO_STATE=",env);self.assertIn("XDG_RUNTIME_DIR="+str(rt)+"/rodin-sxmo.",env)
+        p=sp.run(['sh',str(script)],env=dict(e,WAYLAND_SOCKET="4"),capture_output=True)
+        self.assertNotEqual(p.returncode,0)
     def test_status_bar_is_bottom_before_ipc_and_font_not_inside_colors(self):
         s=(R/'usr/share/sxmo/appcfg/sway_template').read_text()
         bar=s.split('\nbar {',1)[1].split('\n}\n',1)[0]
         outer,colors=bar.split('    colors {')
-        for v in ('position bottom','height 44','font pango:DejaVu Sans 11','sxmo_status_watch.sh'):
+        for v in ('position bottom','height 44','font pango:DejaVu Sans 11','rodin-sxmo-periodics'):
             self.assertIn(v,outer)
         self.assertNotIn('font ',colors);self.assertIn('focused_workspace #379bcd',colors)
         self.assertNotIn('1:1:gpio_keys',s);self.assertNotIn('TWL4030_Keypad',s)
+        self.assertNotIn('include /etc/sway/config.d/*',s)
     def test_no_host_auth_or_privileged_policy(self):
         for absent in ('etc/doas.d','etc/polkit-1','usr/lib/udev/rules.d','etc/profile.d','etc/systemd','usr/share/sxmo/doas'):
             self.assertFalse((R/absent).exists())

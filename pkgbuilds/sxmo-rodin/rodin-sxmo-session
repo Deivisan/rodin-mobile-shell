@@ -9,16 +9,20 @@ board=$(tr '\0' '\n' < /proc/device-tree/compatible | head -n 1)
 [ "$board" = 'xiaomi,rodin' ] || fail 'unrecognized first DT compatible; do not force the profile'
 # This is a separate login session. Do not reuse another live Sway/X session or
 # the stock Sxmo PID/lock/supervisor files when its upstream init runs cleanup.
-[ -z "${WAYLAND_DISPLAY:-}${SWAYSOCK:-}${DISPLAY:-}" ] || fail 'launch from an available login seat, not another compositor'
+[ -z "${WAYLAND_DISPLAY:-}${SWAYSOCK:-}${DISPLAY:-}${WAYLAND_SOCKET:-}" ] || fail 'launch from an available login seat, not another compositor'
 [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ] && [ ! -L "$XDG_RUNTIME_DIR" ] &&
     [ "$(stat -c %u "$XDG_RUNTIME_DIR")" = "$(id -u)" ] && [ "$(stat -c %a "$XDG_RUNTIME_DIR")" = 700 ] ||
     fail 'missing private login runtime directory'
-for bin in flock mktemp sway swaymsg jq udevadm lisgd wvkbd-mobintl superd superctl bemenu sxmo_swayinit.sh; do
+for bin in dbus-run-session flock mktemp sway swaymsg jq udevadm lisgd wvkbd-mobintl superd superctl bemenu sxmo_swayinit.sh; do
     command -v "$bin" >/dev/null || fail "missing $bin"
 done
 # No event index, donor phone by-path symlink or input group changes.
 node=$(/usr/lib/sxmo-rodin/rodin-goodix) || fail 'no unique accessible Goodix touchscreen'
 export SXMO_LISGD_INPUT_DEVICE="$node" SXMO_DEVICE_NAME="$board"
+# Discard inherited activation and runtime overrides before the upstream init.
+unset DBUS_SESSION_BUS_ADDRESS DBUS_STARTER_ADDRESS DBUS_STARTER_BUS_TYPE
+unset SXMO_STATE SXMO_CACHEDIR SXMO_NOTIFDIR SXMO_BLOCKFILE SXMO_BLOCKDIR SXMO_CONTACTFILE SXMO_LOGDIR
+export XDG_DATA_DIRS=/usr/share
 export PATH="/usr/lib/sxmo-rodin:$PATH"
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/rodin-sxmo"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}/rodin-sxmo"
@@ -32,4 +36,4 @@ hostrun=$XDG_RUNTIME_DIR
 export PIPEWIRE_RUNTIME_DIR="${PIPEWIRE_RUNTIME_DIR:-$hostrun}"
 export XDG_RUNTIME_DIR="$(mktemp -d "$hostrun/rodin-sxmo.XXXXXXXX")"
 # A failed prior login cannot address a reused pid via a stale Sxmo job file.
-exec flock -n -F "$hostrun/rodin-sxmo-bench.lock" sxmo_swayinit.sh
+exec flock -n -F "$hostrun/rodin-sxmo-bench.lock" dbus-run-session -- sxmo_swayinit.sh
