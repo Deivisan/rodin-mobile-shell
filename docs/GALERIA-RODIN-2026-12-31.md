@@ -10,12 +10,12 @@
 | Interface | PNGs nativos únicos | Meta | Evidência publicada |
 |---|---:|---:|---|
 | Umbriel + Noctalia | 0 | 30 | Nenhuma captura nova neste catálogo nativo |
-| [Plasma Mobile](#plasma-mobile--1-captura-nativa) | **1** | 30 | ✅ Home em monitor virtual do Rodin, com software |
+| [Plasma Mobile](#plasma-mobile--15-capturas-nativas) | **15** | 30 | ✅ Home, Configurações, apps e tiling vertical comandado pelo KWin |
 | [GNOME Mobile](#gnome-mobile--22-capturas-nativas) | **22** | 30 | ✅ Home, Configurações, Files, Console e mudança de tema; 3 limitações explícitas |
 | Phosh | 0 | 30 | Pendente |
 | [Omarchy Mobile](#omarchy-mobile--4-capturas-nativas) | **4** | 30 | 🟠 QML em KWin; sessão Hyprland pendente |
 | Sailfish | 0 | 30 | Pendente |
-| **Total atual** | **27** | — | 0 do painel DSI; 27 de monitores virtuais no Rodin |
+| **Total atual** | **41** | — | 0 do painel DSI; 41 de monitores virtuais no Rodin |
 
 A tabela mede **capturas publicadas**, não completude do port. Uma cena inicial repetida, mudança apenas de relógio ou tema e quadro vazio sem finalidade de teste não podem inflar a contagem. Para cada interface, cobrir home, apps, recentes, controles rápidos, configurações, teclado, gestos e janelas separadamente apenas quando houver evidência real. Testes adicionais dependem de ambiente e autorização adequados.
 
@@ -51,13 +51,29 @@ Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no pr
 
 **Ainda pendente:** confirmar gestos, mais aplicativos e digitação na sessão nativa; lockscreen, DSI, GPU Mali, sensores e controles de energia/rádio. Mostrar configurações não comprova seus efeitos no hardware.
 
-## Plasma Mobile — 1 captura nativa
+## Plasma Mobile — 15 capturas nativas
 
-**Rodin real, não QEMU:** Plasma Mobile 6.8.4, KWin virtual 450×1000 a 60 Hz, BreezeDark, software. [Recibo do estágio e da primeira captura](https://github.com/Deivisan/rodin-mobile-shell/blob/56c9a6b63b580f78907ef0de80d18f5d53e310e6/docs/plasma-mobile-native-20261231.md).
+**Rodin real, não QEMU:** Plasma Mobile 6.8.4, KWin virtual 450×1000 a 60 Hz, BreezeDark, software. [Recibo da execução nativa e galeria C](https://github.com/Deivisan/rodin-mobile-shell/blob/27d5b5aba91fda4ce9efaf17f989012f95976c0e/docs/plasma-mobile-native-20261231.md).
 
-| 01 · Home de inicialização | Estado verificado |
-| :---: | :--- |
-| <a href="assets/galeria-rodin-nativo/plasma/01-home.png"><img src="assets/galeria-rodin-nativo/plasma/01-home.png" width="215" alt="Plasma Mobile inicializado no Rodin real, wallpaper Arch, barra de status e navegação inferior escura" title="Plasma Mobile · início nativo"></a> | ✅ Primeiro Home real, tela virtual com papel de parede Arch, barras de status e navegação. Launcher ainda não abriu nesse ensaio; Settings, teclado, gestos, tiling, aceleração Mali e DSI não verificados. Encerramento da unidade própria confirmado. |
+O lote C demonstrou apps de verdade e layout de duas janelas distintas, **uma em cima e a outra embaixo**, por quick tile do KWin. A ação foi comandada pelo script do compositor, não por gesto de toque. O tema claro tentado não mudou os pixels e foi excluído; são 15 estados em tema escuro.
+
+| **01 · Home** | **02 · Launcher** | **03 · Configurações** | **04 · Navegação** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/plasma/01-home.png"><img src="assets/galeria-rodin-nativo/plasma/01-home.png" width="190" alt="01 · Home: ✅ Primeiro frame, barra e navegação" title="01 · Home"></a><br><sub>✅ Primeiro frame, barra e navegação</sub> | <a href="assets/galeria-rodin-nativo/plasma/02-launcher.png"><img src="assets/galeria-rodin-nativo/plasma/02-launcher.png" width="190" alt="02 · Launcher: ✅ Gaveta com apps disponíveis" title="02 · Launcher"></a><br><sub>✅ Gaveta com apps disponíveis</sub> | <a href="assets/galeria-rodin-nativo/plasma/03-settings.png"><img src="assets/galeria-rodin-nativo/plasma/03-settings.png" width="190" alt="03 · Configurações: ✅ Hub de configurações" title="03 · Configurações"></a><br><sub>✅ Hub de configurações</sub> | <a href="assets/galeria-rodin-nativo/plasma/04-navigation.png"><img src="assets/galeria-rodin-nativo/plasma/04-navigation.png" width="190" alt="04 · Navegação: ✅ Preferências de toque e botões; não gesto real" title="04 · Navegação"></a><br><sub>✅ Preferências de toque e botões; não gesto real</sub> |
+
+| **05 · Shell** | **06 · Teclado** | **07 · Sistema** | **08 · Energia** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/plasma/05-shell-settings.png"><img src="assets/galeria-rodin-nativo/plasma/05-shell-settings.png" width="190" alt="05 · Shell: ✅ Preferências de animações, painel e barra" title="05 · Shell"></a><br><sub>✅ Preferências de animações, painel e barra</sub> | <a href="assets/galeria-rodin-nativo/plasma/06-keyboard-settings.png"><img src="assets/galeria-rodin-nativo/plasma/06-keyboard-settings.png" width="190" alt="06 · Teclado: ✅ Configuração do OSK; digitação pendente" title="06 · Teclado"></a><br><sub>✅ Configuração do OSK; digitação pendente</sub> | <a href="assets/galeria-rodin-nativo/plasma/07-device-info.png"><img src="assets/galeria-rodin-nativo/plasma/07-device-info.png" width="190" alt="07 · Sistema: ✅ Informações da sessão nativa" title="07 · Sistema"></a><br><sub>✅ Informações da sessão nativa</sub> | <a href="assets/galeria-rodin-nativo/plasma/08-power.png"><img src="assets/galeria-rodin-nativo/plasma/08-power.png" width="190" alt="08 · Energia: ✅ Preferências; não energia física" title="08 · Energia"></a><br><sub>✅ Preferências; não energia física</sub> |
+
+| **09 · Notificações** | **10 · Hora e data** | **11 · Cores** | **12 · Arquivos** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/plasma/09-notifications.png"><img src="assets/galeria-rodin-nativo/plasma/09-notifications.png" width="190" alt="09 · Notificações: ✅ Painel de preferências" title="09 · Notificações"></a><br><sub>✅ Painel de preferências</sub> | <a href="assets/galeria-rodin-nativo/plasma/10-time.png"><img src="assets/galeria-rodin-nativo/plasma/10-time.png" width="190" alt="10 · Hora e data: ✅ Ajustes disponíveis" title="10 · Hora e data"></a><br><sub>✅ Ajustes disponíveis</sub> | <a href="assets/galeria-rodin-nativo/plasma/11-colors.png"><img src="assets/galeria-rodin-nativo/plasma/11-colors.png" width="190" alt="11 · Cores: ✅ Painel de esquemas Breeze" title="11 · Cores"></a><br><sub>✅ Painel de esquemas Breeze</sub> | <a href="assets/galeria-rodin-nativo/plasma/12-file-manager.png"><img src="assets/galeria-rodin-nativo/plasma/12-file-manager.png" width="190" alt="12 · Arquivos: ✅ Dolphin com documentos de QA" title="12 · Arquivos"></a><br><sub>✅ Dolphin com documentos de QA</sub> |
+
+| **13 · Terminal** | **14 · Kalk** | **15 · Tiling vertical** |
+|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/plasma/13-terminal.png"><img src="assets/galeria-rodin-nativo/plasma/13-terminal.png" width="190" alt="13 · Terminal: ✅ Konsole com saída real e aviso de locale" title="13 · Terminal"></a><br><sub>✅ Konsole com saída real e aviso de locale</sub> | <a href="assets/galeria-rodin-nativo/plasma/14-calculator.png"><img src="assets/galeria-rodin-nativo/plasma/14-calculator.png" width="190" alt="14 · Kalk: ✅ Calculadora aberta" title="14 · Kalk"></a><br><sub>✅ Calculadora aberta</sub> | <a href="assets/galeria-rodin-nativo/plasma/15-top-bottom-tiling.png"><img src="assets/galeria-rodin-nativo/plasma/15-top-bottom-tiling.png" width="190" alt="15 · Tiling vertical: ✅ Dolphin em cima, Konsole embaixo; via KWin" title="15 · Tiling vertical"></a><br><sub>✅ Dolphin em cima, Konsole embaixo; via KWin</sub> |
+
+**Pendente:** toque e digitação física, gesto de arraste, DSI, Mali/kbase e controles reais de áudio, sensores ou rede; também falta tema claro comprovado. O KWin não foi validado como compositor principal na DSI.
 
 ## Omarchy Mobile — 4 capturas nativas
 
@@ -69,7 +85,7 @@ Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no pr
 
 **Pendente:** compositor Hyprland, abertura real de aplicações, tiling, gestos, áudio e rádio físicos, bloqueio, teclado, DSI e Mali. O ensaio QML encerrou a sua unidade sem sessão residual.
 
-[Manifesto dos 27 PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópias byte a byte, SHA-256, tema e contexto de cada ensaio. Atualizar esta seção com provas novas, mantendo este mesmo endereço.
+[Manifesto dos 41 PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópias byte a byte, SHA-256, tema e contexto de cada ensaio. Atualizar esta seção com provas novas, mantendo este mesmo endereço.
 
 ---
 
