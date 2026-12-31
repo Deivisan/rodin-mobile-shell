@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 import tempfile
 import unittest
@@ -40,8 +41,9 @@ class Seed(unittest.TestCase):
         path = self.user_data if user else self.desktop_data
         (path / app).write_text("[Desktop Entry]\nType=Application\nName=Test app\nExec=" + command + "\n" + extra)
 
-    def snapshot(self):
-        result = subprocess.run([probe], env=self.e, check=True, text=True, capture_output=True, timeout=5)
+    def snapshot(self, prefix=(), args=()):
+        result = subprocess.run([*prefix, probe, *args], env=self.e, text=True, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse((self.root / "launched").exists())
         return json.loads(result.stdout)
 
@@ -95,6 +97,70 @@ class Seed(unittest.TestCase):
         self.desktop(FIRE)
         self.assertEqual(self.snapshot()["dock"], [VLC])
         self.assertEqual(self.saved.read_bytes(), before)
+
+    def identity_fixture(self, compatible, marker=None):
+        # The actual model sees the same absolute paths as on Rodin. No
+        # production env override/test root is used. Everything is private.
+        bwrap = shutil.which("bwrap")
+        if not bwrap:
+            if os.environ.get("RODIN_REQUIRE_BWRAP") == "1":
+                self.fail("bubblewrap required for real path regressions")
+            self.skipTest("bubblewrap unavailable")
+        check = subprocess.run([bwrap, "--ro-bind", "/", "/", "/bin/true"], capture_output=True)
+        if check.returncode:
+            if os.environ.get("RODIN_REQUIRE_BWRAP") == "1":
+                self.fail("bubblewrap private namespace unavailable")
+            self.skipTest("bubblewrap private namespace unavailable")
+        compat = self.root / "compatible"
+        compat.write_bytes(compatible)
+        prefix = [bwrap, "--ro-bind", "/usr", "/usr",
+                  "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
+                  "--symlink", "usr/bin", "/bin", "--ro-bind", probe, probe,
+                  "--dir", "/sys/firmware/devicetree/base", "--ro-bind", str(compat),
+                  "/sys/firmware/devicetree/base/compatible",
+                  "--dir", "/etc", "--bind", str(self.root), str(self.root)]
+        if marker is not None:
+            m = self.root / "marker"
+            m.write_bytes(marker)
+            prefix += ["--ro-bind", str(m), "/etc/rodin-persist-marker"]
+        return prefix
+
+    def test_canonical_identity_selects_real_valid_daily_apps(self):
+        del self.e["GLACIER_RODIN_DAILY_APPS"]
+        self.desktop(VLC)
+        prefix = self.identity_fixture(b"mediatek,MT6899\0", b"rodin-arch-root94-populated-2026-12-25\n")
+        self.assertEqual(self.snapshot(prefix)["dock"], [VLC])
+        self.assertTrue(self.snapshot(prefix, ["--status-profile"]))
+        entries = self.saved.read_bytes()
+        self.desktop(FIRE)
+        self.assertEqual(self.snapshot(prefix)["dock"], [VLC])
+        self.assertEqual(self.saved.read_bytes(), entries)
+
+    def test_other_soc_even_with_marker_is_not_rodin(self):
+        del self.e["GLACIER_RODIN_DAILY_APPS"]
+        self.desktop(VLC)
+        prefix = self.identity_fixture(b"mediatek,MT6897\0", b"rodin-arch-root94-populated-2026-12-25")
+        self.assertNotIn(VLC, self.snapshot(prefix)["dock"])
+        self.assertFalse(self.snapshot(prefix, ["--status-profile"]))
+
+    def test_generic_soc_without_marker_is_not_rodin(self):
+        del self.e["GLACIER_RODIN_DAILY_APPS"]
+        self.desktop(VLC)
+        prefix = self.identity_fixture(b"mediatek,MT6899\0")
+        self.assertNotIn(VLC, self.snapshot(prefix)["dock"])
+        self.assertFalse(self.snapshot(prefix, ["--status-profile"]))
+
+    def test_disable_override_and_existing_layout(self):
+        self.e["GLACIER_RODIN_DAILY_APPS"] = "0"
+        self.e["GLACIER_RODIN_HOST_STATUS"] = "0"
+        self.desktop(VLC)
+        prefix = self.identity_fixture(b"mediatek,MT6899\0", b"rodin-arch-root94-populated-2026-12-25")
+        self.assertNotIn(VLC, self.snapshot(prefix)["dock"])
+        self.assertFalse(self.snapshot(prefix, ["--status-profile"]))
+        old = self.saved.read_bytes()
+        del self.e["GLACIER_RODIN_DAILY_APPS"]
+        self.assertNotIn(VLC, self.snapshot(prefix)["dock"])
+        self.assertEqual(self.saved.read_bytes(), old)
 
     def test_plain_upstream_profile_still_uses_nemo_defaults(self):
         del self.e["GLACIER_RODIN_DAILY_APPS"]

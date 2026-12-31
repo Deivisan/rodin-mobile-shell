@@ -23,12 +23,13 @@ git -C /tmp/glacier-src fetch -q --depth=1 https://github.com/nemomobile-ux/glac
 git -C /tmp/glacier-src checkout -q --detach FETCH_HEAD
 cd /tmp/glacier-src
 test "$(git rev-parse HEAD)" = "$pin"
-# Shared patch order (QA receipt below). These are independent upstream deltas.
+# Shared patch order (QA receipt below). The shared UI selector must follow both launcher and status patches.
 for patch in \
   "$p/host-status/glacier-2.1-rodin-host-status.patch" \
   "$p/glacier-2.1-rodin-panel.patch" \
   "$p/glacier-2.1-rodin-cards.patch" \
-  "$p/launcher/glacier-2.1-rodin-first-run.patch"; do
+  "$p/launcher/glacier-2.1-rodin-first-run.patch" \
+  "$p/glacier-2.1-rodin-ui-profile.patch"; do
     git apply --check "$patch"
     git apply "$patch"
 done

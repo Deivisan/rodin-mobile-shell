@@ -68,3 +68,22 @@ Painel/cutout: 5/5 QtTest (incl. init/cleanup). O catálogo pt_BR compilou (57 t
 4. O Android só entra no aceite se houver janela de um APK aberta dentro da sessão. Binder/LXC/init ou serviço RUNNING não bastam. Shade, teclado/locale geral, rádio, áudio, câmera e suspensão permanecem frentes separadas. Guardar recibo com cada PASS/FAIL/NOT_TESTED. Retirar só a camada privada para rollback.
 
 Este gate exige janela de acesso físico autorizada e sessão que preserve o Umbriel instalado. Sem imagens da DSI e duas superfícies reais, o port permanece **OFFLINE_VERIFIED / HW_NOT_TESTED**.
+
+### Perfil de interface Rodin unificado (regressão pós-integração)
+O contrato 4d75332 permite Device Tree `mediatek,MT6899\0` e marcador
+`rodin-arch-root94-populated-2026-12-25`, sem `xiaomi,rodin`. O launcher antes
+caía no Home Nemo genérico e gravava quatro atalhos inexistentes embora o
+status já escolhesse Rodin. Corrigido pelo patch final de perfil compartilhado:
+DT específico Rodin, ou MT6899 **e** marcador exato; leitura limitada no
+sysfs canônico, fallback /proc/device-tree; override de UI `=0` ou `=1`
+continua independente por frontend. Isso não autoriza telemetria/hardware:
+o exporter continua verificando o root/coorte/boot. Não migra Home salvo
+anteriormente, nem com override alterado.
+
+QA adicional: compilar o modelo real após cinco patches, executar
+`RODIN_REQUIRE_BWRAP=1 launcher/qa/run.sh <fonte>` com Bubblewrap capaz de
+criar namespace privado. 11/11 casos do Home, inclusive quatro novos
+fixtures de identidade (DT real no caminho sysfs e marcador no /etc
+privado, negativo MT6897, SoC sem marcador, override=0 + não migração).
+7/7 regressões do leitor nativo de status passaram. Nenhum dispositivo
+ou novo compositor ARM64 executado.
