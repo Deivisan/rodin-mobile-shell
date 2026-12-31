@@ -68,3 +68,12 @@ Plasma, Omarchy e Sailfish liberaram seus slots após preparar evidências/build
 8. Integração de recursos por shell, reteste físico de toque/tile/resizing/OSK/áudio/câmera quando driver estiver pronto. Pressuposto do usuário: não mostrar controles inexistentes e não inventar telemetria.
 
 **Nota:** este é um checkpoint, não release, não ordem para flashear/reparticionar e não promessa de compatibilidade universal. Revalidar estado vivo e novas instruções antes de tocar no aparelho.
+
+## 5. Adendo de fechamento da sessão (atualização após o corte)
+
+- **Full modular:** [builder dry-run e recibo 8edf6af](https://github.com/Deivisan/arch-linux-rodin/blob/8edf6afed6476be3555f1bac6d8660d33e9c740f/lab/rodin-install-plan/README.md#segundo-marco-full-modular-verificável-sem-duplicar-o-staging). 8/8 blobs verificados, 2.386.815.745 B de transporte, 867 pares pacote-versão, 21 divergências. 16 testes (9 + 7), deduplicação content-addressed, EROFS sintético ida/volta byte a byte. Full real BLOCKED por ABI/base/licenças/login; não publicar nem instalar. Worker concluído.
+- **Contrato de hardware:** [commit 006b2bd](https://github.com/Deivisan/rodin-mobile-shell/commit/006b2bdbe8250fa5ca7a85bcbb801bf8697b3773): 53 IDs, até quatro leituras, indicador opcional Noctalia, exemplos Plasma/GNOME/Phosh, correção widget Omarchy contra falso USB online/carregando. 23 testes e lint QML PASS offline; NADA aplicado. Próximo: `--cards` no host Rodin supervisionado e prova visual de indicadores reais. Worker concluído.
+- **Waydroid:** init OTA é PIE Bionic/API33, bootstrap linker, 22 DT_NEEDED. Em análise interposer apenas para os quatro nós virtuais pré-fornecidos e verificados, preservando original byte a byte, sem passar real kmsg ou privilégios do host. Alternativa é Soong pinado. NÃO considerar boot completo.
+- **Emuladores modernos:** RetroArch GLES não aceita diretamente Play! que exige desktop GL 3.2; frontend isolado negociou GL4.6 llvmpipe, mas core não entregou frame. Box64 instalado foi encontrado e Wine 11.23 x86-64 oficial conferido, PEs de teste recompilaram byte a byte. Próximos: loader/execução Windows, Dolphin/Play! sem alegar FPS ou Mali.
+
+As alterações de estado acima prevalecem sobre o quadro de workers do corte inicial.
