@@ -138,3 +138,32 @@ A API de referência é o [IPC na revisão exata do Hyprland da bancada](https:/
 A prova local executa o handler QML preparado com registros sintéticos; não
 afirma que esta sessão controlou a DSI. Confirmar visual/gesto e barras das
 outras bordas em rotação continua sendo teste físico.
+
+### #34 · Shade: informação antes de ação
+
+Uma entrada de Wi-Fi, não dois tiles com cores conflitantes. O texto distingue
+rádio indisponível/desligado, ligado sem associação, estado de associação
+desconhecido e rede associada. Abrir não dispara um scan: **Atualizar** e a
+mudança de rádio ficam nos detalhes. Ações são rechecadas no momento da chamada.
+O nome do ponto de acesso não vai para o tile da tela inicial.
+
+Brilho é mostrado como **leitura**, sem slider de escrita, somente se o
+[exportador compartilhado](https://github.com/Deivisan/rodin-mobile-shell/blob/4d7533226026ce39920d0e8d9b225347a771b4ba/hardware/rodin/export.py)
+estiver instalado e retornar um valor válido de `display.brightness_read`.
+0% é leitura válida; ausência da ferramenta ou do LED não é zero. A chamada
+é limitada a 2 s; ao fechar o painel o resultado é descartado. O singleton não
+restaura brilho, abre escritor ou inicia brilho automático do Pixel por conta
+própria. Escrita no LED exige outro provedor/janela de teste.
+
+O nível configurado do sink PipeWire tem texto quando ALSA/BlueZ é identificado;
+sink virtual ou desconhecido não é apresentado como prova de áudio nem ativa
+o botão de mute. A leitura de status não chama `set-volume` nem altera o estado
+da rota de fones. O helper ainda trata ações deliberadas do usuário. Weather
+sem temperatura numérica não produz tile; erro invalida o cache visual.
+
+**Teste de regressão:** o Qt 6.8.2 recusava `MobileStatus.qml:65` do donor
+por `final`, palavra reservada. O singleton, QuickToggle e volume.py agora
+também têm SHA verificado. 17 arquivos QML preparados passam no qmlcachegen.
+O QuickToggle real foi instanciado no Qt Quick/software com 85/92/109
+unidades, verificando texto/accessibilidade e bloqueio do clique desabilitado.
+Nenhum teste toca rede, LED, som, DSI ou a sessão real do Rodin.

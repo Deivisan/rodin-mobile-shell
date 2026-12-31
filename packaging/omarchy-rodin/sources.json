@@ -6,17 +6,25 @@
       "upstream_sha256": "c9d99870b094286eb40c0fda86df5ca89afe0e7fd35c3639814d3a3f1d59f4ea",
       "profile_sha256": "58fc9f5e03dbfe07158acb6a84a5ce3e57e7fc638f737966ec134ab57a7d1767"
     },
+    "overlay/mobile/MobileStatus.qml": {
+      "upstream_sha256": "0a544f34d64ef2f84c58b976f327e37ccd20baf04bae9eda02e580d8e1dcd857",
+      "profile_sha256": "441ce7cb1318a7b59945373a80a8e16efd9cb5ac9feb1bb7196a98cfe4ac6a9f"
+    },
     "overlay/mobile/MobileTheme.qml": {
       "upstream_sha256": "278f96eda838c9b34c152aeccb9ec46aac641426666fe8f870d2d65285dff067",
       "profile_sha256": "4116593b97563a39b7738e4d2779624d26ca79e832397d4a4843d594dcc86698"
     },
     "overlay/mobile/NotificationShade.qml": {
       "upstream_sha256": "1fb99d5f3f1e0d371a42c9a0843777954e458bbbff684afba2bff2d58445e34a",
-      "profile_sha256": "c6a614812460ed8644c25ec772940231980f8064a5f8a4dd37300f9afb235401"
+      "profile_sha256": "24f957282dbe7cfdbaaacee550ce6b6ba2d5f7980ec5c861c28769ac909bb31a"
     },
     "overlay/mobile/PowerMenu.qml": {
       "upstream_sha256": "914a743ccf006cbaa8a142a20427dadd086675f7e732e0724b020a5c496e58e5",
       "profile_sha256": "f2e73ebcfa7e292fa8e5e5cad7f1cd79777a0e82abaf3023fe60b5ccecef2b72"
+    },
+    "overlay/mobile/QuickToggle.qml": {
+      "upstream_sha256": "5916e7bc525709c5ce382e27242b36ead595cc2f3768c48cdfcf34e62fc56ed0",
+      "profile_sha256": "04ae816fac87c3d10d89c24859895e72cdee268683594f8c27ef16d57aef8a3e"
     },
     "overlay/mobile/TouchButton.qml": {
       "upstream_sha256": "9ff873f8cce4425a07d0b7c111bfdb7197fc4a21c604cb54e2489d9ae078e453",
@@ -65,6 +73,10 @@
     "overlay/mobile/shell.qml": {
       "upstream_sha256": "26c92ac4d286b2c088440cfabb66c314955034c9b4416bd51ce295c100171be3",
       "profile_sha256": "a7cb8ab1d4b0ad3fff194bac11a6253191d72c7537d2b02c59d20a62d4ffa7fe"
+    },
+    "overlay/mobile/volume.py": {
+      "upstream_sha256": "bdb732eae3a2d7927e98ac4e01421c3e8d80e81b5716651fe89b8faba7bdea2f",
+      "profile_sha256": "b133c36f99b0c60b1b516807437b94dab9b18a99083ba5d2193235f0512c973f"
     }
   }
 }
