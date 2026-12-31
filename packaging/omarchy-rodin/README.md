@@ -261,3 +261,18 @@ Os JSON da galeria de DeiVão registram **tela aberta**, não tráfego HTTP
 ou reinício. `tests/test_measurement.py` usa o componente e o gauge Qt
 com o transporte substituído, sem tráfego e sem comandar energia. O
 resultado/fechamento de #41 no aparelho exige uma sessão futura autorizada.
+
+### Sobre não é atestado de hardware (#42)
+
+Na sessão normal, o helper consulta o kernel com uname, o nome do sistema em
+os-release e, se a árvore ativa identifica exatamente `xiaomi,rodin`, modelo e
+slot **informado na cmdline** (não é uma consulta ao fastboot). Campos ausentes
+ou contraditórios ficam vazios. Não abre o modem nem coleta IMEI/serial.
+
+Na Gallery3, “Rodin virtual QA” e “Arch Linux ARM (isolated runtime)” eram
+rótulos do adaptador. O kernel de Sobre vinha do host da captura; o runtime
+da imagem e o painel não se inferem dessa string. A receita do Konsole imprimia
+dois cabeçalhos **e** chamava `uname -m` e `uname -r`. A nova receita guarda
+a saída real dessas duas chamadas em `terminal-uname.txt`; capturas históricas
+sem esse recibo não ganham um retroativamente. O relatório compartilhável se
+recusa a copiar respostas vazias ou de leitura inválida.

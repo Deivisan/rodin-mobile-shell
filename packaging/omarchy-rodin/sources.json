@@ -30,6 +30,10 @@
       "upstream_sha256": "9ff873f8cce4425a07d0b7c111bfdb7197fc4a21c604cb54e2489d9ae078e453",
       "profile_sha256": "01e4d1eb4cdf42b286247f0bd007b178a97f6043f65bac92409ad9aaaf956f97"
     },
+    "overlay/mobile/about.py": {
+      "upstream_sha256": "7f8a3fdaa0acf311c825a5810343d1571d600c4bb20b0974b47e673b5f7f924d",
+      "profile_sha256": "92763ebaceb3b0c6a21ce0f84e48a4c7649f1c243bf212e73628f792ee45a2a1"
+    },
     "overlay/mobile/apps/wisp/shell.qml": {
       "upstream_sha256": "538f16a5c580d7eb234e8a2e3b9b9e28dce21c625fba36026ee02e06e9b33d86",
       "profile_sha256": "7a45c01cdc45d24bcf3fe0884cf1dc0ba4b4dab79977aa9da821ed44cc40cda6"
@@ -45,6 +49,10 @@
     "overlay/mobile/keyboard/shell.qml": {
       "upstream_sha256": "57d29ca59a84c1ea93e075e8aeefcbe011dd0919e714b0178ba8c223db253c63",
       "profile_sha256": "42fe0188d6f9ef975c0cc7ff95eb661af4b8ac7018db5593a10d02e953cb9dab"
+    },
+    "overlay/mobile/kit/AboutPage.qml": {
+      "upstream_sha256": "47c5c5c0b4c1ce333bc0134d36dc5504f12d08018523165e37d5b2280c19335f",
+      "profile_sha256": "7f015e68461fb276e1888fa0a53c8529a98a0e44f47559527590d72ccc69b2ce"
     },
     "overlay/mobile/kit/AppearancePage.qml": {
       "upstream_sha256": "70850c783ce5a35fa1fd6a1b54666fffdca6dff636863575de84ec49e91571f7",
