@@ -6,6 +6,8 @@ src="${1:?shell checkout}"; stage="${2:?staging dir}"
 test "$(git -C "$src" rev-parse HEAD)" = a5f4520d6237747c8503a5f018e977dc5b6ada44
 git -C "$src" apply --check "$d/patch/mobile-shell.patch"
 git -C "$src" apply "$d/patch/mobile-shell.patch"
+git -C "$src" apply --check "$d/patch/curated-launcher.patch"
+git -C "$src" apply "$d/patch/curated-launcher.patch"
 install -m644 "$d/rodinProfile.js" "$src/js/ui/rodinProfile.js"
 python3 "$d/apply-osk.py" "$src"
 install -Dm644 "$d/assets/gnome-rodin.desktop" "$stage/usr/share/wayland-sessions/gnome-rodin.desktop"

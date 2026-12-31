@@ -1,0 +1,102 @@
+--- a/js/ui/appDisplay.js
++++ b/js/ui/appDisplay.js
+@@ -1597,6 +1597,10 @@
+     }
+ });
+ 
++function isRodinDesktop() {
++    return (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin');
++}
++
+ export class AppDisplay extends BaseAppView {
+     static {
+         GObject.registerClass(this);
+@@ -1798,6 +1802,9 @@
+     }
+ 
+     _ensureDefaultFolders() {
++        // A curated phone launcher must not create GNOME's shared stock folders.
++        if (isRodinDesktop())
++            return;
+         if (this._folderSettings.get_user_value('folder-children') !== null ||
+             this._folderSettings.get_strv('folder-children').length > 0)
+             return;
+@@ -1851,7 +1858,7 @@
+     }
+ 
+     _loadApps() {
+-        const rodin = (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin');
++        const rodin = isRodinDesktop();
+         const appIcons = [];
+         this._appInfoList = Shell.AppSystem.get_default().get_installed().filter(appInfo => {
+             try {
+@@ -1891,7 +1898,10 @@
+ 
+             folderAppItems = icon.view.getAllItems();
+             if (folderAppItems.length <= 1) {
+-                this.deleteFolder(id);
++                // A filtered folder can still contain apps in another desktop.
++                // Leave settings intact and show its one eligible app in the grid.
++                if (!rodin)
++                    this.deleteFolder(id);
+                 if (newlyCreated)
+                     icon.destroy();
+                 return;
+@@ -2171,12 +2181,15 @@
+         }
+ 
+         const query = terms.join(' ');
++        const rodin = isRodinDesktop();
+         const groups = Shell.AppSystem.search(query);
+         const usage = Shell.AppUsage.get_default();
+         let results = [];
+ 
+         groups.forEach(group => {
+             group = group.filter(appID => {
++                if (rodin && !appAllowed(appID))
++                    return false;
+                 const app = this._appSys.lookup_app(appID);
+                 return app && this._parentalControlsManager.shouldShowApp(app.app_info);
+             });
+@@ -2528,13 +2541,14 @@
+ 
+     _loadApps() {
+         this._apps = [];
++        const rodin = isRodinDesktop();
+         const excludedApps = this._folder.get_strv('excluded-apps');
+         const appSys = Shell.AppSystem.get_default();
+         const addAppId = appId => {
+             if (excludedApps.includes(appId))
+                 return;
+ 
+-            if (this._appFavorites.isFavorite(appId))
++            if (rodin ? !appAllowed(appId) : this._appFavorites.isFavorite(appId))
+                 return;
+ 
+             const app = appSys.lookup_app(appId);
+--- a/js/ui/workspacesView.js
++++ b/js/ui/workspacesView.js
+@@ -193,6 +193,23 @@
+             const [, workspaceWidth] = workspace.get_preferred_width(height);
+             x1 += (width - workspaceWidth) / 2;
+             x1 -= currentWorkspace * (workspaceWidth + spacing);
++
++            // On the Rodin app grid, a short strip can fit without shrinking
++            // a single preview. Center the entire strip instead of clipping
++            // neighbours just to center the active one. Keep the native swipe
++            // layout for long strips and transition continuously from overview.
++            const activeRodin = Main.layoutManager.size_class === SizeClass.XSMALL &&
++                Main.layoutManager.primaryIndex === this._monitorIndex &&
++                (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin');
++            const n = this._workspaces.length;
++            const stripWidth = n * workspaceWidth + (n - 1) * spacing;
++            if (activeRodin && n > 1 && stripWidth <= width - 2 * spacing) {
++                const {WINDOW_PICKER, APP_GRID} = OverviewControls.ControlsState;
++                const progress = Math.clamp((this._overviewAdjustment.value - WINDOW_PICKER) /
++                    (APP_GRID - WINDOW_PICKER), 0, 1);
++                const allX = box.x1 + (width - stripWidth) / 2;
++                x1 = Util.lerp(x1, allX, progress);
++            }
+         }
+ 
+         const fitSingleBox = new Clutter.ActorBox({x1, y1});
