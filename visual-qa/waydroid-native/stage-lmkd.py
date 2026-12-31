@@ -15,7 +15,7 @@ UP_PATCH = "8ea00be66473202315ded8f8987bc484084dd6169e0d50884ad7056dee83ab4d"
 COMBINED = "068aff8427f1ca7ee69bf0a7efc24d3342c8e51c76dfa274212c11eafdfc2968"
 HEADER_PINS = {
     'memcg-monitor.h': '8e37d52e44d28ca8303acaf8fe3b7ca1e805d4c20a30fd0bd2c1ab4b989afd13',
-    'memcg-events.h': 'baea7b4b06f3bc09e24d927abaae4e8a18cbdee179ffc1b8b12a10af07ac9b43',
+    'memcg-events.h': 'ec329aac3b6622a46804a69fce06174348d8a960b35c3531a7e61cfef5c33c61',
 }
 BP_OUT = "c59838ca7117d1922b5e4a8a9ad63d1a5ce9cd478164a6f7074beaaa80fb93a6"
 HERE = Path(__file__).resolve().parent

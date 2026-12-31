@@ -38,7 +38,7 @@ Bloqueio de release inalterado: **lmkd/zygote/SurfaceFlinger precisam permanecer
 
 ### Candidato subsequente: pressão no orçamento da cápsula, não nos filhos
 
-A canária de 07:33 usou **memory.events**, não o novo arquivo, e não rodou LMKD. Pela [ABI do kernel](https://docs.kernel.org/admin-guide/cgroup-v2.html#memory-interface-files), aquele contador inclui limites atingidos em subgrupos. Se `memory.current` da cápsula já estiver acima do high, um MAX local de um aplicativo poderia indevidamente iniciar reclaim *na cápsula inteira*. O monitor passa a abrir exclusivamente `memory.events.local` na raiz **privada** do cgroup do orçamento: uso agregado continua vindo de `memory.current`, mas só o limite do próprio orçamento dispara a política. Não há fallback para contadores de subgrupos, PSI global ou LMK do kernel.
+A canária de 07:33 usou **memory.events**, não o novo arquivo, e não rodou LMKD. Pela [ABI do kernel](https://docs.kernel.org/admin-guide/cgroup-v2.html#memory-interface-files), aquele contador inclui limites atingidos em subgrupos. Se `memory.current` da cápsula já estiver acima do high, um MAX local de um aplicativo poderia indevidamente iniciar reclaim *na cápsula inteira*. O monitor passa a abrir exclusivamente `memory.events.local` na raiz **privada** do cgroup do orçamento: uso agregado continua vindo de `memory.current`, mas só o limite do próprio orçamento dispara a política. O contador local `oom_kill` conta vítimas de **qualquer** OOM killer; seu incremento isolado não demonstra esgotamento desse orçamento e não pede nova vítima. Não há fallback para contadores de subgrupos, PSI global ou LMK do kernel.
 
 A notificação válida de kernfs pode combinar EPOLLPRI com EPOLLERR. HUP/erro sem prioridade é perda da fonte, não pressão. O dispatch do Waydroid mantém o tratamento upstream de HUP em pidfd e desconexão de socket; um HUP no monitor experimental agora encerra esse monitor/daemon em vez de tratar o descritor como cliente de controle. Falha de startup do binário experimental retorna erro. Nenhum processo do host é candidato.
 
@@ -46,7 +46,7 @@ O estágio pinado foi executado sobre o módulo LineageOS real (checkout de ~512
 - `lmkd.cpp`: `068aff8427f1ca7ee69bf0a7efc24d3342c8e51c76dfa274212c11eafdfc2968`
 - `Android.bp`: `c59838ca7117d1922b5e4a8a9ad63d1a5ce9cd478164a6f7074beaaa80fb93a6`
 - `memcg-monitor.h`: `8e37d52e44d28ca8303acaf8fe3b7ca1e805d4c20a30fd0bd2c1ab4b989afd13`
-- `memcg-events.h`: `baea7b4b06f3bc09e24d927abaae4e8a18cbdee179ffc1b8b12a10af07ac9b43`
+- `memcg-events.h`: `ec329aac3b6622a46804a69fce06174348d8a960b35c3531a7e61cfef5c33c61`
 
 Após o comando de `stage-lmkd.py` acima, execute `python3 test-lmkd-dispatch.py /new/staging/lmkd`. O teste compila os callbacks **extraídos do lmkd.cpp pinado** em C++17 com warnings como erros, usa epoll/eventfd reais para registro/desregistro e substitui o leitor de pressão e o seletor de vítimas por fixtures que não sinalizam nenhum processo. Onze casos cobrem evento válido, prioridade mínima, falta de orçamento, erro de registro, cooldown, espera, ausência de pressão, HUP e snapshot inválido. O parser/monitor em C/C++ e a compilação da canária atualizada também passaram. Isso **não é um ELF Android linkado, evento .local comprovado no POCO, nem boot**. Não repita o ensaio do .166 só para validar arquivos ou contadores sintéticos.
 
