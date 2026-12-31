@@ -1,0 +1,407 @@
+{
+  "schema": "lomiri-native-app-toolkit/1",
+  "observed_utc": "2026-12-31",
+  "arch": "aarch64",
+  "container_arm64_digest": "sha256:b987697b6c21c9dd1ae4918ab7e71ce3e6e7ba727b213f4e6bdd22415c9bf031",
+  "mirror": "https://de3.mirror.archlinuxarm.org/aarch64",
+  "db_sha256": {
+    "alarm": "b6b07e8ade4c16762a2e69a925027faf44a0734115eca9e79428bf9cd721720a",
+    "extra": "2e21e65c2a21cbb9e12f0429898d8d67bf0a0f61f8fd600bfa41e9fa0b55dbf9",
+    "core": "3ea9a6e9c615d44b314dc8ea8e03c28d10ec361b426d7faffaa5ab90efcde0ac"
+  },
+  "toolkit": {
+    "apparmor": {
+      "repo": "extra",
+      "version": "5.0.2-2",
+      "archive": "apparmor-5.0.2-2-aarch64.pkg.tar.xz",
+      "sha256": "511cd88030b0b8013bfc90068aaab1c0450a869408e5ec14d28e7cb0f98070ce",
+      "bytes": 1037992,
+      "archive_members": [
+        "usr/include/sys/apparmor.h",
+        "usr/lib/pkgconfig/libapparmor.pc"
+      ]
+    },
+    "autoconf": {
+      "repo": "core",
+      "version": "2.73-1",
+      "archive": "autoconf-2.73-1-any.pkg.tar.xz",
+      "sha256": "c8acb38a598cff1d5c9c835d3cbdf15c899e9c3491d6bb5b82848142f12775f4",
+      "bytes": 662328
+    },
+    "automake": {
+      "repo": "core",
+      "version": "1.20-1",
+      "archive": "automake-1.20-1-any.pkg.tar.xz",
+      "sha256": "a0cdfb48a5dab95d75af658423d2fc365c04321204455c3c149443cc74f36d15",
+      "bytes": 663400
+    },
+    "base-devel": {
+      "repo": "core",
+      "version": "1-2",
+      "archive": "base-devel-1-2-any.pkg.tar.xz",
+      "sha256": "b6c4d21b8fbea0d5c31d4aceefa7e9593f433b702c3e419678065a4856ea0b38",
+      "bytes": 2152
+    },
+    "binutils": {
+      "repo": "core",
+      "version": "2.46+r70+g155188ea10a7-1",
+      "archive": "binutils-2.46+r70+g155188ea10a7-1-aarch64.pkg.tar.xz",
+      "sha256": "1acb6074f546ee662f29937897ab80bd87b0dcdd66c714381e8488d79cd53fcc",
+      "bytes": 7845808
+    },
+    "bzip2": {
+      "repo": "core",
+      "version": "1.0.8-6",
+      "archive": "bzip2-1.0.8-6-aarch64.pkg.tar.xz",
+      "sha256": "b11f21c0bc3d1193dd02040644cd604d49cc89184db1b7bc76a623532fcb0dcb",
+      "bytes": 56252
+    },
+    "ca-certificates": {
+      "repo": "core",
+      "version": "20240618-1",
+      "archive": "ca-certificates-20240618-1-any.pkg.tar.xz",
+      "sha256": "09cfa7af79ca8120572e737c34080580ddc50c5e33a03a686c5c55032f02b575",
+      "bytes": 2152
+    },
+    "cmake": {
+      "repo": "extra",
+      "version": "4.5.2-1",
+      "archive": "cmake-4.5.2-1-aarch64.pkg.tar.xz",
+      "sha256": "7069efcf99c0f2c42064170cc5b1d38282ef0c16c27368721ed21ff5599ca4b2",
+      "bytes": 24509108
+    },
+    "cmake-extras": {
+      "repo": "extra",
+      "version": "1.10-1",
+      "archive": "cmake-extras-1.10-1-any.pkg.tar.xz",
+      "sha256": "f9508a0c3b9d07e14cfb28dcbb5b921792cf3ab08ba9ffd0b40eb60083896224",
+      "bytes": 48948,
+      "archive_members": [
+        "usr/share/cmake/CoverageReport/CoverageReportConfig.cmake",
+        "usr/share/cmake/CoverageReport/EnableCoverageReport.cmake",
+        "usr/share/cmake/GMock/GMockConfig.cmake",
+        "usr/share/cmake/GDbus/GDbusConfig.cmake"
+      ]
+    },
+    "curl": {
+      "repo": "core",
+      "version": "8.24.0-1",
+      "archive": "curl-8.24.0-1-aarch64.pkg.tar.xz",
+      "sha256": "540dff248f2fe8dede77082ef040b4dae685593fcd8f119799b9cba6e9ff72cd",
+      "bytes": 1307332,
+      "archive_members": [
+        "usr/include/curl/curl.h",
+        "usr/lib/pkgconfig/libcurl.pc"
+      ]
+    },
+    "dbus": {
+      "repo": "core",
+      "version": "1.16.6-1",
+      "archive": "dbus-1.16.6-1-aarch64.pkg.tar.xz",
+      "sha256": "38fb93feb8c06418521a7013f3cd875957adcd04efd33e1ff8986e292fa3c989",
+      "bytes": 298868,
+      "archive_members": [
+        "usr/lib/pkgconfig/dbus-1.pc"
+      ]
+    },
+    "dpkg": {
+      "repo": "extra",
+      "version": "1.23.12-1",
+      "archive": "dpkg-1.23.12-1-aarch64.pkg.tar.xz",
+      "sha256": "e5afe7d1808e5df8e9f1e8fed3b1602256b5144c506fcece8ef0b8d0e4b4970d",
+      "bytes": 1664852
+    },
+    "gcc": {
+      "repo": "core",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "archive": "gcc-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+      "sha256": "067a2aa64f5c7e626e3910fed6fd1f173a1fd9eb6bebaebdd7a7f5be58e170c4",
+      "bytes": 46558316
+    },
+    "gettext": {
+      "repo": "core",
+      "version": "1.0-2",
+      "archive": "gettext-1.0-2-aarch64.pkg.tar.xz",
+      "sha256": "7669379e3f21f475e1d67122b0b2a401de5fa2c5769b1605df3cf3094e4fd28e",
+      "bytes": 3228328
+    },
+    "git": {
+      "repo": "extra",
+      "version": "2.98.0-1",
+      "archive": "git-2.98.0-1-aarch64.pkg.tar.xz",
+      "sha256": "e62a10262712f05d60c645d2fca466ca1ed4dce4e81d5fad953bd7dc23f78e8c",
+      "bytes": 8903984
+    },
+    "glib2": {
+      "repo": "core",
+      "version": "2.90.3-1",
+      "archive": "glib2-2.90.3-1-aarch64.pkg.tar.xz",
+      "sha256": "255762560652515bc23f257fbfe90349f45e4ebdfab51cbb66afe6af6ab44ed5",
+      "bytes": 4966184
+    },
+    "glib2-devel": {
+      "repo": "core",
+      "version": "2.90.3-1",
+      "archive": "glib2-devel-2.90.3-1-aarch64.pkg.tar.xz",
+      "sha256": "897c74bbc74a9b77a93e35a4be9e5f612ef9b5846798a7ee06eb1f01f509acda",
+      "bytes": 159972
+    },
+    "glibc": {
+      "repo": "core",
+      "version": "2.43+r22+g8362e8ce10b2-2",
+      "archive": "glibc-2.43+r22+g8362e8ce10b2-2-aarch64.pkg.tar.xz",
+      "sha256": "8fac217e98c6e4342326726b2640ac254e8c82032f06f30bfa13ebbcc4fcb25b",
+      "bytes": 9676568
+    },
+    "gobject-introspection": {
+      "repo": "extra",
+      "version": "1.86.0-2",
+      "archive": "gobject-introspection-1.86.0-2-aarch64.pkg.tar.xz",
+      "sha256": "3717cf219abb588df905ea804b87ae2f6892af8b498e838ac6cbbeadd405ffc6",
+      "bytes": 504040
+    },
+    "gobject-introspection-runtime": {
+      "repo": "extra",
+      "version": "1.86.0-2",
+      "archive": "gobject-introspection-runtime-1.86.0-2-aarch64.pkg.tar.xz",
+      "sha256": "fe0d6a936340bf8b6752d96f198f130ad0fdbc39521dd71257346f297a0287ae",
+      "bytes": 30644
+    },
+    "gtest": {
+      "repo": "extra",
+      "version": "1.18.0-1",
+      "archive": "gtest-1.18.0-1-aarch64.pkg.tar.xz",
+      "sha256": "b89d9d236da04689bf776e8639976a7568957ea4cd11b5035204daf5211f3d7a",
+      "bytes": 362640,
+      "archive_members": [
+        "usr/include/gtest/gtest.h",
+        "usr/include/gtest/internal/custom/gtest.h",
+        "usr/lib/pkgconfig/gmock.pc",
+        "usr/lib/pkgconfig/gmock_main.pc",
+        "usr/lib/pkgconfig/gtest.pc",
+        "usr/lib/pkgconfig/gtest_main.pc"
+      ]
+    },
+    "gzip": {
+      "repo": "core",
+      "version": "1.15-1",
+      "archive": "gzip-1.15-1-aarch64.pkg.tar.xz",
+      "sha256": "d92848bfc4994638a500ebb761a9a568017bd0e4104ce80c506a3ee95ad93d0f",
+      "bytes": 88052
+    },
+    "intltool": {
+      "repo": "extra",
+      "version": "0.51.0-7",
+      "archive": "intltool-0.51.0-7-any.pkg.tar.xz",
+      "sha256": "b07a806c27ce3139d7e0985f7d096d815d45bf708b378bcddfde7e078c03f923",
+      "bytes": 42068
+    },
+    "json-glib": {
+      "repo": "extra",
+      "version": "1.10.8-1",
+      "archive": "json-glib-1.10.8-1-aarch64.pkg.tar.xz",
+      "sha256": "dc2a5ff08d3d7c8fcadeb820411aa31d5f1522e425045f6408fbf134db817d85",
+      "bytes": 161472
+    },
+    "libgcc": {
+      "repo": "core",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "archive": "libgcc-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+      "sha256": "0f98bdf94a6e2f6758b9ffe98cbc9391a109326ed23bd264cabe0a81a04d7ae4",
+      "bytes": 55204
+    },
+    "libgee": {
+      "repo": "extra",
+      "version": "0.20.8-1",
+      "archive": "libgee-0.20.8-1-aarch64.pkg.tar.xz",
+      "sha256": "bc2dc586b93535a4f960e0a31c94406a1d8d6bca33c12d28ab53e538b707cc25",
+      "bytes": 248628
+    },
+    "libgirepository": {
+      "repo": "extra",
+      "version": "1.86.0-2",
+      "archive": "libgirepository-1.86.0-2-aarch64.pkg.tar.xz",
+      "sha256": "c9c9715f03a1b4bbbd9e03c203275f4571a4c8b6bd1e5307eafc02ebf1789fed",
+      "bytes": 178880
+    },
+    "libstdc++": {
+      "repo": "core",
+      "version": "16.1.1+r12+g301eb08fa2c5-1",
+      "archive": "libstdc++-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+      "sha256": "19832a38b2c4820695d28289f1c4f371955586d39fb893d8cbc0d8dbb09a4383",
+      "bytes": 694148
+    },
+    "libtool": {
+      "repo": "core",
+      "version": "2.6.0+r23+gb08cb0a0-1",
+      "archive": "libtool-2.6.0+r23+gb08cb0a0-1-aarch64.pkg.tar.xz",
+      "sha256": "064e9d5e1dcd6840943e87964ea233694e9911d281e1747b6c7f885199dcaa86",
+      "bytes": 431772
+    },
+    "lttng-ust": {
+      "repo": "extra",
+      "version": "2.13.8-3",
+      "archive": "lttng-ust-2.13.8-3-aarch64.pkg.tar.xz",
+      "sha256": "ab168d6f3c789d2573cf3ee2ff89c2777906de7650be2d16e7f02c3532ab5e60",
+      "bytes": 323020,
+      "archive_members": [
+        "usr/bin/lttng-gen-tp",
+        "usr/include/lttng/tracepoint.h",
+        "usr/lib/pkgconfig/lttng-ust-ctl.pc",
+        "usr/lib/pkgconfig/lttng-ust.pc"
+      ]
+    },
+    "make": {
+      "repo": "core",
+      "version": "4.4.1-3",
+      "archive": "make-4.4.1-3-aarch64.pkg.tar.xz",
+      "sha256": "c5c8b56bfbacd875d72823f10c910747714730c4180994d94a176c89ecea1e06",
+      "bytes": 497124
+    },
+    "ninja": {
+      "repo": "extra",
+      "version": "1.13.2-3",
+      "archive": "ninja-1.13.2-3-aarch64.pkg.tar.xz",
+      "sha256": "4455a6c92fb38e8d5d0172176bb19d9ee6e9f2c6acae9aced5d65752fdd47290",
+      "bytes": 173996
+    },
+    "patch": {
+      "repo": "core",
+      "version": "2.8.1-1",
+      "archive": "patch-2.8.1-1-aarch64.pkg.tar.xz",
+      "sha256": "7f4463475dec756cab93cdfc678eb612177ea1ffa734d74585aa5b6cc4f4dde9",
+      "bytes": 83488
+    },
+    "patchelf": {
+      "repo": "extra",
+      "version": "0.19.3-1",
+      "archive": "patchelf-0.19.3-1-aarch64.pkg.tar.xz",
+      "sha256": "e0419cf2419f339ba234cd241b568b7b5a965b100c207673b7b42c4db5bd4d15",
+      "bytes": 100296
+    },
+    "perl": {
+      "repo": "core",
+      "version": "5.44.0-1",
+      "archive": "perl-5.44.0-1-aarch64.pkg.tar.xz",
+      "sha256": "9b2156550793a373a7a288edc9143d20918bfc0503c78060ef6677926f04f4e2",
+      "bytes": 16314036
+    },
+    "pkgconf": {
+      "repo": "core",
+      "version": "3.0.12-1",
+      "archive": "pkgconf-3.0.12-1-aarch64.pkg.tar.xz",
+      "sha256": "718d1097f33a78977d6314fd6ccb5af6d03cbe293319644117246be4cf8dd724",
+      "bytes": 115680
+    },
+    "python": {
+      "repo": "core",
+      "version": "3.14.10-1",
+      "archive": "python-3.14.10-1-aarch64.pkg.tar.xz",
+      "sha256": "4bb8ee4728ff1a4fb1e40ec24d5daf368e31f58d13e0966060f2aad14bdc3099",
+      "bytes": 13730048
+    },
+    "python-gobject": {
+      "repo": "extra",
+      "version": "3.58.2-1",
+      "archive": "python-gobject-3.58.2-1-aarch64.pkg.tar.xz",
+      "sha256": "f30499c9ec2eca057106af682340ba13f5acbaaaf315f725c2b8f6f32f8aaae3",
+      "bytes": 299736
+    },
+    "sqlite": {
+      "repo": "core",
+      "version": "3.55.0-1",
+      "archive": "sqlite-3.55.0-1-aarch64.pkg.tar.xz",
+      "sha256": "d2adedb13434a26cc8f7b165e798df2cfd9fdf14e39afa56ec6dcf8fe4fd3d45",
+      "bytes": 1860352,
+      "archive_members": [
+        "usr/include/sqlite3.h",
+        "usr/lib/pkgconfig/sqlite3.pc"
+      ]
+    },
+    "systemd": {
+      "repo": "core",
+      "version": "263-1",
+      "archive": "systemd-263-1-aarch64.pkg.tar.xz",
+      "sha256": "e83cc92a26581aa53d7bbe672d2da66f11f9e69f29c08f7cd208c5bfe93c3797",
+      "bytes": 10378056,
+      "archive_members": [
+        "usr/share/pkgconfig/systemd.pc",
+        "usr/share/pkgconfig/udev.pc"
+      ]
+    },
+    "systemd-libs": {
+      "repo": "core",
+      "version": "263-1",
+      "archive": "systemd-libs-263-1-aarch64.pkg.tar.xz",
+      "sha256": "bc56125b0f8a1c2b2d11b3d8cdc8a46cc6353096ca73f10218e15efe1420de9a",
+      "bytes": 1367820,
+      "archive_members": [
+        "usr/lib/pkgconfig/libsystemd.pc",
+        "usr/lib/pkgconfig/libudev.pc"
+      ]
+    },
+    "tar": {
+      "repo": "core",
+      "version": "1.35-5",
+      "archive": "tar-1.35-5-aarch64.pkg.tar.xz",
+      "sha256": "8a9a195736b5cdac96c0511b6a6ea8417477552cf1ad24d904bf6476539b0ad3",
+      "bytes": 736708
+    },
+    "vala": {
+      "repo": "extra",
+      "version": "0.56.19-2",
+      "archive": "vala-0.56.19-2-aarch64.pkg.tar.xz",
+      "sha256": "bc2c1a90b05e1ab2fa6fa59f52472f7a6a4a23b9fc2158026af34c72d862320f",
+      "bytes": 2154808
+    },
+    "xz": {
+      "repo": "core",
+      "version": "5.8.5-1",
+      "archive": "xz-5.8.5-1-aarch64.pkg.tar.xz",
+      "sha256": "7c4813b7681ee46a7b2d4af4c360069b884f7814b8c8378e828ce3c0f63c2e9f",
+      "bytes": 931144
+    },
+    "zeitgeist": {
+      "repo": "extra",
+      "version": "1.0.4-7",
+      "archive": "zeitgeist-1.0.4-7-aarch64.pkg.tar.xz",
+      "sha256": "62bc6d2286793ccedee0cc22320cc4f1313d15cc250e138a4e94fd6c235c8159",
+      "bytes": 379544,
+      "archive_members": [
+        "usr/include/zeitgeist-2.0/zeitgeist.h",
+        "usr/lib/pkgconfig/zeitgeist-2.0.pc"
+      ]
+    }
+  },
+  "matching_prior_provider_abi": [
+    "glibc",
+    "libgcc",
+    "libstdc++",
+    "glib2",
+    "libgee",
+    "json-glib",
+    "gobject-introspection",
+    "gobject-introspection-runtime"
+  ],
+  "source_pins": [
+    "lomiri-app-launch 0.2.0-1",
+    "lomiri-url-dispatcher 0.1.5-3"
+  ],
+  "reused_inputs": {
+    "click": {
+      "run_id": 52982311737,
+      "artifact_id": 18336487448,
+      "archive": "lomiri-click-providers-aarch64.tar.gz",
+      "bytes": 153156,
+      "sha256": "d97f014ec0423960a9e80e543ecbb052d13e92e48c95e05b0437bc89b069f24f",
+      "head": "697cc2e1fb4f47d03d9d06525b17a3f426b65ebd"
+    },
+    "api28": {
+      "archive": "lomiri-rodin-api28-arm64.tar.gz",
+      "bytes": 392926,
+      "sha256": "47425eaab79d0e5c15c8239b793132700e917d7b639d9b2bd52071898a7da39d",
+      "source_head": "fc0ff1917e7c176b64e3653fab1f225e6e1799f2",
+      "core_elf_sha256": "fbb6dd67d59494dbd2b3831138b5b9121df2535b783c08786778511e0246f95b"
+    }
+  }
+}
