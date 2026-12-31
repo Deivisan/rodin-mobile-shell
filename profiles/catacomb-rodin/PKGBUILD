@@ -1,0 +1,28 @@
+pkgname=catacomb-rodin
+pkgver=0.1.0
+pkgrel=6
+pkgdesc="Opt-in mobile portrait session for Rodin, without a default seat takeover"
+arch=('aarch64')
+url='https://github.com/Deivisan/rodin-mobile-shell'
+license=('MIT')
+# Upstream Catacomb/Tzompantli omit NEEDED libraries from metadata.
+# The device's actual provider must be chosen explicitly, not via stock Mesa.
+depends=(
+  'python' 'catacomb>=1.7.1' 'tzompantli' 'waybar' 'wvkbd-rodinbr'
+  'mesa-kbase-provider' 'rodin-libglvnd' 'rodin-host-capabilities>=0.1.0'
+  'libgbm.so=1-64' 'libEGL.so=1-64' 'libGL.so=1-64'
+  'fontconfig' 'freetype2' 'libstdc++' 'libgcc' 'glibc'
+)
+source=('Makefile' 'catacomb-rodin' 'initrc' 'panel.json' 'panel.css' 'LICENSE')
+sha256sums=(
+  'aa1845cc1d14654ccc03567fb37bac52878c5efad658205dc5c1d3a6eea85fe9'
+  'f53887415b2fcfae314f052905080f45eb550df3b037d5c27396f0a12088aecf'
+  'fceab512a7e08f78402cab45579f1362b130c60f312cd010aaa60784fec9d8e1'
+  'e5d97e3471abe2dab4b97c3c9a08e98565dc76b138897cd36aef99b7ce3c4a2c'
+  '2b1fd246b28bca6469e659529ccc4be925e0701fde4c0f6d8846a3bc1aa31006'
+  'b42c402309bb2f9f30775613dfa21d834e7729362edc183ac8985ad295867919'
+)
+package() {
+  make -C "$srcdir" DESTDIR="$pkgdir" stage
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

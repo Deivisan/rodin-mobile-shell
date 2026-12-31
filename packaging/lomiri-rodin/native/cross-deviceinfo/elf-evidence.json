@@ -1,0 +1,130 @@
+{
+  "status": "ELF_AND_VERSION_NODES_PASS_ONLY",
+  "runtime": "NOT_TESTED",
+  "binaries": [
+    {
+      "file": "bin/device-info",
+      "sha256": "f602313928a088f48cf5c17622691e6835b6de12f69a7b771b87ad76c377e363",
+      "machine": "AArch64",
+      "needed": [
+        "libdeviceinfo.so.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "required_versions": {
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.17",
+          "GLIBC_2.32",
+          "GLIBC_2.34"
+        ],
+        "libstdc++.so.6": [
+          "CXXABI_1.3",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4",
+          "GLIBCXX_3.4.11",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4.32",
+          "GLIBCXX_3.4.9"
+        ]
+      },
+      "interpreter": "/lib/ld-linux-aarch64.so.1"
+    },
+    {
+      "file": "lib/libdeviceinfo.so.0.2.0",
+      "sha256": "d47711e47d15698588c8e80fa1bb7ffd6ff8cf8bbc2fd2206c791c67ecb1f221",
+      "machine": "AArch64",
+      "needed": [
+        "libyaml-cpp.so.0.9",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "required_versions": {
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.17",
+          "GLIBC_2.32",
+          "GLIBC_2.38"
+        ],
+        "libstdc++.so.6": [
+          "CXXABI_1.3",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4",
+          "GLIBCXX_3.4.11",
+          "GLIBCXX_3.4.14",
+          "GLIBCXX_3.4.20",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4.32",
+          "GLIBCXX_3.4.9"
+        ]
+      }
+    }
+  ],
+  "transitive_closure": [
+    {
+      "file": "device-info",
+      "needed": [
+        "libdeviceinfo.so.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "ld-linux-aarch64.so.1",
+      "needed": []
+    },
+    {
+      "file": "libc.so.6",
+      "needed": [
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libdeviceinfo.so.0.2.0",
+      "needed": [
+        "libyaml-cpp.so.0.9",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "libgcc_s.so.1",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "libm.so.6",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libstdc++.so.6.0.35",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1",
+        "libgcc_s.so.1"
+      ]
+    },
+    {
+      "file": "libyaml-cpp.so.0.9.0",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    }
+  ]
+}

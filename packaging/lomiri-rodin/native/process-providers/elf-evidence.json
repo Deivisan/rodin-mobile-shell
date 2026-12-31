@@ -1,0 +1,180 @@
+{
+  "status": "ELF_AND_VERSION_NODES_PASS_ONLY",
+  "runtime": "NOT_TESTED",
+  "binaries": [
+    {
+      "file": "lib/libprocess-cpp.so.3.0.0",
+      "sha256": "14ab710b71bc3de3187f7039e6d4b37b0ebd06ccc8c502877ade2c9b2e751cce",
+      "machine": "AArch64",
+      "needed": [
+        "libboost_iostreams.so.1.93.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "required_versions": {
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.17",
+          "GLIBC_2.32",
+          "GLIBC_2.34"
+        ],
+        "libstdc++.so.6": [
+          "CXXABI_1.3",
+          "CXXABI_1.3.13",
+          "CXXABI_1.3.15",
+          "CXXABI_1.3.3",
+          "CXXABI_1.3.8",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4",
+          "GLIBCXX_3.4.11",
+          "GLIBCXX_3.4.14",
+          "GLIBCXX_3.4.15",
+          "GLIBCXX_3.4.18",
+          "GLIBCXX_3.4.20",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.32",
+          "GLIBCXX_3.4.9"
+        ]
+      }
+    },
+    {
+      "file": "qa/process-probe-arm64",
+      "sha256": "0d9f91c7aba1343b417ab665c8713936a308f56beb94b4a052628cd2ab121965",
+      "machine": "AArch64",
+      "needed": [
+        "libprocess-cpp.so.3",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "required_versions": {
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.17",
+          "GLIBC_2.32",
+          "GLIBC_2.34"
+        ],
+        "libstdc++.so.6": [
+          "CXXABI_1.3",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4",
+          "GLIBCXX_3.4.11",
+          "GLIBCXX_3.4.14",
+          "GLIBCXX_3.4.15",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.32"
+        ]
+      },
+      "interpreter": "/lib/ld-linux-aarch64.so.1"
+    }
+  ],
+  "transitive_closure": [
+    {
+      "file": "ld-linux-aarch64.so.1",
+      "needed": []
+    },
+    {
+      "file": "libboost_iostreams.so.1.93.0",
+      "needed": [
+        "libboost_random.so.1.93.0",
+        "libz.so.1",
+        "libbz2.so.1.0",
+        "liblzma.so.5",
+        "libzstd.so.1",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libboost_random.so.1.93.0",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libbz2.so.1.0.8",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libc.so.6",
+      "needed": [
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libgcc_s.so.1",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "liblzma.so.5.8.5",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libm.so.6",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libprocess-cpp.so.3.0.0",
+      "needed": [
+        "libboost_iostreams.so.1.93.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "libstdc++.so.6.0.35",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1",
+        "libgcc_s.so.1"
+      ]
+    },
+    {
+      "file": "libz.so.1.4",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libzstd.so.1.6.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "process-probe-arm64",
+      "needed": [
+        "libprocess-cpp.so.3",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    }
+  ]
+}
