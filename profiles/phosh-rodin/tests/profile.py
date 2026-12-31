@@ -36,6 +36,12 @@ class Profile(unittest.TestCase):
             sp.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                     P / 'tests/project-cutout.c', '-lm', '-o', binary], check=True)
             sp.run([binary], check=True)
+    def test_topbar_reserves_safe_height(self):
+        with tempfile.TemporaryDirectory() as d:
+            binary=Path(d)/"topbar"
+            sp.run(["cc","-std=c11","-Wall","-Wextra","-Werror","-I",P/"data",
+                    P/"tests/topbar.c","-lm","-o",binary],check=True)
+            sp.run([binary],check=True)
     def test_panel_probe_fixed_native_entry(self):
         import hashlib
         with tempfile.TemporaryDirectory() as temp:

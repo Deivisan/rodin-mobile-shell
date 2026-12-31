@@ -49,3 +49,19 @@ O perfil instala `/usr/lib/phosh-rodin/panel-probe.py`. No init do layout manage
 **Composição do bundle:** o próprio stage.sh do perfil instala as três fontes do produtor canônico (export.py, presentation.py e catalog.json) em `/usr/share/rodin-host-capabilities` via stage-contract.py. Lê do commit pinado (ou bytes do mesmo pin no checkout raso), verifica SHA completo e recusa sobrescrever versão divergente já staged. É o mesmo caminho que o stage.sh do contrato comum, sem outro catálogo. O perfil não aceita JSON por variável de ambiente/parâmetro. Sem o contrato (ou com versão/hash diferente), o Phosh continua a inicialização normal sem este recorte alternativo. Nenhum write, shell remoto, ou reinstalação é feito pelo helper. Em coorte futura a política de identidade e o pin precisam ser revisados, não ignorados.
 
 **Gates:** apply sobre os commits reais upstream Phosh/Stevia; `tests/panel-probe.py /caminho/hardware/rodin` 4/4 com fixtures do próprio produtor (identidade válida, SoC só/coorte errada/DSI errada/ambígua/boot inválido, produtor ausente/alterado, CLI recusa path de fixture); `tests/panel-fallback.c` com gmobile, GLib/GIO reais e gresource compilado testou lookup literal, API explícita, token/exit do subprocesso e modo/monitor. Translation unit tocada `src/layout-manager.c` 0.59 realmente compilou x86-64 para objeto após gerar headers DBus e carregar dependências em staging. 11 dos 12 gates combinados de perfil passam; apenas payload ARM ausente foi skip explícito. Não houve link completo ou compositor ARM iniciado. Ainda falta prova do DSI/DT real: confirmar no vidro o relógio e a posição do recorte, em mesma sessão com produtor instalado.
+
+### #29/#48/#51: altura útil segura da barra Rodin, sem constante global
+
+Na escala do perfil 3,125×, o upstream usa 32 lógicos para a topbar/zone exclusiva, ou 100 físicos; o envelope registrado chega à linha física 102 (não medida óptica). Deslocar o relógio horizontalmente não impede uma janela de ocupar as últimas duas linhas desse envelope. O ajuste usa a **mesma** altura derivada de geometria: máximo da altura normal e ceil(102/escala)+1 lógico. Só quando o recurso real do Rodin foi reconhecido (DT literal ou fallback canônico), o monitor builtin é também primary, DSI-1 no modo 1220×2712 e transform normal, com escala finita; em VKMS, externo, rotação fora do recorte ou outro aparelho, preserva 32. As notificações de mudança de primary/builtin e configuração de monitor recalculam e desfazem a faixa ao perder elegibilidade.
+
+| Escala | Altura lógica, somente DSI Rodin | Faixa física |
+|---|---:|---:|
+| 2,5× | 42 | 105 |
+| 2,75× | 39 | 107,25 |
+| 3,0× | 35 | 105 |
+| 3,125× | 34 | 106,25 |
+| 3,25× | 33 | 107,25 |
+
+O layout manager exporta apenas uma altura para o perfil; top panel usa o valor na altura GTK e no zone exclusivo do protocolo drag-surface, incluindo posição da margem dobrada e do handle com offset de settings, e área útil usada por Shell/Home/overview e a origem do thumbnail seguem a mesma derivação. Não alterar a constante global 32 nem o breakpoint do Mobile Settings. É uma correção matemática e de coerência da fonte, não prova da área final de toque/Wayland.
+
+Teste C real `tests/topbar.c` valida faixa, mínimo de margem, transição Rodin→externo→Rodin, escalas 2,5..4, inválidas, margem/handle com offset. Foram compiladas para objetos x86-64 as TUs reais Phosh 0.59 alteradas: layout-manager.c, shell.c, top-panel.c, thumbnail-overlay.c, usando dependências/Cabeçalhos reais e DBus gerado. Não linkou a pilha ARM e não executou o compositor. Próxima bancada: conferir zone, barra, swipe do shade, overview e o recorte no vidro a 3,125 (e escala alternativa se aquela não for negociada), retornar à preferência original, repetir na saída virtual sem herdar faixa.
