@@ -107,3 +107,5 @@ A [receita de CI](../packaging/experimental/panvk/build.sh) compila **somente Pa
 | Ganho | Cargas dirigidas no MC7 já registradas | **Não medido**. Os +8,3% publicados são GL em G925 MC12, não Vulkan em G720 MC7. |
 
 Próxima decisão: conferir resultado e ABI da CI, dependências no Arch e o gate térmico antes de reservar a GPU. Um futuro ensaio por processo primeiro identifica o ICD e o dispositivo, depois desenha/lê um quadro sob limites; medir FPS exigirá outra janela e cargas idênticas. Nada deste checkpoint troca o prefixo que já funciona, fecha issue física ou recomenda deploy.
+
+**Conferência passiva no Rodin (31/12 UTC):** MT6899, kernel .166 e glibc 2.43. O manifesto *instalado* no prefixo já declara **1.4.363**, versus **1.4.352** no pacote Debian do fork. Não se trata, portanto, de aumentar a versão de Vulkan por trocar pacotes. A versão declarada no JSON também não é a versão da interface física, certificação nem medida de FPS. [Saída reduzida](../packaging/experimental/panvk/rodin-passive-metadata.txt); não se carregou nenhum ICD e nenhuma saída gráfica foi adquirida nessa leitura.

@@ -1,0 +1,14 @@
+model=MT6899
+compatible=mediatek,MT6899,
+6.6.166-android15-8-maybe-dirty-rodin-arch1
+glibc 2.43
+/opt/mesa-kbase/share/vulkan/icd.d/panfrost_icd.aarch64.json
+{
+    "ICD": {
+        "api_version": "1.4.363",
+        "library_arch": "64",
+        "library_path": "/opt/mesa-kbase/lib/libvulkan_panfrost.so"
+    },
+    "file_format_version": "1.0.1"
+}
+baseline ELF 23223384 bytes
