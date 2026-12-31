@@ -4,10 +4,11 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const [layoutPath, dockJson, pageJson] = process.argv.slice(2);
+const [layoutPath, dockJson, pageJson, servicesJson] = process.argv.slice(2);
 const layout = fs.readFileSync(layoutPath,'utf8');
 const dock=JSON.parse(dockJson), page=JSON.parse(pageJson);
 const ids=[...dock,...page];
+const services=servicesJson?JSON.parse(servicesJson):ids;
 function run({home='/home/lab',marker=true,seed=true,outputs=1,type='org.kde.plasma.mobile.homescreen.folio',legacy={},folio={},gone=[],configPage=pageJson}={}) {
     const groups={root:{...legacy},Folio:{...folio}};
     let current=['initial'];
@@ -25,7 +26,8 @@ function run({home='/home/lab',marker=true,seed=true,outputs=1,type='org.kde.pla
         fileExists:p=>p==='/lab-profile-config/kde-rodin-folio-home.enabled'?marker:p==='/home/lab/.config/rodin-folio-home.ini'?seed:ids.some(id=>p==='/usr/share/applications/'+id&&!gone.includes(id)),
         userDataPath:()=>home,
         ConfigFile:function(){this.readEntry=k=>k==='dock'?dockJson:configPage;},
-        applicationPath:id=>ids.includes(id)&&!gone.includes(id)?'/usr/share/applications/'+id:'',
+        applicationExists:id=>services.includes(id)&&!gone.includes(id),
+        applicationPath:()=>'', // reproduce the absolute-entryPath upstream failure
         print:()=>{}
     };
     vm.runInNewContext(layout,context);

@@ -78,7 +78,7 @@
   "folio_home_layout": {
     "path": "usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/layout.js",
     "baseline": "ef178e4cbbabdb46218550e897ebe6b6d5570410ab5caf70027c1cf0bafb6c0e",
-    "patched": "cd27cb1438155adc5ab0cb6d4ffee6fbf751e9c2e82851aca040a941cadd961c"
+    "patched": "d9e17192f609cae6b34908ee95dfde4c8aed565b47f31b308dadf8015bdfa536"
   },
   "mobile_contract": {
     "physical_size": [
