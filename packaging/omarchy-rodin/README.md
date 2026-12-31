@@ -34,3 +34,19 @@ Para testar o comportamento real do helper sem rede, modelo ou microfone:
 
 Integração no aparelho pendente: confirmar a área de sugestões, acentos no
 teclado, texto em Settings e ausência do microfone no perfil da sessão real.
+
+### #56 · Rede sem promessas ou sondagens desnecessárias
+
+O perfil não tem recibo de modem, de operação Wi-Fi em modo AP nem de VPN com
+cofre no Rodin. O cliente Wi-Fi permanece acessível. Em **Rede**, os outros
+três itens são informativos, sem interruptor nem editor de senhas; não há
+atalhos de VPN/hotspot na cortina. Abrir a cortina e as configurações não
+executa esses helpers. O antigo atalho `data` abre Rede sem instanciar a
+página que consultaria o modem. Isso não desinstala NetworkManager,
+desabilita o rádio ou instala um novo serviço.
+
+Critério para reativar cada controle: recibo de modem e bearer do Rodin, AP
+com cliente associado (e coexistência testada separadamente) ou túnel com
+transporte/cofre comprovados. Uma interface Wi-Fi presente não é prova de AP.
+O teste da suíte reproduz os handlers JS da saída real do preparador com
+backends instrumentados; ele não é uma prova de rede, compositor ou painel DSI.

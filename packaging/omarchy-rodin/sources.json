@@ -12,7 +12,7 @@
     },
     "overlay/mobile/NotificationShade.qml": {
       "upstream_sha256": "1fb99d5f3f1e0d371a42c9a0843777954e458bbbff684afba2bff2d58445e34a",
-      "profile_sha256": "130059481d3ca74b4ae1e7bbe16e6ad8f907e5cfb9da6b54ffd82bd9a095dd58"
+      "profile_sha256": "e1deea0c57f09e0c21e6b452ef3ae1583d1a8a8124c9af7132400164b269452a"
     },
     "overlay/mobile/PowerMenu.qml": {
       "upstream_sha256": "914a743ccf006cbaa8a142a20427dadd086675f7e732e0724b020a5c496e58e5",
@@ -60,7 +60,7 @@
     },
     "overlay/mobile/settings/shell.qml": {
       "upstream_sha256": "19742c6fa30748cf2452c9916fac3d36e1cfe90374307bab933519252520a72a",
-      "profile_sha256": "e4a5840085d683343fd9b6b63219e84959db6e76e9b121688e96dd0e4e541ea5"
+      "profile_sha256": "72e2646c733cdc328f2fe136decd76e36f7a307cd2c1e6847d939a9ce054d7c4"
     },
     "overlay/mobile/shell.qml": {
       "upstream_sha256": "26c92ac4d286b2c088440cfabb66c314955034c9b4416bd51ce295c100171be3",
