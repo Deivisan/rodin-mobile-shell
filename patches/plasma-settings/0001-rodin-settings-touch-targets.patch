@@ -1,0 +1,31 @@
+diff --git a/src/qml/Main.qml b/src/qml/Main.qml
+index 53a28fe..b03d2d8 100644
+--- a/src/qml/Main.qml
++++ b/src/qml/Main.qml
+@@ -25,0 +26,3 @@ Kirigami.AbstractApplicationWindow {
++    // Logical units: do not scale the controls again by the panel DPR.
++    readonly property real rodinTouchTarget: (Kirigami.Settings.isMobile || !isWidescreen) ? 48 : 0
++    readonly property real rodinSearchTarget: rodinTouchTarget > 0 ? 52 : 0
+diff --git a/src/qml/SidebarCategoriesPage.qml b/src/qml/SidebarCategoriesPage.qml
+index c8a19ac..1b241a3 100644
+--- a/src/qml/SidebarCategoriesPage.qml
++++ b/src/qml/SidebarCategoriesPage.qml
+@@ -45,0 +46 @@ Kirigami.ScrollablePage {
++                Layout.minimumHeight: Math.max(implicitHeight, applicationWindow().rodinSearchTarget)
+@@ -54,0 +56,2 @@ Kirigami.ScrollablePage {
++                Layout.minimumWidth: Math.max(implicitWidth, applicationWindow().rodinTouchTarget)
++                Layout.minimumHeight: Math.max(implicitHeight, applicationWindow().rodinTouchTarget)
+diff --git a/src/qml/SidebarDelegate.qml b/src/qml/SidebarDelegate.qml
+index 4c4d40b..aa0e815 100644
+--- a/src/qml/SidebarDelegate.qml
++++ b/src/qml/SidebarDelegate.qml
+@@ -18,0 +19,2 @@ Delegates.RoundedItemDelegate {
++    // Mouse/touch events go to the delegate, not just its icon or text.
++    height: Math.max(implicitHeight, applicationWindow().rodinTouchTarget)
+diff --git a/src/qml/SidebarSubCategoryPage.qml b/src/qml/SidebarSubCategoryPage.qml
+index 3580331..873219a 100644
+--- a/src/qml/SidebarSubCategoryPage.qml
++++ b/src/qml/SidebarSubCategoryPage.qml
+@@ -35 +35 @@ Kirigami.ScrollablePage {
+-            implicitHeight: applicationWindow().pageHeaderTextHeight
++            implicitHeight: Math.max(applicationWindow().pageHeaderTextHeight, applicationWindow().rodinTouchTarget)
