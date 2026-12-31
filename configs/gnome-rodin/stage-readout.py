@@ -14,7 +14,7 @@ FILES = {
 }
 
 
-def stage(dest):
+def stage(dest, source=None):
     repo = Path(__file__).resolve().parents[2]
     if dest.resolve() == Path('/'):
         raise ValueError('pass a disposable staging directory, not /')
@@ -22,14 +22,20 @@ def stage(dest):
     content = {}
     for name, checksum in FILES.items():
         key = 'hardware/rodin/' + name
-        result = subprocess.run(['git', '-C', repo, 'show', f'{PIN}:{key}'],
-                                capture_output=True, check=False)
-        if result.returncode == 0:
-            data = result.stdout
-        else:  # Shallow CI checkout; downloads only ~51 KiB in total at build time.
-            url = f'https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/{PIN}/{key}'
-            with urlopen(url, timeout=12) as response:
-                data = response.read(65537)
+        if source is not None:
+            data = (source / name).read_bytes()
+        else:
+            result = subprocess.run(['git', '-C', repo, 'show', f'{PIN}:{key}'],
+                                    capture_output=True, check=False)
+            if result.returncode == 0:
+                data = result.stdout
+            elif (repo / key).is_file():
+                # Integrated shallow checkout may already carry the exact pinned bytes.
+                data = (repo / key).read_bytes()
+            else:
+                url = f'https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/{PIN}/{key}'
+                with urlopen(url, timeout=12) as response:
+                    data = response.read(65537)
         if sha256(data).hexdigest() != checksum:
             raise ValueError(f'canonical Rodin source mismatch: {name}')
         content[name] = data
@@ -41,4 +47,6 @@ def stage(dest):
 
 
 if __name__ == '__main__':
-    stage(Path(sys.argv[1]))
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit('usage: stage-readout.py STAGE [PINNED_SOURCE_DIR]')
+    stage(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) == 3 else None)

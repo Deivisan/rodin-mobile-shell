@@ -1,0 +1,26 @@
+# Sobre o dispositivo: fonte e escopo, sem inventar SKU (#14); energia (#6)
+
+**Reprodução real, offline.** KInfoCenter 6.8.4 ([d389647](https://github.com/KDE/kinfocenter/tree/d3896473584bce73b3de3db8d4aab691342b8a80/kcms/about-distro/src)) não consulta diretamente `model name` para construir o campo Processors: usa Solid::Device::listFromType(Processor). Com Solid sem dispositivos e Qt indicando CPUs disponíveis, CPUEntry::localizedValue() devolve vazio; o próprio Entry::isValid() rejeita a linha. Compilei os três fontes reais CPUEntry/Entry/FancyString contra Solid/KI18n 6.13 e Qt6 6.8.2, usando bwrap com HOME privado. Resultado: antes Solid=0, available=9, valid=0, valor vazio; depois Solid=0, available=9, valid=1, "Logical CPUs available to this session: 9". O backend fakehw do próprio Solid com dois processadores fixture preservou o valor "2 × Fixture CPU" antes/depois. Não confundir nove CPUs que a bancada enxerga com oito núcleos físicos do SoC.
+
+- **CPU:** se Solid tiver registros, manter agrupamento e nomes, identificando dispositivos visíveis à sessão. Caso contrário, QThread::idealThreadCount() (afinidade/processo), explicitamente CPUs lógicas disponíveis; tipo/clock/SKU não inferidos. Sem count, Unknown.
+- **RAM:** MemoryEntry já distingue installed vs usable quando firmware informa; caso contrário o valor é RAM utilizável do kernel, não configuração de fábrica ou limite do cgroup. Label kernel-reported. Não presumir aparelho de 12 GB, nem atribuir diferença a uma reserva específica.
+- **Raiz da sessão:** QStorageInfo::root() fornece bytesAvailable/bytesTotal da montagem *desta sessão*, inclusive EROFS/overlay; mostrar "Session root filesystem (available / total)" com unidades IEC se coerente. Invalid/unready → Unknown. Isso não mede a UFS inteira, espaço Android, partições ou SKU. Não elevar privilégios, udisks, formatar ou abrir dispositivos.
+- **Identidade handset:** KInfo original consulta DMI por KAuth e FDT em `/proc/device-tree`; uma sessão privada pode confundir o host com o telefone. Em handset, não disparar consultas DMI/serial/U-Boot; invocar exclusivamente **native_identity()** do contrato comum host-capabilities já produzido em outra lane, no caminho fixo, três arquivos pinados no patch, Python isolado sem cache, ≤1 s. A chamada usa somente identity, sem ler sensores ou rede. Deve concordar raiz/kernel/cohort e MT6899 exatos; SKU Global somente se o exporter devolvê-lo; Rodin (MT6899) sem SKU para DT genérico. Se a checagem rodar numa VM ou root EROFS privado sem atestação nativa, exibir Unverified, não o modelo do host. O plugin KInfo não copia/implementa novamente o contrato. Para sessão nested, futuro transporte do resultado autêntico do host precisa integrar o mediador e a expiração do mesmo contrato, não uma variável de ambiente afirmando ser Rodin. O caminho desktop original DMI/FDT permanece.
+- **Tela:** não inventar 120 Hz ou resolução/painel ativo com dados do catálogo. Child compositor pode reportar saída virtual. O gate físico existente deve registrar KScreen e DSI do pai, com escopo.
+
+## Gate e entrega
+
+```sh
+tests/kde-rodin-device-facts.sh "$KINFOCENTER/kcms/about-distro/src" "$HOST_CAPABILITIES_PKG"
+tools/kde-rodin-device-facts-build.sh "$KINFOCENTER" "$NOVA_SAIDA"
+# No runner AArch64:
+tools/kde-rodin-device-facts-build.sh "$KINFOCENTER" "$NOVA_SAIDA_ARM64" --build-aarch64
+```
+
+O teste compila CPUEntry real antes/depois, usa Solid real sem devices e fakehw com dois processadores, QStorageInfo real/ inválido e o próprio `native_identity` no contrato pinado sob fixture de root: Global, DT genérico, cohort errado. Executa o candidato também com o contrato instalado no namespace descartável não nativo; nenhum host é nomeado telefone. O patch está pronto, **não** há ELF completo ARM64 novo, ABI da raiz real ou teste do KCM no Rodin. #14 permanece parcial. No ensaio físico, verificar valor copiado e UI e distinguir hardware real, logical session CPUs, kernel RAM, root filesystem e painel.
+
+## #6: UPower não é a leitura BMS do exporter
+
+O perfil atual usa bwrap com barramento do sistema indisponível por padrão; quando ativado `RODIN_NM_STATUS_ONLY=1`, o endereço do system bus aponta **somente** ao proxy filtrado de NetworkManager. Isso explica por que a cadeia Solid/UPower → BatteryControlModel → BatteryInfo.hasInternalBatteries não entrega dispositivos; `showBatteryPercentage=true` não os cria. O tile "unknown" já existe e não deve inventar 0%. O contrato comum host-capabilities é outro caminho explicitamente read-only, com leitura BMS validada quanto à identidade/cohort e ausência explícita, não um serviço UPower falso. A informação read-only pode ser consumida pelos cartões de status comuns quando o mediador comprovado entregar amostra nova.
+
+Não abrir system bus inteiro, `--talk=UPower`, Properties.GetAll arbitrários (podem incluir serial), carga/suspend ou mexer em sysfs para mudar a captura. O pipeline nativo real ainda precisa provar UPower EnumerateDevices/GetDisplayDevice e capacidade atual vs BMS no aparelho; se o isolamento é a causa, qualquer proxy futuro precisa de contrato exato e filtros de dados/superfície. Sem isso, o status stock permanece indisponível, não se desenha % artificial. A prova de leitura host BMS não equivale a prova do indicador Plasma/PowerDevil ou de carga/wake. #6 aberto.

@@ -1,4 +1,6 @@
 import hashlib
+import os
+from types import SimpleNamespace
 from pathlib import Path
 import runpy
 import subprocess
@@ -18,17 +20,36 @@ class Profile(unittest.TestCase):
         # These unit tests exercise argv/path/state, not a running compositor.
         mocked=patch.object(Path,"is_socket",lambda path:path==sock_path)
         self.addCleanup(mocked.stop); mocked.start()
+        real_lstat=Path.lstat
+        meta=patch.object(Path,"lstat",lambda path,*a,**k: SimpleNamespace(st_uid=os.geteuid(),st_mode=0o140700) if path==sock_path else real_lstat(path,*a,**k))
+        self.addCleanup(meta.stop);meta.start()
         self.env={"XDG_RUNTIME_DIR":str(self.d),"DISPLAY":":0","VLC_PLUGIN_PATH":"wrong"}
     def test_empty_qt_uses_default_socket(self):
         a,e=launch["prepare"]([], self.env)
         self.assertEqual(a[:3],["/usr/bin/vlc","--intf","qt"])
         self.assertNotIn("DISPLAY",e);self.assertEqual(e["QT_QPA_PLATFORM"],"wayland")
         self.assertEqual(e["VLC_PLUGIN_PATH"],str(launch["LIB"]))
+        self.assertEqual(e["WAYLAND_DISPLAY"],str(self.d/"wayland-0"))
+        self.assertIn("--wl-display="+str(self.d/"wayland-0"),a)
         self.assertIn("--no-embedded-video",a); self.assertIn("rodin_wl_shm",a)
         self.assertIn("--avcodec-hw=none",a); self.assertNotIn("--no-audio",a)
         self.assertEqual(self.env["DISPLAY"],":0")
     def test_absolute_socket(self):
         launch["prepare"]([], {"WAYLAND_DISPLAY":str(self.d/"wayland-0")})
+    def test_inherited_fd_never_uses_different_socket(self):
+        for fd in ("0","42",""):
+            with self.assertRaisesRegex(ValueError,"WAYLAND_SOCKET"):
+                launch["prepare"]([],dict(self.env,WAYLAND_SOCKET=fd))
+    def test_relative_escape_and_symlink(self):
+        for name in ("../wayland-0","a/../../wayland-0"):
+            with self.assertRaises(ValueError):
+                launch["prepare"]([],dict(self.env,WAYLAND_DISPLAY=name))
+        with patch.object(Path,"is_symlink",return_value=True):
+            with self.assertRaises(ValueError):launch["prepare"]([],self.env)
+    def test_foreign_socket_owner(self):
+        with patch.object(Path,"lstat",return_value=SimpleNamespace(st_mode=0o140700,st_uid=os.geteuid()+1)):
+            with self.assertRaisesRegex(ValueError,"socket ou diretório"):
+                launch["prepare"]([],self.env)
     def test_missing_socket(self):
         with self.assertRaises(ValueError):
             launch["prepare"]([],dict(self.env, WAYLAND_DISPLAY="absent"))

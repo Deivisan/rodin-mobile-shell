@@ -8,9 +8,7 @@ prefix=/usr/share/phosh-rodin
 [ -r "$prefix/defaults" ] || { echo "Phosh-Rodin: defaults não instalados" >&2; exit 1; }
 export DCONF_PROFILE="$prefix/dconf-profile" XDG_CURRENT_DESKTOP=Phosh:GNOME XDG_SESSION_TYPE=wayland
 unset GDK_SCALE GDK_DPI_SCALE QT_SCALE_FACTOR QT_SCREEN_SCALE_FACTORS
-if locale -a | grep -Eiq '^pt_BR\.utf-?8$'; then
-  export LANG=pt_BR.UTF-8 LANGUAGE=pt_BR:pt
-fi
+. /usr/lib/phosh-rodin/session-locale
 # The distro's stock launcher overrides PHOC_INI; pass the isolated config
 # explicitly. No WLR renderer/backend overrides: use the actual seat/device.
 # gnome-session exports session env to its D-Bus/systemd activation environment.

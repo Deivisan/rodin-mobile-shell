@@ -1,0 +1,1 @@
+../../tools/plasma-device-preset-normalize.py

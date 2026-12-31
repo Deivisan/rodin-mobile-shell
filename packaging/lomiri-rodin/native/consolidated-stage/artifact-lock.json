@@ -1,0 +1,42 @@
+[
+  {
+    "provider": "deviceinfo",
+    "archive": "lomiri-rodin-deviceinfo-arm64-cross.tar.gz",
+    "bytes": 159438,
+    "sha256": "c2feb6b5a5b722bab1f112984989615e32240ec4b9467e0cecd56a19ffecd2f6",
+    "prefix": "runtime/opt/lomiri-rodin",
+    "source_commit": "dc8a7390cb1b75ae022c7dfc457039d35ecfecd7"
+  },
+  {
+    "provider": "properties-process",
+    "archive": "lomiri-rodin-process-providers-arm64.tar.gz",
+    "bytes": 252240,
+    "sha256": "868f430ac55cda31a03247258589fa5c56aa2621bc8cbdfc79b8052543d7b224",
+    "prefix": "runtime/opt/lomiri-rodin",
+    "source_commit": "dcf64a83a4613008954cffea36853e92b5900081"
+  },
+  {
+    "provider": "gsettings-qt",
+    "archive": "lomiri-rodin-gsettingsqt-arm64.tar.gz",
+    "bytes": 137461,
+    "sha256": "984c5b643cb88accb37a5614ebbfe8070ce10be5017fd1656287b5599da35fe8",
+    "prefix": "opt/lomiri-rodin",
+    "source_commit": "1014c1123b25ad30547f578ba7d83b54c2cb66dd"
+  },
+  {
+    "provider": "api28",
+    "archive": "lomiri-rodin-api28-arm64.tar.gz",
+    "bytes": 392926,
+    "sha256": "47425eaab79d0e5c15c8239b793132700e917d7b639d9b2bd52071898a7da39d",
+    "prefix": "opt/lomiri-rodin",
+    "source_commit": "fc0ff1917e7c176b64e3653fab1f225e6e1799f2"
+  },
+  {
+    "provider": "qtsensors-core",
+    "archive": "lomiri-rodin-qtsensors-arm64.tar.gz",
+    "bytes": 4617037,
+    "sha256": "76701d3ed5752468494d9ab29b12cb749f1c641c5a20cfb5204492717f462b61",
+    "prefix": "opt/lomiri-rodin",
+    "source_commit": "a5c65e3df7703392fc3e6e8febec7c71d4500325"
+  }
+]

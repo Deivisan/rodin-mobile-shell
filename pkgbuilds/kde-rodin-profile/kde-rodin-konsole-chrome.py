@@ -1,0 +1,1 @@
+../../tools/kde-rodin-konsole-chrome.py

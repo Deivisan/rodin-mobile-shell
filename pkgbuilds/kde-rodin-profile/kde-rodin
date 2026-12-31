@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""KDE-Rodin coordinator-only profile; reject absent/mismatching runtime, never launch stock."""
+import argparse
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+VERSION = '6.8.4.r81-1'
+PROVIDER = 'kde-rodin-runtime'
+PREFIX = Path(__file__).resolve().parents[1]
+SHARE = PREFIX/'share/kde-rodin-profile'
+RUNTIME = PREFIX/'lib/kde-rodin-runtime/bundle'
+
+# Compare the actual controls; even a valid self-generated SHA256SUMS cannot
+# authorize different scripts or a different lock. All runtime binaries and the
+# QRC admission receipt are also checked by the existing profile verifier.
+CONTROL = (
+    'configs/plasma-mobile-device-presets/xiaomi,rodin.conf',
+    'tools/plasma-device-preset-normalize.py',
+    'tools/plasma-nm-readonly-proxy.sh',
+    'tools/plasma-private-activation-env.sh',
+    'tools/plasma-rodin-profile-assemble.py',
+    'tools/plasma-rodin-profile-session.sh',
+    'tools/plasma-rodin-profile-child.sh',
+    'tools/plasma-nm-active-profiles.py',
+    'tools/kde-rodin-seed.py',
+    'tools/kde-rodin-konsole-chrome.py',
+    'tools/kde-rodin-theme.py',
+    'patches/plasma-mobile/0002-recents-qt-default-argument-compat.patch',
+    'patches/plasma-mobile/0003-actiondrawer-self-enum-compat.patch',
+)
+
+def provider_installed():
+    try:
+        run = subprocess.run(['/usr/bin/pacman','-Q',PROVIDER], capture_output=True,
+                             text=True, timeout=5, check=False)
+        if run.returncode!=0 or run.stdout.split()!=[PROVIDER,VERSION]:
+            return False
+        for artifact in ('runtime.erofs','profile.lock.json'):
+            owned=subprocess.run(['/usr/bin/pacman','-Qoq',str(RUNTIME/artifact)],capture_output=True,
+                                 text=True,timeout=5,check=False)
+            if owned.returncode or owned.stdout.strip()!=PROVIDER:
+                return False
+        return True
+    except (OSError,subprocess.TimeoutExpired):
+        return False
+
+def compare(source, destination, runtime):
+    if not source.is_file() or not destination.is_file() or destination.is_symlink() or not destination.resolve().is_relative_to(runtime.resolve()):
+        raise ValueError('missing/external control: '+destination.name)
+    if source.read_bytes()!=destination.read_bytes():
+        raise ValueError('control mismatch: '+destination.name)
+
+def verify_runtime(share, runtime):
+    if not runtime.is_dir() or runtime.is_symlink():
+        raise ValueError('missing runtime bundle')
+    original=share/'configs/plasma-rodin-profile'
+    compare(original/'profile.lock.json',runtime/'profile.lock.json',runtime)
+    for part in CONTROL:
+        compare(share/part,runtime/part,runtime)
+    for source in original.iterdir():
+        if source.is_file() and source.name!='profile.lock.json':
+            compare(source,runtime/'config'/source.name,runtime)
+    for marker, content in (
+        ('kde-rodin.enabled','KDE-Rodin\n'),
+        ('kde-rodin-qrc-handset.enabled','52924837511\n'),
+        ('kde-rodin-folio-home.enabled','first-use-only\n'),
+    ):
+        target=runtime/'config'/marker
+        if not target.is_file() or target.is_symlink() or target.read_text()!=content:
+            raise ValueError('missing exact private profile marker: '+marker)
+    # The independent installed verifier enforces artifact SHA, all supplied
+    # QRC pins and the matching ABI receipt. Actual ABI must be checked by the
+    # provider's build and by mounted target diagnostics, not by ALPM metadata.
+    spec=importlib.util.spec_from_file_location('plasma_verify',share/'tools/plasma-rodin-profile-assemble.py')
+    mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+    return mod.verify(runtime)
+
+def doctor():
+    result={'name':'KDE-Rodin','provider':PROVIDER+'='+VERSION,'status':'BLOCKED',
+            'direct_session':'NOT_TESTED','hardware':'NOT_TESTED',
+            'runtime_path':str(RUNTIME)}
+    if not provider_installed():
+        result['reason']='exact packaged runtime missing; stock Plasma is not accepted'
+        return result
+    try:
+        result['files_verified']=verify_runtime(SHARE,RUNTIME)
+    except (OSError,ValueError,AssertionError,KeyError,TypeError) as e:
+        result['reason']=str(e)
+        return result
+    result['status']='READY_FOR_COORDINATED_DIAGNOSTIC'
+    return result
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    modes=parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument('--doctor',action='store_true')
+    modes.add_argument('--diagnostic',action='store_true')
+    args=parser.parse_args()
+    state=doctor()
+    print(json.dumps(state,ensure_ascii=False),flush=True)
+    if state['status']!='READY_FOR_COORDINATED_DIAGNOSTIC':
+        return 1
+    if args.diagnostic:
+        if os.environ.get('RODIN_COORDINATED_TRIAL')!='1':
+            print('Apenas diagnóstico coordenado; nenhuma sessão persistente.',file=sys.stderr)
+            return 64
+        os.execv('/usr/bin/bash',['bash',str(RUNTIME/'tools/plasma-rodin-profile-session.sh'),'--diagnostic'])
+    return 0
+
+if __name__=='__main__':
+    sys.dont_write_bytecode=True
+    raise SystemExit(main())

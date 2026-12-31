@@ -1,0 +1,1 @@
+../../tools/plasma-private-activation-env.sh

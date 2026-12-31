@@ -1,0 +1,100 @@
+{
+  "status": "ELF_AND_VERSION_NODES_PASS_ONLY",
+  "runtime": "NOT_TESTED",
+  "binaries": [
+    {
+      "file": "lib/liblomiri-api.so.0.2",
+      "sha256": "fbb6dd67d59494dbd2b3831138b5b9121df2535b783c08786778511e0246f95b",
+      "machine": "AArch64",
+      "needed": [
+        "libglib-2.0.so.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "required_versions": {
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "CXXABI_1.3",
+          "CXXABI_1.3.11",
+          "CXXABI_1.3.13",
+          "CXXABI_1.3.15",
+          "CXXABI_1.3.3",
+          "CXXABI_1.3.5",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4",
+          "GLIBCXX_3.4.11",
+          "GLIBCXX_3.4.14",
+          "GLIBCXX_3.4.21",
+          "GLIBCXX_3.4.29",
+          "GLIBCXX_3.4.9"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.17",
+          "GLIBC_2.33",
+          "GLIBC_2.38"
+        ]
+      }
+    }
+  ],
+  "transitive_closure": [
+    {
+      "file": "ld-linux-aarch64.so.1",
+      "needed": []
+    },
+    {
+      "file": "libc.so.6",
+      "needed": [
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libgcc_s.so.1",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "libglib-2.0.so.0.9000.3",
+      "needed": [
+        "libpcre2-8.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "liblomiri-api.so.0.2",
+      "needed": [
+        "libglib-2.0.so.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "libm.so.6",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libpcre2-8.so.0.17.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libstdc++.so.6.0.35",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1",
+        "libgcc_s.so.1"
+      ]
+    }
+  ]
+}

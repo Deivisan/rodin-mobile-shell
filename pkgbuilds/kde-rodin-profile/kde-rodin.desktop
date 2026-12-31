@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=KDE-Rodin
+Comment=Verificar perfil Plasma Mobile e runtime Rodin; diagnóstico coordenado
+Exec=/usr/bin/kde-rodin --doctor
+TryExec=/usr/bin/kde-rodin
+Icon=preferences-system
+Terminal=true
+Categories=System;Settings;

@@ -1,0 +1,1 @@
+../../configs/gnome-rodin/stage-readout.py
