@@ -12,6 +12,10 @@ src="$WORK/plasma-mobile"; build="$src/build"
 patch_file="$ROOT/patches/plasma-mobile/0003-actiondrawer-self-enum-compat.patch"
 git -C "$src" apply --check "$patch_file"
 git -C "$src" apply "$patch_file"
+ux_patch="$ROOT/patches/plasma-mobile/0005-handset-pinned-and-cutout.patch"
+git -C "$src" apply --check "$ux_patch"
+git -C "$src" apply "$ux_patch"
+python "$ROOT/tests/kde-rodin-qrc-affordances.py" "$src"
 # Source and fixture gates, real Qt6 compiler; not a native screen test.
 python "$ROOT/tests/plasma-actiondrawer-qrc.py" "$src"
 group 'cmake mobileshellplugin only (Plasma Mobile source v6.8.4)'
@@ -26,6 +30,8 @@ mod="$STAGE/usr/lib/qt6/qml/org/kde/plasma/private/mobileshell"
 readelf -h "$mod/libmobileshellplugin.so" | grep -q 'Machine:.*AArch64'
 grep -q '^prefer :/org/kde/plasma/private/mobileshell/' "$mod/qmldir"
 # No filesystem override of qmldir prefer. Confirm staged sources are patched too.
+grep -q 'internalOutput' "$mod/statusbar/StatusBar.qml"
+grep -q 'tileIcon' "$mod/actiondrawer/private/QuickSettingsMinimizedDelegate.qml"
 grep -q 'readonly property bool portraitModeActive' "$mod/ActionDrawer.qml"
 grep -q 'portraitModeActive' "$mod/actiondrawer/private/ContentContainer.qml"
 grep -q 'portraitModeActive' "$mod/actiondrawer/private/NotificationDrawer.qml"
@@ -35,5 +41,6 @@ note 'QRC candidate only; native runtime and exact ABI gate still required'
 package plasma-actiondrawer-qrc
 (cd "$STAGE" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$DIST/FILES.sha256"
 sha256sum "$patch_file" | awk '{print $1}' > "$DIST/PATCH.sha256"
+sha256sum "$ux_patch" | awk '{print $1}' > "$DIST/HANDSET-PATCH.sha256"
 printf '%s\n' "$CUSTOM_REF" > "$DIST/SOURCE.sha1"
 readelf -d "$mod/libmobileshellplugin.so" > "$DIST/MODULE.dynamic.txt"
