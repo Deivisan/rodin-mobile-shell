@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Dedicated ARM64 Settings build inside the existing disposable Actions container.
 # It consumes the pinned #111 PKGBUILD. Never install the result on a real host.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'rc=$?; echo "Settings build/verification failed at line $LINENO (rc=$rc)" >&2; exit "$rc"' ERR
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 DIST="$ROOT/dist"
 [[ $(uname -m) == aarch64 && ${CI:-} == true && ${GITHUB_ACTIONS:-} == true && $EUID == 0 ]]
@@ -42,11 +43,32 @@ runuser -u gnome-rodin-builder -- bash -exc '
     makepkg --noconfirm --nodeps --noextract --log
 ' | tee "$DIST/BUILD-TESTS.txt"
 # makepkg has run the normal recipe check() (with Xvfb) and packaged it.
-package=gnome-control-center-rodin-51.2.1-1-aarch64.pkg.tar.zst
+# The ALARM image controls PKGEXT; do not assume zstd (ALARM uses xz too).
+shopt -s nullglob
+packages=()
+for candidate in gnome-control-center-rodin-51.2.1-1-aarch64.pkg.tar.*; do
+    case $candidate in *.xz|*.zst|*.gz) packages+=("$candidate");; esac
+done
+if (( ${#packages[@]} != 1 )); then
+    printf 'Expected one makepkg archive, found %s\n' "${#packages[@]}" >&2
+    find . -maxdepth 1 -type f -printf '%f %s\n' >&2
+    exit 2
+fi
+package="${packages[0]}"
 [[ -s "$package" ]]
+printf 'makepkg archive: %s\n' "$package"
+# Preserve the raw package and tests before any post-build gate. In the event
+# of a failed gate the workflow publishes these separately as UNVERIFIED,
+# not as the normal successful artifact. They can be audited without rerun.
+cp "$package" "$DIST/"
+cp "$work"/src/build/meson-logs/testlog.txt "$DIST/MESON-TESTLOG.txt"
+printf 'recipe=%s\npackage_sha256=%s\nstatus=UNVERIFIED_UNTIL_ALL_GATES_PASS\n' \
+    "$recipe" "$(sha256sum "$package" | cut -d' ' -f1)" > "$DIST/RAW-RECEIPT.txt"
 bsdtar -xOf "$package" .PKGINFO > "$DIST/PKGINFO"
 for required in 'pkgname = gnome-control-center-rodin' 'pkgver = 51.2.1-1' 'arch = aarch64' 'provides = gnome-control-center=51.2.1' 'conflict = gnome-control-center' 'depend = gnome-rodin-runtime=51.2.mobile.27.r129-1'; do
-    grep -Fxq "$required" "$DIST/PKGINFO"
+    if ! grep -Fxq "$required" "$DIST/PKGINFO"; then
+        printf 'Wrong metadata; missing: %s\n' "$required" >&2; cat "$DIST/PKGINFO" >&2; exit 2
+    fi
 done
 if grep -Eq '^depend = (mesa|mesa-amber|libglvnd|llvm-libs|gnome-shell|mutter)([<>=]|$)|^replaces = ' "$DIST/PKGINFO"; then
     echo 'Forbidden stock fallback or replace' >&2; exit 2
@@ -75,8 +97,6 @@ done < <(find inspect -type f -print0)
 (( count > 0 ))
 sort -u -o "$DIST/NEEDED.txt" "$DIST/NEEDED.txt"
 sort -o "$DIST/ELF.txt" "$DIST/ELF.txt"
-cp "$package" "$DIST/"
-cp "$work"/src/build/meson-logs/testlog.txt "$DIST/MESON-TESTLOG.txt"
 {
     echo "recipe=$recipe"
     echo 'component=gnome-control-center-rodin 51.2.1-1'
@@ -90,4 +110,5 @@ cp "$work"/src/build/meson-logs/testlog.txt "$DIST/MESON-TESTLOG.txt"
     echo 'physical=NOT_TESTED'
     (cd "$DIST"; sha256sum "$package")
 } > "$DIST/BUILDINFO"
+rm -- "$DIST/RAW-RECEIPT.txt"
 ls -lh "$DIST"

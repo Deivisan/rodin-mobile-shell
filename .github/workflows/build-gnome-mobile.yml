@@ -75,6 +75,16 @@ jobs:
           retention-days: 7
           compression-level: 0
 
+      - name: Publicar diagnóstico Settings (não aprovado)
+        if: failure() && inputs.custom_ref == 'settings-51.2.1'
+        uses: actions/upload-artifact@v7
+        with:
+          name: UNVERIFIED-GNOME-Rodin-Settings-aarch64-${{ github.run_number }}
+          path: dist/
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: warn
+
       - name: Salvar ccache
         if: always()
         uses: actions/cache/save@v6
