@@ -1,0 +1,1 @@
+../../configs/gnome-rodin/stage-profile.sh
