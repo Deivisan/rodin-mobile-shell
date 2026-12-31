@@ -1,8 +1,8 @@
 [mobi/phosh/shell]
 shell-layout='device'
 app-filter-mode=['adaptive']
-force-adaptive=['firefox.desktop','org.telegram.desktop.desktop','vlc.desktop','opencode-dev.desktop']
-favorites=['firefox.desktop','org.telegram.desktop.desktop','opencode-dev.desktop','vlc.desktop']
+force-adaptive=@as []
+favorites=@as []
 
 [mobi/phosh/shell/lockscreen]
 require-unlock=true
