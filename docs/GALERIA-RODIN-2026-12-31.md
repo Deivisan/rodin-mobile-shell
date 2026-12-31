@@ -3,7 +3,7 @@
 **129 capturas selecionadas, executadas no próprio POCO X7 Pro Rodin.** 121 em sessões com tema predominantemente escuro e 8 em tema claro. Clique em uma miniatura para abrir a imagem original. A seção de [jogos e emuladores](#jogos-e-emuladores--3-capturas-nativas) reúne 3 capturas de gameplay nativo adicionais. As [provas técnicas de Wine e Lipstick](#provas-técnicas-adicionais--wine-e-lipstick) ficam separadas das galerias.
 
 > [!NOTE]
-> Estas são sessões ARM64 de teste em monitores virtuais do aparelho, com renderização por software. Não são fotos/capturas do painel DSI, nem provas de aceleração Mali-G720.
+> As galerias de 129 imagens são sessões ARM64 de teste em monitores virtuais do aparelho, com renderização por software. A seção adicional de Plasma DSI documenta a janela aninhada na tela física, sem aceleração Mali-G720.
 
 | Interface | Capturas | Resultado visual |
 |---|---:|---|
@@ -220,3 +220,11 @@ O benchmark mediu 7.561,19 quadros/s concluídos na carga mínima sem limitador,
 <a href="https://github.com/Deivisan/rodin-mobile-shell/blob/d2c8c1ff14e4b2146d651ab283ddb969ffe716c1/visual-qa/evidence/omarchy-hyprland-rodin-20261231/hyprland-native-files.png"><img src="https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/d2c8c1ff14e4b2146d651ab283ddb969ffe716c1/visual-qa/evidence/omarchy-hyprland-rodin-20261231/hyprland-native-files.png" width="260" alt="Dolphin real no Hyprland nativo do Rodin, saída virtual aninhada"></a>
 
 **PASS parcial:** Hyprland 0.57.2 executado no Rodin ARM64, saída WAYLAND-1 1280×720@60, Dolphin mapeado e visível, acceptsInput=true, xwayland=false. Captura do compositor pai em 540×960; recorte pela geometria paisagem do filho. Renderização por software, **não acelerada pela Mali**. Não comprova ainda o shell Omarchy completo sobre Hyprland nem desempenho no painel. [Recibo](https://github.com/Deivisan/rodin-mobile-shell/blob/d2c8c1ff14e4b2146d651ab283ddb969ffe716c1/research/omarchy-mobile.md). Esta captura adicional não altera a contagem das 36 imagens da adaptação QML sobre KWin.
+
+## Plasma no painel físico — UX ainda reprovada
+
+| **Painel rápido** | **Configurações Wi-Fi** |
+|:---:|:---:|
+| <img src="https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/90b8c777/visual-qa/plasma-native-20261231/dsi-quick-settings-portrait-breakpoint.png" width="245" alt="Painel estreito com rótulos truncados"> | <img src="https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/90b8c777/visual-qa/plasma-native-20261231/dsi-wifi-window-docked-profile.png" width="245" alt="Janela flutuante com decoração desktop"> |
+
+Capturas da sessão filha KWin realmente visível em tela cheia na DSI-1. A interação física foi confirmada pelo usuário, que reprovou a lentidão e o painel: llvmpipe com dois núcleos menores e cota total 150%, composição aninhada. O QML selecionou Landscape indevidamente em retrato de 813×1808 pontos; o perfil também herdou convergenceModeEnabled=true. São dois defeitos distintos. Não há prova de FPS ou GPU neste ensaio. [Recibo e diagnóstico](https://github.com/Deivisan/rodin-mobile-shell/blob/90b8c777/docs/kwin-native-linear-fallback-20261231.md#dsi-nativa-janela-e-interação-comprovadas-qualidade-reprovada). As duas imagens são evidências de falha visual, fora da galeria curada de 129.
