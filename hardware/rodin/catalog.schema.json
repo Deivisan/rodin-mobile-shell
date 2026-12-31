@@ -1,0 +1,28 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Catálogo do Rodin v1 (não é estado ao vivo)",
+  "type":"object","additionalProperties":false,
+  "required":["version","reviewed_utc","target","sources","capabilities"],
+  "properties":{
+    "version":{"const":1},
+    "reviewed_utc":{"type":"string","format":"date"},
+    "target":{"type":"object","additionalProperties":false,"required":["codename","soc","kernel_base","cohort_tag","product_scope"],"properties":{
+      "codename":{"const":"rodin"},"soc":{"const":"mt6899"},"kernel_base":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"cohort_tag":{"type":"string","pattern":"^[0-9a-f]{16}$"},"product_scope":{"$ref":"#/$defs/text"}}},
+    "sources":{"type":"object","minProperties":1,"propertyNames":{"$ref":"#/$defs/key"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["kind","url"],"properties":{
+      "kind":{"enum":["port-receipt-or-audit","port-issue","shell-evidence-or-source","android-source","product-spec","chip-spec"]},
+      "url":{"type":"string","format":"uri","pattern":"^https://"}}}},
+    "capabilities":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,
+      "required":["id","title","scope","native_status","sources","provider","require","accept"],
+      "properties":{
+        "id":{"type":"string","pattern":"^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"},
+        "title":{"$ref":"#/$defs/text"},"scope":{"enum":["board","sku","soc","vendor","linux"]},
+        "native_status":{"enum":["pass","partial","blocked","unverified","unsupported"]},
+        "sources":{"$ref":"#/$defs/keys"},"provider":{"$ref":"#/$defs/text"},
+        "require":{"$ref":"#/$defs/keys"},"accept":{"$ref":"#/$defs/text"}}}}
+  },
+  "$defs":{
+    "text":{"type":"string","minLength":1},
+    "key":{"type":"string","pattern":"^[a-z][a-z0-9_]*$"},
+    "keys":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/key"}}
+  }
+}

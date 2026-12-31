@@ -7,3 +7,5 @@
 5. **Medir antes de afirmar.** Marque o que é medido, o que é reportado e o que é inferência. Build verde não significa funciona no aparelho.
 6. **Aparelho:** nada de flash, reboot, troca de slot ou escrita em armazenamento/partições sem autorização explícita.
 7. Não instalar `mesa`/`llvm-libs` stock no aparelho (ver `packaging/notes-libglvnd-mesa-kbase.md`).
+
+8. **Pré-requisito para qualquer shell/gerenciador de janelas móvel:** consulte o [contrato do hardware Rodin](docs/adaptacao-hardware-rodin.md) e seus IDs antes de acrescentar indicador, botão, perfil ou integração. No PR, liste fornecedor, evidência no alvo, negativo e fallback. Não oferecer uma ação por existir no Android, numa fixture ou num shell diferente.
