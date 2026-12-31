@@ -4,9 +4,30 @@
   "position": "top",
   "height": 44,
   "exclusive": true,
-  "modules-left": ["clock"],
+  "modules-left": [
+    "clock"
+  ],
   "modules-center": [],
-  "modules-right": ["custom/apps"],
-  "clock": {"format": "{:%H:%M}", "tooltip": false},
-  "custom/apps": {"format": "Apps  ▦", "on-click": "tzompantli", "tooltip": false}
+  "modules-right": [
+    "custom/rodin-status",
+    "custom/apps"
+  ],
+  "clock": {
+    "format": "{:%H:%M}",
+    "tooltip": false
+  },
+  "custom/apps": {
+    "format": "Apps  ▦",
+    "on-click": "tzompantli",
+    "tooltip": false
+  },
+  "custom/rodin-status": {
+    "exec": "catacomb-rodin status",
+    "interval": 4,
+    "return-type": "json",
+    "format": "{}",
+    "hide-empty-text": true,
+    "exec-on-event": false,
+    "escape": true
+  }
 }

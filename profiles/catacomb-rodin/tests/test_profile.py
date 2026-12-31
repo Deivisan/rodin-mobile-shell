@@ -66,7 +66,7 @@ class Profile(unittest.TestCase):
         p = json.loads((self.share / "panel/config.json").read_text())
         self.assertEqual(p["height"], MODULE["geometry"]()["status_logical"])
         self.assertEqual(p["modules-center"], [])
-        self.assertEqual(set(p["modules-left"] + p["modules-right"]), {"clock", "custom/apps"})
+        self.assertEqual(set(p["modules-left"] + p["modules-right"]), {"clock", "custom/rodin-status", "custom/apps"})
         self.assertEqual(p["custom/apps"]["on-click"], "tzompantli")
 
     def test_no_blind_session_or_init(self):

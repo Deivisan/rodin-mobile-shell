@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Isolated Catacomb seat profile; no install, device writes or session takeover."""
+import hashlib
 import json
 import os
 import re
@@ -7,8 +8,13 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
+import uuid
 
 SHARE = Path(__file__).resolve().parent.parent / "share/rodin/catacomb"
+EXPORTER = SHARE.parent.parent / "rodin-host-capabilities/export.py"
+SCHEMA = "org.rodin.host-capabilities/1"
+HIDDEN_STATUS = {"text": "", "tooltip": "", "class": "unavailable"}
 IPC = [
     ["orientation", "--lock", "portrait"],
     ["scale", "3.125"],
@@ -117,16 +123,103 @@ def init():
                 child.wait()
 
 
+def _unique_json(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate exporter field")
+    return result
+
+
+def _invalid_json(number):
+    raise ValueError("invalid JSON constant: " + number)
+
+
+def status_projection(report, epoch, now_ms):
+    """Only display values emitted by the current contracted host readout."""
+    if not isinstance(report, dict) or any((
+        not epoch, report.get("epoch") != epoch,
+        report.get("schema") != SCHEMA,
+        report.get("view") != "snapshot",
+        report.get("scope") != "host-readonly",
+        report.get("allows_actions") is not False,
+    )):
+        return HIDDEN_STATUS
+    identity = report.get("identity")
+    expected = {"platform": "arch-native", "codename": "rodin", "soc": "mt6899",
+                "kernel_base": "6.6.166", "cohort_tag": "015870cf3f8a4237"}
+    if not isinstance(identity, dict) or any(identity.get(k) != v for k, v in expected.items()):
+        return HIDDEN_STATUS
+    sampled, expires = report.get("sampled_boottime_ms"), report.get("expires_boottime_ms")
+    # Waybar polls every 4s, exporter timeout <2s. Leave enough room for the next poll
+    # under the 15s contract; never show nearing-expiry data for a full interval.
+    if (type(sampled) is not int or type(expires) is not int
+            or not 0 <= sampled <= now_ms < expires
+            or expires - sampled != 15_000 or expires - now_ms < 7_000):
+        return HIDDEN_STATUS
+    rows = report.get("capabilities")
+    if not isinstance(rows, dict):
+        return HIDDEN_STATUS
+
+    def reported(cid, source, unit, quality):
+        r = rows.get(cid)
+        if (isinstance(r, dict) and r.get("visible") is True
+                and r.get("state") == "measured"
+                and r.get("catalog_status") == "pass"
+                and r.get("reason") == "current_predicates_met"
+                and r.get("source") == source and r.get("quality") == quality
+                and r.get("unit") == unit):
+            return r.get("value")
+        return None
+
+    bms = reported("power.battery_level", "power_supply:bms/capacity", "%", "provider_reported")
+    wifi = reported("wifi.link", "nl80211:iw/wlan0/link", "associated", "association_observed")
+    text, details = [], []
+    if wifi is True:
+        text.append("Wi-Fi")
+        details.append("Wi-Fi associado (sem medida de sinal ou internet)")
+    if type(bms) is int and 0 <= bms <= 100:
+        text.append(f"{bms}%")
+        details.append(f"Bateria: {bms}% informado pelo BMS (não prova carga)")
+    return ({"text": " · ".join(text), "tooltip": "\n".join(details), "class": "measured"}
+            if text else HIDDEN_STATUS)
+
+
+def boot_epoch():
+    boot = uuid.UUID(Path("/proc/sys/kernel/random/boot_id").read_text().strip())
+    if not boot.int:
+        raise ValueError("zero boot id")
+    return hashlib.sha256(b"rodin-host-cap-v1:" + boot.bytes).hexdigest()[:24]
+
+
+def host_status():
+    # A new one-shot, read-only exporter every refresh; no user-controlled snapshot path.
+    # Exit 0 with empty text on every failure, so Waybar drops any old value.
+    try:
+        before = boot_epoch()
+        p = subprocess.run([sys.executable, "-B", "-E", "-s", str(EXPORTER), "--wifi-link"],
+                           capture_output=True, check=True, text=True, timeout=1.8)
+        if boot_epoch() != before or len(p.stdout) > 65536:
+            return HIDDEN_STATUS
+        report = json.loads(p.stdout, object_pairs_hook=_unique_json, parse_constant=_invalid_json)
+        now_ms = time.clock_gettime_ns(time.CLOCK_BOOTTIME) // 1_000_000
+        return status_projection(report, before, now_ms)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return HIDDEN_STATUS
+
+
+
 def main():
     if sys.argv[1:] == ["plan"]:
         print(json.dumps({"geometry": geometry(), "ipc": IPC, "tools": PROGS,
                           "physical": "NOT_TESTED"}, ensure_ascii=False))
+    elif sys.argv[1:] == ["status"]:
+        print(json.dumps(host_status(), ensure_ascii=False))
     elif sys.argv[1:] == ["session"]:
         session()
     elif sys.argv[1:] == ["init"]:
         return init()
     else:
-        raise ValueError("usage: catacomb-rodin {plan|session|init}")
+        raise ValueError("usage: catacomb-rodin {plan|status|session|init}")
 
 
 if __name__ == "__main__":
