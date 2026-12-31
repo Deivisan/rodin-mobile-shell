@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Seed ONLY a disposable KDE-Rodin HOME, never /etc, /usr, accounts or packages."""
 from pathlib import Path
-import argparse, configparser, json, os, re
+import argparse, configparser, json, os, re, shlex, shutil
 
 def ini():
     c=configparser.ConfigParser(interpolation=None,strict=False,delimiters=('=',)); c.optionxform=str;return c
@@ -16,6 +16,48 @@ def read_desktop(f):
 
 def desktop_visible(d):
     return d.get('Type')=='Application' and d.get('Hidden','false').lower()!='true' and d.get('NoDisplay','false').lower()!='true'
+
+def seed_folio_home(config, found, apps):
+    """Order only the real, curated desktop IDs; create no fake apps or widgets."""
+    target = config/'rodin-folio-home.ini'
+    if target.exists() or target.is_symlink():
+        return
+    # The first-use Home must not materialize a false-positive app or a hidden
+    # desktop's TryExec failure even when its role matched the drawer catalog.
+    entries={'-'.join(p.relative_to(apps).parts): read_desktop(p) for p in apps.rglob('*.desktop')}
+    def usable(id, kind):
+        d=entries.get(id,{})
+        if not desktop_visible(d):
+            return False
+        desktop_names=set(os.environ.get('XDG_CURRENT_DESKTOP','KDE').split(':'))
+        only=set(d.get('OnlyShowIn','').split(';'))-{''}
+        exclude=set(d.get('NotShowIn','').split(';'))-{''}
+        if (only and not desktop_names & only) or desktop_names & exclude:
+            return False
+        if kind=='opencode' and id!='ai.opencode.desktop.dev.desktop' and d.get('Name','').casefold() not in ('opencode','opencode dev','opencode desktop'):
+            return False
+        trial=d.get('TryExec','')
+        if trial and not shutil.which(trial):
+            return False
+        if d.get('DBusActivatable','').lower()=='true':
+            return True
+        try:
+            exe=shlex.split(d.get('Exec',''))
+        except ValueError:
+            return False
+        return bool(exe and shutil.which(exe[0]))
+    found={kind:[id for id in ids if usable(id,kind)] for kind,ids in found.items()}
+    browsers = found['browser']
+    browser = next((b for b in browsers if b == 'firefox.desktop'), next(iter(browsers), None))
+    dock = [browser] if browser else []
+    for kind in ('telegram', 'vlc', 'settings', 'opencode'):
+        if found[kind] and len(dock) < 4:
+            dock.append(found[kind][0])
+    remaining = [id for kind in ('opencode', 'browser', 'telegram', 'vlc', 'settings')
+                 for id in found[kind] if id not in dock][:8]
+    target.write_text('[RodinHome]\ndock=' + json.dumps(dock,separators=(',',':'))
+                      + '\npage=' + json.dumps(remaining,separators=(',',':')) + '\n')
+    target.chmod(0o600)
 
 def role(name,d):
     # No guessed launch commands or providers. Preserve browsers as a category.
@@ -44,6 +86,8 @@ def kit(home, apps):
         end=next((i for i,row in enumerate(rows[start+1:],start+1) if row.startswith('[')),len(rows))
         rows[start+1:end]=['NoDisplay=true\n']+[row for row in rows[start+1:end] if row.partition('=')[0].strip()!='NoDisplay']
         (data/name).write_text(''.join(rows));masked.append(name)
+    if Path('/lab-profile-config/kde-rodin-folio-home.enabled').is_file():
+        seed_folio_home(config, found, apps)
     # No fictitious mail/calendar/editor. Explicit negative associations avoid
     # accidental fallback to Firefox/Vim in a desktop preseed (issue 13).
     pref=ini();pref['Default Applications']={};pref['Removed Associations']={}
