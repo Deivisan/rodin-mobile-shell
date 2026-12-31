@@ -4,6 +4,8 @@ set -euo pipefail
 d="$(cd "$(dirname "$0")" && pwd)"
 src="${1:?shell checkout}"; stage="${2:?staging dir}"
 test "$(git -C "$src" rev-parse HEAD)" = a5f4520d6237747c8503a5f018e977dc5b6ada44
+git -C "$src" apply --check "$d/patch/phone-input-privacy.patch"
+git -C "$src" apply "$d/patch/phone-input-privacy.patch"
 git -C "$src" apply --check "$d/patch/mobile-shell.patch"
 git -C "$src" apply "$d/patch/mobile-shell.patch"
 install -m644 "$d/rodinProfile.js" "$src/js/ui/rodinProfile.js"
