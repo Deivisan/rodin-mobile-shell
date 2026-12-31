@@ -1,0 +1,41 @@
+pkgname=wayfire-rodin
+pkgver=0.11.0
+pkgrel=1
+pkgdesc='Wayfire-Rodin: overview touch, efeitos leves e barra móvel Arch'
+arch=('aarch64')
+url='https://github.com/Deivisan/rodin-mobile-shell'
+license=('LicenseRef-Rodin-project-internal')
+depends=('wayfire=0.11.0' 'wf-config=0.11.0' 'rodin-host-capabilities=0.1.0-1'
+         'xdg-desktop-portal-gtk' 'xdg-desktop-portal-wlr' 'waybar' 'squeekboard'
+         'fuzzel' 'python' 'python-gobject' 'dbus' 'systemd')
+options=('!strip' '!debug')
+source=('wayfire-rodin' 'ui' 'wayfire.ini' 'waybar.json' 'style.css' 'wayfire-rodin.desktop'
+        'wayfire-rodin-portals.conf' 'test-profile.py' 'probe-launcher.py' 'probe-config.cpp' 'NOTICE')
+sha256sums=(
+ '3948f80772356c3a3a4b210eef98e58b5116faf83da30df42eee889a409aebec'
+ 'd249fb167f439d9d12e13c64958b60e0df8e4d053e1b480ec8184e32b06dfa60'
+ '0218df5078c7333704226ea365c14118398d4afa5ac62bbf9d1cc41745184403'
+ '1fd3c3ac198d2c70c0517e3481b749670328658a9f6b9ecb0bec91129a81cfb9'
+ '78730e740c5287df82fe8155c30f6e75ccbc55472191014018535e036f02361b'
+ '6fd0f3e7b2598c5340560bad72122f05e4bd641da9569db303680d1f46fd238d'
+ 'ead07fe51e9f6f4da71dfce8b57af4cfabdbd25df1a1a3e3eea0da24f4d33f00'
+ '8c73dbd6b670889ec26a02fe0ce59c720ab80d920788a58d19b5a8e04a30c002'
+ 'f1e63e830603e476392be9089e8ebc906e6f8bc6394caec71d222c50a0d2d1a0'
+ '907bf20c5db0a4c5663a9e585e62adf3f519c01b674340f78b3d45fac92832cc'
+ '6336ec8d9b492c1ebd8cc981f8e0df2eac6ec7f62e78c93337637a8281d30633'
+)
+check() {
+  cd "$srcdir"
+  python -B test-profile.py
+  python -B probe-launcher.py
+}
+
+package() {
+  cd "$srcdir"
+  install -Dm755 wayfire-rodin "$pkgdir/usr/bin/wayfire-rodin"
+  install -Dm755 ui "$pkgdir/usr/lib/wayfire-rodin/ui"
+  install -Dm644 wayfire.ini waybar.json style.css -t "$pkgdir/usr/share/wayfire-rodin"
+  install -Dm644 wayfire-rodin.desktop "$pkgdir/usr/share/wayland-sessions/wayfire-rodin.desktop"
+  install -Dm644 wayfire-rodin-portals.conf "$pkgdir/usr/share/xdg-desktop-portal/wayfire-rodin-portals.conf"
+  install -Dm644 NOTICE "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
+}
