@@ -1,0 +1,17 @@
+{
+  "run_id": 52892877153,
+  "workflow_head": "ce7b48a99a389196b35b28a397c404c5b5cfa4d8",
+  "source_commit": "f43437501d8cd8c0733327adaf87d818d86ce64b",
+  "source_archive_sha256": "3b3d2fe26f9c66828904a17bc9ee3a19d332405aa106f426f7398a21c64521c6",
+  "status": "FAIL source compilation",
+  "job_elapsed_seconds": 184,
+  "compile_failure": "[887/1150] PAN_ARCH=6 jmpanvk_vX_cmd_draw.c:1814 pointer/integer type mismatch in conditional expression -Werror=int-conversion",
+  "meson_setup": "PASS",
+  "artifact_count": 0,
+  "original_file_sha256": "aa33465819ea52d508c6163c7dbe07ff48507408e27aa9013aca10b337d32a34",
+  "proposed_patched_file_sha256": "3a642be1a893a6da1457ba5284b0ce9b899ebc0287693f834b862865801fdb57",
+  "fixture": "5/5 exact expression, Werror=int-conversion",
+  "full_rebuild_after_patch": "NOT_RUN (one dispatch)",
+  "native": "NOT_TESTED",
+  "fps_delta": null
+}
