@@ -109,3 +109,26 @@ Não foi feita nenhuma tentativa de continuar gestos depois do incidente.
 
 Os [recibos e hashes](assets/gnome-mobile-51-native/SHA256SUMS) preservam o
 PNG original, estado do monitor, hashes críticos e amostras térmicas.
+
+### Galeria de uso real — retomada paralela, monitor virtual do Rodin
+
+A sessão nativa foi retomada em um monitor independente, com transporte SSH
+multiplexado e guardião térmico local a cada 2 s. Capturas são PNGs originais
+do próprio monitor. Nenhum teste de tela física ou aceleração GPU.
+
+| Captura | Observação |
+|---|---|
+| [Displays](assets/gnome-mobile-51-native/gallery/02-display.png) | Resolução real do monitor 450×1000, 60 Hz, retrato |
+| [Night Light](assets/gnome-mobile-51-native/gallery/03-night-light.png) | Indisponível no monitor/renderer isolado |
+| [Keyboard](assets/gnome-mobile-51-native/gallery/04-keyboard.png) | Seleção de fontes e atalhos; OSK físico não testado |
+| [Multitasking](assets/gnome-mobile-51-native/gallery/05-multitasking.png) | Controles para hot corner, resize e workspaces |
+| [Mouse & Touchpad](assets/gnome-mobile-51-native/gallery/06-mouse-touchpad.png) | Preferência de botão; não valida touch físico |
+| [Accessibility](assets/gnome-mobile-51-native/gallery/07-accessibility.png) | Categorias de acessibilidade reais |
+| [Appearance](assets/gnome-mobile-51-native/gallery/08-appearance.png) | Dark, estilo e cores |
+| [Notifications](assets/gnome-mobile-51-native/gallery/09-notifications.png) | Preferências de notificação |
+| [Apps](assets/gnome-mobile-51-native/gallery/10-applications.png) | Falta parental controls; listagem indisponível |
+| [Power](assets/gnome-mobile-51-native/gallery/11-power.png) | Política de tela do shell isolado, não controle de energia do hardware |
+| [Sound](assets/gnome-mobile-51-native/gallery/12-sound.png) | Sem dispositivos de som expostos ao sandbox |
+
+Dois estados explicitamente indisponíveis e um painel de som sem dispositivos
+não representam funções validadas. A galeria continua distinta das capturas QEMU.
