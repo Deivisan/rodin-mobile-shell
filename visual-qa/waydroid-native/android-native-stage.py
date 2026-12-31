@@ -7,6 +7,7 @@ flash/reboot, host sysctl, driver, public network, ADB, playback or DSI.
 import base64, fcntl, hashlib, json, os, platform, re, signal, struct, subprocess as sp, sys, tempfile, time, threading, select
 from pathlib import Path
 from cgroup_private import isolate_cgroup
+import local_lmkd_pilot as lm
 UEVENTD_RC_PIN="85b38f6ba8ab92b866e0138dbd2c8f99ba8f3e935ee55155b610c10f983e8f2e"
 def check(ok,why):
     if not ok: raise RuntimeError(why)
@@ -105,7 +106,8 @@ def main():
     check(capsule.parent==Path("/root/rodin-mobile-lab/waydroid-private-a13") and re.fullmatch(r"[a-f0-9]{64}\.erofs",capsule.name),"scope")
     check(capsule.stem==sys.argv[2],"capsule_pin_not_expected")
     check(capsule.is_file() and not capsule.is_symlink() and len(capsule.stem)==64 and capsule.stat().st_uid==0 and capsule.stat().st_mode&0o222==0,"unverified_staging")
-    compat=len(sys.argv) in (6,7,8,9) and sys.argv[3]=="trace-own-init" and sys.argv[4]=="compat-private-dev"
+    experimental=len(sys.argv)==13 and sys.argv[9]=="local-memcg-lmkd"
+    compat=len(sys.argv) in (6,7,8,9,13) and sys.argv[3]=="trace-own-init" and sys.argv[4]=="compat-private-dev"
     if len(sys.argv)>4:
         check(compat,"unknown_extra_args")
     shim=base64.b64decode(sys.argv[5],validate=True) if compat else None
@@ -115,8 +117,15 @@ def main():
     if len(sys.argv)>=7:check(delegate,"unknown_cgroup_mode")
     uevent=delegate and len(sys.argv)>=8 and sys.argv[7]=="private-uevent-buffer"
     if len(sys.argv)>=8:check(uevent,"unknown_uevent_mode")
-    no_bpf=uevent and len(sys.argv)==9 and sys.argv[8]=="upstream-no-bpf"
-    if len(sys.argv)==9:check(no_bpf,"unknown_bpf_mode")
+    no_bpf=uevent and len(sys.argv) in (9,13) and sys.argv[8]=="upstream-no-bpf"
+    if len(sys.argv)>=9:check(no_bpf,"unknown_bpf_mode")
+    if len(sys.argv)==13:check(experimental,"unknown_lmkd_mode")
+    data=None
+    if experimental:
+        check(capsule.stem==lm.CAPSULE_SHA and capsule.stat().st_size==1030971392 and Path("/run/rodin-boot-tag").read_text().strip()==lm.COHORT,
+              "candidate_requires_exact_capsule_and_boot_cohort")
+        data=lm.candidate(capsule.parent,sys.argv[10])
+        print("candidate_admitted=structural_elf_pin_only; abi_runtime=not_tested",flush=True)
     base_id,nids=empty_subids()
     with tempfile.TemporaryDirectory(prefix="wd-android-") as t:
         b=Path(t);b.chmod(0o711)
@@ -128,6 +137,14 @@ def main():
             if delegate:
                 isolate_cgroup("wd-rodin-private-a13-pilot")
                 mounts.append(Path("/sys/fs/cgroup"))
+            if experimental:
+                root=Path("/sys/fs/cgroup")
+                check("memory" in (root/"cgroup.controllers").read_text().split(),"memory_controller_not_delegated")
+                high,maximum=lm.limits(sys.argv[11],sys.argv[12],
+                    (root/"memory.high").read_text().strip(),(root/"memory.max").read_text().strip(),
+                    (root/"memory.swap.max").read_text().strip())
+                print("private_parent_controllers="+",".join((root/"cgroup.subtree_control").read_text().split())+
+                    "; parent_process_count="+str(len((root/"cgroup.procs").read_text().split())),flush=True)
             mount(b/"capsule","-t","erofs","-o","loop,ro,nodev,nosuid",capsule)
             mount(b/"raw","-t","ext4","-o","loop,ro,noload,nodev,nosuid",b/"capsule/images/system.img")
             mount(b/"rawvendor","-t","ext4","-o","loop,ro,noload,nodev,nosuid",b/"capsule/images/vendor.img")
@@ -160,6 +177,17 @@ def main():
             if delegate:
                 cfg+=["lxc.cgroup.relative = 1","lxc.namespace.clone = mnt pid uts ipc net user cgroup"]
             def entry(src,dst,fs,opts):cfg.append(f"lxc.mount.entry = {src} {dst} {fs} {opts} 0 0")
+            if experimental:
+                stock=b/"root/system/bin/lmkd"
+                check(stock.is_file() and not stock.is_symlink() and lm.digest(stock.read_bytes())==lm.STOCK_SHA,
+                      "stock_ota_lmkd_pin_mismatch")
+                candidate=b/"lmkd.candidate"
+                candidate.write_bytes(data);os.chown(candidate,base_id,base_id);candidate.chmod(0o555)
+                cfg.extend(lm.config(high,maximum))
+                # Required read-only override of one existing guest path. No
+                # global bind, no stock fallback, no write to the OTA.
+                entry(candidate,"system/bin/lmkd","none","bind,ro")
+                print("guest_lmkd_override_sha="+sys.argv[10],flush=True)
             # No real Android B or host /data; this 'data' exists only in this
             # userspace test's private /tmp, and is removed after teardown.
             entry(b/"vendor","vendor","none","bind,ro")
@@ -222,7 +250,7 @@ def main():
             prefix=(["strace","-ff","-qq","-s","96","-e","trace=execve,execveat,bpf,setrlimit,prlimit64,setpriority,sched_setscheduler,epoll_ctl,faccessat,faccessat2,listen,statx,socket,setsockopt,getsockopt,bind,exit_group,mount,umount2,mknod,mknodat,mkdir,mkdirat,chmod,fchmodat,openat,setns,unshare,capset,prctl,dup3,readlinkat,setuid,setgid,write","-o",str(b/"trace")] if trace else [])
             with (b/"stderr").open("wb") as err:
                 child=sp.Popen([*prefix,lc,*args,"-F","-o",str(b/"log"),"-l","INFO"],env=env,stdin=sp.DEVNULL,stdout=err,stderr=err)
-                services={};pid_seen=False;guest_logs=[]; stable=False; window=GuestWindow()
+                services={};pid_seen=False;guest_logs=[]; stable=False; window=GuestWindow(); budget_seen=False
                 for idx in range(38):
                     time.sleep(.1 if idx<10 else 2);tval,bval=thermal(temps);max_t=max(max_t,tval);max_b=max(max_b,bval)
                     if child.poll() is not None:break
@@ -238,6 +266,8 @@ def main():
                     if mapping!=["0",str(base_id),str(nids)]:raise RuntimeError("unexpected_guest_mapping")
                     if delegate:
                         check(os.stat(proc/"ns/cgroup").st_ino!=os.stat("/proc/self/ns/cgroup").st_ino,"guest_does_not_have_cgroup_namespace")
+                        if experimental:
+                            check(os.stat(proc/"ns/mnt").st_ino!=os.stat("/proc/self/ns/mnt").st_ino,"guest_mount_namespace_missing")
                     name=(proc/"comm").read_text().strip()
                     if name!="init":
                         window.reset(); services={}; continue
@@ -251,6 +281,40 @@ def main():
                     except (FileNotFoundError, ProcessLookupError, sp.TimeoutExpired, IndexError):
                         window.reset(); services={}; continue
                     services=guest_snapshot(rr.stdout) if same and not rr.returncode else {}
+                    if experimental:
+                        # Inspect only this already verified guest's namespace.
+                        # Keep failures in the normal log/stop/unmount path.
+                        try:
+                            budget=sp.run([attach,*args,"--","/system/bin/sh","-c",
+                                "cat /proc/self/cgroup && grep ' /sys/fs/cgroup ' /proc/self/mountinfo && "
+                                "cat /sys/fs/cgroup/memory.high /sys/fs/cgroup/memory.max "
+                                "/sys/fs/cgroup/memory.swap.max /sys/fs/cgroup/memory.events.local"],
+                                env=env,capture_output=True,timeout=3)
+                            check(budget.returncode==0,"guest_budget_unavailable")
+                            counts=lm.guest_budget(budget.stdout,high,maximum)
+                            if not budget_seen:
+                                print("guest_local_budget="+json.dumps(dict(high=high,max=maximum,events=counts)),flush=True)
+                                budget_seen=True
+                            lp=services.get("init.svc_debug_pid.lmkd")
+                            if lp and services.get("init.svc.lmkd")=="running":
+                                verified=sp.run([attach,*args,"--","/system/bin/toybox","sha256sum","/proc/"+lp+"/exe"],
+                                                env=env,capture_output=True,timeout=3)
+                                # A restarting process can disappear between the
+                                # coherent property sample and opening its exe.
+                                # Such a sample cannot count or authorize a pass.
+                                if verified.returncode or not verified.stdout.split():
+                                    window.reset()
+                                    continue
+                                check(verified.stdout.split()[:1]==[sys.argv[10].encode()],
+                                      "running_guest_lmkd_not_candidate")
+                            else:
+                                window.reset()
+                                continue
+                        except (OSError,ValueError,RuntimeError,sp.SubprocessError) as exc:
+                            print("guest_lmkd_candidate_blocked="+type(exc).__name__+":"+str(exc)[:160],flush=True)
+                            window.reset()
+                            stable=False
+                            break
                     stable=window.sample(time.monotonic(),(pid,start),services)
                     if services.get("init.svc.logd")=="running" and idx%3==0:
                         try:
@@ -332,7 +396,16 @@ def main():
             stop.set()
             if reader is not None:reader.join(timeout=.4)
             for fd in pipes:os.close(fd)
-            if child is not None and child.poll() is None:child.terminate();child.wait(timeout=5)
+            if child is not None and child.poll() is None:
+                if experimental:
+                    # Stop only the freshly created instance from its private
+                    # LXC path. Never stop the system's real Waydroid service.
+                    try: sp.run([str(b/"capsule/bin/lxc-stop"),*args,"-k"],env=env,timeout=7,capture_output=True)
+                    except sp.SubprocessError: pass
+                    try: child.wait(timeout=3)
+                    except sp.TimeoutExpired: pass
+                if child.poll() is None:
+                    child.terminate();child.wait(timeout=5)
             for m in reversed(mounts):run("umount",m)
             print("private_mounts=unmounted",flush=True)
 if __name__=="__main__":
