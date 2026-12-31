@@ -1,0 +1,16 @@
+[
+  {
+    "name": "status", "layer": "top", "position": "top", "height": 44,
+    "modules-left": ["clock"], "modules-center": [], "modules-right": ["custom/session"],
+    "clock": {"format":"{:%H:%M}", "tooltip-format":"{:%d/%m/%Y}"},
+    "custom/session": {"format":"Wayfire", "tooltip":false}
+  },
+  {
+    "name": "nav", "layer": "top", "position": "bottom", "height":48, "spacing":4,
+    "modules-left": [], "modules-center": ["custom/apps","custom/windows","custom/spaces","custom/osk"], "modules-right": [],
+    "custom/apps": {"format":"Apps","tooltip-format":"Aplicativos instalados","on-click":"/usr/lib/wayfire-rodin/ui apps"},
+    "custom/windows": {"format":"Janelas","tooltip-format":"Visão das janelas","on-click":"/usr/lib/wayfire-rodin/ui windows"},
+    "custom/spaces": {"format":"Áreas","tooltip-format":"Áreas de trabalho","on-click":"/usr/lib/wayfire-rodin/ui spaces"},
+    "custom/osk": {"exec":"/usr/lib/wayfire-rodin/ui osk-status","return-type":"json","interval":5,"on-click":"/usr/lib/wayfire-rodin/ui osk","exec-on-event":true}
+  }
+]

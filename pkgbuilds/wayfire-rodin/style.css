@@ -1,0 +1,13 @@
+* { font-family: sans-serif; font-size: 13px; color: #dbecfa; }
+window#waybar { background: #0b1928; }
+window#waybar.status { border-bottom: 1px solid #193750; }
+#clock, #custom-session { padding: 0 12px; }
+#custom-session { color: #64c8f6; font-weight: 600; }
+window#waybar.nav { border-top: 1px solid #193750; }
+#custom-apps, #custom-windows, #custom-spaces, #custom-osk {
+  background: #142d43; border: 1px solid #254967; border-radius: 14px;
+  margin: 3px 1px; padding: 0 10px; min-width: 55px;
+}
+#custom-apps { background: #206f9b; border-color: #40b0eb; }
+#custom-osk.unavailable { color: #94a3ad; }
+#custom-osk.visible { border-color: #58c4ff; }

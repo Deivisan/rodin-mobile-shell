@@ -1,0 +1,192 @@
+#!/usr/bin/python3 -I
+"""Session-local controls for Wayfire-Rodin, using fixed actions and genuine GIO IDs."""
+import json
+import os
+from pathlib import Path
+import socket
+import stat
+import struct
+import subprocess
+import sys
+import time
+
+DATA = Path("/usr/share/wayfire-rodin")
+OSK = "sm.puri.OSK0"
+OBJ = "/sm/puri/OSK0"
+APPS = (
+    ("Firefox", "firefox.desktop"), ("Google Chrome", "google-chrome.desktop"),
+    ("Ladybird", "org.ladybird.Ladybird.desktop"), ("OpenCode", "ai.opencode.desktop.dev.desktop"),
+    ("Telegram", "org.telegram.desktop.desktop"), ("VLC", "vlc.desktop"),
+)
+METHODS = {"windows": "scale/toggle_all", "spaces": "expo/toggle"}
+
+
+def session_socket(env):
+    """Only the private socket allocated by this opt-in session; no stale parent IPC."""
+    if "Wayfire-Rodin" not in env.get("XDG_CURRENT_DESKTOP", "").split(":"):
+        return None
+    if not env.get("WAYLAND_DISPLAY") or not env.get("DBUS_SESSION_BUS_ADDRESS"):
+        return None
+    if env.get("_WAYFIRE_SOCKET") != env.get("WAYFIRE_SOCKET"):
+        return None
+    try:
+        runtime = Path(env["XDG_RUNTIME_DIR"]).resolve()
+        sock = Path(env["WAYFIRE_SOCKET"])
+        if sock.resolve() != sock or sock.parent.parent != runtime or sock.name != "ipc.sock":
+            return None
+        parent, filestat = sock.parent.stat(), sock.stat()
+        if not sock.parent.name.startswith("wayfire-rodin-") or parent.st_uid != os.getuid() or parent.st_mode & 0o077:
+            return None
+        if not stat.S_ISSOCK(filestat.st_mode) or filestat.st_uid != os.getuid():
+            return None
+        return sock
+    except (OSError, KeyError, TypeError):
+        return None
+
+
+def read_exact(conn, n, deadline):
+    result = bytearray()
+    while len(result) < n:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("IPC deadline")
+        conn.settimeout(left)
+        data = conn.recv(n - len(result))
+        if not data:
+            raise ValueError("IPC truncated")
+        result.extend(data)
+    return bytes(result)
+
+
+def action(sock, command):
+    # Native Wayfire v0.11 IPC (uint32 LE frame, method+data); no shell, input
+    # injection, arbitrary method or display configuration. Reply acknowledges
+    # the request, NOT visual effect/physical success.
+    if command not in METHODS:
+        return 2
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
+            deadline = time.monotonic() + 1.5
+            conn.settimeout(1.5)
+            conn.connect(str(sock))
+            data = json.dumps({"method": METHODS[command], "data": {}}).encode()
+            conn.sendall(struct.pack("<I", len(data)) + data)
+            size = struct.unpack("<I", read_exact(conn, 4, deadline))[0]
+            if not 0 < size <= 65536:
+                return 1
+            result = json.loads(read_exact(conn, size, deadline))
+            return 0 if result == {"result": "ok"} else 1
+    except (OSError, ValueError):
+        return 1
+
+
+def activation_env():
+    if not os.environ.get("WAYLAND_DISPLAY"):
+        return False
+    names = ("WAYLAND_DISPLAY", "DISPLAY", "XDG_CURRENT_DESKTOP",
+             "XDG_SESSION_TYPE", "QT_QPA_PLATFORM", "GDK_BACKEND")
+    # The wrapper starts a private bus. Never import into the systemd user session.
+    return subprocess.run(["dbus-update-activation-environment",
+                           *(f"{k}={os.environ.get(k, '')}" for k in names)], timeout=3).returncode == 0
+
+
+def app_entries():
+    from gi.repository import Gio
+    entries = []
+    for label, desktop in APPS:
+        try:
+            info = Gio.DesktopAppInfo.new(desktop)
+        except TypeError:
+            continue
+        if info is not None and info.should_show():
+            entries.append((label, info))
+    return entries
+
+
+def apps():
+    entries = app_entries()
+    if not entries:
+        return 1
+    menu = subprocess.run(["fuzzel", "--dmenu", "--prompt=Apps: ", "--lines", str(len(entries)),
+                           "--width", "26", "--font", "sans:size=13"],
+                          input="".join(label + "\n" for label, _ in entries),
+                          text=True, stdout=subprocess.PIPE)
+    if menu.returncode:
+        return menu.returncode
+    chosen = menu.stdout.rstrip("\n")
+    for label, info in entries:
+        if chosen == label:
+            return 0 if activation_env() and info.launch([], None) else 1
+    return 2
+
+
+def osk_visible():
+    try:
+        proc = subprocess.run(["busctl", "--user", "--auto-start=no", "get-property", OSK, OBJ, OSK, "Visible"],
+                              capture_output=True, text=True, timeout=2)
+        if proc.returncode == 0:
+            return {"b true": True, "b false": False}.get(proc.stdout.strip())
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return None
+
+
+def osk(toggle):
+    visible = osk_visible()
+    if toggle:
+        if visible is None:
+            return 1
+        return subprocess.run(["busctl", "--user", "--auto-start=no", "--timeout=2s", "call",
+                               OSK, OBJ, OSK, "SetVisible", "b", "false" if visible else "true"]).returncode
+    return {"text": {None: "—", False: "Tecl.", True: "Ocultar"}[visible],
+            "tooltip": {None: "Teclado indisponível", False: "Abrir teclado", True: "Ocultar teclado"}[visible],
+            "class": {None: "unavailable", False: "hidden", True: "visible"}[visible]}
+
+
+def start(sock):
+    # compositor provides its own Wayland socket before autostart. No old X display.
+    os.environ.pop("DISPLAY", None)
+    if not activation_env():
+        return 1
+    procs = []
+    try:
+        procs.append(subprocess.Popen(["squeekboard"]))
+        procs.append(subprocess.Popen(["waybar", "--config", str(DATA / "waybar.json"),
+                                      "--style", str(DATA / "style.css")]))
+        # No global services started/stopped; reap only our own children.
+        while sock.exists() and procs[1].poll() is None:
+            time.sleep(0.5)
+        return procs[1].returncode if sock.exists() else 0
+    finally:
+        for proc in procs:
+            if proc.poll() is None:
+                proc.terminate()
+        for proc in procs:
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+
+
+def main(argv):
+    sock = session_socket(os.environ)
+    if not sock or len(argv) != 1:
+        print("fora da sessão Wayfire-Rodin", file=sys.stderr)
+        return 2
+    if argv[0] in METHODS:
+        return action(sock, argv[0])
+    if argv[0] == "apps":
+        return apps()
+    if argv[0] == "osk":
+        return osk(True)
+    if argv[0] == "osk-status":
+        print(json.dumps(osk(False), ensure_ascii=False))
+        return 0
+    if argv[0] == "start":
+        return start(sock)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
