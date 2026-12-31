@@ -12,7 +12,7 @@ zypper -n addrepo --refresh --gpgcheck "$base" nemo-rodin-ci
 zypper -n refresh
 # BusyBox substitutes omit options expected by gettext and RPM helpers.
 zypper -n install --no-recommends --force-resolution diffutils
-zypper -n install --no-recommends git tar gzip gcc-c++ cmake ninja binutils patch curl
+zypper -n install --no-recommends git tar gzip gcc-c++ cmake ninja binutils patch curl 'pkgconfig(gio-unix-2.0)'
 zypper -n source-install -d lipstick-glacier-home
 # Use snapshot deps as reported by the signed repository, do not invent stubs.
 artifact="$src/dist/glacier-rodin"; mkdir -p "$artifact"
@@ -21,6 +21,8 @@ pin=d155aeaefae6724adc5818a5560adfaf3af5b6fe
 git init /tmp/glacier-src
 git -C /tmp/glacier-src fetch -q --depth=1 https://github.com/nemomobile-ux/glacier-home.git "$pin"
 git -C /tmp/glacier-src checkout -q --detach FETCH_HEAD
+git -C /tmp/glacier-src apply --check "$p/launcher/glacier-2.1-rodin-first-run.patch"
+git -C /tmp/glacier-src apply "$p/launcher/glacier-2.1-rodin-first-run.patch"
 cd /tmp/glacier-src
 test "$(git rev-parse HEAD)" = "$pin"
 git apply --check "$p/glacier-2.1-rodin-panel.patch"
