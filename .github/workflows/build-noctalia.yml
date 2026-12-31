@@ -1,85 +1,38 @@
-name: Noctalia
-
+name: Lomiri-Rodin AppLaunch and URLDispatcher providers (native ARM64)
 on:
   workflow_dispatch:
-    inputs:
-      mode:
-        description: "pinned (packaging/versions.env) ou latest (última tag/branch)"
-        type: choice
-        options: [pinned, latest]
-        default: pinned
-      custom_ref:
-        description: "tag, branch ou SHA do componente principal (sobrepõe mode)"
-        type: string
-        required: false
-        default: ""
-      extras:
-        description: "compilar também noctalia-greeter e luciole"
-        type: boolean
-        default: true
-  schedule:
-    - cron: "17 6 * * 2" # semanal, escalonado; execuções agendadas usam mode=latest
-
 permissions:
   contents: read
-
+  actions: read
 concurrency:
-  group: build-noctalia-${{ github.ref }}
-  cancel-in-progress: true
-
+  group: lomiri-rodin-native
+  cancel-in-progress: false
 jobs:
   build:
-    name: Noctalia (aarch64)
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 90
+    timeout-minutes: 45
     container:
-      image: menci/archlinuxarm:base-devel
-    defaults:
-      run:
-        shell: bash
+      image: menci/archlinuxarm@sha256:b987697b6c21c9dd1ae4918ab7e71ce3e6e7ba727b213f4e6bdd22415c9bf031
     env:
-      MODE: ${{ github.event_name == 'schedule' && 'latest' || inputs.mode }}
-      CUSTOM_REF: ${{ inputs.custom_ref }}
-      EXTRAS: ${{ github.event_name == 'schedule' && 'true' || inputs.extras }}
+      RODIN_NATIVE_APP_CI: '1'
     steps:
-      - name: Preparar pacman (Arch Linux ARM)
-        run: |
-          grep -q '^DisableSandbox' /etc/pacman.conf || sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
-          sed -i 's/^CheckSpace/#CheckSpace/' /etc/pacman.conf
-          pacman -Syu --noconfirm --needed git ccache zstd
-
       - uses: actions/checkout@v7
-
-      - name: Restaurar ccache
-        uses: actions/cache/restore@v6
         with:
-          path: .ccache
-          key: ccache-build-noctalia-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ccache-build-noctalia-
-
-      - name: Compilar
-        run: packaging/ci/build-noctalia.sh
-
-      - name: Publicar artefato
-        uses: actions/upload-artifact@v7
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
         with:
-          name: noctalia-aarch64-alarm-${{ github.run_number }}
-          path: |
-            dist/
+          repository: Deivisan/rodin-mobile-shell
+          run-id: 52982311737
+          name: lomiri-click-providers-aarch64
+          github-token: ${{ github.token }}
+          path: ci-inputs/click
+      - name: Build and prove native providers
+        run: bash packaging/lomiri-rodin/native/app-ci/build-ci.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lomiri-app-providers-aarch64
+          path: dist/lomiri-app-providers
+          if-no-files-found: error
           retention-days: 7
           compression-level: 0
-
-      - name: Validar config mobile com o binário compilado e os plugins locais
-        run: |
-          data="$RUNNER_TEMP/noctalia-data"
-          packaging/bundle-noctalia-plugins.sh "$data"
-          test -f work/stage/usr/share/rodin-mobile-shell/noctalia-plugins/dynamic-island/plugin.toml
-          grep -E '^PATCH_BRIGHTNESS_LED=' dist/BUILDINFO
-          NOCTALIA_DATA_HOME="$data"             work/stage/usr/bin/noctalia config validate configs/noctalia/config.mobile.toml
-
-      - name: Salvar ccache
-        if: always()
-        uses: actions/cache/save@v6
-        with:
-          path: .ccache
-          key: ccache-build-noctalia-${{ github.run_id }}-${{ github.run_attempt }}
