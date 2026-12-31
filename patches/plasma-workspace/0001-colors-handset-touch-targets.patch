@@ -1,0 +1,61 @@
+--- a/kcms/colors/ui/AccentColorUI.qml
++++ b/kcms/colors/ui/AccentColorUI.qml
+@@ -12,16 +12,22 @@
+
+ import org.kde.kirigami as Kirigami
+
+-RowLayout {
++GridLayout {
+     id: accentColorUI
+
+-    readonly property int colorButtonSize: Math.round(Kirigami.Units.gridUnit * 1.25)
++    readonly property bool touchLayout: Kirigami.Settings.isMobile
++    readonly property bool compact: touchLayout && width < 520
++    columns: compact ? 1 : 2
++    rowSpacing: Kirigami.Units.smallSpacing
++    columnSpacing: Kirigami.Units.smallSpacing
+
+-    spacing: Kirigami.Units.smallSpacing
++    readonly property int colorButtonSize: touchLayout ? Math.max(48, Math.round(Kirigami.Units.gridUnit * 1.25)) : Math.round(Kirigami.Units.gridUnit * 1.25)
+
+     QQC2.ComboBox {
+         id: colorModeBox
+-        Layout.alignment: Qt.AlignTop | Qt.AlignRight
++        Layout.alignment: compact ? Qt.AlignTop | Qt.AlignLeft : Qt.AlignTop | Qt.AlignRight
++        Layout.fillWidth: compact
++        Layout.minimumHeight: touchLayout ? 48 : 0
+
+         model: [
+             i18nc("@item:inlistbox Accent color from color scheme", "Accent color from color scheme"),
+@@ -57,7 +63,7 @@
+
+     Flow {
+         Layout.fillWidth: true
+-        Layout.maximumWidth: (colorRepeater.count * (accentColorUI.colorButtonSize + spacing)) + customColorIndicator.width
++        Layout.maximumWidth: accentColorUI.touchLayout ? Number.POSITIVE_INFINITY : (colorRepeater.count * (accentColorUI.colorButtonSize + spacing)) + customColorIndicator.width
+
+         spacing: Kirigami.Units.largeSpacing
+         opacity: colorModeBox.currentIndex === 2 ? 1.0 : 0.5
+--- a/kcms/colors/ui/main.qml
++++ b/kcms/colors/ui/main.qml
+@@ -109,6 +109,7 @@
+             AccentColorUI {
+                 id: colourFlow
+                 Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
++                Layout.fillWidth: Kirigami.Settings.isMobile
+             }
+
+             RowLayout {
+@@ -119,10 +120,12 @@
+                 Kirigami.SearchField {
+                     id: searchField
+                     Layout.fillWidth: true
++                    Layout.minimumHeight: Kirigami.Settings.isMobile ? 48 : 0
+                 }
+
+                 QtControls.ComboBox {
+                     id: filterCombo
++                    Layout.minimumHeight: Kirigami.Settings.isMobile ? 48 : 0
+                     textRole: "text"
+                     model: [
+                         {text: i18nc("@item:inlistbox filter displayed schemes", "All schemes"), filter: Private.KCM.AllSchemes},
