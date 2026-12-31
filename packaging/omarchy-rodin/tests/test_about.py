@@ -50,6 +50,7 @@ class AboutTest(unittest.TestCase):
             args = dict(proc=proc, etc=etc, dt=dt, state=root/'state', uname='fixture-kernel')
             for token, expected in [(b'xiaomi,rodin-x\0', ''), (b'mediatek,mt6899\0xiaomi,rodin\0','a')]:
                 (dt/'compatible').write_bytes(token)
+                args['board_probe'] = lambda p: bool(expected)
                 data = self.about.main([], **args)
                 self.assertEqual((data['source'],data['kernel'],data['slot']), ('runtime','fixture-kernel',expected))
                 self.assertEqual(data['model'], 'Fixture' if expected else '')

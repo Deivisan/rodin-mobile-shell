@@ -265,7 +265,7 @@ resultado/fechamento de #41 no aparelho exige uma sessão futura autorizada.
 ### Sobre não é atestado de hardware (#42)
 
 Na sessão normal, o helper consulta o kernel com uname, o nome do sistema em
-os-release e, se a árvore ativa identifica exatamente `xiaomi,rodin`, modelo e
+os-release e, se o produtor comprova a coorte nativa Rodin, modelo e
 slot **informado na cmdline** (não é uma consulta ao fastboot). Campos ausentes
 ou contraditórios ficam vazios. Não abre o modem nem coleta IMEI/serial.
 
@@ -276,3 +276,14 @@ dois cabeçalhos **e** chamava `uname -m` e `uname -r`. A nova receita guarda
 a saída real dessas duas chamadas em `terminal-uname.txt`; capturas históricas
 sem esse recibo não ganham um retroativamente. O relatório compartilhável se
 recusa a copiar respostas vazias ou de leitura inválida.
+
+**Correção para o DT real (#58, também #42).** O nome `xiaomi,rodin` é a chave
+do perfil geométrico, não um valor garantido do DT ativo. A árvore do aparelho
+pode anunciar somente `mediatek,mt6899`. Uma vez por sessão a barra pede ao
+mesmo helper do Sobre o resultado do [exportador canônico em
+4d75332](https://github.com/Deivisan/rodin-mobile-shell/tree/4d7533226026ce39920d0e8d9b225347a771b4ba/hardware/rodin).
+O produtor exige OS, root ext4, PID1, marcador persistente, kernel, coorte e SoC
+em conjunto. O consumidor requer identidade completa, epoch do mesmo boot,
+recibo de leitura recente e sem ações. Não exige bateria presente ou SKU global.
+Sem produtor ou prova, não lê slot nem desenha recorte. Mesmo com prova, a
+saída precisa ser DSI/DRM direto; nunca cria um recorte em saída virtual.

@@ -8,7 +8,7 @@ const start = shell.indexOf("function rodinTopCutout("), end = shell.indexOf("re
 assert.ok(start >= 0 && end > start); vm.runInContext(shell.slice(start,end),scope);
 const base = {id:0,name:"DSI-1",hardwareDetails:{backend:"drm"},disabled:false,dpmsStatus:true,mirrorOf:"none",
               transform:0,scale:3.13,width:1220,height:2712};
-const args = {ids:"mediatek,mt6899\0xiaomi,rodin\0",name:"DSI-1",w:390,h:867,layer:390,monitors:[base]};
+const args = {ids:"xiaomi,rodin",name:"DSI-1",w:390,h:867,layer:390,monitors:[base]};
 function cut(extra={}) {
     const {ids,name,w,h,layer,monitors}={...args,...extra};
     const r=scope.rodinTopCutout(ids,name,w,h,layer,monitors,profile); return r===null ? null : Array.from(r);
@@ -20,7 +20,7 @@ for (const [w,h,scale,rect] of [[1220,2712,1,[571,0,649,102]],[488,1084,2.5,[228
 for (const name of ["Virtual-1","VKMS-1","WAYLAND-1","HDMI-A-1","DP-1","DSI-1-extra",""]) {
     assert.equal(cut({name,monitors:[{...base,name}]}),null,name);
 }
-for (const ids of ["", "mediatek,mt6899\0","xiaomi,rodin-other\0","vendor,prefix-xiaomi,rodin\0"]) assert.equal(cut({ids}),null);
+for (const ids of ["", "xiaomi,rodin\0", "mediatek,mt6899", "mediatek,mt6899\0","xiaomi,rodin-other\0","vendor,prefix-xiaomi,rodin\0"]) assert.equal(cut({ids}),null);
 for (const change of [
     {hardwareDetails:{backend:"wayland"}},{hardwareDetails:{backend:"headless"}},{hardwareDetails:{}},{hardwareDetails:null},
     {name:"DSI-2"},{scale:1},{scale:null},{scale:0},{disabled:true},{dpmsStatus:false},{mirrorOf:"2"},{mirrorOf:null},{id:null},{width:1080,height:2400},

@@ -12,7 +12,7 @@ def export(data, report=False):
     if report:
         return {'available': True, 'text': f'Galeria virtual\nKernel do host (uname): {version}\nSlot: não observado\nSaída física: não testada'}
     return {'available': True, 'source': 'rodin-private-virtual',
-            'kernel': version, 'slot': None, 'rodin_dt': False}
+            'kernel': version, 'slot': None, 'rodin_proven': False}
 
 
 if __name__ == '__main__':

@@ -22,4 +22,4 @@ for n in ('bms','battery'):
   battery={'available':True,'capacity':cap,'status':'Read-only snapshot; charge state unverified','temperature_c':gettemp('battery')}
   break
 if not battery:battery={'available':False,'status':'Unavailable'}
-out.write_text(json.dumps({'battery':battery,'soc_temp':gettemp('soc_max'),'about':{'available':True,'source':'rodin-private-virtual','hostname':None,'os':None,'kernel':platform.release(),'model':None,'slot':None,'rodin_dt':False}})+'\n')
+out.write_text(json.dumps({'battery':battery,'soc_temp':gettemp('soc_max'),'about':{'available':True,'source':'rodin-private-virtual','hostname':None,'os':None,'kernel':platform.release(),'model':None,'slot':None,'rodin_proven':False}})+'\n')

@@ -32,7 +32,7 @@
     },
     "overlay/mobile/about.py": {
       "upstream_sha256": "7f8a3fdaa0acf311c825a5810343d1571d600c4bb20b0974b47e673b5f7f924d",
-      "profile_sha256": "92763ebaceb3b0c6a21ce0f84e48a4c7649f1c243bf212e73628f792ee45a2a1"
+      "profile_sha256": "dd3b79503af3821a868eb46097accd78d2fcd132f3c652a99618645c009891ce"
     },
     "overlay/mobile/apps/wisp/shell.qml": {
       "upstream_sha256": "538f16a5c580d7eb234e8a2e3b9b9e28dce21c625fba36026ee02e06e9b33d86",
@@ -52,7 +52,7 @@
     },
     "overlay/mobile/kit/AboutPage.qml": {
       "upstream_sha256": "47c5c5c0b4c1ce333bc0134d36dc5504f12d08018523165e37d5b2280c19335f",
-      "profile_sha256": "7f015e68461fb276e1888fa0a53c8529a98a0e44f47559527590d72ccc69b2ce"
+      "profile_sha256": "f2d35648a7aa83780fd6be8a428386f3e7bebe1e08156d4fa5234676a044931a"
     },
     "overlay/mobile/kit/AppearancePage.qml": {
       "upstream_sha256": "70850c783ce5a35fa1fd6a1b54666fffdca6dff636863575de84ec49e91571f7",
@@ -92,7 +92,7 @@
     },
     "overlay/mobile/shell.qml": {
       "upstream_sha256": "26c92ac4d286b2c088440cfabb66c314955034c9b4416bd51ce295c100171be3",
-      "profile_sha256": "ff99410fe5096783bdd24a481d6b7c78164f5d8c97b615726a2ef895161a9d58"
+      "profile_sha256": "73988e5f4adb393e576a288b71d9145d673626df8747b5f923604ac59f879050"
     },
     "overlay/mobile/volume.py": {
       "upstream_sha256": "bdb732eae3a2d7927e98ac4e01421c3e8d80e81b5716651fe89b8faba7bdea2f",
