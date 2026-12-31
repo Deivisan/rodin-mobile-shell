@@ -2,11 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Invoked by this session's private copy of upstream sxmo_swayinitconf.sh.
 set -eu
-outputs=$(swaymsg -r -t get_outputs)
-panel=$(printf '%s\n' "$outputs" | jq -er '
-  [.[] | select(.active == true and (.name | test("^DSI-[0-9]+$"))
-         and .current_mode.width == 1220 and .current_mode.height == 2712) | .name]
-  | if length == 1 then .[0] else error("no unique native 1220x2712 DSI") end')
+fields=$(rodin-sxmo-panel) || exit 1
+set -- $fields
+[ "$#" = 2 ] || exit 1
+panel=$1
 inputs=$(swaymsg -r -t get_inputs)
 touch=$(printf '%s\n' "$inputs" | jq -er '
   [.[] | select(.type == "touch" and (.name | test("Goodix"; "i"))

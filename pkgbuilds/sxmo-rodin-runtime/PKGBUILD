@@ -1,0 +1,100 @@
+# AArch64 userspace for the separately versioned Sxmo-Rodin session.
+pkgname=sxmo-rodin-runtime
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Rodin Sway runtime: Sxmo tools, lisgd, wvkbd-mobintl and superd'
+arch=('aarch64')
+url='https://sxmo.org/source/'
+license=('AGPL-3.0-only' 'GPL-3.0-only' 'GPL-3.0-or-later' 'MIT')
+depends=('glibc' 'libinput' 'wayland' 'libxkbcommon' 'pango' 'cairo' 'harfbuzz' 'glib2'
+         'busybox' 'dbus' 'coreutils' 'util-linux' 'procps-ng' 'sway' 'jq' 'bemenu-wayland'
+         'inotify-tools' 'findutils' 'grep' 'sed' 'gawk' 'foot' 'fontconfig' 'ttf-dejavu' 'xdg-user-dirs')
+makedepends=('git' 'go' 'pkgconf' 'patch' 'python')
+conflicts=('sxmo-utils' 'lisgd' 'wvkbd' 'superd')
+# Do not claim an X11 runtime, general-purpose telephony/power stack or policy provider.
+options=('!debug' '!strip' '!lto')
+_sx=910d05d995d4eba7049a00f99d4bdcf92cdf0da0
+_li=506ef43884269cdc16bb3b46358b643fd7ed8c18
+_wv=a7a1d7fd0af0a0bb0bb5e193eb849078ad9095a6
+_sd=a27665e2dd8add69a095ebe4c51227877922512f
+source=("sxmo::git+https://git.sr.ht/~mil/sxmo-utils#commit=$_sx"
+        "lisgd::git+https://git.sr.ht/~mil/lisgd#commit=$_li"
+        "wvkbd::git+https://git.sr.ht/~proycon/wvkbd#commit=$_wv"
+        "superd::git+https://git.sr.ht/~craftyguy/superd#commit=$_sd"
+        'rodin-output.h' 'wvkbd-output.patch' 'sxmo_hook_start.sh' 'sxmo_hook_lisgdstart.sh'
+        'go-notices.py' 'sxmo-rotate.patch')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP'
+            'c0496139013c5a89931d711a4c4ea0dfe435ff94e714b8a7e7a245b202b149ce'
+            '42ae4bcc325bc0def9e98681cb341ad2b7f8320f47555d1b24a7ff4cadb856d5'
+            '0c950dc7604a49073eef0c62e3e2586124ba769bbd8ad7629616a6b6ddc7866f'
+            'aeced4465598972d750346a7a9d766190111928f98dc8e71cc9195a5969d47f9'
+            '2bfdeea4f3c72fb9783881170e2822c15b3c4750051be2fae08e372d252d17f8'
+            'f9f1f957ee5ff28a65916af7b6a4aa8bd117a89478124f3ac0ab519c912996c4'
+)
+prepare() {
+  cd "$srcdir"
+  local spec
+  for spec in sxmo:$_sx lisgd:$_li wvkbd:$_wv superd:$_sd; do
+    test "$(git -C "${spec%:*}" rev-parse HEAD)" = "${spec#*:}" || return 1
+  done
+  patch --batch --fuzz=0 sxmo/scripts/core/sxmo_rotate.sh < sxmo-rotate.patch
+  cp rodin-output.h wvkbd/
+  patch --batch --fuzz=0 wvkbd/main.c < wvkbd-output.patch
+  # Do not install a system-wide profile.d file merely to start a lab session.
+  sed -i 's|/etc/profile.d/sxmo_init.sh|/usr/lib/sxmo-utils-rodin/session-env.sh|g' \
+    sxmo/scripts/core/{sxmo_init,sxmo_rtcwake,sxmo_migrate}.sh
+}
+build() {
+  cd "$srcdir"
+  # CC must target AArch64. Source check in check() also fences accidental x86 packages.
+  make -C sxmo VERSION="$_sx" CC="${CC:-cc}" CFLAGS="$CFLAGS -g0 -ffile-prefix-map=$srcdir=." programs/{sxmo_sleep,sxmo_aligned_sleep,sxmo_vibrate,sxmo_status_led}
+  make -C lisgd CC="${CC:-cc}" CFLAGS="$CFLAGS -g0 -ffile-prefix-map=$srcdir=." WITHOUT_X11=1 lisgd
+  # Upstream keeps required feature/layout defines in its own CFLAGS.
+  # Strip upstream -g while linking so no source checkout path ships.
+  LDFLAGS="$LDFLAGS -Wl,--strip-debug" make -C wvkbd CC="${CC:-cc}" wvkbd-mobintl
+  cd superd
+  export GOTOOLCHAIN=local GOMAXPROCS=2 GOMEMLIMIT=256MiB CGO_ENABLED=0 GOOS=linux GOARCH=arm64
+  go mod download && go mod verify
+  go build -p=2 -mod=readonly -buildvcs=false -trimpath -ldflags="-X main.Version=${_sd:0:7} -buildid= -s -w" -o "$srcdir/go-bin/" ./cmd/superd ./cmd/superctl
+  go list -mod=readonly -deps -json ./cmd/superd ./cmd/superctl | python "$srcdir/go-notices.py" "$srcdir/go-notices"
+}
+check() {
+  cd "$srcdir"
+  local f
+  for f in sxmo/programs/{sxmo_sleep,sxmo_aligned_sleep,sxmo_vibrate,sxmo_status_led} lisgd/lisgd wvkbd/wvkbd-mobintl go-bin/{superd,superctl}; do
+    LC_ALL=C readelf -h "$f" | grep -Eq 'Machine: +AArch64' || return 1
+    if LC_ALL=C readelf -d "$f" | grep -Eq 'RPATH|RUNPATH'; then return 1; fi
+  done
+}
+package() {
+  local b="$pkgdir/usr/bin" share="$pkgdir/usr/share" private="$pkgdir/usr/lib/sxmo-utils-rodin"
+  local sx="$share/sxmo" licenses="$share/licenses/$pkgname"
+  cd "$srcdir"
+  install -d "$b" "$private" "$sx" "$licenses" "$share/superd/services"
+  install -m755 sxmo/programs/{sxmo_sleep,sxmo_aligned_sleep,sxmo_vibrate,sxmo_status_led} \
+    lisgd/lisgd wvkbd/wvkbd-mobintl go-bin/{superd,superctl} "$b/"
+  install -m755 sxmo/scripts/*/*.sh "$b/"
+  install -m644 sxmo/configs/profile.d/sxmo_init.sh "$private/session-env.sh"
+  cp -R sxmo/configs/{appcfg,default_hooks,xkb} "$sx/"
+  find "$sx/default_hooks" -type f -exec chmod 755 {} +
+  install -m755 "$sx/default_hooks/sxmo_hook_lisgdstart.sh" "$private/lisgd-default.sh"
+  install -m755 sxmo_hook_start.sh sxmo_hook_lisgdstart.sh "$sx/default_hooks/"
+  # Register just the job we request, for the user-session supervisor, not systemd.
+  # A permanent error (absent touch, owner, or connector) must not churn on a phone.
+  sed 's/^Restart=always$/Restart=no/' sxmo/configs/services/sxmo_hook_lisgd.service >"$share/superd/services/sxmo_hook_lisgd.service"
+  install -d "$sx/migrations" "$sx/appscripts"
+  install -m755 sxmo/migrations/* "$sx/migrations/"
+  local f
+  for f in sxmo/scripts/appscripts/sxmo_*.sh; do ln -s "/usr/bin/${f##*/}" "$sx/appscripts/${f##*/}"; done
+  printf '%s\n' "$_sx" >"$sx/version"
+  while IFS= read -r -d '' f; do sh sxmo/setup_config_version.sh "$f"; done < <(find "$sx/default_hooks" "$sx/appcfg" -type f -print0)
+  # No system doas/polkit/udev/profile, root capabilities, session default, sounds, or external services.
+  for f in sxmo/LICENSE lisgd/LICENSE wvkbd/{LICENSE,COPYING,COPYING_WESTON} superd/LICENSE; do
+    install -Dm644 "$f" "$licenses/$f"
+  done
+  cp -R go-notices "$licenses/"
+  local goroot
+  goroot=$(go env GOROOT)
+  install -Dm644 "${RODIN_GO_LICENSE:-$goroot/LICENSE}" "$licenses/go/LICENSE"
+  test ! -f "$goroot/PATENTS" || install -Dm644 "$goroot/PATENTS" "$licenses/go/PATENTS"
+}

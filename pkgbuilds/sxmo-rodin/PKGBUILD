@@ -1,26 +1,28 @@
 # Downstream profile for an independently supplied/audited Sxmo ARM64 runtime.
 pkgname=sxmo-rodin
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Sxmo-Rodin: mobile Sway session profile for POCO X7 Pro'
 arch=('aarch64')
 url='https://sxmo.org/'
 license=('AGPL-3.0-only')
 # Do not replace system Mesa. The dependency plan must be reviewed on the Rodin.
-depends=('sxmo-utils' 'sway' 'jq' 'lisgd' 'systemd')
+depends=('sxmo-rodin-runtime' 'sway' 'jq' 'systemd')
 makedepends=('git' 'patch')
 _up=910d05d995d4eba7049a00f99d4bdcf92cdf0da0
 source=("sxmo-utils::git+https://git.sr.ht/~mil/sxmo-utils#commit=$_up"
         'panel.patch' 'rodin-sxmo-session' 'rodin-goodix' 'rodin-sxmo-map-panel'
-        'sxmo_deviceprofile_xiaomi,rodin.sh' 'sxmo-rodin.desktop')
+        'sxmo_deviceprofile_xiaomi,rodin.sh' 'sxmo-rodin.desktop' 'rodin-sxmo-panel' 'rodin-sxmo-osk')
 # The VCS commit is fixed; the file extracted from it is independently checked.
 sha256sums=('SKIP'
             '809a8f06b60dc0d0cc139fb329c69d117d37af0dc0a30c2cfdff91ee317fcff9'
-            '6270745a816dc81c47ba41f40cdf2fdf8147eb66b40278fc4b239070b4560cd0'
+            '11ef219d10c54dd8d10cb86125922dd246b3bc51baf9d6fe9f2249c554abb4a1'
             '5976223122499baaf810b294668f368199d4cb29f374de23e8ec47c264b46da7'
-            '3552d3c737f944c71ca6fd88d9f97ae4d73a9f36b3f6124c62ad236f4b0d0b73'
-            '75c2a3e9ea529cf24a21e7ec5e29edea451c20f7944610ab38e80ea2154ea1f4'
+            '5d7a57015438c77fef0630858e61eca52bdd49a6a602b3533e525a6f1a21eb1e'
+            '9b30331e0f67cda5d25bc75c5ce9adbfb2cb9ad805e0a56b11fd0e507382994d'
             'c5c685bb09699ae240ac85a7eb782f930948dd3d3815a0cd89a080be42e866de'
+            '5fc4a66768a421d5db84d95dfd3ddedac540944652b9a3abdca1aaf4656508aa'
+            '6c32200c95e99b16253654162511e4b8a267e5d3e5dd238f61e7b32ecfb6a94e'
 )
 prepare() {
   cd "$srcdir"
@@ -33,7 +35,7 @@ package() {
   cd "$srcdir"
   local private="$pkgdir/usr/lib/sxmo-rodin"
   install -d "$private"
-  install -m755 sxmo_swayinitconf.sh sxmo_deviceprofile_xiaomi,rodin.sh rodin-goodix rodin-sxmo-map-panel "$private/"
+  install -m755 sxmo_swayinitconf.sh sxmo_deviceprofile_xiaomi,rodin.sh rodin-goodix rodin-sxmo-map-panel rodin-sxmo-panel rodin-sxmo-osk "$private/"
   install -Dm755 rodin-sxmo-session "$pkgdir/usr/bin/rodin-sxmo-session"
   install -Dm644 sxmo-rodin.desktop "$pkgdir/usr/share/wayland-sessions/sxmo-rodin.desktop"
   install -Dm644 sxmo-utils/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

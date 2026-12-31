@@ -11,7 +11,7 @@ import unittest
 STAGE, UP = map(lambda p: Path(p).resolve(), sys.argv[1:])
 sys.argv[1:] = []
 PRIVATE = STAGE / 'usr/lib/sxmo-rodin'
-PANEL = {'name': 'DSI-1', 'active': True, 'current_mode': {'width': 1220, 'height': 2712}}
+PANEL = {'name': 'DSI-1', 'active': True, 'transform':'normal', 'current_mode': {'width': 1220, 'height': 2712}}
 VKMS = dict(PANEL, name='Virtual-1', focused=True)
 TOUCH = {'type': 'touch', 'name': 'Goodix Touchscreen', 'identifier': '0:0:Goodix_Touchscreen'}
 TABLET = dict(TOUCH, type='tablet_tool', identifier='9:9:Tablet')

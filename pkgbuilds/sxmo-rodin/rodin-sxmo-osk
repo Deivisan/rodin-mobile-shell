@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+set -eu
+fields=$(rodin-sxmo-panel) || exit 1
+set -- $fields
+[ "$#" = 2 ] || exit 1
+export WVKBD_OUTPUT_NAME="$1"
+# Layer-shell heights are logical. Do not multiply by the content/buffer scale.
+export WVKBD_HEIGHT=270 WVKBD_LANDSCAPE_HEIGHT=145
+exec wvkbd-mobintl
