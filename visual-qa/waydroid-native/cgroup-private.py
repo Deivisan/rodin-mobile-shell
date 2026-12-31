@@ -3,7 +3,7 @@ import ctypes, os, subprocess
 from pathlib import Path
 def require(ok,why):
     if not ok:raise RuntimeError(why)
-def isolate(unit):
+def isolate_cgroup(unit):
     path=Path("/proc/self/cgroup").read_text().strip()
     host_prefix="/system.slice/"+unit+".service"
     require(path=="0::"+host_prefix,"incorrect_service_group")

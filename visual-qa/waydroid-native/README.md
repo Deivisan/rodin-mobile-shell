@@ -46,3 +46,17 @@ A análise do ELF revelou uma rota mínima **de experimento**, não um novo init
 **PASS físico novo:** o linker abriu o adaptador, validou o FIFO e executou a segunda etapa do init Android original; property service respondeu e `servicemanager` e `hwservicemanager` estavam `running`. Ainda sem `sys.boot_completed=1`. O [primeiro recibo](receipt-stage2.txt) mostrou EROFS criando cgroups; a [delegação](cgroup-private.py) faz o teste inteiro em uma árvore cgroup privada de unidade systemd (filiação conferida por PID, sem cgroup da máquina). [Recibo seguinte](receipt-cgroup-aarch32.txt): EROFS deixou de ocorrer. As proteções de relógio, logs, tunables, módulos e dispositivos permanecem. Não usar `cgroup-full:rw`.
 
 **Novo diagnóstico (não mascarar):** a imagem mista declara ABI ARM64+ARM32, o init chama `boringssl_self_test32_vendor`, que falha e provoca desligamento *do contêiner*. O [canário AArch32](a32-exit-canary.S), compilado como ELF32 estático ARM e executado no próprio .166 (sem binfmt de emulação), recebeu `ENOEXEC`. A OTA oficial [Vanilla arm64_only](https://ota.waydro.id/system/lineage/waydroid_arm64_only/VANILLA.json) e seu [vendor MAINLINE arm64_only](https://ota.waydro.id/vendor/waydroid_arm64_only/MAINLINE.json) são a próxima prova correta; a [configuração do produto upstream](https://github.com/waydroid/android_device_waydroid_waydroid/tree/HEAD/waydroid_arm64_only) exclui a segunda arquitetura. Não editar regras de BoringSSL para fingir que ARM32 roda. O motivo de falha do vold é investigação separada; não desligar a checagem crítica, oferecer uma partição real, nem habilitar host ADB.
+
+### Variante oficial adequada ao SoC: ARM64-only
+
+As duas OTAs foram baixadas e verificadas no PC. O [preparo](prepare-arm64-only.sh) mantém cada par system/vendor intacto e reutiliza **só** o LXC anteriormente validado. O system/vendor mista não é combinado com a variante nova.
+
+| Artefato | SHA-256 |
+|---|---|
+| system ZIP, 733.009.660 B | a7806741ea8ca5be917d0c66b031d97a60abb7a95031ca5b35c40620b6273ccd |
+| system.img | 890bb709c06c68e95f7d35809996f3142bac67db741fc824b5f8617b0f5c13dd |
+| vendor ZIP, 77.356.908 B | b634f6376cd20accfa835a78381e16f076057f8ca9a538a17282f25af04b44cc |
+| vendor.img | 629befa189a36fc82d35723efcc00b01e01cfee08e9f3d09872c063855863ad1 |
+| cápsula EROFS, 1.030.971.392 B | 9afbba49a38d673ff5a9dfeb1c2033c8126bdd06ab6cae48bb0e8fb9e0109774 |
+
+A libc bootstrap e init da imagem arm64-only são **byte-idênticos** aos arquivos da imagem mista. Assim o mesmo adaptador Bionic validado para a OTA mista serve à prova sem recompilação. O vendor da variante arm64-only declara arm64-v8a e ABI32 vazia, e a imagem contém o self-test vendor de BoringSSL ARM64. Não se removeu ou editou nenhum teste. [Plano Soong caso seja necessário um init recompilado](exact-source-build.md). A transferência nativa e nova validação estão em curso.

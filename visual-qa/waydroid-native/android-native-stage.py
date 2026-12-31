@@ -162,12 +162,18 @@ def main():
                         check(os.stat(proc/"ns/cgroup").st_ino!=os.stat("/proc/self/ns/cgroup").st_ino,"guest_does_not_have_cgroup_namespace")
                     name=(proc/"comm").read_text().strip()
                     if name=="init":pid_seen=True
-                    # Query fixed, non-personal properties only; no network.
-                    for prop in ("init.svc.servicemanager","init.svc.hwservicemanager","init.svc.surfaceflinger","sys.boot_completed"):
-                        try: rr=sp.run([attach,*args,"--","/system/bin/getprop",prop],env=env,stdout=sp.PIPE,stderr=sp.DEVNULL,timeout=3)
-                        except sp.TimeoutExpired: continue
-                        ans=rr.stdout.decode(errors="replace").strip()
-                        if ans in ("1","running","stopped","restarting"):services[prop]=ans
+                    # Query only the private guest's property store. Keep
+                    # a fixed allowlist, discarding all other values immediately.
+                    try: rr=sp.run([attach,*args,"--","/system/bin/getprop"],env=env,stdout=sp.PIPE,stderr=sp.DEVNULL,timeout=3)
+                    except sp.TimeoutExpired: continue
+                    wanted={"init.svc.servicemanager","init.svc.hwservicemanager","init.svc.surfaceflinger","init.svc.apexd","init.svc.vold","init.svc.zygote","init.svc.boringssl_self_test64_vendor","sys.boot_completed"}
+                    for row in rr.stdout.decode(errors="replace").splitlines():
+                        m=re.fullmatch(r"\[([^]]+)\]: \[([^]]*)\]",row)
+                        if not m: continue
+                        name,val=m.groups()
+                        if name in wanted and val in ("1","running","stopped","restarting"):services[name]=val
+                        elif name in ("ro.product.cpu.abilist32","ro.product.cpu.abilist64") and val in ("","arm64-v8a","armeabi-v7a,armeabi"):
+                            services[name]=val
                     if services.get("sys.boot_completed")=="1":break
                 print("init_pid_seen="+str(pid_seen),"services="+json.dumps(services,sort_keys=True),f"peak_soc_mC={max_t} peak_bms_dC={max_b}",flush=True)
             if child.poll() is None:
@@ -186,7 +192,20 @@ def main():
                     if f.stat().st_size>8*1024*1024: continue
                     lines=f.read_text(errors="replace").splitlines()
                     pos=next((i for i,l in enumerate(lines) if ('execve("/init"' in l or 'execveat(' in l and '"/init"' in l) and l.endswith('= 0')),None)
-                    if pos is None:continue
+                    if pos is None:
+                        if compat:
+                            target=next((v for v in ("/system/bin/bootstrap/linkerconfig","/system/bin/linkerconfig","/system/bin/apexd","/system/bin/vold","/vendor/bin/boringssl_self_test64","/vendor/bin/boringssl_self_test32") if any(row.startswith("execve(") and row[8:].startswith(v+'"') for row in lines)),None)
+                            if target:
+                                ex=next((l for l in lines if l.startswith("execve(") and l[8:].startswith(target+'"')),"")
+                                status=ex.rsplit(" = ",1)[-1][:80]
+                                errs=[]
+                                for row in lines:
+                                    if row.startswith("exit_group("):
+                                        errs.append(row[:120])
+                                    if row.startswith(("openat(","mount(","mkdir","statx(")) and (" EACCES " in row or " EPERM " in row or (" ENOENT " in row and ("/apex/" in row or ".so" in row or "ld.config.txt" in row))):
+                                        errs.append(row.replace(str(b),"<private>")[:180])
+                                print("child_probe="+json.dumps(dict(executable=target,exec_status=status,tail=errs[-5:])),flush=True)
+                        continue
                     print("traced_android_init_exec=PASS",flush=True)
                     if compat:
                         seen=any('/run/librodin_init_dev.so"' in row and '= -1 ' not in row for row in lines[pos+1:])
