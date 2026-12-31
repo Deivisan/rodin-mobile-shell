@@ -25,8 +25,12 @@ meson setup _build _upstream --prefix=/opt/rodin-lab/panvk-cf5d55b --libdir=lib 
 ninja -C _build -j"$(nproc)" src/panfrost/vulkan/libvulkan_panfrost.so \
     src/panfrost/vulkan/panfrost_icd.aarch64.json
 cp _build/src/panfrost/vulkan/libvulkan_panfrost.so dist/prefix/lib/
+# A copied Meson build-tree DSO may contain a temporary lookup path.
+# Record pre/post; the private bundle has no sibling helper DSOs.
+python3 "$D/audit-elf.py" dist/prefix/lib/libvulkan_panfrost.so > dist/receipts/prestrip.json || true
+patchelf --remove-rpath dist/prefix/lib/libvulkan_panfrost.so
 strip --strip-unneeded dist/prefix/lib/libvulkan_panfrost.so
-python3 "$D/audit-elf.py" dist/prefix/lib/libvulkan_panfrost.so >dist/receipts/abi.json
+python3 "$D/audit-elf.py" dist/prefix/lib/libvulkan_panfrost.so | tee dist/receipts/abi.json
 python3 - <<'PY'
 from pathlib import Path
 import json
