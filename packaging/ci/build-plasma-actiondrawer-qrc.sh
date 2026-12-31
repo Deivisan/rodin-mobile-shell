@@ -30,7 +30,7 @@ mod="$STAGE/usr/lib/qt6/qml/org/kde/plasma/private/mobileshell"
 readelf -h "$mod/libmobileshellplugin.so" | grep -q 'Machine:.*AArch64'
 grep -q '^prefer :/org/kde/plasma/private/mobileshell/' "$mod/qmldir"
 # No filesystem override of qmldir prefer. Confirm staged sources are patched too.
-grep -q 'internalOutput' "$mod/statusbar/StatusBar.qml"
+grep -q 'internalOutput' "$mod/StatusBar.qml"
 grep -q 'tileIcon' "$mod/actiondrawer/private/QuickSettingsMinimizedDelegate.qml"
 grep -q 'readonly property bool portraitModeActive' "$mod/ActionDrawer.qml"
 grep -q 'portraitModeActive' "$mod/actiondrawer/private/ContentContainer.qml"
