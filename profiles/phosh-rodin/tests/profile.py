@@ -17,6 +17,12 @@ STAGE=Path(sys.argv.pop(1)) if len(sys.argv)>1 and not sys.argv[1].startswith('-
 def read(name): return (P/'data'/name).read_text()
 def output(*args,**kw): return sp.check_output(list(map(str,args)),**kw)
 class Profile(unittest.TestCase):
+    def test_installed_apps(self):
+        env = dict(os.environ)
+        if STAGE:
+            env["PHOSH_APP_TEST_ENTRY"] = str((STAGE / "usr/lib/phosh-rodin/setup.py").resolve())
+        sp.run([sys.executable, P / "tests/apps.py"], env=env, check=True)
+
     def test_only_dsi_scaled(self):
         c=configparser.ConfigParser(); c.read_string(read('phoc.ini'))
         self.assertEqual(c.sections(),['core','output:DSI-1'])
@@ -24,6 +30,12 @@ class Profile(unittest.TestCase):
         z=c.getfloat('output:DSI-1','scale'); self.assertEqual(z,3.125)
         self.assertEqual([round(v/z) for v in (1220,2712)], [390,868])
         self.assertEqual([math.floor(571/z),math.ceil(649/z),math.ceil(102/z)],[182,208,33])
+    def test_runtime_cutout_projection(self):
+        with tempfile.TemporaryDirectory() as d:
+            binary = Path(d) / 'project-cutout'
+            sp.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
+                    P / 'tests/project-cutout.c', '-lm', '-o', binary], check=True)
+            sp.run([binary], check=True)
     def test_touch_layout(self):
         j=json.loads(read('br.json')); self.assertEqual(j['locale'],'pt-BR')
         keys=lambda row: ''.join(k[0] for k in row)
@@ -33,6 +45,20 @@ class Profile(unittest.TestCase):
             self.assertEqual(keys(l['rows'][3]),', .')
             self.assertNotRegex(str(l),'(?i)Control|Tab|Escape')
         self.assertIn('ã',j['levels'][0]['rows'][1][0])
+    def test_lockscreen_notification_default(self):
+        # Same real desktop schema/reader as Phosh 0.59. Do not read an active
+        # user's settings or assert that a lock was displayed or authenticated.
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            stage = STAGE or root / 'stage'
+            if not STAGE:
+                sp.run([P / 'stage.sh', stage], check=True)
+            profile = root / 'profile'
+            profile.write_text('file-db:' + str((stage / 'usr/share/phosh-rodin/defaults').resolve()) + '\n')
+            env = dict(os.environ, HOME=d, XDG_CONFIG_HOME=d, XDG_RUNTIME_DIR=d,
+                       GSETTINGS_BACKEND='dconf', DCONF_PROFILE=str(profile))
+            self.assertEqual(output('gsettings', 'get', 'org.gnome.desktop.notifications',
+                                    'show-in-lock-screen', env=env).decode().strip(), 'false')
     def test_lockart(self):
         xml=ET.fromstring(read('lockscape.svg'))
         self.assertFalse(any(el.tag.endswith(('text','image','script','foreignObject')) for el in xml.iter()))
@@ -42,6 +68,11 @@ class Profile(unittest.TestCase):
         exists={'firefox.desktop','org.telegram.desktop.desktop','vlc.desktop','calculator.desktop'}
         self.assertEqual(mod.available(mod.GROUPS,exists.__contains__),['firefox.desktop','org.telegram.desktop.desktop','vlc.desktop'])
         self.assertEqual(mod.available(mod.GROUPS,lambda _:False),[])
+    def test_xdg_places(self):
+        env = dict(os.environ)
+        if STAGE:
+            env["PHOSH_PLACES_TEST_ENTRY"] = str((STAGE / "usr/lib/phosh-rodin/places.py").resolve())
+        sp.run([sys.executable, P / "tests/places.py"], env=env, check=True)
     def test_compiled_dconf(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
@@ -51,7 +82,7 @@ class Profile(unittest.TestCase):
             packed=folder/'usr/share/phosh-rodin'
             profile=root/'profile'; profile.write_text('file-db:'+str(packed/'defaults')+'\n')
             env={**os.environ,'DCONF_PROFILE':str(profile),'XDG_CONFIG_HOME':d,'HOME':d}
-            expect={'mobi/phosh/shell/shell-layout':"'device'",'org/gnome/desktop/screensaver/lock-enabled':'true','mobi/phosh/shell/lockscreen/require-unlock':'true','org/gnome/desktop/input-sources/sources':"[('xkb', 'br')]",'org/gnome/desktop/wm/preferences/button-layout':"':close'",'org/gnome/desktop/interface/font-name':"'Noto Sans 11'",'mobi/phosh/osk/terminal/shortcuts':"['Tab', 'Escape', '<ctrl>', 'Left', 'Right']"}
+            expect={'mobi/phosh/shell/favorites':'@as []','mobi/phosh/shell/force-adaptive':'@as []','mobi/phosh/shell/shell-layout':"'device'",'org/gnome/desktop/screensaver/lock-enabled':'true','mobi/phosh/shell/lockscreen/require-unlock':'true','org/gnome/desktop/input-sources/sources':"[('xkb', 'br')]",'org/gnome/desktop/wm/preferences/button-layout':"':close'",'org/gnome/desktop/interface/font-name':"'Noto Sans 11'",'mobi/phosh/osk/terminal/shortcuts':"['Tab', 'Escape', '<ctrl>', 'Left', 'Right']"}
             for k,v in expect.items(): self.assertEqual(output('dconf','read','/'+k,env=env).decode().strip(),v)
     @unittest.skipUnless(STAGE,'real ELFs & catalog only in ARM post-build stage')
     def test_arm_payload(self):
