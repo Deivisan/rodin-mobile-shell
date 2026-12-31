@@ -38,3 +38,8 @@ or Qt6 private-ABI cross-distro compatibility proven.
 
 Manual job: workflow glacier-rodin.yml (one job build). Only the root
 orchestrator dispatches it, observing the maximum of five simultaneous jobs.
+
+CI 52982213627 source-built Lipstick lib/plugin/translations; only the root
+install failed because an optional windowpixmapitem tool was not built.
+Follow-up stages only the built src and plugin directories and includes
+Lipstick pt_BR + engineering-English translations in the payload.

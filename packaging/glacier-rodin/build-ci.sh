@@ -66,7 +66,10 @@ cmake -S "$lip" -B "$work/lip-build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_LIBDIR=lib64 -DCMAKE_SKIP_RPATH=ON
 cmake --build "$work/lip-build" --parallel 4 --target lipstick-qt6 lipstickplugin eng_en | tee "$artifact/lipstick-build.log"
 lipstage="$work/lip-stage"
-DESTDIR="$lipstage" cmake --install "$work/lip-build"
+# CI 52982213627 built both components; root install also demanded an
+# unrelated unbuilt windowpixmapitem diagnostic tool. Stage only built modules.
+DESTDIR="$lipstage" cmake --install "$work/lip-build/src"
+DESTDIR="$lipstage" cmake --install "$work/lip-build/plugin"
 liplib="$lipstage/usr/lib64/liblipstick-qt6.so.1.1"
 readelf -h "$liplib" | grep -F AArch64
 nm -D -C "$liplib" > "$artifact/lipstick-dynsyms.txt"
@@ -98,6 +101,10 @@ cp -a "$lipstage/usr/lib64/"liblipstick-qt6.so* "$runtime/usr/lib64/"
 mkdir -p "$runtime/usr/lib64/qt6/qml/org/nemomobile"
 cp -a "$lipstage/usr/lib64/qt6/qml/org/nemomobile/lipstick" "$runtime/usr/lib64/qt6/qml/org/nemomobile/"
 cp -a "$lipstage/usr/share/lipstick" "$runtime/usr/share/"
+mkdir -p "$runtime/usr/share/translations"
+cp -a "$lipstage/usr/share/translations/"lipstick-*.qm "$lipstage/usr/share/translations/lipstick_eng_en.qm" "$runtime/usr/share/translations/"
+test -f "$runtime/usr/share/translations/lipstick-pt_BR.qm"
+test -f "$runtime/usr/share/translations/lipstick_eng_en.qm"
 cp -a "$homestage/usr/bin/lipstick" "$runtime/usr/bin/"
 cp -a "$homestage/usr/lib64/"libglacierhomesearch.so* "$runtime/usr/lib64/"
 cp -a "$homestage/usr/lib64/glacier-home" "$homestage/usr/lib64/glacier-settings" "$runtime/usr/lib64/"
