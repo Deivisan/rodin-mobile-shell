@@ -156,3 +156,43 @@ index 2b45e03..958617f 100644
                                  <property name="pixel-size">16</property>
                                </object>
                              </child>
+diff --git a/plugins/mobile-data-quick-setting/mobile-data-quick-setting.c b/plugins/mobile-data-quick-setting/mobile-data-quick-setting.c
+--- a/plugins/mobile-data-quick-setting/mobile-data-quick-setting.c
++++ b/plugins/mobile-data-quick-setting/mobile-data-quick-setting.c
+@@ -8,6 +8,7 @@
+
+ #include "mobile-data-quick-setting.h"
+ #include "plugin-shell.h"
++#include "rodin-radio-presence.h"
+
+ #include <glib/gi18n.h>
+
+@@ -104,6 +105,8 @@
+   gtk_widget_init_template (GTK_WIDGET (self));
+
+   wwan = phosh_shell_get_wwan (phosh_shell_get_default ());
++  if (!rodin_radio_bind_presence (G_OBJECT (wwan), G_OBJECT (self)))
++    return;
+
+   g_object_bind_property (wwan, "data-enabled",
+                           self, "active",
+diff --git a/plugins/wifi-hotspot-quick-setting/wifi-hotspot-quick-setting.c b/plugins/wifi-hotspot-quick-setting/wifi-hotspot-quick-setting.c
+--- a/plugins/wifi-hotspot-quick-setting/wifi-hotspot-quick-setting.c
++++ b/plugins/wifi-hotspot-quick-setting/wifi-hotspot-quick-setting.c
+@@ -9,6 +9,7 @@
+ #include "wifi-hotspot-quick-setting.h"
+ #include "wifi-hotspot-status-page.h"
+ #include "plugin-shell.h"
++#include "rodin-radio-presence.h"
+
+ #include <glib/gi18n.h>
+
+@@ -135,7 +136,7 @@
+                                     "/mobi/phosh/plugins/wifi-hotspot-quick-setting/icons");
+
+   self->wifi = phosh_shell_get_wifi_manager (shell);
+-  if (self->wifi == NULL) {
++  if (!rodin_radio_bind_presence (G_OBJECT (self->wifi), G_OBJECT (self))) {
+     g_warning ("Failed to get Wi-Fi manager");
+     return;
+   }
