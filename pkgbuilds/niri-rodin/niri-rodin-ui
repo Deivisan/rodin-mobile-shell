@@ -1,0 +1,145 @@
+#!/usr/bin/python3
+"""Touch-friendly stage controls, scoped to this Niri instance and its private bus."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+DATA = Path('/usr/share/niri-rodin')
+OSK = 'sm.puri.OSK0'
+OBJ = '/sm/puri/OSK0'
+APPS = (
+    ('Firefox', 'firefox.desktop'), ('Google Chrome', 'google-chrome.desktop'),
+    ('Ladybird', 'org.ladybird.Ladybird.desktop'), ('OpenCode', 'ai.opencode.desktop.dev.desktop'),
+    ('Telegram', 'org.telegram.desktop.desktop'), ('VLC', 'vlc.desktop'),
+)
+
+
+def activation_env():
+    wayland = os.environ.get('WAYLAND_DISPLAY')
+    if not wayland:
+        return False
+    # Set only the private bus started by our wrapper, never systemd/global activation.
+    # In particular clear DISPLAY inherited by dbus-run-session from the parent if the
+    # new compositor does not provide Xwayland. Qt/GTK clients should map here.
+    os.environ.update(QT_QPA_PLATFORM='wayland', GDK_BACKEND='wayland')
+    names = ('WAYLAND_DISPLAY', 'DISPLAY', 'XDG_CURRENT_DESKTOP', 'XDG_SESSION_TYPE',
+             'QT_QPA_PLATFORM', 'GDK_BACKEND')
+    return subprocess.run(['dbus-update-activation-environment',
+                           *(f'{k}={os.environ.get(k, "")}' for k in names)]).returncode == 0
+
+
+def apps():
+    # GLib honors hidden per-user overlays, TryExec, NoDisplay and the active desktop.
+    # No desktop files or package database are modified. Do not parse Exec as a shell command.
+    from gi.repository import Gio
+    entries = [(label, app) for label, name in APPS
+               if (app := Gio.DesktopAppInfo.new(name)) and app.should_show()]
+    if not entries:
+        return 1
+    menu = subprocess.run(['fuzzel', '--dmenu', '--prompt=Apps: ', '--lines', str(len(entries))],
+                          input=''.join(s+'\n' for s, _ in entries), text=True, stdout=subprocess.PIPE)
+    if menu.returncode:
+        return menu.returncode
+    chosen = menu.stdout.rstrip('\n')
+    for label, app in entries:
+        if label == chosen:
+            return 0 if activation_env() and app.launch([], None) else 1
+    return 2
+
+
+def osk_visible():
+    # Busctl reports the exact DBus boolean "b true"/"b false"; never invert an error.
+    try:
+        result = subprocess.run(['busctl', '--user', '--auto-start=no', 'get-property', OSK, OBJ, OSK, 'Visible'],
+                                text=True, capture_output=True, timeout=2)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return {'b true': True, 'b false': False}.get(result.stdout.strip()) if result.returncode == 0 else None
+
+
+def osk(do_toggle):
+    visible = osk_visible()
+    if do_toggle:
+        if visible is None:
+            return 1
+        return subprocess.run(['busctl', '--user', '--auto-start=no', '--timeout=2s', 'call', OSK, OBJ,
+                               OSK, 'SetVisible', 'b', 'false' if visible else 'true']).returncode
+    return {'text': {None: '—', False: 'Tecl.', True: 'Ocultar'}[visible],
+            'tooltip': {None: 'Teclado indisponível', False: 'Abrir teclado', True: 'Ocultar teclado'}[visible],
+            'class': 'unavailable' if visible is None else ('visible' if visible else 'hidden')}
+
+
+def bar_height(outputs, connector, profile, project):
+    """Only claim/apply panel coordinates for a single, native, portrait DSI."""
+    visible = {k:v for k,v in outputs.items() if v.get('logical') is not None} if isinstance(outputs,dict) else {}
+    if not connector or list(visible) != [connector]:
+        return 44
+    out = visible[connector]
+    try:
+        idx, logical = out['current_mode'], out['logical']
+        if type(idx) is not int or not 0 <= idx < len(out['modes']) or logical['transform'] != 'Normal':
+            return 44
+        mode = out['modes'][idx]
+        geom = project(profile, board=profile['board'], output='internal', panel=[mode['width'],mode['height']],
+                       logical=[logical['width'],logical['height']], clockwise=0)
+        if geom['state'] == 'projected':
+            return max(44,geom['rect_logical'][3])
+    except (KeyError,IndexError,ValueError,TypeError):
+        pass
+    return 44
+
+
+def build_bars(height):
+    top = {'name':'status','layer':'top','position':'top','height':height,
+           'modules-left':['clock'],'modules-center':[],'modules-right':['custom/session'],
+           'clock':{'format':'{:%H:%M}','tooltip-format':'{:%d/%m/%Y}'},
+           'custom/session':{'format':'Niri','tooltip':False}}
+    bottom = {'name':'nav','layer':'top','position':'bottom','height':48,'spacing':4,
+              'modules-left':[],'modules-center':['custom/'+x for x in ('prev','apps','overview','osk','next')],
+              'modules-right':[]}
+    for name,label,tip,cmd in (
+        ('prev','‹','Coluna anterior','niri msg action focus-column-left'),
+        ('apps','Apps','Abrir aplicativos','niri-rodin-ui apps'),
+        ('overview','Visão','Ver e mover janelas','niri msg action toggle-overview'),
+        ('next','›','Próxima coluna','niri msg action focus-column-right')):
+        bottom['custom/'+name] = {'format':label,'tooltip-format':tip,'on-click':cmd}
+    bottom['custom/osk'] = {'return-type':'json','exec':'niri-rodin-ui osk-status','interval':5,
+                            'on-click':'niri-rodin-ui osk','exec-on-event':True}
+    return [top,bottom]
+
+
+def bars():
+    sys.path.insert(0,str(DATA))
+    from panel_geometry import project
+    # Startup commands run after Niri establishes its own listener.
+    try:
+        probe = subprocess.run(['niri','msg','--json','outputs'], capture_output=True, text=True, timeout=3)
+        outputs = json.loads(probe.stdout) if probe.returncode == 0 else {}
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        outputs = {}
+    profile = json.loads((DATA/'panel-profile.json').read_text())
+    height = bar_height(outputs, os.environ.get('RODIN_NIRI_DSI'), profile, project)
+    with tempfile.TemporaryDirectory(dir=os.environ['XDG_RUNTIME_DIR'], prefix='niri-rodin-bars-') as d:
+        cfg = Path(d)/'waybar.json'
+        cfg.write_text(json.dumps(build_bars(height), ensure_ascii=False))
+        return subprocess.run(['waybar', '--config', str(cfg), '--style', str(DATA/'style.css')]).returncode
+
+
+if __name__ == '__main__':
+    # Refuse to operate on another compositor when invoked outside this launch.
+    if not os.environ.get('NIRI_SOCKET') or 'Niri-Rodin' not in os.environ.get('XDG_CURRENT_DESKTOP','').split(':'):
+        sys.exit('fora da sessão Niri-Rodin')
+    cmd = sys.argv[1:]
+    if cmd == ['osk-status']:
+        print(json.dumps(osk(False), ensure_ascii=False))
+    elif cmd == ['osk']:
+        sys.exit(osk(True))
+    elif cmd == ['apps']:
+        sys.exit(apps())
+    elif cmd == ['bars']:
+        sys.exit(bars())
+    else:
+        sys.exit('uso: niri-rodin-ui {bars,apps,osk,osk-status}')

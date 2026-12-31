@@ -1,0 +1,67 @@
+#!/usr/bin/python3
+"""Isolated Niri session; never replace active Wayland or change a display manager."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+DATA = Path('/usr/share/niri-rodin')
+
+
+def panel(drm=Path('/sys/class/drm'), dt=Path('/sys/firmware/devicetree/base/compatible'), profile=None):
+    try:
+        profile = profile or json.loads((DATA/'panel-profile.json').read_text())
+        if profile['board'].encode() not in dt.read_bytes().split(b'\0'):
+            return None
+        connected = []
+        for endpoint in drm.iterdir():
+            if (endpoint/'status').is_file() and (endpoint/'status').read_text().strip() == 'connected':
+                connected.append(endpoint)
+        if len(connected) != 1:
+            return None
+        out = connected[0]
+        m = re.fullmatch(r'card[0-9]+-(DSI-[1-9][0-9]*)', out.name)
+        native = 'x'.join(map(str, profile['panel_native_px']))
+        if m and native in (out/'modes').read_text().splitlines():
+            return m[1]
+    except OSError:
+        pass
+    return None
+
+
+def launch(argv):
+    if argv not in ([], ['--nested']):
+        raise SystemExit('uso: niri-rodin [--nested]')
+    parent = os.environ.get('WAYLAND_DISPLAY') or os.environ.get('DISPLAY')
+    if bool(parent) != bool(argv):
+        raise SystemExit('Use --nested dentro de uma sessão gráfica. Sem pai, inicie em uma sessão separada.')
+    rd = os.environ.get('XDG_RUNTIME_DIR')
+    if not rd or not Path(rd).is_dir() or Path(rd).stat().st_uid != os.getuid():
+        raise SystemExit('XDG_RUNTIME_DIR da sessão indisponível')
+    env = os.environ.copy()
+    env.update(XDG_CURRENT_DESKTOP='niri:Niri-Rodin', XDG_SESSION_TYPE='wayland')
+    # GTK/Qt Ozone must discover *this* session, not the parent shell IPC.
+    env.pop('NIRI_SOCKET', None)
+    env.pop('WAYLAND_SOCKET', None)  # never leak an inherited FD into children
+    env['NIRI_DISABLE_SYSTEM_MANAGER_NOTIFY'] = '1'
+    with tempfile.TemporaryDirectory(dir=rd, prefix='niri-rodin-') as tmp:
+        cfg = Path(tmp)/'config.kdl'
+        content = (DATA/'config.kdl').read_text()
+        out = None if parent else panel()
+        env.pop('RODIN_NIRI_DSI', None)
+        if out:
+            env['RODIN_NIRI_DSI'] = out
+            # Per native connector only. Never force refresh, orientation or a DRM mode.
+            content += f'\noutput "{out}" {{ scale 3.125; }}\n'
+        cfg.write_text(content)
+        subprocess.run(['niri', 'validate', '--config', str(cfg)], check=True, env=env)
+        # A private session bus prevents the nested test from toggling another OSK.
+        # No --session/systemd takeover, dbus activation import, sudo or device writes.
+        return subprocess.run(['dbus-run-session', '--', 'niri', '--config', str(cfg)], env=env).returncode
+
+
+if __name__ == '__main__':
+    sys.exit(launch(sys.argv[1:]))
