@@ -91,7 +91,14 @@ def read_desktop(f):
         return {}
 
 def desktop_visible(d):
-    return d.get('Type')=='Application' and d.get('Hidden','false').lower()!='true' and d.get('NoDisplay','false').lower()!='true'
+    if d.get('Type')!='Application' or d.get('Hidden','false').lower()=='true' or d.get('NoDisplay','false').lower()=='true':
+        return False
+    # KDE-Rodin runs with XDG_CURRENT_DESKTOP=KDE. Honor desktop entry
+    # visibility and actual launch declarations at every catalog use.
+    desktops=set(os.environ.get('XDG_CURRENT_DESKTOP','KDE').split(':'))
+    only=set(d.get('OnlyShowIn','').split(';'))-{''}
+    exclude=set(d.get('NotShowIn','').split(';'))-{''}
+    return (not only or bool(desktops & only)) and not desktops & exclude and has_launch_entry(d)
 
 def seed_folio_home(config, found, apps):
     """Order only the real, curated desktop IDs; create no fake apps or widgets."""
@@ -103,25 +110,7 @@ def seed_folio_home(config, found, apps):
     entries={'-'.join(p.relative_to(apps).parts): read_desktop(p) for p in apps.rglob('*.desktop')}
     def usable(id, kind):
         d=entries.get(id,{})
-        if not desktop_visible(d):
-            return False
-        desktop_names=set(os.environ.get('XDG_CURRENT_DESKTOP','KDE').split(':'))
-        only=set(d.get('OnlyShowIn','').split(';'))-{''}
-        exclude=set(d.get('NotShowIn','').split(';'))-{''}
-        if (only and not desktop_names & only) or desktop_names & exclude:
-            return False
-        if kind=='opencode' and id!='ai.opencode.desktop.dev.desktop' and d.get('Name','').casefold() not in ('opencode','opencode dev','opencode desktop'):
-            return False
-        trial=d.get('TryExec','')
-        if trial and not shutil.which(trial):
-            return False
-        if d.get('DBusActivatable','').lower()=='true':
-            return True
-        try:
-            exe=shlex.split(d.get('Exec',''))
-        except ValueError:
-            return False
-        return bool(exe and shutil.which(exe[0]))
+        return desktop_visible(d) and role(id,d)==kind
     found={kind:[id for id in ids if usable(id,kind)] for kind,ids in found.items()}
     browsers = found['browser']
     browser = next((b for b in browsers if b == 'firefox.desktop'), next(iter(browsers), None))
@@ -140,7 +129,8 @@ def role(name,d):
     if name in ('firefox.desktop','google-chrome.desktop','org.ladybird.Ladybird.desktop') or 'WebBrowser' in d.get('Categories','').split(';'): return 'browser'
     if name in ('org.telegram.desktop.desktop','telegramdesktop.desktop','telegram-desktop.desktop'): return 'telegram'
     if name in ('vlc.desktop','org.videolan.VLC.desktop'): return 'vlc'
-    if 'opencode' in name.casefold() or d.get('Name','').casefold() in ('opencode','opencode dev','opencode desktop'): return 'opencode'
+    # Match package IDs, not a substring/name that an unrelated viewer may share.
+    if name in ('ai.opencode.desktop.dev.desktop','ai.opencode.desktop.desktop','opencode.desktop','opencode-dev.desktop'): return 'opencode'
     # Mobile Settings is OS UI, not a replaceable end-user app.
     if name=='org.kde.mobile.plasmasettings.desktop': return 'settings'
     return None

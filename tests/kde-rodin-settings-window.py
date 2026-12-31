@@ -37,7 +37,7 @@ def run():
         assert subprocess.run(cmd + ['/tmp'], capture_output=True).returncode != 0
         assert seed()['settings_window'] == 'settings-not-installed' and not rulefile.exists()
         (apps / f'{APP}.desktop').write_text(
-            '[Desktop Entry]\nName=Settings\nType=Application\nExec=plasma-settings\n')
+            '[Desktop Entry]\nName=Settings\nType=Application\nExec=/usr/bin/true\n')
         receipt = seed()
         assert receipt['visible']['settings'] == [APP + '.desktop']
         assert receipt['package_removals'] == 0 and receipt['settings_window'] == 'seeded'

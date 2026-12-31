@@ -8,7 +8,7 @@ repo=$(realpath "$(dirname "$0")/..")
 [[ -e $target/usr/bin/kreadconfig6 && -e $target/usr/bin/locale && -d $bundle/locales/pt_BR.utf8 ]]
 stage=$(mktemp -d); trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/apps" "$stage/config"
-for spec in 'firefox WebBrowser' 'org.telegram.desktop Network' 'OpenCodeDev Development' 'vlc AudioVideo' 'org.kde.mobile.plasmasettings Settings' 'vim Utility' 'org.kde.keditbookmarks Utility'; do
+for spec in 'firefox WebBrowser' 'org.telegram.desktop Network' 'ai.opencode.desktop.dev Development' 'vlc AudioVideo' 'org.kde.mobile.plasmasettings Settings' 'vim Utility' 'org.kde.keditbookmarks Utility'; do
     read -r id catg <<< "$spec"
     printf '[Desktop Entry]\nType=Application\nName=%s\nExec=/usr/bin/true\nCategories=%s;\n' "$id" "$catg" > "$stage/apps/$id.desktop"
     case "$id" in

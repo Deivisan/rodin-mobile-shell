@@ -53,6 +53,9 @@ def test(source,kread,kde_query=None):
              '--setenv','XDG_RUNTIME_DIR','/lab-runtime','--','/usr/bin/python3','/seed.py',
              '--ephemeral-home','/home/lab','--applications','/usr/share/applications']
         receipt=json.loads(subprocess.check_output(cmd,text=True));assert receipt['package_removals']==0
+        assert receipt['visible']['opencode']==['ai.opencode.desktop.dev.desktop']
+        assert receipt['visible']['vlc']==['vlc.desktop']
+        assert set(receipt['visible']['browser'])=={'firefox.desktop','google-chrome.desktop','org.ladybird.Ladybird.desktop'}
         seed=home/'.config/rodin-folio-home.ini'
         def read(key):
             return subprocess.check_output([str(kread),'--file',str(seed),'--group','RodinHome','--key',key],text=True).strip()
