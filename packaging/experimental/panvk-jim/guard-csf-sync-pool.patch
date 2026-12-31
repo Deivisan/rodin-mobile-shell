@@ -1,0 +1,66 @@
+--- a/src/panfrost/vulkan/csf/panvk_vX_gpu_queue.c
++++ b/src/panfrost/vulkan/csf/panvk_vX_gpu_queue.c
+@@ -403,7 +403,8 @@
+ }
+ 
+ static VkResult
+-init_subqueue(struct panvk_gpu_queue *queue, enum panvk_subqueue_id subqueue)
++init_subqueue(struct panvk_gpu_queue *queue, enum panvk_subqueue_id subqueue,
++              struct panvk_cs_sync64 *syncobjs_cpu)
+ {
+    struct panvk_device *dev = to_panvk_device(queue->vk.base.device);
+    struct panvk_subqueue *subq = &queue->subqueues[subqueue];
+@@ -554,11 +555,10 @@
+    /* We do greater than test on sync objects, and given the reference seqno
+     * registers are all zero at init time, we need to initialize all syncobjs
+     * with a seqno of one. */
+-   panvk_priv_mem_write(queue->syncobjs,
+-                        subqueue * sizeof(struct panvk_cs_sync64),
+-                        struct panvk_cs_sync64, syncobj) {
+-      *syncobj = (struct panvk_cs_sync64){.seqno = 1};
+-   }
++   syncobjs_cpu[subqueue] = (struct panvk_cs_sync64){.seqno = 1};
++   panvk_priv_mem_write_end(queue->syncobjs,
++                            subqueue * sizeof(*syncobjs_cpu),
++                            sizeof(*syncobjs_cpu));
+ 
+    if (subqueue != PANVK_SUBQUEUE_COMPUTE) {
+       struct cs_index heap_ctx_addr = cs_scratch_reg64(&b, 0);
+@@ -669,9 +669,27 @@
+       return panvk_errorf(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY,
+                           "Failed to allocate subqueue sync objects");
+ 
++   /* A private pool BO must have a CPU mapping; allocation alone is not
++    * proof. Check the whole pooled range (which can start at nonzero offset)
++    * before writing or forming an offset pointer. panvk_priv_bo_create()
++    * establishes the backing kmod BO and rejects MAP_FAILED. */
++   struct panvk_priv_bo *sync_bo = panvk_priv_mem_bo(queue->syncobjs);
++   const uint64_t bo_size = pan_kmod_bo_size(sync_bo->bo);
++   const unsigned offset = queue->syncobjs.offset;
++   if (!sync_bo->addr.host || offset > bo_size ||
++       alloc_info.size > bo_size - offset ||
++       (uintptr_t)sync_bo->addr.host % alloc_info.alignment != 0 ||
++       offset % alloc_info.alignment != 0) {
++      panvk_pool_free_mem(&queue->syncobjs);
++      return panvk_errorf(dev, VK_ERROR_MEMORY_MAP_FAILED,
++                          "Invalid subqueue sync object mapping");
++   }
++   struct panvk_cs_sync64 *syncobjs_cpu =
++      (void *)((uint8_t *)sync_bo->addr.host + offset);
++
+    /* The sync pool hands back memory it had before: a stale error word made finish_cs report
+     * a CS fault and lose the queue (mali-panvk PR 24, Mali-G615). */
+-   memset(panvk_priv_mem_host_addr(queue->syncobjs), 0, alloc_info.size);
++   memset(syncobjs_cpu, 0, alloc_info.size);
+ 
+    result = init_render_desc_ringbuf(queue);
+    if (result != VK_SUCCESS)
+@@ -684,7 +702,7 @@
+    }
+ 
+    for (uint32_t i = 0; i < PANVK_SUBQUEUE_COUNT; i++) {
+-      result = init_subqueue(queue, i);
++      result = init_subqueue(queue, i, syncobjs_cpu);
+       if (result != VK_SUCCESS)
+          goto err_cleanup_queue;
+    }
