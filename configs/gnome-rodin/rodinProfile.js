@@ -14,24 +14,43 @@ export function safePanel(state, stageWidth, stageHeight) {
         height: Math.ceil(102 / state.scale)};
 }
 
-export function fromDisplayConfig(monitors, logical) {
-    const group = logical.find(([, , , , primary]) => primary);
-    if (!group || group[5].length !== 1)
-        return null;
-    const conn = group[5][0][0];
-    if (!/^DSI(?:-[0-9]+)?$/.test(conn))
-        return null;
-    const physical = monitors.find(([spec]) => spec[0] === conn);
-    if (!physical)
-        return null;
+export function fromDisplayConfig(monitors, logical, props = {}) {
     const unpack = value => value?.deepUnpack ? value.deepUnpack() : value;
-    if (unpack(physical[2]['is-builtin']) !== true)
+    // The panel is on the primary stage. Do not manufacture a camera on a
+    // mirror, a multi-output desktop, a physical-coordinate layout or a stale tuple.
+    if (logical.length !== 1 || unpack(props['layout-mode'] ?? 1) !== 1)
         return null;
-    const current = physical[1].find(mode => unpack(mode[6]['is-current']) === true);
-    if (!current)
+    const group = logical[0];
+    if (!group[4] || group[5].length !== 1)
         return null;
-    return {modeWidth: current[1], modeHeight: current[2], primary: true, single: true,
+    const spec = group[5][0];
+    if (spec.length !== 4 || !/^DSI(?:-[0-9]+)?$/.test(spec[0]))
+        return null;
+    const matches = monitors.filter(([s]) =>
+        s.length === spec.length && s.every((v, i) => v === spec[i]));
+    if (matches.length !== 1 || unpack(matches[0][2]['is-builtin']) !== true)
+        return null;
+    const current = matches[0][1].filter(mode => unpack(mode[6]['is-current']) === true);
+    if (current.length !== 1)
+        return null;
+    return {modeWidth: current[0][1], modeHeight: current[0][2], primary: true, single: true,
         scale: group[2], transform: group[3], internal: true};
+}
+
+// The center actor can hold a workspace indicator or an extension. Allocate
+// it within a remaining wing, never using even part of the reserved band.
+// Returns logical-start coordinates; Panel mirrors exactly once for RTL.
+export function cutoutBoxes(safe, width, leftNatural, centerNatural, rightNatural, rtl) {
+    const startWing = rtl ? width - safe.right : safe.left;
+    const endWing = rtl ? safe.left : width - safe.right;
+    const leftWidth = Math.min(leftNatural, startWing);
+    const rightWidth = Math.min(rightNatural, endWing);
+    const roomStart = startWing - leftWidth;
+    const roomEnd = endWing - rightWidth;
+    const onStart = roomStart >= roomEnd;
+    const centerWidth = Math.min(centerNatural, onStart ? roomStart : roomEnd);
+    const centerX = onStart ? startWing - centerWidth : width - endWing;
+    return {leftWidth, centerX, centerWidth, rightWidth};
 }
 
 export function appAllowed(appId) {
