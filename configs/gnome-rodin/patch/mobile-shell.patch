@@ -39,6 +39,23 @@ index 6eb91e0..7996782 100644
                  this._parentalControlsManager.shouldShowApp(appInfo);
          });
  
+diff --git a/js/ui/layout.js b/js/ui/layout.js
+index 123cf23..7e3fd45 100644
+--- a/js/ui/layout.js
++++ b/js/ui/layout.js
+@@ -994,7 +994,11 @@ export const LayoutManager = GObject.registerClass({
+     // phones, where the overview only comes with a swipe up from the bottom
+     // edge: they start on their workspace
+     _startsInOverview() {
+-        return Main.sessionMode.hasOverview && this.size_class !== SizeClass.XSMALL;
++        const rodinUser = Main.sessionMode.currentMode === 'user' &&
++            (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin');
++        // Use upstream's overview/dash entrance; do not manufacture a lock screen
++        // or override the greeter, screen shield, launch an application or unlock.
++        return Main.sessionMode.hasOverview && (rodinUser || this.size_class !== SizeClass.XSMALL);
+     }
+ 
+     async _startupAnimationSession() {
 diff --git a/js/ui/main.js b/js/ui/main.js
 index 937b728..31e1d6e 100644
 --- a/js/ui/main.js
@@ -159,3 +176,62 @@ index 29d0139..11017df 100644
          const centerWidth = Math.min(centerNatural,
              allocWidth - leftWidth - rightWidth);
          const centerX = Math.max(leftWidth, Math.min(
+diff --git a/js/ui/windowManager.js b/js/ui/windowManager.js
+index 4406a8b..3436a8b 100644
+--- a/js/ui/windowManager.js
++++ b/js/ui/windowManager.js
+@@ -9,6 +9,7 @@ import Shell from 'gi://Shell';
+ import St from 'gi://St';
+ 
+ import * as AltTab from './altTab.js';
++import {seamDirection} from './rodinProfile.js';
+ import * as AppFavorites from './appFavorites.js';
+ import * as Dialog from './dialog.js';
+ import * as WorkspaceSwitcherPopup from './workspaceSwitcherPopup.js';
+@@ -381,6 +382,8 @@ const WorkspaceTracker = GObject.registerClass({
+         // view is one, and a swipe up from near the bottom would take the
+         // window off the screen)
+         global.stage.connect('captured-event', (stage, event) => {
++            if (this._tryRodinSeamResize(event))
++                return Clutter.EVENT_STOP;
+             this._limitGrabsToHeader(event);
+             return Clutter.EVENT_PROPAGATE;
+         });
+@@ -615,6 +618,37 @@ const WorkspaceTracker = GObject.registerClass({
+         return false;
+     }
+ 
++    _tryRodinSeamResize(event) {
++        if (event.type() !== Clutter.EventType.TOUCH_BEGIN ||
++            !this._useSingleWindowWorkspaces || Main.modalCount || Main.overview.visible ||
++            Main.sessionMode.isLocked || Main.sessionMode.isGreeter ||
++            !(GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin'))
++            return false;
++        let actor = global.stage.get_event_actor(event);
++        while (actor && !(actor instanceof Meta.WindowActor))
++            actor = actor.get_parent();
++        const window = actor?.meta_window;
++        if (!window || window.get_workspace() !== global.workspace_manager.get_active_workspace())
++            return false;
++        const match = window.get_tile_match();
++        if (!match || match.get_tile_match() !== window || !this._areSplit(window, match))
++            return false;
++        const sides = {
++            [Meta.Side.TOP]: 'top', [Meta.Side.BOTTOM]: 'bottom',
++            [Meta.Side.LEFT]: 'left', [Meta.Side.RIGHT]: 'right',
++        };
++        const [x, y] = event.get_coords();
++        const edge = seamDirection(window.get_frame_rect(), match.get_frame_rect(),
++            sides[tiledHalf(window)], x, y);
++        if (!edge)
++            return false;
++        const sprite = global.stage.get_context().get_backend().get_sprite(global.stage, event);
++        if (!sprite)
++            return false;
++        // Mutter owns the grab, min sizes, matching tile fraction, release and cancellation.
++        return window.begin_grab_op(Meta.GrabOp[`RESIZING_${edge}`], sprite, event.get_time(), null);
++    }
++
+     _limitGrabsToHeader(event) {
+         const type = event.type();
+         const begin = type === Clutter.EventType.TOUCH_BEGIN ||

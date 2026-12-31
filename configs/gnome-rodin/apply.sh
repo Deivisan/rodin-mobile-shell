@@ -13,3 +13,4 @@ install -Dm644 "$d/assets/91_gnome_rodin.gschema.override" "$stage/usr/share/gli
 install -Dm644 "$d/assets/horizonte.svg" "$stage/usr/share/backgrounds/gnome-rodin/horizonte.svg"
 install -Dm644 "$d/assets/gnome-rodin-backgrounds.xml" "$stage/usr/share/gnome-background-properties/gnome-rodin.xml"
 install -Dm755 "$d/rodin-display.py" "$stage/usr/bin/gnome-rodin-display"
+install -Dm755 "$d/doctor.py" "$stage/usr/bin/gnome-rodin-doctor"

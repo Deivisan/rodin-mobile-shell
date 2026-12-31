@@ -32,3 +32,21 @@ test('only explicit real user apps; fixtures/generic openers excluded', () => {
     for (const id of ['rodin-qa-A.desktop','firefox.desktop.backup','fake.opencode.desktop','org.qt.V4L2.desktop'])
         expect(appAllowed(id)).toBe(false);
 });
+
+import {seamDirection} from '../rodinProfile.js';
+test('genuine two-window seams accept touches from both halves', () => {
+    const a={x:0,y:33,width:390,height:400},b={x:0,y:433,width:390,height:403};
+    expect(seamDirection(a,b,'top',195,430)).toBe('S');
+    expect(seamDirection(b,a,'bottom',195,438)).toBe('N');
+    const l={x:20,y:0,width:180,height:600},r={x:200,y:0,width:185,height:600};
+    expect(seamDirection(l,r,'left',198,305)).toBe('E');
+    expect(seamDirection(r,l,'right',205,305)).toBe('W');
+});
+test('headers, app body, outer bounds and nonadjacent frames never captured', () => {
+    const a={x:0,y:33,width:390,height:400},b={x:0,y:433,width:390,height:403};
+    for (const [x,y] of [[20,430],[195,200],[195,455],[350,500],[NaN,433]])
+        expect(seamDirection(a,b,'top',x,y)).toBeNull();
+    expect(seamDirection(a,{...b,y:443},'top',195,432)).toBeNull();
+    expect(seamDirection(a,b,'right',195,431)).toBeNull();
+    expect(seamDirection(a,b,'top',195,33)).toBeNull();
+});
