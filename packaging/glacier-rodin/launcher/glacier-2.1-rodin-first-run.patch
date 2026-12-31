@@ -1,0 +1,176 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ea261af..91ba690 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -31,6 +31,7 @@ find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS
+     LinguistTools)
+
+ find_package(PkgConfig REQUIRED)
++pkg_check_modules(GIO_UNIX REQUIRED IMPORTED_TARGET gio-unix-2.0)
+ pkg_check_modules(LIPSTICK lipstick-qt6 REQUIRED IMPORTED_TARGET)
+ pkg_check_modules(NEMODEVICELOCK nemodevicelock REQUIRED IMPORTED_TARGET)
+ pkg_check_modules(NEMOCONNECTIVITY nemoconnectivity REQUIRED IMPORTED_TARGET)
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 751d313..3557698 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -27,6 +27,7 @@ set(SRC
+     models/searchmodel.cpp
+     models/homescreenappmodel.cpp
+     models/homescreenappmodel.h
++    models/rodindesktopentry.c
+     ${QML_JS_FILES})
+
+ #add_custom_command(OUTPUT ${CMAKE_CURRENT_SOURCE_DIR}/geoagent.h ${CMAKE_CURRENT_SOURCE_DIR}/geoagent.cpp
+@@ -61,6 +62,7 @@ target_link_libraries(lipstick PUBLIC
+     Qt6::DBus
+     GlacierHome::Search
+     PkgConfig::LIPSTICK
++    PkgConfig::GIO_UNIX
+     PkgConfig::MLITE6
+     PkgConfig::NEMODEVICELOCK
+     PkgConfig::NEMOCONNECTIVITY
+diff --git a/src/models/homescreenappmodel.cpp b/src/models/homescreenappmodel.cpp
+index 9946791..6a71e80 100644
+--- a/src/models/homescreenappmodel.cpp
++++ b/src/models/homescreenappmodel.cpp
+@@ -30,6 +30,7 @@
+ ****************************************************************************************/
+
+ #include "homescreenappmodel.h"
++#include "rodindesktopentry.h"
+
+ #include <QDir>
+ #include <QFile>
+@@ -42,6 +43,14 @@
+ #include <QStandardPaths>
+ #include <QUuid>
+
++static bool rodinDailyProfile()
++{
++    if (qEnvironmentVariableIsSet("GLACIER_RODIN_DAILY_APPS"))
++        return qgetenv("GLACIER_RODIN_DAILY_APPS") == "1";
++    QFile board(QStringLiteral("/proc/device-tree/compatible"));
++    return board.open(QIODevice::ReadOnly) && board.readAll().split('\0').contains("xiaomi,rodin");
++}
++
+ HomescreenAppModel::HomescreenAppModel(QObject* parent)
+     : QAbstractListModel(parent)
+ {
+@@ -682,7 +691,32 @@ void HomescreenAppModel::load()
+     }
+
+     bool needsSave = false;
+-    if (m_items.isEmpty()) {
++    const bool dailyProfile = rodinDailyProfile();
++    if (dailyProfile && m_items.isEmpty() && !file.exists() && !QFileInfo(file).isSymLink()) {
++        // Seed a new PRIVATE profile only. Do not repair/replace a user's layout,
++        // even when their file is empty, unreadable or contains no usable items.
++        // Preserve all device packages. No calls to launch, install or uninstall.
++        const char *ids[] = { "firefox.desktop", "ai.opencode.desktop.dev.desktop",
++                              "org.telegram.desktop.desktop", "vlc.desktop",
++                              "google-chrome.desktop", "org.ladybird.Ladybird.desktop" };
++        int homeColumn = 0;
++        for (int i = 0; i < 6; ++i) {
++            if (!rodinDesktopEntryAvailable(ids[i]))
++                continue;
++            const bool dock = i < 4;
++            Item item{};
++            item.desktopFile = QString::fromLatin1(ids[i]);
++            item.location = dock ? QStringLiteral("dock") : QStringLiteral("desktop");
++            item.itemType = QStringLiteral("app");
++            item.gridX = dock ? -1 : homeColumn++;
++            item.gridY = dock ? -1 : 0;
++            item.page = 0;
++            item.widthCells = item.heightCells = 1;
++            m_items.append(item);
++        }
++        // No catalog yet? Nothing is written; a later launch can retry.
++        needsSave = !m_items.isEmpty();
++    } else if (!dailyProfile && m_items.isEmpty()) {
+         const QStringList defaults = QStringList()
+             << QStringLiteral("glacier-dialer.desktop")
+             << QStringLiteral("glacier-messages.desktop")
+@@ -708,11 +742,16 @@ void HomescreenAppModel::load()
+     emit dockAppsChanged();
+     emit desktopAppsChanged();
+     if (needsSave) {
+-        save();
++        saveLayout(dailyProfile);
+     }
+ }
+
+ void HomescreenAppModel::save()
++{
++    saveLayout(false);
++}
++
++void HomescreenAppModel::saveLayout(bool newOnly)
+ {
+     QJsonArray array;
+     for (int i = 0; i < m_items.count(); ++i) {
+@@ -740,7 +779,7 @@ void HomescreenAppModel::save()
+     }
+
+     QFile file(storagePath());
+-    if (file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
++    if (file.open(QIODevice::WriteOnly | (newOnly ? QIODevice::NewOnly : QIODevice::Truncate))) {
+         file.write(QJsonDocument(array).toJson(QJsonDocument::Indented));
+         file.close();
+     }
+diff --git a/src/models/homescreenappmodel.h b/src/models/homescreenappmodel.h
+index 011edd3..326ea91 100644
+--- a/src/models/homescreenappmodel.h
++++ b/src/models/homescreenappmodel.h
+@@ -111,6 +111,7 @@ signals:
+     void desktopAppsChanged();
+
+ private:
++    void saveLayout(bool newOnly);
+     QString storagePath() const;
+     int dockIndexForDesktopFile(const QString& desktopFile) const;
+     int desktopIndexForDesktopFile(const QString& desktopFile) const;
+diff --git a/src/models/rodindesktopentry.c b/src/models/rodindesktopentry.c
+new file mode 100644
+index 0000000..8c466ac
+--- /dev/null
++++ b/src/models/rodindesktopentry.c
+@@ -0,0 +1,20 @@
++/* SPDX-License-Identifier: MIT */
++#include "rodindesktopentry.h"
++#include <gio/gdesktopappinfo.h>
++
++int rodinDesktopEntryAvailable(const char *id)
++{
++    g_autoptr(GDesktopAppInfo) desktop = g_desktop_app_info_new(id);
++    if (!desktop || g_desktop_app_info_get_is_hidden(desktop) ||
++        !g_app_info_should_show(G_APP_INFO(desktop)))
++        return 0;
++
++    /* A launcher ID, Exec/TryExec and visibility are required. D-Bus-only entries
++       and unresolved executables are not evidence of an installed daily app. */
++    const char *program = g_app_info_get_executable(G_APP_INFO(desktop));
++    if (!program || !*program)
++        return 0;
++    g_autofree char *path = g_find_program_in_path(program);
++    return path && g_file_test(path, G_FILE_TEST_IS_REGULAR) &&
++                   g_file_test(path, G_FILE_TEST_IS_EXECUTABLE);
++}
+diff --git a/src/models/rodindesktopentry.h b/src/models/rodindesktopentry.h
+new file mode 100644
+index 0000000..5c27443
+--- /dev/null
++++ b/src/models/rodindesktopentry.h
+@@ -0,0 +1,12 @@
++/* SPDX-License-Identifier: MIT */
++#ifndef GLACIER_RODIN_DESKTOP_ENTRY_H
++#define GLACIER_RODIN_DESKTOP_ENTRY_H
++#ifdef __cplusplus
++extern "C" {
++#endif
++/* Uses this process's XDG directories, desktop identity and PATH; never runs Exec. */
++int rodinDesktopEntryAvailable(const char *id);
++#ifdef __cplusplus
++}
++#endif
++#endif
