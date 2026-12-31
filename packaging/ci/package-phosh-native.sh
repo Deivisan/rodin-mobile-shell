@@ -7,6 +7,8 @@ WORK="$(realpath "$1")"
 STAGE="$(realpath "$2")"
 DIST="$(realpath "$3")"
 [[ $(uname -m) == aarch64 && $STAGE == "$WORK/"* && $WORK != / && $DIST != / ]]
+source_commit="$(git -c safe.directory="$ROOT" -C "$ROOT" rev-parse HEAD)"
+[[ $source_commit =~ ^[0-9a-f]{40}$ && $source_commit == "${GITHUB_SHA:-$source_commit}" ]]
 profile="$ROOT/profiles/phosh-rodin"
 native="$WORK/alpm-native"
 config="$WORK/alpm-profile"
@@ -84,7 +86,7 @@ python3 "$ROOT/packaging/ci/check-phosh-native.py" "$validation" --stage |
 cp "$nativepkg" "$profilepkg" "$DIST/"
 (cd "$DIST"; sha256sum phosh-rodin-*.pkg.tar.zst > SHA256SUMS)
 # Source and build provenance, not device/runtime proof.
-printf 'source_commit=%s\n' "$(git -C "$ROOT" rev-parse HEAD)" >> "$DIST/BUILDINFO"
+printf 'source_commit=%s\n' "$source_commit" >> "$DIST/BUILDINFO"
 printf 'arch=%s glibc=%s gcc=%s\n' "$(uname -m)" "$(pacman -Q glibc)" "$(pacman -Q gcc)" >> "$DIST/BUILDINFO"
 pacman -Q > "$DIST/PACKAGES.txt"
 sha256sum /var/lib/pacman/sync/*.db > "$DIST/ALARM-INDEX-SHA256SUMS"

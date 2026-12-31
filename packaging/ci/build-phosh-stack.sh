@@ -11,7 +11,11 @@ if [[ $MODE == pinned && -z $CUSTOM_REF ]]; then
     [[ $(uname -m) == aarch64 ]]
     [[ $(git -C "$WORK/phoc" rev-parse HEAD) == caebbe49fc18ae34af73e8517ced4313000ab65c ]]
     "$ROOT/profiles/phosh-rodin/apply.sh" "$WORK"
-    note "rodin_source_commit=$(git -C "$ROOT" rev-parse HEAD)"
+    # checkout's temporary HOME git config may differ from this container step.
+    # Trust only the exact checkout, never all repos; fail on absent/mismatched SHA.
+    source_commit="$(git -c safe.directory="$ROOT" -C "$ROOT" rev-parse HEAD)"
+    [[ $source_commit =~ ^[0-9a-f]{40}$ && $source_commit == "${GITHUB_SHA:-$source_commit}" ]]
+    note "rodin_source_commit=$source_commit"
     sha256sum "$ROOT"/profiles/phosh-rodin/patches/*.patch >> "$DIST/BUILDINFO"
     rodin=1
 fi
