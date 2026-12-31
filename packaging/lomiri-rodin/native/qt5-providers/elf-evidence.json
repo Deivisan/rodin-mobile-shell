@@ -1,0 +1,558 @@
+{
+  "status": "ELF_AND_VERSION_NODES_PASS_ONLY",
+  "runtime": "NOT_TESTED",
+  "binaries": [
+    {
+      "file": "lib/libgsettings-qt.so.1.0.0",
+      "sha256": "b7de476ac50d1a11f3b0c73a94d15eb4f1b2f316795d2a97ec4e107a6ad8ec67",
+      "machine": "AArch64",
+      "needed": [
+        "libQt5Core.so.5",
+        "libgio-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libglib-2.0.so.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "required_versions": {
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libQt5Core.so.5": [
+          "Qt_5"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.17"
+        ],
+        "libstdc++.so.6": [
+          "CXXABI_1.3",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4"
+        ]
+      }
+    },
+    {
+      "file": "lib/qt5/qml/GSettings/libGSettingsQmlPlugin.so",
+      "sha256": "07cb6eff8aeda5979a125e6fa2b193e402eef0decdfe2c963c68b203173a6c6a",
+      "machine": "AArch64",
+      "needed": [
+        "libgsettings-qt.so.1",
+        "libQt5Qml.so.5",
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "required_versions": {
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libQt5Core.so.5": [
+          "Qt_5"
+        ],
+        "libstdc++.so.6": [
+          "CXXABI_1.3",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.17"
+        ],
+        "libQt5Qml.so.5": [
+          "Qt_5"
+        ]
+      }
+    },
+    {
+      "file": "qa/gsettings-probe-arm64",
+      "sha256": "26367cef127469cc35e064cc70fde1866ff4217a98fc56b3ce245505e81da2e1",
+      "machine": "AArch64",
+      "needed": [
+        "libgsettings-qt.so.1",
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "required_versions": {
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libstdc++.so.6": [
+          "CXXABI_1.3"
+        ],
+        "libQt5Core.so.5": [
+          "Qt_5"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.17",
+          "GLIBC_2.34"
+        ]
+      },
+      "interpreter": "/lib/ld-linux-aarch64.so.1"
+    }
+  ],
+  "transitive_closure": [
+    {
+      "file": "gsettings-probe-arm64",
+      "needed": [
+        "libgsettings-qt.so.1",
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "ld-linux-aarch64.so.1",
+      "needed": []
+    },
+    {
+      "file": "libGSettingsQmlPlugin.so",
+      "needed": [
+        "libgsettings-qt.so.1",
+        "libQt5Qml.so.5",
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "libQt5Core.so.5.15.19",
+      "needed": [
+        "libsystemd.so.0",
+        "libz.so.1",
+        "libdouble-conversion.so.3",
+        "libicui18n.so.78",
+        "libicuuc.so.78",
+        "libpcre2-16.so.0",
+        "libzstd.so.1",
+        "libglib-2.0.so.0",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libQt5Network.so.5.15.19",
+      "needed": [
+        "libQt5Core.so.5",
+        "libz.so.1",
+        "libgssapi_krb5.so.2",
+        "libproxy.so.1",
+        "libssl.so.4",
+        "libcrypto.so.4",
+        "libstdc++.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libQt5Qml.so.5.15.19",
+      "needed": [
+        "libQt5Network.so.5",
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libblkid.so.1.1.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libbrotlicommon.so.1.2.1",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "libbrotlidec.so.1.2.1",
+      "needed": [
+        "libbrotlicommon.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libbrotlienc.so.1.2.1",
+      "needed": [
+        "libm.so.6",
+        "libbrotlicommon.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libc.so.6",
+      "needed": [
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libcom_err.so.2.1",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libcrypto.so.4",
+      "needed": [
+        "libz.so.1",
+        "libbrotlienc.so.1",
+        "libbrotlidec.so.1",
+        "libzstd.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libcurl.so.4.8.0",
+      "needed": [
+        "libnghttp3.so.9",
+        "libngtcp2_crypto_ossl.so.0",
+        "libngtcp2.so.16",
+        "libnghttp2.so.14",
+        "libidn2.so.0",
+        "libssh2.so.1",
+        "libpsl.so.5",
+        "libssl.so.4",
+        "libcrypto.so.4",
+        "libgssapi_krb5.so.2",
+        "libzstd.so.1",
+        "libbrotlidec.so.1",
+        "libz.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libdouble-conversion.so.3.4.0",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libduktape.so.207.20700",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libffi.so.8.5.3",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libgcc_s.so.1",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "libgio-2.0.so.0.9000.3",
+      "needed": [
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgmodule-2.0.so.0",
+        "libz.so.1",
+        "libmount.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libglib-2.0.so.0.9000.3",
+      "needed": [
+        "libpcre2-8.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libgmodule-2.0.so.0.9000.3",
+      "needed": [
+        "libglib-2.0.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libgobject-2.0.so.0.9000.3",
+      "needed": [
+        "libglib-2.0.so.0",
+        "libffi.so.8",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libgsettings-qt.so.1.0.0",
+      "needed": [
+        "libQt5Core.so.5",
+        "libgio-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libglib-2.0.so.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "libgssapi_krb5.so.2.2",
+      "needed": [
+        "libkrb5.so.3",
+        "libk5crypto.so.3",
+        "libcom_err.so.2",
+        "libkrb5support.so.0",
+        "libkeyutils.so.1",
+        "libresolv.so.2",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libicudata.so.78.3",
+      "needed": []
+    },
+    {
+      "file": "libicui18n.so.78.3",
+      "needed": [
+        "libicuuc.so.78",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libicuuc.so.78.3",
+      "needed": [
+        "libicudata.so.78",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libidn2.so.0.4.0",
+      "needed": [
+        "libunistring.so.5",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libk5crypto.so.3.1",
+      "needed": [
+        "libkrb5support.so.0",
+        "libkeyutils.so.1",
+        "libresolv.so.2",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libkeyutils.so.1.10",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libkrb5.so.3.3",
+      "needed": [
+        "libk5crypto.so.3",
+        "libcom_err.so.2",
+        "libkrb5support.so.0",
+        "libkeyutils.so.1",
+        "libresolv.so.2",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libkrb5support.so.0.1",
+      "needed": [
+        "libkeyutils.so.1",
+        "libresolv.so.2",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libm.so.6",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libmount.so.1.1.0",
+      "needed": [
+        "libblkid.so.1",
+        "libsystemd.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libnghttp2.so.14.31.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libnghttp3.so.9.10.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libngtcp2.so.16.13.1",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libngtcp2_crypto_ossl.so.0.3.3",
+      "needed": [
+        "libngtcp2.so.16",
+        "libssl.so.4",
+        "libcrypto.so.4",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libpcre2-16.so.0.17.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libpcre2-8.so.0.17.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libproxy.so.0.5.12",
+      "needed": [
+        "libpxbackend-1.0.so",
+        "libgobject-2.0.so.0",
+        "libglib-2.0.so.0"
+      ]
+    },
+    {
+      "file": "libpsl.so.5.3.5",
+      "needed": [
+        "libunistring.so.5",
+        "libidn2.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libpxbackend-1.0.so",
+      "needed": [
+        "libcurl.so.4",
+        "libgio-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libglib-2.0.so.0",
+        "libduktape.so.207",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libresolv.so.2",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libssh2.so.1.0.1",
+      "needed": [
+        "libcrypto.so.4",
+        "libz.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libssl.so.4",
+      "needed": [
+        "libcrypto.so.4",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libstdc++.so.6.0.35",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1",
+        "libgcc_s.so.1"
+      ]
+    },
+    {
+      "file": "libsystemd.so.0.46.0",
+      "needed": [
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libunistring.so.5.2.2",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libz.so.1.4",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libzstd.so.1.6.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    }
+  ]
+}

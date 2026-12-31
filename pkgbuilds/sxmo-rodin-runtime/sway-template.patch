@@ -1,0 +1,64 @@
+--- a/configs/appcfg/sway_template
++++ b/configs/appcfg/sway_template
+@@ -23 +23 @@
+-font "Sxmo 11"
++font pango:DejaVu Sans 11
+@@ -27 +27 @@
+-exec_always dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP
++exec_always dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+@@ -40,16 +39,0 @@
+-# Mode specifically for use with Nokia N900 hardware keyboard
+-mode "N900" {
+-    # follow the standard sxmo keybinds as far as possible
+-    bindsym t exec $term; mode "default"
+-    bindsym q mode "default"
+-    bindsym Shift+p exec sxmo_appmenu.sh sys; mode "default"
+-    bindsym p exec sxmo_appmenu.sh; mode "default"
+-    bindsym d exec $menu; mode "default"
+-    bindsym Shift+q kill; mode "default"
+-    bindsym i exec sxmo_wmmenu.sh windowswitcher; mode "default"
+-    bindsym Shift+c reload; mode "default"
+-    bindsym f fullscreen; mode "default"
+-    bindsym Shift+space floating toggle; mode "default"
+-    bindsym a focus parent; mode "default"
+-}
+-
+@@ -61,9 +44,0 @@
+-
+-    # Nokia N900 hardware keyboard
+-    input "1:1:TWL4030_Keypad" {
+-        xkb_model "nokiarx51"
+-        xkb_layout "us"
+-        # ralt has special meaning on N900 keyboard so do not use as
+-        # compose key
+-        xkb_options compose:rwin
+-    }
+@@ -230 +205,3 @@
+-    position top
++    position bottom
++    height 44
++    font pango:DejaVu Sans 11
+@@ -234 +211 @@
+-    status_command sxmo_status_watch.sh -o pango
++    status_command rodin-sxmo-periodics
+@@ -239,4 +216,4 @@
+-        statusline #ffffff
+-        background #323232
+-        inactive_workspace #323232 #323232 #ffffff
+-        font "Sxmo 11"
++        statusline #d0efff
++        background #11212e
++        focused_workspace #379bcd #226384 #ffffff
++        inactive_workspace #11212e #11212e #b8d2e0
+@@ -265,7 +242 @@
+-# Nokia N900-specific key bindings:
+-# 1. Bind lock key (XF86ScreenSaver)
+-#      Use keycode due to https://github.com/swaywm/sway/issues/8438
+-bindcode --release --locked --input-device="1:1:gpio_keys" 160 exec sxmo_state.sh set unlock
+-# 2. Workaround the lack of a free ModX key on hardware keyboard
+-bindsym --input-device="1:1:TWL4030_Keypad" Shift+space mode "N900"
+-
++# No hardware unlock injection or keypad bindings from a different handset.
+@@ -279 +250 @@
+-include /etc/sway/config.d/*
++## This profile has no global Sway session extension imports.

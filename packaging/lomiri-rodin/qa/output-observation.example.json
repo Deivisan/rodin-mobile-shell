@@ -1,0 +1,15 @@
+{
+  "scope": "lomiri-private",
+  "board": "xiaomi,rodin",
+  "outputs": [
+    {
+      "name": "DSI-1",
+      "index": 0,
+      "primary": true,
+      "mode_px": [1220, 2712],
+      "qml_size": [1220, 2712],
+      "qml_dpr": 1,
+      "orientation": "portrait"
+    }
+  ]
+}

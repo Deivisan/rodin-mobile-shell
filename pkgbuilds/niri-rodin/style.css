@@ -1,0 +1,12 @@
+* { font-family: Cantarell, "Noto Sans", sans-serif; font-size: 15px; }
+window#waybar { background: rgba(10, 21, 32, 0.97); color: #e7f3fa; }
+#clock, #custom-session { padding: 0 10px; font-weight: bold; }
+#custom-session { color: #87d8f5; }
+#custom-prev, #custom-next, #custom-apps, #custom-overview, #custom-osk {
+  min-width: 44px; min-height: 44px; padding: 0 2px;
+  margin: 2px 0; border-radius: 12px;
+}
+#custom-apps { color: #8edbf4; }
+#custom-overview { color: #f5faff; background: #253f53; }
+#custom-osk.unavailable { color: #8d9ba6; }
+tooltip { background: #122333; color: #f7fbff; }

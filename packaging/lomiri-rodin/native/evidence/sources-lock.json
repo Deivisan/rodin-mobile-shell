@@ -1,0 +1,587 @@
+{
+  "schema": "lomiri-native-sources/1",
+  "source_index_sha256": "67c946ba5551ad6570d143c4c8a54d56e663f9279b415f802270d9d5471bab73",
+  "inrelease_sha256": "6016448b29f69de634492b9ef8f59239689127b9bcffc53d34bc3d0fb6d12d70",
+  "base_url": "https://deb.debian.org/debian/",
+  "upstream": {
+    "deviceinfo": "41a4e2b50c18a4650cd3c3dae83cce72017fa74b",
+    "mir": "393acd89c724fe2c8797e6a50248a5ed1b6f79b6",
+    "qtmir": "fb30a113f807c1687ba91742ecb643c6ad5e7b80",
+    "qtsensors_kde": "8c6d11df60d4d783869c2d81568e3178f5ae75ce",
+    "lomiri": "4722c1fa5f79ef882cfdbfb1c8ab85324de4d0bf"
+  },
+  "sources": {
+    "click": {
+      "version": "0.5.2-13",
+      "directory": "pool/main/c/click",
+      "files": [
+        {
+          "file": "click_0.5.2-13.dsc",
+          "sha256": "ebfd3cdf0163c15f49387d1737b92ed6c04c4a9af457f5cc420ebe3a52fbdefc",
+          "bytes": 2975
+        },
+        {
+          "file": "click_0.5.2.orig.tar.gz",
+          "sha256": "9cedd405852c6d6a16c4e15c43f9070cd53fb13ca05d50005a9bf790977daba5",
+          "bytes": 215483
+        },
+        {
+          "file": "click_0.5.2-13.debian.tar.xz",
+          "sha256": "a0232a26bc8b9a51f164ae68719ac26b2d08575a0b652f4b56771a5dfebf6f47",
+          "bytes": 34712
+        }
+      ]
+    },
+    "dbus-test-runner": {
+      "version": "19.04.0-2",
+      "directory": "pool/main/d/dbus-test-runner",
+      "files": [
+        {
+          "file": "dbus-test-runner_19.04.0-2.dsc",
+          "sha256": "e993a910fe2a92d2f31ed5787e8f88ed82572f469e5ca6d3ca362c9d30a4bd7e",
+          "bytes": 2587
+        },
+        {
+          "file": "dbus-test-runner_19.04.0.orig.tar.gz",
+          "sha256": "645a32fbd909baf2c01438f0cbda29dc9cd01a7aba5504c45610d88e8a57cb76",
+          "bytes": 444289
+        },
+        {
+          "file": "dbus-test-runner_19.04.0.orig.tar.gz.asc",
+          "sha256": "501140d59cd9157f5679e9947e99269e1e134e287176e946937eef4de53bb72c",
+          "bytes": 228
+        },
+        {
+          "file": "dbus-test-runner_19.04.0-2.debian.tar.xz",
+          "sha256": "61c1ddd327cb8db4c9b3974df03eaab5f9e027cb6a64867a3e16892487af5048",
+          "bytes": 33552
+        }
+      ]
+    },
+    "deviceinfo": {
+      "version": "0.2.4-3",
+      "directory": "pool/main/d/deviceinfo",
+      "files": [
+        {
+          "file": "deviceinfo_0.2.4-3.dsc",
+          "sha256": "b33fe42200a85efda876fce7b9f0e7de7a2189e1a66aade2ae83611471aee511",
+          "bytes": 2311
+        },
+        {
+          "file": "deviceinfo_0.2.4.orig.tar.bz2",
+          "sha256": "333ce98fa88dba53b31d8bfa4dd125fb04aac5f67cfac4fd096a0552ea821646",
+          "bytes": 33518
+        },
+        {
+          "file": "deviceinfo_0.2.4-3.debian.tar.xz",
+          "sha256": "339d37b3a301d5be141d0419e812539e166eee1c67e535704b7d3fe28ee0ec60",
+          "bytes": 4996
+        }
+      ]
+    },
+    "geonames": {
+      "version": "0.3.2-2",
+      "directory": "pool/main/g/geonames",
+      "files": [
+        {
+          "file": "geonames_0.3.2-2.dsc",
+          "sha256": "e8e77404b593bad598cc7d711a4771c982c4baf69b048be82d6976efde297566",
+          "bytes": 2215
+        },
+        {
+          "file": "geonames_0.3.2.orig.tar.bz2",
+          "sha256": "dcc91fa022b550c11cf83a83e9cf2d45878bbdd239e3810b068257e7a8349bc5",
+          "bytes": 138478725
+        },
+        {
+          "file": "geonames_0.3.2-2.debian.tar.xz",
+          "sha256": "8c7b904f0c17032ce9aa40c2fad9e5ab490d32c16a9042c4b656ffaf64a01a7b",
+          "bytes": 10548
+        }
+      ]
+    },
+    "gsettings-qt": {
+      "version": "1.1.1-2",
+      "directory": "pool/main/g/gsettings-qt",
+      "files": [
+        {
+          "file": "gsettings-qt_1.1.1-2.dsc",
+          "sha256": "be6fa2ec11494ff0178048544dd3be15ca0a19fe3e704a845c69d1cd42fa8c89",
+          "bytes": 2890
+        },
+        {
+          "file": "gsettings-qt_1.1.1.orig.tar.bz2",
+          "sha256": "9d4ef4d91c6bf9102092fc7d4a9294333998dc02824ec502aab7c00ad5f2c724",
+          "bytes": 27424
+        },
+        {
+          "file": "gsettings-qt_1.1.1-2.debian.tar.xz",
+          "sha256": "a193dafc257471e2b5398c89bda39db8fbd4e58bdc400785dd7441bb668dc5b3",
+          "bytes": 8420
+        }
+      ]
+    },
+    "libqtdbusmock": {
+      "version": "0.10.0-3",
+      "directory": "pool/main/libq/libqtdbusmock",
+      "files": [
+        {
+          "file": "libqtdbusmock_0.10.0-3.dsc",
+          "sha256": "4b1d846e56d6ab0c739af0f321e100d86adb962141f6ada1b25b1819692ce624",
+          "bytes": 2486
+        },
+        {
+          "file": "libqtdbusmock_0.10.0.orig.tar.bz2",
+          "sha256": "e97f6eeed7099e7465d5c258da957ca5242c55d7f5b385140957d37d4b920fb0",
+          "bytes": 36067
+        },
+        {
+          "file": "libqtdbusmock_0.10.0-3.debian.tar.xz",
+          "sha256": "249e2f9e26c277c647e432491ba8f5def0ab42e5af0e4a89418191c9aa5a1ba1",
+          "bytes": 5984
+        }
+      ]
+    },
+    "libqtdbustest": {
+      "version": "0.4.1-2",
+      "directory": "pool/main/libq/libqtdbustest",
+      "files": [
+        {
+          "file": "libqtdbustest_0.4.1-2.dsc",
+          "sha256": "d844fbc34777d2cc783d85684a0a74cd937e7e223c0a7913d749a086ddf419a5",
+          "bytes": 2562
+        },
+        {
+          "file": "libqtdbustest_0.4.1.orig.tar.bz2",
+          "sha256": "72d8af71400c3d9a489faed62cd1c46ec43bdad2cfd649df64ec9633c094ee35",
+          "bytes": 27752
+        },
+        {
+          "file": "libqtdbustest_0.4.1-2.debian.tar.xz",
+          "sha256": "e1330bd45b91aa3a7acf8d9d0410a3e31f6e9f4ea7147cbcacc4ccaac19aa564",
+          "bytes": 8372
+        }
+      ]
+    },
+    "libusermetrics": {
+      "version": "1.4.2-2",
+      "directory": "pool/main/libu/libusermetrics",
+      "files": [
+        {
+          "file": "libusermetrics_1.4.2-2.dsc",
+          "sha256": "4e8d2e3c22c18ae0f9f3f7a60f125d0c7f60ad4f8c6261092a695f17dc7c2240",
+          "bytes": 3003
+        },
+        {
+          "file": "libusermetrics_1.4.2.orig.tar.bz2",
+          "sha256": "f6cbb94fb043309365421d269df328d4e6e300af92b45fe485fb10e940a2b9f5",
+          "bytes": 202693
+        },
+        {
+          "file": "libusermetrics_1.4.2-2.debian.tar.xz",
+          "sha256": "c65b6f73d98a131488fe21c01f849b8c52980bf365b02e25bda287a1b1d23cdf",
+          "bytes": 6324
+        }
+      ]
+    },
+    "lomiri": {
+      "version": "0.6.2-3",
+      "directory": "pool/main/l/lomiri",
+      "files": [
+        {
+          "file": "lomiri_0.6.2-3.dsc",
+          "sha256": "5be4e19a076139740931af9e9983cffa08586d05fb5b808cd36b978ccce1c6af",
+          "bytes": 4394
+        },
+        {
+          "file": "lomiri_0.6.2.orig.tar.xz",
+          "sha256": "9725d00abb1d88fb371b8b984895ec2003f370bbb0eaa71adf23b45cabf3212a",
+          "bytes": 8285180
+        },
+        {
+          "file": "lomiri_0.6.2-3.debian.tar.xz",
+          "sha256": "a97ffb428eda868a183b6580dd26c8ba54bc6b407de24fd09ec6a09156608854",
+          "bytes": 45060
+        }
+      ]
+    },
+    "lomiri-api": {
+      "version": "0.3.2-2",
+      "directory": "pool/main/l/lomiri-api",
+      "files": [
+        {
+          "file": "lomiri-api_0.3.2-2.dsc",
+          "sha256": "2aff757f96fc951c91ac98d8dcf6c411d1b3edd4025568bb661c668f0206a095",
+          "bytes": 2963
+        },
+        {
+          "file": "lomiri-api_0.3.2.orig.tar.bz2",
+          "sha256": "d9466849ab779d696923be174475745eaadf55632a560ca1bf161018c5ab7ac8",
+          "bytes": 126408
+        },
+        {
+          "file": "lomiri-api_0.3.2-2.debian.tar.xz",
+          "sha256": "0443bb965125fa69f5394116c69fc2bf581f029fd2e65dd3bc686af96daa6187",
+          "bytes": 13348
+        }
+      ]
+    },
+    "lomiri-app-launch": {
+      "version": "0.2.0-1",
+      "directory": "pool/main/l/lomiri-app-launch",
+      "files": [
+        {
+          "file": "lomiri-app-launch_0.2.0-1.dsc",
+          "sha256": "b86e9176892bc3d83f78be9aaa70c8f23344a4ea9ee50fab5a5e9b32285dd0ce",
+          "bytes": 2851
+        },
+        {
+          "file": "lomiri-app-launch_0.2.0.orig.tar.bz2",
+          "sha256": "028c0dc3253906fa6267cd1f8452910a4b39c438ad51222fac878e79c368ef86",
+          "bytes": 235557
+        },
+        {
+          "file": "lomiri-app-launch_0.2.0-1.debian.tar.xz",
+          "sha256": "280c9e716af4b146a1e1bf4779ee1fcb78895fe2c644ced64b655282a0710dec",
+          "bytes": 8892
+        }
+      ]
+    },
+    "lomiri-content-hub": {
+      "version": "2.2.3-4",
+      "directory": "pool/main/l/lomiri-content-hub",
+      "files": [
+        {
+          "file": "lomiri-content-hub_2.2.3-4.dsc",
+          "sha256": "3085bc595015f96c02c94c5a3d0c9be5334f1b34ae68adf0de167e0ee80a37d0",
+          "bytes": 4066
+        },
+        {
+          "file": "lomiri-content-hub_2.2.3.orig.tar.bz2",
+          "sha256": "7f0a2fb50732b22805384e8ae5ba9ecdad8cc9ff6cdb48cf2a1ea90a2199b164",
+          "bytes": 1150652
+        },
+        {
+          "file": "lomiri-content-hub_2.2.3-4.debian.tar.xz",
+          "sha256": "fea7c0922a210a5d5fae5aaff61497bd8d881c6d4d0e35fc8ffe55aed2179bbd",
+          "bytes": 12464
+        }
+      ]
+    },
+    "lomiri-download-manager": {
+      "version": "0.3.3-1",
+      "directory": "pool/main/l/lomiri-download-manager",
+      "files": [
+        {
+          "file": "lomiri-download-manager_0.3.3-1.dsc",
+          "sha256": "e441945313ff7249a49ea97ff956893264689d9fd3818fc7d51ae75c68563c5b",
+          "bytes": 5234
+        },
+        {
+          "file": "lomiri-download-manager_0.3.3.orig.tar.bz2",
+          "sha256": "a8252a2573956ff7210fc821517cb23862445cec9e59eeb52088eab2d4f23b52",
+          "bytes": 264561
+        },
+        {
+          "file": "lomiri-download-manager_0.3.3-1.debian.tar.xz",
+          "sha256": "095f2021f60d73aadeb568eed8b73566913b9aeaa9faf82627217c462257cf98",
+          "bytes": 21796
+        }
+      ]
+    },
+    "lomiri-indicator-network": {
+      "version": "1.99.0-1",
+      "directory": "pool/main/l/lomiri-indicator-network",
+      "files": [
+        {
+          "file": "lomiri-indicator-network_1.99.0-1.dsc",
+          "sha256": "786b8aaad45c7d4e9705cbc646b5b89a359ba0078aa6038c8e75a8a644b128cf",
+          "bytes": 3577
+        },
+        {
+          "file": "lomiri-indicator-network_1.99.0.orig.tar.bz2",
+          "sha256": "d70d89cb991ec1f91088aa4338709c81c25fc2389c6ec5ef1634313dd7264897",
+          "bytes": 408994
+        },
+        {
+          "file": "lomiri-indicator-network_1.99.0-1.debian.tar.xz",
+          "sha256": "72723036c51abebb421604bf2a0a4d565e98bb3ecc80385de1c51089a060d185",
+          "bytes": 19128
+        }
+      ]
+    },
+    "lomiri-schemas": {
+      "version": "0.1.13-1",
+      "directory": "pool/main/l/lomiri-schemas",
+      "files": [
+        {
+          "file": "lomiri-schemas_0.1.13-1.dsc",
+          "sha256": "8be50a6677f23d21b438a1c2db95cbb2f0f75116e4ef45656fb31c939320e0c8",
+          "bytes": 2150
+        },
+        {
+          "file": "lomiri-schemas_0.1.13.orig.tar.bz2",
+          "sha256": "7e117a092bd1d4b7d073a200b3c4381edd4cb769aabbd3fdcd3b47768cea8038",
+          "bytes": 24994
+        },
+        {
+          "file": "lomiri-schemas_0.1.13-1.debian.tar.xz",
+          "sha256": "2205ab6b84797b85f38002ea257da13fc4382c4f3f22431054a63463e7972047",
+          "bytes": 6476
+        }
+      ]
+    },
+    "lomiri-settings-components": {
+      "version": "1.2.1-2",
+      "directory": "pool/main/l/lomiri-settings-components",
+      "files": [
+        {
+          "file": "lomiri-settings-components_1.2.1-2.dsc",
+          "sha256": "00f143966ccfb9a9d87988a51858ca9e8e0b26d39a58db5561502f71875ca3ad",
+          "bytes": 2905
+        },
+        {
+          "file": "lomiri-settings-components_1.2.1.orig.tar.bz2",
+          "sha256": "1e6c613a003306169556845d970715b9478496dd220646967d2f23e2f555833d",
+          "bytes": 934896
+        },
+        {
+          "file": "lomiri-settings-components_1.2.1-2.debian.tar.xz",
+          "sha256": "94d4cb4afb177fc94f085458015a1f0ff93d3ea1608e8d724771f89655420b0a",
+          "bytes": 5848
+        }
+      ]
+    },
+    "lomiri-system-settings": {
+      "version": "1.5.0-4",
+      "directory": "pool/main/l/lomiri-system-settings",
+      "files": [
+        {
+          "file": "lomiri-system-settings_1.5.0-4.dsc",
+          "sha256": "acee16d44a65c260489abc607fb1223f3ae1b0aa8288d702e3d6971cba9e5c9e",
+          "bytes": 3578
+        },
+        {
+          "file": "lomiri-system-settings_1.5.0.orig.tar.bz2",
+          "sha256": "30b729b1574a94392f4b263e1933fbfb2d79249ca21e7db650eaf3ed96fa67f0",
+          "bytes": 1340250
+        },
+        {
+          "file": "lomiri-system-settings_1.5.0-4.debian.tar.xz",
+          "sha256": "ae35a1e1895aa38d1d96ff925434a682bb959dba8976925bc56a549cb8d1781a",
+          "bytes": 22380
+        }
+      ]
+    },
+    "lomiri-ui-extras": {
+      "version": "0.8.2-1",
+      "directory": "pool/main/l/lomiri-ui-extras",
+      "files": [
+        {
+          "file": "lomiri-ui-extras_0.8.2-1.dsc",
+          "sha256": "fa78a2458fa527ef8f05defb02a7f55524d19cce26b3cfceca58924979ac40cf",
+          "bytes": 2769
+        },
+        {
+          "file": "lomiri-ui-extras_0.8.2.orig.tar.bz2",
+          "sha256": "5d09e70fc1c2394dcea5446764da06d496ce22372bd1bfa0d897a47b68e51c1f",
+          "bytes": 917861
+        },
+        {
+          "file": "lomiri-ui-extras_0.8.2-1.debian.tar.xz",
+          "sha256": "6aa2b3eb4d5a166198c224536668773049f4493c867277f2af6af5c5836f28b1",
+          "bytes": 9956
+        }
+      ]
+    },
+    "lomiri-ui-toolkit": {
+      "version": "1.3.6000~really1.3.5909-6",
+      "directory": "pool/main/l/lomiri-ui-toolkit",
+      "files": [
+        {
+          "file": "lomiri-ui-toolkit_1.3.6000~really1.3.5909-6.dsc",
+          "sha256": "b2d68c54c59d0fdf448dbd67b7d2a6333dc01de24ee48381220e0ed8134f0e72",
+          "bytes": 7976
+        },
+        {
+          "file": "lomiri-ui-toolkit_1.3.6000~really1.3.5909.orig.tar.bz2",
+          "sha256": "6486f8d8f03b19eae8f71d04834d6231e14e77d4ae871f44ca4a549f3947c223",
+          "bytes": 5651548
+        },
+        {
+          "file": "lomiri-ui-toolkit_1.3.6000~really1.3.5909-6.debian.tar.xz",
+          "sha256": "3bedb361fa36644757d283cc244eaee966ccd0c274900a8fc06245af9bba621b",
+          "bytes": 36692
+        }
+      ]
+    },
+    "lomiri-url-dispatcher": {
+      "version": "0.1.5-3",
+      "directory": "pool/main/l/lomiri-url-dispatcher",
+      "files": [
+        {
+          "file": "lomiri-url-dispatcher_0.1.5-3.dsc",
+          "sha256": "70a1cc1c2bfdebecac2285a82d23c895020ef81c59a32f4d08fb12fc96e4bbe8",
+          "bytes": 3042
+        },
+        {
+          "file": "lomiri-url-dispatcher_0.1.5.orig.tar.bz2",
+          "sha256": "2966e9f9b26c0b9bc340d6e10e65e3abeb66e3f8c6a15253cb0232a9186d09be",
+          "bytes": 82505
+        },
+        {
+          "file": "lomiri-url-dispatcher_0.1.5-3.debian.tar.xz",
+          "sha256": "4aba4610d246e15fb767332318c7c1f07c1b50e4056cddc990a085e06c45598f",
+          "bytes": 10416
+        }
+      ]
+    },
+    "mir": {
+      "version": "2.28.0-4",
+      "directory": "pool/main/m/mir",
+      "files": [
+        {
+          "file": "mir_2.28.0-4.dsc",
+          "sha256": "735181ec21ecaa0a78977b241e05dd6af2ac0f6d174df1b01c1e3c7daea8ab95",
+          "bytes": 6845
+        },
+        {
+          "file": "mir_2.28.0.orig.tar.xz",
+          "sha256": "6b457b133f98cc4f56da45dc7716a8a4d4841288e670db57e743e6a3d4187b31",
+          "bytes": 6355172
+        },
+        {
+          "file": "mir_2.28.0-4.debian.tar.xz",
+          "sha256": "638f21b4a01e2b837ab4f3ca3c5c81e2143ec7f1a65856a081c935a25e05f2a2",
+          "bytes": 63372
+        }
+      ]
+    },
+    "process-cpp": {
+      "version": "3.1.1-1",
+      "directory": "pool/main/p/process-cpp",
+      "files": [
+        {
+          "file": "process-cpp_3.1.1-1.dsc",
+          "sha256": "de3d5ab0cb9561d9bc33d38df51e9e9a59bba5b64b3ccb1f024571523745f9bd",
+          "bytes": 2359
+        },
+        {
+          "file": "process-cpp_3.1.1.orig.tar.bz2",
+          "sha256": "b365d4f80fc25c5aa15cedb17b31ef5e1bb304ff1b43378be9b9ddb22a6bb3a0",
+          "bytes": 54809
+        },
+        {
+          "file": "process-cpp_3.1.1-1.debian.tar.xz",
+          "sha256": "b0c90dae07e1f48291800716a9555e5da763341f87df36cf0046dfa80d02ab2e",
+          "bytes": 7180
+        }
+      ]
+    },
+    "properties-cpp": {
+      "version": "0.0.4-1",
+      "directory": "pool/main/p/properties-cpp",
+      "files": [
+        {
+          "file": "properties-cpp_0.0.4-1.dsc",
+          "sha256": "c61d99a511f1fb184a8cd03861b6a8f94861544a9c6ff73bcb30a7335587c190",
+          "bytes": 2296
+        },
+        {
+          "file": "properties-cpp_0.0.4.orig.tar.bz2",
+          "sha256": "572444a88d4709b12adce122ee9ab67690bc72306b8078b4dfebd221e596aaba",
+          "bytes": 33640
+        },
+        {
+          "file": "properties-cpp_0.0.4-1.debian.tar.xz",
+          "sha256": "4c91a4359029300857c06501863ccc99842a922c53b6399674641bf5ac3dc90f",
+          "bytes": 4936
+        }
+      ]
+    },
+    "qmenumodel": {
+      "version": "0.10.0-3",
+      "directory": "pool/main/q/qmenumodel",
+      "files": [
+        {
+          "file": "qmenumodel_0.10.0-3.dsc",
+          "sha256": "14b2db55818487deeecdea8c20d89eeee2fac9247bab4f74490a976b41c9511c",
+          "bytes": 2685
+        },
+        {
+          "file": "qmenumodel_0.10.0.orig.tar.gz",
+          "sha256": "67cc8ef2544b757afa45fdb718208d9e110e59bc262166a9a9f64a92faa8d3a0",
+          "bytes": 82691
+        },
+        {
+          "file": "qmenumodel_0.10.0-3.debian.tar.xz",
+          "sha256": "0d74d9f5364d6bb3ab1770194b235ad95aaaadb29aaea727eb1ab50614a31b4f",
+          "bytes": 13036
+        }
+      ]
+    },
+    "qtmir": {
+      "version": "0.8.0~git20260226.fb30a11-9",
+      "directory": "pool/main/q/qtmir",
+      "files": [
+        {
+          "file": "qtmir_0.8.0~git20260226.fb30a11-9.dsc",
+          "sha256": "f9462cecd0d2191905f734c5b77ec7b2f286588981dc51d8700999763090fae1",
+          "bytes": 3332
+        },
+        {
+          "file": "qtmir_0.8.0~git20260226.fb30a11.orig.tar.xz",
+          "sha256": "37f696dc423274a48d3b7736a7763732d6c0a2fa8edae8435b244d495b0601fc",
+          "bytes": 312016
+        },
+        {
+          "file": "qtmir_0.8.0~git20260226.fb30a11-9.debian.tar.xz",
+          "sha256": "19689919e4e459eab2073de8c6bc441a7a8a3202962681489b9b5233a38ef47b",
+          "bytes": 34928
+        }
+      ]
+    },
+    "qtsensors-opensource-src": {
+      "version": "5.15.19-2",
+      "directory": "pool/main/q/qtsensors-opensource-src",
+      "files": [
+        {
+          "file": "qtsensors-opensource-src_5.15.19-2.dsc",
+          "sha256": "254a777c139dde2a37a2f6991ffd432a418c8a2c8401731951bbf07a37860266",
+          "bytes": 2925
+        },
+        {
+          "file": "qtsensors-opensource-src_5.15.19.orig.tar.xz",
+          "sha256": "2d535339cc3eeab4bd5658ca634b821be6cf7a0b110b2959a319b7d0809e72d3",
+          "bytes": 2037596
+        },
+        {
+          "file": "qtsensors-opensource-src_5.15.19-2.debian.tar.xz",
+          "sha256": "f326cd6d672fcff02ab5657fd5975b7525814b15a985a5b347c05ab95c050a01",
+          "bytes": 13160
+        }
+      ]
+    },
+    "trust-store": {
+      "version": "2.0.3-2",
+      "directory": "pool/main/t/trust-store",
+      "files": [
+        {
+          "file": "trust-store_2.0.3-2.dsc",
+          "sha256": "677921b86a068cfcd374d2468e74693a624c679f2989f60fa3145772c066eacf",
+          "bytes": 2584
+        },
+        {
+          "file": "trust-store_2.0.3.orig.tar.bz2",
+          "sha256": "9bcfd678a4e415f1bbba753a43225350dc6a03d1683a34b9d2a45cd0acb45c1f",
+          "bytes": 137280
+        },
+        {
+          "file": "trust-store_2.0.3-2.debian.tar.xz",
+          "sha256": "a84b4f4219c2f7cf33330cb96bbad48f27de050e069d4ba6a150cd87f2d7da8f",
+          "bytes": 5376
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "usr/lib/libproxy.so.0.5.12": {
+    "sha256": "f8fda91fcc5e4de0bf1aa448bf5ca4f81116adc4c8eeaa6edae00c30cc46bc18",
+    "runpath": "/usr/lib/libproxy"
+  },
+  "usr/lib/libproxy/libpxbackend-1.0.so": {
+    "sha256": "95c5b1db6c7e237c392839bdfdef1bf26dd52cc16da7cf7abc05b5c3683ef697",
+    "runpath": "/usr/lib/libproxy"
+  }
+}

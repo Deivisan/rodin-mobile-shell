@@ -1,0 +1,22 @@
+#!/bin/sh
+# Offline: pass a directory containing upstream .pkg.tar.xz AND .sig files,
+# plus the public keyring from the pinned packaging repo. No key import.
+set -eu
+p=${1:?package directory}; key=${2:?upstream public keyring}
+fpr=733163AA31950B7F4BE7EC4082CE6C29C7797E04
+test "$(sha256sum "$key" | cut -d' ' -f1)" = 7b7c42a1eb13bbd2c99837beaa2867fbe7dd1b5e765d5ef6dac7fd214e02923f
+tmp=$(mktemp -d); trap 'rm -rf -- "$tmp"' EXIT
+while read -r bin pkg digest; do
+  archive=$p/$pkg-aarch64.pkg.tar.xz
+  test "$(sha256sum "$archive" | cut -d' ' -f1)" = "$digest"
+  test "$(sqv --keyring "$key" "$archive.sig" "$archive")" = "$fpr"
+  tar -xOf "$archive" .PKGINFO | grep -qx 'arch = aarch64'
+  tar -xOf "$archive" "usr/bin/$bin" > "$tmp/payload"
+  LC_ALL=C readelf -h "$tmp/payload" | grep -Eq 'Machine:[[:space:]]+AArch64'
+  LC_ALL=C readelf -l "$tmp/payload" | grep -Fq '/lib/ld-linux-aarch64.so.1'
+  printf '%s %s: signature/hash/AArch64/glibc OK\n' "$bin" "$pkg"
+done <<'PINS'
+catacomb catacomb-1.7.1-2 1724eaca9c93d17b68b6b8eed5a45fe2c7b92d686757e1af1372604ec76f274c
+epitaph epitaph-1.5.0-1 937775ddff63e4461b99b07f761a0a28d95bb66543f72590d5e89d175226a5dc
+tzompantli tzompantli-1.3.1-2 5463ceaa67fb35e4665cf86adfcb994d52857dde01f1ad28bdb452687ee8c6c7
+PINS

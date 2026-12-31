@@ -1,0 +1,32 @@
+--- a/scripts/core/sxmo_rotate.sh
++++ b/scripts/core/sxmo_rotate.sh
+@@ -15 +15,3 @@
+-	swaymsg -t get_outputs | jq -r '.[] | select(.focused == true) | .transform'
++	panel=$(rodin-sxmo-panel) || return 1
++	set -- $panel
++	case "$2" in 0) echo normal;; 3) echo 90;; 2) echo 180;; 1) echo 270;; *) return 1;; esac
+@@ -19 +21,3 @@
+-	swaymsg -t get_outputs | jq -r '.[] | select(.focused == true) | .name'
++	panel=$(rodin-sxmo-panel) || return 1
++	set -- $panel
++	printf '%s\n' "$1"
+@@ -80 +84,3 @@
+-	swaymsg -- output "-" transform 180
++	panel=$(swayfocusedname) || return 1
++	swaymsg -- output "$panel" transform 180 || return 1
++	rodin-sxmo-map-panel || return 1
+@@ -104 +110,3 @@
+-	swaymsg -- output "-" transform 0
++	panel=$(swayfocusedname) || return 1
++	swaymsg -- output "$panel" transform 0 || return 1
++	rodin-sxmo-map-panel || return 1
+@@ -128 +136,3 @@
+-	swaymsg -- output "-" transform 90
++	panel=$(swayfocusedname) || return 1
++	swaymsg -- output "$panel" transform 90 || return 1
++	rodin-sxmo-map-panel || return 1
+@@ -152 +162,3 @@
+-	swaymsg -- output "-" transform 270
++	panel=$(swayfocusedname) || return 1
++	swaymsg -- output "$panel" transform 270 || return 1
++	rodin-sxmo-map-panel || return 1

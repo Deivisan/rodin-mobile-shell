@@ -1,0 +1,19 @@
+--- main.c
++++ main.c
+@@ -19,0 +20 @@
++#include "rodin-output.h"
+@@ -452 +453,3 @@
+-    if (strcmp(interface, wl_compositor_interface.name) == 0) {
++    if (strcmp(interface, wl_output_interface.name) == 0) {
++        rodin_add(registry, name, version);
++    } else if (strcmp(interface, wl_compositor_interface.name) == 0) {
+@@ -484,0 +488 @@
++    rodin_remove(name);
+@@ -820 +824 @@
+-    struct wl_output *current_output_data = NULL;
++    struct wl_output *current_output_data = rodin_target();
+@@ -888 +892 @@
+-        layer_shell, surface, NULL, layer, namespace);
++        layer_shell, surface, rodin_target(), layer, namespace);
+@@ -1210,0 +1215 @@
++    rodin_wanted_name = getenv("WVKBD_OUTPUT_NAME");

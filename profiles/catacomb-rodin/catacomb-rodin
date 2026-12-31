@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""Isolated Catacomb seat profile; no install, device writes or session takeover."""
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+import shutil
+import stat
+import subprocess
+import sys
+import time
+import uuid
+
+SHARE = Path(__file__).resolve().parent.parent / "share/rodin/catacomb"
+EXPORTER = SHARE.parent.parent / "rodin-host-capabilities/export.py"
+SCHEMA = "org.rodin.host-capabilities/1"
+HIDDEN_STATUS = {"text": "", "tooltip": "", "class": "unavailable"}
+IPC = [
+    ["orientation", "--lock", "portrait"],
+    ["scale", "3.125"],
+    # Whole-width conservative strip: fullscreen already inherits the global
+    # deadzone on 1.7.1. Setting fullscreen as well would reserve it twice.
+    ["deadzone", "global", "--orientation", "portrait", "--top", "102"],
+    ["gesture-handle", "--height", "16"],
+    ["keyboard-config", "--model", "pc105", "--layout", "br"],
+]
+PROGS = ["catacomb", "waybar", "tzompantli", "wvkbd-rodinbr"]
+
+
+def geometry():
+    return {"physical": [1220, 2712], "scale": 3.125, "logical": [390, 868],
+            "android_envelope_px": [571, 0, 649, 102], "global_top_logical": 33,
+            "handle_logical": 16, "status_logical": 48, "status": "geometry-only"}
+
+
+def check_runtime():
+    if os.geteuid() == 0:
+        raise ValueError("use a dedicated unprivileged lab account")
+    runtime = Path(os.environ.get("XDG_RUNTIME_DIR", ""))
+    if not runtime.is_absolute() or not runtime.is_dir() or runtime.is_symlink():
+        raise ValueError("missing private XDG_RUNTIME_DIR")
+    st = runtime.stat()
+    if st.st_uid != os.getuid() or st.st_mode & 0o077:
+        raise ValueError("XDG_RUNTIME_DIR must be owned by the session user and private")
+    return runtime
+
+
+def require_programs():
+    missing = [p for p in PROGS if not shutil.which(p)]
+    if missing:
+        raise ValueError("missing: " + ", ".join(missing))
+
+
+def check_seat_outputs(root=Path("/sys/class/drm")):
+    # v1.7.1 has one primary output, with no reliable CLI selector. An active
+    # VKMS alongside DSI is ambiguous; never infer DSI from pixel dimensions.
+    outputs = sorted(p for p in root.glob("card*-*/status")
+                     if p.read_text().strip() == "connected")
+    if len(outputs) != 1:
+        raise ValueError("expected one connected DSI panel; mixed/absent outputs not supported")
+    panel = outputs[0].parent
+    if not re.fullmatch(r"card[0-9]+-DSI-[0-9]+", panel.name):
+        raise ValueError("the connected output is not DSI")
+    if "1220x2712" not in (panel / "modes").read_text().splitlines():
+        raise ValueError("DSI does not advertise the Rodin portrait mode")
+    return panel.name
+
+
+# This is checked only before a *dedicated session*, not a boot probe.
+# It proves no device access, no DRM master, no GL vendor initialization.
+MESA = Path("/opt/mesa-kbase/lib")
+KBASE_VENDOR = Path("/usr/share/glvnd/egl_vendor.d/50_mesa-kbase.json")
+KBASE_ENV = {
+    "LD_LIBRARY_PATH": str(MESA),
+    "__EGL_VENDOR_LIBRARY_FILENAMES": str(KBASE_VENDOR),
+    "PAN_KMOD_RESTRICT_TO_BACKENDS": "kbase",
+    "PANFROST_KBASE_DEVICE": "/dev/mali0",
+    "PANFROST_KBASE_GL_DEFAULT": "panfrost",
+}
+
+
+def _query(args):
+    result = subprocess.run(args, capture_output=True, text=True, check=True,
+                            timeout=2, env={"PATH":"/usr/bin:/bin", "LC_ALL":"C"})
+    return result.stdout.strip()
+
+
+def installed_pacman_names(query=_query):
+    # Query all real names: pacman -Q mesa can be confused with a virtual provider.
+    return set(query(["/usr/bin/pacman", "-Qq"]).splitlines())
+
+
+def arm64_shared_object(path):
+    # Fixed ELF header only. This isn't a loader test or a certificate.
+    with path.open("rb") as f:
+        header = f.read(20)
+    return (len(header) == 20 and header[:7] == b"\x7fELF\x02\x01\x01"
+            and int.from_bytes(header[16:18], "little") == 3
+            and int.from_bytes(header[18:20], "little") == 183)
+
+
+
+def check_provider(packages, lib=MESA, vendor=KBASE_VENDOR):
+    if not {"mesa-kbase-provider", "rodin-libglvnd"} <= packages:
+        raise ValueError("documented Rodin provider packages absent")
+    if {"mesa", "mesa-amber", "llvm-libs"} & packages:
+        raise ValueError("stock Mesa/LLVM packages present; no automatic replacement")
+    # Permit symlinks inside the original lib prefix, not an accidental stock resolver.
+    for name in ("libEGL_mesa.so.0","libgbm.so.1","gbm/dri_gbm.so"):
+        path = lib/name
+        if (not path.is_file() or not path.resolve().is_relative_to(lib.resolve())
+                or not arm64_shared_object(path)):
+            raise ValueError(f"missing, foreign or non-AArch64 kbase library: {name}")
+    try:
+        value = json.loads(vendor.read_text())
+        path = value["ICD"]["library_path"]
+    except (OSError, ValueError, KeyError, TypeError):
+        raise ValueError("missing/invalid Mesa-kbase EGL vendor record")
+    if path != str(lib/"libEGL_mesa.so.0"):
+        raise ValueError("foreign EGL vendor path")
+
+
+def verify_device_node(node, expected_dev=None):
+    # stat only; no ioctl, open(), fd passing, or permission escalation.
+    st = node.stat()
+    if not stat.S_ISCHR(st.st_mode):
+        raise ValueError(f"not a character device: {node.name}")
+    if expected_dev is not None and f"{os.major(st.st_rdev)}:{os.minor(st.st_rdev)}" != expected_dev:
+        raise ValueError("DRM node major/minor does not match sysfs")
+
+
+def check_graphics_paths(drm=Path("/sys/class/drm"), dev=Path("/dev")):
+    panel = check_seat_outputs(drm)
+    if not panel.startswith("card0-DSI-"):
+        raise ValueError("no historical card0 DSI identity; inspect before attempting")
+    verify_device_node(dev/"dri/card0", (drm/"card0/dev").read_text().strip())
+    verify_device_node(dev/"mali0")
+    return panel
+
+
+def check_seat_presence(query=_query):
+    # Mere service status is not permission. A new compositor may still fail to
+    # acquire its DRM seat. Do not use seatd-launch or join groups automatically.
+    visible=[]
+    for unit in ("systemd-logind.service", "seatd.service"):
+        try:
+            if query(["/usr/bin/systemctl","is-active",unit]) == "active":
+                visible.append(unit)
+        except (subprocess.SubprocessError,OSError):
+            pass
+    if not visible:
+        raise ValueError("neither libseat backend service is active (logind/seatd)")
+    return visible
+
+
+def admission():
+    checks = {}
+    for key, fn in (
+        ("runtime",check_runtime),
+        ("packages",lambda:check_provider(installed_pacman_names())),
+        ("graphics_nodes",check_graphics_paths),
+        ("seat_backend_presence",check_seat_presence),
+    ):
+        try:
+            fn()
+            checks[key] = {"state":"prerequisite_present"}
+        except (OSError,ValueError,subprocess.SubprocessError) as err:
+            checks[key] = {"state":"blocked", "reason":str(err) if isinstance(err, ValueError) else type(err).__name__}
+    prepared = all(x["state"]=="prerequisite_present" for x in checks.values())
+    return {"admission":"PREREQUISITES_PRESENT" if prepared else "BLOCKED",
+            "checks":checks, "device_opened":False, "seat_acquisition":"NOT_TESTED",
+            "egl_gbm_initialization":"NOT_TESTED", "dsi_scanout":"NOT_TESTED",
+            "format_negotiation":"NOT_TESTED", "may_be_used_as_physical_receipt":False}
+
+
+def mesa_environment(env):
+    clean = dict(env)
+    for k in ("LD_PRELOAD","LD_AUDIT","__EGL_VENDOR_LIBRARY_DIRS","GBM_BACKENDS_PATH",
+              "GBM_BACKEND","MESA_LOADER_DRIVER_OVERRIDE","LIBGL_DRIVERS_PATH",
+              "LIBGL_ALWAYS_SOFTWARE","GALLIUM_DRIVER","PANVK_KBASE_DEVICE","EGL_PLATFORM"):
+        clean.pop(k,None)
+    clean.update(KBASE_ENV)
+    return clean
+
+
+def session():
+    check_runtime()
+    if os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY"):
+        raise ValueError("requires a separate seat/VT, not your running desktop")
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    entry = config / "catacomb/initrc"
+    if not entry.exists() or not (SHARE / "initrc").exists() or not entry.samefile(SHARE / "initrc"):
+        raise ValueError("opt in using the lab account’s Catacomb initrc; see README")
+    require_programs()
+    if admission()["admission"] != "PREREQUISITES_PRESENT":
+        raise ValueError("DRM/Mesa-kbase/seat prerequisites missing; run catacomb-rodin preflight")
+    selected = mesa_environment(os.environ)
+    selected.update(RODIN_CATACOMB_PROFILE="1", XDG_SESSION_TYPE="wayland",
+                      XDG_CURRENT_DESKTOP="Catacomb:Rodin")
+    os.execvpe("catacomb", ["catacomb"], selected)
+
+
+def run_ipc(args):
+    cmd = subprocess.run(["catacomb", "msg", *args], capture_output=True, text=True,
+                         check=True, timeout=4)
+    # Upstream also prints some IPC errors while returning 0.
+    if cmd.stderr.strip():
+        raise ValueError("Catacomb IPC: " + cmd.stderr.strip())
+    return cmd.stdout.strip()
+
+
+def init():
+    runtime = check_runtime()
+    display = os.environ.get("WAYLAND_DISPLAY", "")
+    if (os.environ.get("RODIN_CATACOMB_PROFILE") != "1" or not display
+            or Path(display).name != display
+            or not (runtime / display).is_socket()
+            or not (runtime / ("catacomb-" + display + ".sock")).is_socket()):
+        raise ValueError("not the opt-in compositor; no IPC sent")
+    require_programs()
+    for args in IPC:
+        run_ipc(args)
+    if float(run_ipc(["scale"])) != 3.125:
+        raise ValueError("Catacomb did not confirm scale 3.125")
+    children = []
+    try:
+        children.append(subprocess.Popen(["waybar", "-c", str(SHARE / "panel/config.json"),
+                                          "-s", str(SHARE / "panel/style.css")]))
+        children.append(subprocess.Popen(["wvkbd-rodinbr", "--hidden", "--auto",
+                                          "--wayland-layer", "top", "-H", "264"]))
+        # With a disconnected compositor both clients exit on their own.
+        # Don't leave the other client running after an unexpected panel exit.
+        return children[0].wait()
+    finally:
+        for child in children:
+            if child.poll() is None:
+                child.terminate()
+            try:
+                child.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+
+
+def _unique_json(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate exporter field")
+    return result
+
+
+def _invalid_json(number):
+    raise ValueError("invalid JSON constant: " + number)
+
+
+def status_projection(report, epoch, now_ms):
+    """Only display values emitted by the current contracted host readout."""
+    if not isinstance(report, dict) or any((
+        not epoch, report.get("epoch") != epoch,
+        report.get("schema") != SCHEMA,
+        report.get("view") != "snapshot",
+        report.get("scope") != "host-readonly",
+        report.get("allows_actions") is not False,
+    )):
+        return HIDDEN_STATUS
+    identity = report.get("identity")
+    expected = {"platform": "arch-native", "codename": "rodin", "soc": "mt6899",
+                "kernel_base": "6.6.166", "cohort_tag": "015870cf3f8a4237"}
+    if not isinstance(identity, dict) or any(identity.get(k) != v for k, v in expected.items()):
+        return HIDDEN_STATUS
+    sampled, expires = report.get("sampled_boottime_ms"), report.get("expires_boottime_ms")
+    # Waybar polls every 4s, exporter timeout <2s. Leave enough room for the next poll
+    # under the 15s contract; never show nearing-expiry data for a full interval.
+    if (type(sampled) is not int or type(expires) is not int
+            or not 0 <= sampled <= now_ms < expires
+            or expires - sampled != 15_000 or expires - now_ms < 7_000):
+        return HIDDEN_STATUS
+    rows = report.get("capabilities")
+    if not isinstance(rows, dict):
+        return HIDDEN_STATUS
+
+    def reported(cid, source, unit, quality):
+        r = rows.get(cid)
+        if (isinstance(r, dict) and r.get("visible") is True
+                and r.get("state") == "measured"
+                and r.get("catalog_status") == "pass"
+                and r.get("reason") == "current_predicates_met"
+                and r.get("source") == source and r.get("quality") == quality
+                and r.get("unit") == unit):
+            return r.get("value")
+        return None
+
+    bms = reported("power.battery_level", "power_supply:bms/capacity", "%", "provider_reported")
+    wifi = reported("wifi.link", "nl80211:iw/wlan0/link", "associated", "association_observed")
+    text, details = [], []
+    if wifi is True:
+        text.append("Wi-Fi")
+        details.append("Wi-Fi associado (sem medida de sinal ou internet)")
+    if type(bms) is int and 0 <= bms <= 100:
+        text.append(f"{bms}%")
+        details.append(f"Bateria: {bms}% informado pelo BMS (não prova carga)")
+    return ({"text": " · ".join(text), "tooltip": "\n".join(details), "class": "measured"}
+            if text else HIDDEN_STATUS)
+
+
+def boot_epoch():
+    boot = uuid.UUID(Path("/proc/sys/kernel/random/boot_id").read_text().strip())
+    if not boot.int:
+        raise ValueError("zero boot id")
+    return hashlib.sha256(b"rodin-host-cap-v1:" + boot.bytes).hexdigest()[:24]
+
+
+def host_status():
+    # A new one-shot, read-only exporter every refresh; no user-controlled snapshot path.
+    # Exit 0 with empty text on every failure, so Waybar drops any old value.
+    try:
+        before = boot_epoch()
+        p = subprocess.run([sys.executable, "-B", "-E", "-s", str(EXPORTER), "--wifi-link"],
+                           capture_output=True, check=True, text=True, timeout=1.8)
+        if boot_epoch() != before or len(p.stdout) > 65536:
+            return HIDDEN_STATUS
+        report = json.loads(p.stdout, object_pairs_hook=_unique_json, parse_constant=_invalid_json)
+        now_ms = time.clock_gettime_ns(time.CLOCK_BOOTTIME) // 1_000_000
+        return status_projection(report, before, now_ms)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return HIDDEN_STATUS
+
+
+
+def main():
+    if sys.argv[1:] == ["plan"]:
+        print(json.dumps({"geometry": geometry(), "ipc": IPC, "tools": PROGS,
+                          "physical": "NOT_TESTED"}, ensure_ascii=False))
+    elif sys.argv[1:] == ["preflight"]:
+        report = admission()
+        print(json.dumps(report, ensure_ascii=False))
+        return 0 if report["admission"] == "PREREQUISITES_PRESENT" else 3
+    elif sys.argv[1:] == ["status"]:
+        print(json.dumps(host_status(), ensure_ascii=False))
+    elif sys.argv[1:] == ["session"]:
+        session()
+    elif sys.argv[1:] == ["init"]:
+        return init()
+    else:
+        raise ValueError("usage: catacomb-rodin {plan|status|preflight|session|init}")
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        sys.exit(str(error))
