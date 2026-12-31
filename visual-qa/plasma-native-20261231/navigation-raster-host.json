@@ -1,0 +1,395 @@
+{
+  "scope": "Qt Quick software host offscreen; real tutorial/PNG, isolated from KCM, no ARM64 or DSI",
+  "qt": "Qml Runtime 6.8.2",
+  "pinned_source": "31aaf38d87cf34b01a59773b3a8fcb2da9a5efa0",
+  "unchanged_assets_sha256": {
+    "Mascot_konqi-base-plasma.png": "e71446f8af0745ab7d2d14e2bf03a1acddf82c910643f6bead2c25ed3cf67828",
+    "Mascot_konqi-base-plasma.png.license": "6de2f83ddfc9a837e05790cce989a691247110d82588e0c5036128f4c2478083",
+    "katie.png": "ba7f71b2ed81c426e019f61cb58de1504c04fd536eaa083bcaeabacd482f0832",
+    "katie.png.license": "6de2f83ddfc9a837e05790cce989a691247110d82588e0c5036128f4c2478083",
+    "konqi_kde.png": "09b8e5f969a440654cc36e3f0a320100418d1fe236a4d4f608c60fe2997e8252",
+    "konqi_kde.png.license": "6de2f83ddfc9a837e05790cce989a691247110d82588e0c5036128f4c2478083"
+  },
+  "cases": [
+    {
+      "original_mask": {
+        "mode": "buttons",
+        "slide": 0,
+        "screen": [
+          390,
+          867
+        ],
+        "viewport": [
+          358,
+          225
+        ],
+        "phone": [
+          97,
+          215
+        ],
+        "foreground_px": 0,
+        "unique_colors": 1
+      },
+      "clipped_view": {
+        "mode": "buttons",
+        "slide": 0,
+        "screen": [
+          390,
+          867
+        ],
+        "viewport": [
+          358,
+          225
+        ],
+        "phone": [
+          97,
+          215
+        ],
+        "foreground_px": 20616,
+        "unique_colors": 127
+      }
+    },
+    {
+      "original_mask": {
+        "mode": "buttons",
+        "slide": 1,
+        "screen": [
+          390,
+          867
+        ],
+        "viewport": [
+          358,
+          225
+        ],
+        "phone": [
+          97,
+          215
+        ],
+        "foreground_px": 0,
+        "unique_colors": 1
+      },
+      "clipped_view": {
+        "mode": "buttons",
+        "slide": 1,
+        "screen": [
+          390,
+          867
+        ],
+        "viewport": [
+          358,
+          225
+        ],
+        "phone": [
+          97,
+          215
+        ],
+        "foreground_px": 17614,
+        "unique_colors": 144
+      }
+    },
+    {
+      "original_mask": {
+        "mode": "buttons",
+        "slide": 2,
+        "screen": [
+          390,
+          867
+        ],
+        "viewport": [
+          358,
+          225
+        ],
+        "phone": [
+          97,
+          215
+        ],
+        "foreground_px": 0,
+        "unique_colors": 1
+      },
+      "clipped_view": {
+        "mode": "buttons",
+        "slide": 2,
+        "screen": [
+          390,
+          867
+        ],
+        "viewport": [
+          358,
+          225
+        ],
+        "phone": [
+          97,
+          215
+        ],
+        "foreground_px": 20616,
+        "unique_colors": 127
+      }
+    },
+    {
+      "original_mask": {
+        "mode": "gestures",
+        "slide": 0,
+        "screen": [
+          390,
+          867
+        ],
+        "viewport": [
+          358,
+          225
+        ],
+        "phone": [
+          97,
+          215
+        ],
+        "foreground_px": 0,
+        "unique_colors": 1
+      },
+      "clipped_view": {
+        "mode": "gestures",
+        "slide": 0,
+        "screen": [
+          390,
+          867
+        ],
+        "viewport": [
+          358,
+          225
+        ],
+        "phone": [
+          97,
+          215
+        ],
+        "foreground_px": 20656,
+        "unique_colors": 155
+      }
+    },
+    {
+      "original_mask": {
+        "mode": "gestures",
+        "slide": 1,
+        "screen": [
+          390,
+          867
+        ],
+        "viewport": [
+          358,
+          225
+        ],
+        "phone": [
+          97,
+          215
+        ],
+        "foreground_px": 0,
+        "unique_colors": 1
+      },
+      "clipped_view": {
+        "mode": "gestures",
+        "slide": 1,
+        "screen": [
+          390,
+          867
+        ],
+        "viewport": [
+          358,
+          225
+        ],
+        "phone": [
+          97,
+          215
+        ],
+        "foreground_px": 17614,
+        "unique_colors": 139
+      }
+    },
+    {
+      "original_mask": {
+        "mode": "gestures",
+        "slide": 2,
+        "screen": [
+          390,
+          867
+        ],
+        "viewport": [
+          358,
+          225
+        ],
+        "phone": [
+          97,
+          215
+        ],
+        "foreground_px": 0,
+        "unique_colors": 1
+      },
+      "clipped_view": {
+        "mode": "gestures",
+        "slide": 2,
+        "screen": [
+          390,
+          867
+        ],
+        "viewport": [
+          358,
+          225
+        ],
+        "phone": [
+          97,
+          215
+        ],
+        "foreground_px": 20656,
+        "unique_colors": 150
+      }
+    },
+    {
+      "original_mask": {
+        "mode": "buttons",
+        "slide": 0,
+        "screen": [
+          444,
+          986
+        ],
+        "viewport": [
+          412,
+          256
+        ],
+        "phone": [
+          111,
+          246
+        ],
+        "foreground_px": 0,
+        "unique_colors": 1
+      },
+      "clipped_view": {
+        "mode": "buttons",
+        "slide": 0,
+        "screen": [
+          444,
+          986
+        ],
+        "viewport": [
+          412,
+          256
+        ],
+        "phone": [
+          111,
+          246
+        ],
+        "foreground_px": 27036,
+        "unique_colors": 175
+      }
+    },
+    {
+      "original_mask": {
+        "mode": "gestures",
+        "slide": 0,
+        "screen": [
+          444,
+          986
+        ],
+        "viewport": [
+          412,
+          256
+        ],
+        "phone": [
+          111,
+          246
+        ],
+        "foreground_px": 0,
+        "unique_colors": 1
+      },
+      "clipped_view": {
+        "mode": "gestures",
+        "slide": 0,
+        "screen": [
+          444,
+          986
+        ],
+        "viewport": [
+          412,
+          256
+        ],
+        "phone": [
+          111,
+          246
+        ],
+        "foreground_px": 27076,
+        "unique_colors": 169
+      }
+    },
+    {
+      "original_mask": {
+        "mode": "buttons",
+        "slide": 0,
+        "screen": [
+          867,
+          390
+        ],
+        "viewport": [
+          835,
+          107
+        ],
+        "phone": [
+          216,
+          97
+        ],
+        "foreground_px": 0,
+        "unique_colors": 1
+      },
+      "clipped_view": {
+        "mode": "buttons",
+        "slide": 0,
+        "screen": [
+          867,
+          390
+        ],
+        "viewport": [
+          835,
+          107
+        ],
+        "phone": [
+          216,
+          97
+        ],
+        "foreground_px": 20831,
+        "unique_colors": 104
+      }
+    },
+    {
+      "original_mask": {
+        "mode": "gestures",
+        "slide": 0,
+        "screen": [
+          867,
+          390
+        ],
+        "viewport": [
+          835,
+          107
+        ],
+        "phone": [
+          216,
+          97
+        ],
+        "foreground_px": 0,
+        "unique_colors": 1
+      },
+      "clipped_view": {
+        "mode": "gestures",
+        "slide": 0,
+        "screen": [
+          867,
+          390
+        ],
+        "viewport": [
+          835,
+          107
+        ],
+        "phone": [
+          216,
+          97
+        ],
+        "foreground_px": 20871,
+        "unique_colors": 126
+      }
+    }
+  ]
+}

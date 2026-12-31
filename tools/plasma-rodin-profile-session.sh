@@ -43,6 +43,11 @@ python3 "$bundle/tools/plasma-device-preset-normalize.py" "$bundle/configs/plasm
 args=()
 # Flavor is selected at assembly; never bind an arbitrary driver or directory.
 if [[ -f $bundle/config/kde-rodin.enabled ]]; then
+    # Read pairing by default; only an explicit diagnostic opt-in changes
+    # a fixed Breeze theme in the fresh lab HOME, before launching the shell.
+    [[ ${RODIN_THEME_FOLLOW_BREEZE:-0} =~ ^[01]$ ]]
+    args+=(--ro-bind "$bundle/tools/kde-rodin-theme.py" /lab-kde-rodin-theme.py
+           --setenv RODIN_THEME_FOLLOW_BREEZE "${RODIN_THEME_FOLLOW_BREEZE:-0}")
     if [[ ${RODIN_CONFIRMED_PARENT_OUTPUT:-} == DSI-1 ]]; then
         # Never apply an internal camera hole to a virtual, docked or external output.
         # These checks apply only to this already-coordinated private DSI diagnostic.
@@ -61,8 +66,17 @@ PARENTGEOM
     tile=usr/share/plasma/quicksettings/org.kde.plasma.quicksetting.battery/contents/ui/main.qml
     printf '%s  %s\n' '047c40b14be2464b5917c1398da32bcddc096fdb0556d78d7882d1f75e2a5cc7' "$usr/${tile#usr/}" | sha256sum --strict --status -c -
     args+=(--ro-bind "$bundle/kde-overlays/$tile" "/$tile")
+    if [[ -f $bundle/config/kde-rodin-folio-home.enabled ]]; then
+        layout=usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/layout.js
+        printf '%s  %s\n' 'ef178e4cbbabdb46218550e897ebe6b6d5570410ab5caf70027c1cf0bafb6c0e' "$usr/${layout#usr/}" | sha256sum --strict --status -c -
+        args+=(--ro-bind "$bundle/kde-overlays/$layout" "/$layout")
+    fi
     qm=usr/lib/qt6/qml/org/kde/plasma/private/mobileshell
-    for rel in ActionDrawer.qml actiondrawer/private/ContentContainer.qml actiondrawer/private/NotificationDrawer.qml libmobileshellplugin.so; do
+    overlay=(ActionDrawer.qml actiondrawer/private/ContentContainer.qml actiondrawer/private/NotificationDrawer.qml libmobileshellplugin.so)
+    if [[ -f $bundle/config/kde-rodin-qrc-handset.enabled ]]; then
+        overlay+=(StatusBar.qml actiondrawer/private/QuickSettings.qml actiondrawer/private/QuickSettingsMinimizedDelegate.qml)
+    fi
+    for rel in "${overlay[@]}"; do
         [[ -f $usr/${qm#usr/}/$rel && -f $bundle/qrc/$qm/$rel ]]
         args+=(--ro-bind "$bundle/qrc/$qm/$rel" "/$qm/$rel")
     done

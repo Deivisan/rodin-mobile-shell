@@ -33,7 +33,16 @@ if [[ -f /lab-profile-config/kde-rodin.enabled ]]; then
     if [[ ${RODIN_PRIVATE_DSI_CHILD:-} == WL-0 ]]; then
         printf '[Panel]\ninternalOutput=WL-0\n' >"$HOME/.config/kde-rodin.ini"
     fi
+    if [[ -x /usr/bin/konsole ]]; then
+        # New disposable KDE-Rodin home only. Preserve any other Konsole profile.
+        bash /lab-profile-config/kde-rodin-konsole-seed.sh
+    fi
     python3 /lab-kde-rodin-seed.py --ephemeral-home "$HOME" --applications /usr/share/applications
+    if [[ ${RODIN_THEME_FOLLOW_BREEZE:-0} == 1 ]]; then
+        python3 /lab-kde-rodin-theme.py --follow-breeze
+    else
+        python3 /lab-kde-rodin-theme.py || echo '{"pairing":"unknown","panel_pixels":"NOT_TESTED"}'
+    fi
 fi
 /usr/lib/kactivitymanagerd & manager=$!
 QT_QPA_PLATFORM=wayland kwin_wayland --wayland-display /lab-runtime/parent-wayland --fullscreen \

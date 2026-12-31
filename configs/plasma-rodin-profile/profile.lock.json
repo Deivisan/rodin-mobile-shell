@@ -75,6 +75,11 @@
     "dri/panfrost_dri.so": "ddcd66327bab89221f052bd8da620448b2e2896635bbf00d21fab119a8c2c729",
     "gbm/dri_gbm.so": "c12981cfb6d3e6a23b6070c8a757833623cfb049e9b4891c8de6f2ef47f1e9ac"
   },
+  "folio_home_layout": {
+    "path": "usr/share/plasma/shells/org.kde.plasma.mobileshell/contents/layout.js",
+    "baseline": "ef178e4cbbabdb46218550e897ebe6b6d5570410ab5caf70027c1cf0bafb6c0e",
+    "patched": "d9e17192f609cae6b34908ee95dfde4c8aed565b47f31b308dadf8015bdfa536"
+  },
   "mobile_contract": {
     "physical_size": [
       1220,
@@ -117,6 +122,22 @@
       "path": "usr/share/plasma/quicksettings/org.kde.plasma.quicksetting.battery/contents/ui/main.qml",
       "baseline": "047c40b14be2464b5917c1398da32bcddc096fdb0556d78d7882d1f75e2a5cc7",
       "patched": "7442572d8ccd569cc28b11251587a737e14d177c528190d6945addff367e7d63"
+    },
+    "handset_qrc": {
+      "run_id": 52924837511,
+      "head": "62f75cc51202b8ce5bc7b81565ba458dbd0e7ced",
+      "artifact_id": 18313462237,
+      "zip_sha256": "0c3e8590e07d9148972e9f1300b2ecf4bb204847d7bd07ea871f7c4901f54a02",
+      "tar_sha256": "36e0a06379f403c288dea7352f29bf659c996c46bcee922af9825bf2563155a4",
+      "files": {
+        "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/ActionDrawer.qml": "5ba5b75950bf3af4dd3c8f80b2037b52e0c244b58106699b88ba6af7463fb420",
+        "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/StatusBar.qml": "1255fa90ae1f76a0f64340523903575c44e8ebf517a6d3d560924712886241d1",
+        "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/actiondrawer/private/ContentContainer.qml": "83a4323324d88afc865ad6c737eeea2eaa40f8d7c13e1de717852a2ddcce3bab",
+        "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/actiondrawer/private/NotificationDrawer.qml": "9b18f21b61051d727ba0875f2f723f8aa43a6587de06170436c32d5dbabc3f37",
+        "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/actiondrawer/private/QuickSettings.qml": "98dea64700a010d75b09ef18a9da9a2e53a9e2de81438b9d1989a28d4d27341c",
+        "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/actiondrawer/private/QuickSettingsMinimizedDelegate.qml": "a20ae23498e2096992290a29bc049a67fbc29bbe182db888b487c53561955124",
+        "usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/libmobileshellplugin.so": "a42986a180c94c24117c40b1f38daae8cb34b118527eba0e6148c3ac5186b353"
+      }
     }
   }
 }
