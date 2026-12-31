@@ -1,0 +1,1 @@
+../../tools/plasma-nm-readonly-proxy.sh

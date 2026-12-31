@@ -1,0 +1,1 @@
+../../tools/kde-rodin-theme.py

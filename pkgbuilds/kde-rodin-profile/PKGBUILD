@@ -1,0 +1,110 @@
+# Versioned, internal KDE-Rodin private profile; no bootable or stock runtime.
+pkgname=kde-rodin-profile
+pkgver=6.8.4.r81
+pkgrel=1
+pkgdesc='KDE-Rodin: perfil Plasma Mobile e verificador de diagnóstico coordenado'
+arch=('aarch64')
+url='https://github.com/Deivisan/rodin-mobile-shell'
+license=('LicenseRef-Rodin-project-internal')
+depends=(
+ "kde-rodin-runtime=$pkgver-$pkgrel"
+ 'rodin-host-capabilities=0.1.0-1'
+ 'mesa-kbase-provider=26.3.0-1'
+ 'rodin-libglvnd=1.7.1-1'
+ 'rodin-umbriel-bin=1.1.0-1'
+ 'pacman' 'python' 'bash' 'bubblewrap' 'coreutils' 'util-linux'
+ 'dbus' 'systemd' 'binutils' 'patch'
+)
+makedepends=('coreutils' 'python')
+options=('!strip' '!debug')
+source=(
+ 'kde-rodin' 'kde-rodin.desktop' 'source-map.txt' 'NOTICE'
+ 'profile.lock.json'
+ 'folio-home-seed.js'
+ 'kde-rodin-konsole-seed.sh'
+ 'Konsole-Rodin.profile'
+ 'README.md'
+ 'rodin-plasma-lab.service.example'
+ 'plasmamobilerc.fragment'
+ 'mesa-kbase-vendor.json'
+ 'lab.env.example'
+ 'kwinrc.fragment'
+ 'kdeglobals.fragment'
+ 'gpu-diagnostic.env'
+ 'xiaomi,rodin.conf'
+ 'plasma-device-preset-normalize.py'
+ 'plasma-nm-readonly-proxy.sh'
+ 'plasma-private-activation-env.sh'
+ 'plasma-rodin-profile-assemble.py'
+ 'plasma-rodin-profile-session.sh'
+ 'plasma-rodin-profile-child.sh'
+ 'plasma-nm-active-profiles.py'
+ 'kde-rodin-seed.py'
+ 'kde-rodin-konsole-chrome.py'
+ 'kde-rodin-theme.py'
+ 'plasma-actiondrawer-abi.py'
+ 'kwin-candidate-abi.py'
+ '0002-recents-qt-default-argument-compat.patch'
+ '0003-actiondrawer-self-enum-compat.patch'
+ '0004-quicksetting-battery-unknown.patch'
+)
+sha256sums=(
+ '23a42a977bf5e5559657c4f91700785f757f7e0ac9dea8dd02df8ae5bfa82fa4'
+ '1111605014ddd9afa80eaaab91d04fe287ca28fdce3af8abc5d1202ae2f5838f'
+ '98b356673494ae667e2b8646377f85cc87a5a98e6211cf93f09523b893ca259f'
+ '16d70a634749c3d9ab18543183b707640afed2e6c8c1571057468ae5a9d31d61'
+ '6f62deab49375369f52664bbcb6a4598988c59359ce06e55dc7ef02a79c3dbab'
+ '6c57f906076cda1dd6c799f07ce2a2f14197b6de0acbaff5e5d0bd38d206492d'
+ 'fe51dc4090014df4cf8518a8c9be9cbcf9d7343692df9061b82ea3744f25e5f2'
+ '71c1c7f02a12c32dbd5059c5919501ad819b440491259174a8efc1cccaefa24a'
+ 'c4310c13d3c535329e4e7725aeecb7dbffa5fc4bfc44f1c1b9eb5f0bb91bd391'
+ '7fa229919f070a7ce508353c8bec83a8db41d33be307b324b8ae339e5a5704d7'
+ '62ba560b543e436fc9e0ce6f23049b27c5826bed23c3211fa83cbdd5289f6885'
+ 'a6cb28a3f0b2079c9cbce590b143ea9e22a7e7657c9c763c8adf65d7a6a02527'
+ '7d7fe0611f6e800b6a75f8cdc0ebbea01c5cca4681ee73c19d887f29538e9279'
+ 'eb8fd984013d5f3f4f38935237a5075fccbd64ec499ad357344e61498c170fbd'
+ '8004e296ea1c62d8fd4281309768fc261320ffd826892cf6741770a1df2a8bbb'
+ 'a99bf13f58ba7e3a6c7e9e37ac27c907eb5d089db08d5118141313a25121788a'
+ 'bee6b23a1fbba1b579b91aac9b3ee4c9b64b81bb2c81cd7589ef3ff842ba5d94'
+ '4708aedb869478412940e3762368da8478c5bc335422956d39c30b1d0961e59a'
+ '1ef47b7edac1787fa5e51ba7571446dca19866fd255f774071eba6796b777dde'
+ 'a05a416b4c763ee32eaeff6c5f872cd3121c28dd515e08c910079fc6d65fed01'
+ '7f54263d73bb742509ee641eeee01539773e0bae14aed9a2859701b949fecdd2'
+ 'a1ede44fda1932a7fb863497974c56a97269580e6d5a1272050895aa202517cc'
+ 'dc4fce849351d92c0654a368f9bab6e63666c13975616b521997cd7919e81b95'
+ '8ed3005977ca19d77c2c7685c3284081a8b140630ecebce286b937ecadeffa35'
+ '51e070cfb386832fe27d9fc7b5facef689f20e72651556bc6c5ee096a454fa05'
+ '1bce354e776653d22404411468ec4ae3e00d26303f97a5f7a821035c25be16e2'
+ 'b2c0da57f54ef5f8518166fe845a1c53e57803bcdd685b3d90171453bc151e60'
+ '620b12d1a60d9d9f2fdad5996135b3728865f08fd266aa81f4ce7e26f760b4e7'
+ 'e80d97a962ca90a17433cc19ae3c4aa210ca4a302d06d09d4a57e8971a3ba7a3'
+ '20c3a60054113eadd0826ef58a052a554ae688616def590aa55d088d26ced016'
+ 'fc8668b82b1a013e984f03ba5a857a6c93e5cbbc6fa166787e95f1a524de095f'
+ '81f4a049337090e0f8b00fc3a9d2bc1a108f5f6e9a2e974009f2cac2acaefca6'
+)
+check() {
+  cd "$srcdir"
+  python -B - <<'CHECK'
+import ast,json,pathlib
+for file in pathlib.Path('.').glob('*.py'):
+    ast.parse(file.read_text(),filename=str(file))
+ast.parse(pathlib.Path('kde-rodin').read_text())
+lock=json.loads(pathlib.Path('profile.lock.json').read_text())
+assert lock['architecture']=='aarch64' and lock['release_policy']['auto_start_enabled'] is False
+assert lock['kde_rodin']['handset_qrc']['run_id']==52924837511
+assert lock['artifacts']['runtime.erofs']['bytes']==381071360
+assert 'Name=KDE-Rodin\n' in pathlib.Path('kde-rodin.desktop').read_text()
+CHECK
+}
+
+package() {
+  cd "$srcdir"
+  while IFS= read -r file;do
+    [[ "$file" =~ ^(configs|tools|patches)/[A-Za-z0-9_.,/\+-]+$ && "$file" != *..* ]]
+    mode=644; [[ "$file" != tools/* ]] || mode=755
+    install -Dm"$mode" "$(basename "$file")" "$pkgdir/usr/share/kde-rodin-profile/$file"
+  done < source-map.txt
+  install -Dm755 kde-rodin "$pkgdir/usr/bin/kde-rodin"
+  install -Dm644 kde-rodin.desktop "$pkgdir/usr/share/applications/kde-rodin.desktop"
+  install -Dm644 NOTICE "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
+}

@@ -1,0 +1,1 @@
+../../configs/plasma-rodin-profile/folio-home-seed.js

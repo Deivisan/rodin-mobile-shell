@@ -1,0 +1,1 @@
+../../tools/plasma-actiondrawer-abi.py
