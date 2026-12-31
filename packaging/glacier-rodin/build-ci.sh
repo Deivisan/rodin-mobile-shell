@@ -23,6 +23,8 @@ git -C /tmp/glacier-src fetch -q --depth=1 https://github.com/nemomobile-ux/glac
 git -C /tmp/glacier-src checkout -q --detach FETCH_HEAD
 cd /tmp/glacier-src
 test "$(git rev-parse HEAD)" = "$pin"
+git apply --check "$p/host-status/glacier-2.1-rodin-host-status.patch"
+git apply "$p/host-status/glacier-2.1-rodin-host-status.patch"
 git apply --check "$p/glacier-2.1-rodin-panel.patch"
 git apply "$p/glacier-2.1-rodin-panel.patch"
 cmake -S . -B /tmp/glacier-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_SYSTEMD=OFF -DBUILD_TESTS=OFF -DUSE_GEOCLUE2=ON
