@@ -1,0 +1,7 @@
+kernel_sha256=2b069424bf66ffd5fe9e4f134ecb61c0381cd4356db3110940f0500e0ae2f45b
+busybox_sha256=8fd942e4eb7271171409be6706ced768270bc8006676422e3f92614a3c191421
+waydroid-guest binder PASS protocol=8
+waydroid-guest hwbinder PASS protocol=8
+waydroid-guest vndbinder PASS protocol=8
+waydroid-guest memfd PASS write+seal+mmap
+WAYDROID_GUEST_UAPI=PASS
