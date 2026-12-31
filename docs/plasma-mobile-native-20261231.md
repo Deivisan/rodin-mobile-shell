@@ -114,3 +114,26 @@ Código upstream exato [KWin v6.8.4 Wayland backend](https://invent.kde.org/plas
 | Kalk em tema claro real | [32](../visual-qa/plasma-native-20261231/32-light-calculator.png) |
 
 A geração Light exigiu reabrir o app após aplicar o esquema, e foi confirmada por inspeção visual; a tentativa C idêntica foi excluída. Galeria D: 99,057 s, CPU acumulada 17,396 s, pico cgroup599,2 MiB. 50 amostras SoC43,876–56,727 °C, bateria≤36,4 °C. Unidade inactive/MainPID0, [leituras](../visual-qa/plasma-native-20261231/gallery-d-thermal.csv). [Hashes de todas as capturas aceitas](../visual-qa/plasma-native-20261231/screenshots.sha256).
+
+## Galeria E — KWin e configurações avançadas
+
+**35 capturas nativas únicas acumuladas (meta de ≥30 atingida).** Resolução desta rodada 610×1356, proporção de celular. A rota `kcmshell6 <módulo>` abre KCMs reais que a configuração Mobile não lista. 11 arquivos retornados, 9 publicados: excluídos o módulo Wallpaper em branco e uma tela Hotspot que pode revelar credenciais, mesmo em laboratório. Não se publicam imagens com segredo potencial.
+
+| Evidência real | Imagem |
+|---|---|
+| Efeitos de compositor KWin | [33](../visual-qa/plasma-native-20261231/33-wm-effects.png) |
+| Áreas de trabalho virtuais | [34](../visual-qa/plasma-native-20261231/34-wm-desktops.png) |
+| Comportamento de janela | [35](../visual-qa/plasma-native-20261231/35-wm-behavior.png) |
+| Decorações de janela | [36](../visual-qa/plasma-native-20261231/36-wm-decoration.png) |
+| Temas globais, incluindo Plasma Mobile Breeze | [37](../visual-qa/plasma-native-20261231/37-global-theme.png) |
+| Ethernet: sem conexão no namespace | [39](../visual-qa/plasma-native-20261231/39-mobile-wired.png) |
+| Modem celular: indisponível no namespace | [41](../visual-qa/plasma-native-20261231/41-mobile-cellular.png) |
+| Aplicativos padrão | [42](../visual-qa/plasma-native-20261231/42-default-apps.png) |
+| Configuração de proxy | [43](../visual-qa/plasma-native-20261231/43-network-proxy.png) |
+
+Essas telas são KCMs reais do KWin/Plasma executados no Rodin, alguns têm layout de desktop por serem módulos standalone. Apenas sua abertura e composição visual foram verificadas; não se alterou radio, rede, quadro, GPU ou opções de driver. Nenhum desses estados indica falha/funcionamento físico de Ethernet, modem ou Wi-Fi (o namespace omite deliberadamente o system D-Bus).
+
+- Execução E: 76,817 s, CPU 15,388 s, pico de memória cgroup 544,6 MiB. 39 amostras SoC 43,664–50,282 °C, bateria ≤36,3 °C, sem parada. Unidade encerrada inactive/MainPID0.
+- [Leituras de temperatura E](../visual-qa/plasma-native-20261231/gallery-e-thermal.csv) · [35 hashes verificados](../visual-qa/plasma-native-20261231/screenshots.sha256) · [pasta de imagens](../visual-qa/plasma-native-20261231/).
+
+Plasma Mobile Virtual **PASS** visual/launcher, apps, KCMs, tema escuro/claro e tiling top/bottom visível; DSI nested **BLOCKED**; lock real, teclado/toque, gestos, hardware e gestão de GPU continuam NOT_TESTED nesta configuração. Não é release para uso diário nem substituição de Umbriel.
