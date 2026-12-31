@@ -1,0 +1,19 @@
+{
+  "sha256": "9e08aeee067e2384bf52e769278254010c43fa42da9ec32c2c9002973658fdd5",
+  "needed": [
+    "libdrm.so.2",
+    "libz.so.1",
+    "libzstd.so.1",
+    "libwayland-client.so.0",
+    "libudev.so.1",
+    "libexpat.so.1",
+    "libstdc++.so.6",
+    "libm.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "max_glibc_symbol": "2.38",
+  "errors": [],
+  "method": "readelf/byte scan only; no GPU or loader execution"
+}

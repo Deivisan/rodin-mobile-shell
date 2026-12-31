@@ -1,0 +1,33 @@
+{
+  "run_id": 52900349128,
+  "job_id": 163773361933,
+  "workflow_head": "146c555bddadfbe719e836717d168720e775ff81",
+  "source_commit": "f43437501d8cd8c0733327adaf87d818d86ce64b",
+  "source_archive_sha256": "3b3d2fe26f9c66828904a17bc9ee3a19d332405aa106f426f7398a21c64521c6",
+  "status": "PASS build+fixtures+static ELF",
+  "job_elapsed_seconds": 248,
+  "artifact": {
+    "id": 18302973175,
+    "zip_size_bytes": 6450006,
+    "zip_sha256_github_api": "3a5b19e71455ec331feaf009b33c725908e5f4c389ba605c60286aaed5e98a91",
+    "expires_utc": "2027-01-05T04:23:25Z",
+    "download_preserved_pc": true
+  },
+  "source_gate": "source-gate-52900349128.json",
+  "abi": "candidate-abi-52900349128.json",
+  "sha256sums": "SHA256SUMS-52900349128",
+  "dso_bytes": 22920696,
+  "icd_manifest_api": "1.4.370",
+  "actual_mc7_api": null,
+  "dependency_names_same_as_prior_alhkxsj": true,
+  "warnings_remaining": [
+    "blake3.c array-bounds (2 diagnostic sites)",
+    "panvk_vX_cmd_meta.c _stack_regions may-be-uninitialized (2 diagnostic sites, multiple arches)"
+  ],
+  "jm_bool_fatal_reproduced": false,
+  "csf_stringop_overflow_observed": false,
+  "native": "NOT_TESTED",
+  "fps_delta": null,
+  "global_driver_change": false,
+  "artifact_files_verified_by_sha256": true
+}

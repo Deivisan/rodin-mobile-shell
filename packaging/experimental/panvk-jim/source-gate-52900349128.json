@@ -1,0 +1,17 @@
+{
+  "patches_and_fixtures": {
+    "review-jm-v6-bool.patch": "c8bc6c18fb720d44166f8557a21cea6e44ba98ba4051853c8b7cb3ee8022874c",
+    "guard-csf-sync-pool.patch": "aa9b05c546f01fb0baa016c699fb645fc895a315ee0581a4ebbd62b19d1612d4",
+    "test-jm-v6-bool.py": "cb9aabfb3d3f47cade2d97823f0f5f656995cff3ecccd233d166026e33e9fb6c",
+    "test-csf-sync-pool.py": "57ab57d9eb0c2506ec76d8684c5d3dd469cfd2af14f37b8c76e750d09eda4301"
+  },
+  "postimages": {
+    "src/panfrost/vulkan/jm/panvk_vX_cmd_draw.c": "3a642be1a893a6da1457ba5284b0ce9b899ebc0287693f834b862865801fdb57",
+    "src/panfrost/vulkan/csf/panvk_vX_gpu_queue.c": "56d2a7bd6f2d78bad38ee4f57df6a31ee1fe035e9b8da9aa526a3ee6225b29c1"
+  },
+  "fixture_results": {
+    "jm_bool": "5/5 PASS",
+    "csf_sync_pool": "6/6 PASS (UBSan)"
+  },
+  "native_hardware": "NOT_TESTED"
+}
