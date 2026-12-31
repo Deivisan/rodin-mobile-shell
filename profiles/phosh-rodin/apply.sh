@@ -8,8 +8,11 @@ for stack in phosh stevia; do
   git -C "$tree" apply --check "$here/patches/$stack-0.59.patch"
 done
 for stack in phosh stevia; do git -C "$1/$stack" apply "$here/patches/$stack-0.59.patch"; done
+git -C "$1/phosh" apply --check "$here/patches/phosh-rodin-dt.patch"
+git -C "$1/phosh" apply "$here/patches/phosh-rodin-dt.patch"
 install -m644 "$here/data/phosh-rodin-scale.h" "$1/phosh/src/"
 install -m644 "$here/data/rodin-radio-presence.h" "$1/phosh/src/"
+install -m644 "$here/data/rodin-panel-fallback.h" "$1/phosh/src/"
 install -m644 "$here/data/xiaomi,rodin.json" "$1/phosh/src/"
 install -m644 "$here/data/br.json" "$1/stevia/src/layouts/"
 python3 "$here/make-terminal.py" "$1/stevia/src/layouts/terminal.json" "$1/stevia/src/rodin-terminal-br.json"

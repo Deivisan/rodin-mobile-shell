@@ -36,6 +36,20 @@ class Profile(unittest.TestCase):
             sp.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                     P / 'tests/project-cutout.c', '-lm', '-o', binary], check=True)
             sp.run([binary], check=True)
+    def test_panel_probe_fixed_native_entry(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as temp:
+            stage = STAGE or Path(temp)/"stage"
+            if not STAGE:
+                sp.run([P/"stage.sh",stage],check=True)
+            entry=stage/"usr/lib/phosh-rodin/panel-probe.py"
+            probe = __import__("runpy").run_path(str(entry))
+            for name,digest in probe["CHECKSUMS"].items():
+                path=stage/"usr/share/rodin-host-capabilities"/name
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),digest)
+            p = sp.run([sys.executable,'-I','-B',entry,'/tmp/fake-dt'], capture_output=True, timeout=3)
+            self.assertEqual(p.returncode,3)
+            self.assertEqual(p.stdout,b'')
     def test_optional_radio_presence(self):
         sp.run(["/usr/bin/python3", P / "tests/radio.py"], check=True)
     def test_touch_layout(self):
@@ -107,6 +121,7 @@ class Profile(unittest.TestCase):
         cat=json.loads((usr/'share/phosh-osk-stevia/layouts.json').read_text())['layouts']
         self.assertFalse(any(x['layout-id']=='terminal+br' for x in cat))
         self.assertTrue(any(x['layout-id']=='br' and x['language']=='pt-BR' for x in cat))
+        self.assertIn(b'rodin-native-panel-v1',ph.read_bytes())
         self.assertIn('bind-source="batteryinfo"',output('gresource','extract',ph,'/mobi/phosh/ui/quick-settings.ui').decode())
 if __name__=='__main__':
     unittest.main(verbosity=2)
