@@ -16,7 +16,7 @@ O gate **não** inicia o compositor, captura imagens, abre microfone/câmera, tr
 
    | Chave | Evidência de aceite no aparelho |
    |---|---|
-   | `home-and-grid` | Abrir Home, gaveta e busca de apps; os apps reais instalados aparecem, sem fixtures. Abrir e voltar de um deles. Em gaveta com poucos previews, ambos os extremos visíveis quando toda a faixa couber; com muitos, swipe alcança o último. |
+   | `home-and-grid` | Antes de abrir o terminal da coleta, observar o **primeiro login sem janelas**, sem gesto: a gaveta deve nascer visível com os apps instalados, não uma prévia vazia. Registrar esse instante para a mesma sessão. Com janelas já restauradas espera-se o seletor de janelas, não a gaveta forçada. Voltar à Home e usar a busca, sem fixtures. Abrir e voltar de um deles. Em gaveta com poucos previews, ambos os extremos visíveis quando toda a faixa couber; com muitos, swipe alcança o último. |
    | `osk-text-in-gtk-and-terminal` | Tocar fisicamente um campo vazio de teste GTK e digitar **ação, Ç.**; confirmar o texto no destino, não só a tecla desenhada. No terminal limpo confirmar ç/Ç, Tab e setas sem executar comando de alteração. |
    | `qs-and-bms` | Abrir e fechar o shade por gesto, confirmar que responde. Se o UPower existe, não duplicar a bateria; sem UPower, comparar “BMS: …%” com `bms_reference` no mesmo instante. Sem leitura qualificável: resultado **parcial/não testado**, não 0% nem “carregando”. |
    | `panel-light-dark` | Em claro e escuro, olhar no vidro o relógio/indicadores, título do app e campo de busca; nada encoberto pela câmera. Voltar à preferência inicial. Duas capturas limpas e observação óptica em vez de círculos estimados. |
