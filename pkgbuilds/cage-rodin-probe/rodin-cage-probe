@@ -1,0 +1,87 @@
+#!/usr/bin/python3
+"""Opt-in local-seat optical check. No device changes or permissions on --inspect."""
+import argparse, json, os, pathlib, re, stat, subprocess, sys
+
+class Blocked(Exception):
+    pass
+
+def txt(p):
+    try:
+        return p.read_text().strip()
+    except (OSError, UnicodeError):
+        return ""
+
+def select(sysfs):
+    try:
+        compatibles=(sysfs/"firmware/devicetree/base/compatible").read_bytes().split(b"\x00")
+    except OSError:
+        compatibles=[]
+    if not compatibles or compatibles[0] != b"xiaomi,rodin":
+        raise Blocked("DT first compatible is not xiaomi,rodin")
+    drm=sysfs/"class/drm"
+    targets=[]
+    for entry in drm.glob("card*-DSI-*"):
+        m=re.fullmatch(r"(card[0-9]+)-(DSI-[0-9]{1,3})",entry.name)
+        if m and txt(entry/"status")=="connected" and "1220x2712" in txt(entry/"modes").splitlines():
+            targets.append(m.groups())
+    if len(targets)!=1: raise Blocked("need one connected DSI advertising 1220x2712")
+    card,connector=targets[0]
+    for other in drm.glob(card+"-*"):
+        if other.name==f"{card}-{connector}": continue
+        # Cage does not pick a connector within a multi-output device. Do not
+        # use 'last output', nor turn off a second connector for the operator.
+        if txt(other/"status")!="disconnected":
+            raise Blocked("second connected or unknown connector on selected DRM card")
+    dev=txt(drm/card/"dev")
+    if not re.fullmatch(r"[0-9]+:[0-9]+",dev):raise Blocked("missing DRM major:minor")
+    return {"card":card,"connector":connector,"sysfs_dev":dev,"advertised_mode":"1220x2712"}
+
+def tags(props):
+    got=dict(i.split("=",1) for i in props.splitlines() if "=" in i)
+    if not all(got.get(k)==v for k,v in {"Active":"yes","Remote":"no","Type":"tty","Class":"user"}.items()) or not re.fullmatch(r"seat[a-zA-Z0-9_-]+",got.get("Seat","")):
+        raise Blocked("not an active local user on a text seat")
+    return got["Seat"]
+
+def devnode(t,root=pathlib.Path("/dev/dri")):
+    p=root/t["card"]
+    try: st=p.lstat()
+    except OSError as e: raise Blocked("DRM node absent") from e
+    if (not stat.S_ISCHR(st.st_mode) or f"{os.major(st.st_rdev)}:{os.minor(st.st_rdev)}"!=t["sysfs_dev"]):
+        raise Blocked("DRM char-device identity differs from sysfs")
+    return str(p)
+
+def run(t):
+    e=os.environ.copy()
+    if os.geteuid()==0 or not sys.stdin.isatty() or any(e.get(v) for v in ("SSH_CONNECTION","SSH_TTY","WAYLAND_DISPLAY","DISPLAY","SWAYSOCK")):
+        raise Blocked("use a non-root local, unused login VT outside every compositor")
+    sid=e.get("XDG_SESSION_ID","")
+    if not re.fullmatch(r"[A-Za-z0-9_]{1,40}",sid): raise Blocked("missing local logind session")
+    props=subprocess.check_output(["/usr/bin/loginctl","show-session",sid,"--no-pager","-p","Active","-p","Remote","-p","Type","-p","Seat","-p","Class"],text=True,timeout=2)
+    seat=tags(props)
+    xp=e.get("XDG_RUNTIME_DIR","")
+    try: st=os.lstat(xp)
+    except OSError as ex: raise Blocked("login runtime directory missing") from ex
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid!=os.getuid() or stat.S_IMODE(st.st_mode)!=0o700:
+        raise Blocked("invalid private login runtime")
+    if select(pathlib.Path("/sys"))!=t:raise Blocked("DRM topology changed before start")
+    node=devnode(t)
+    # The session never changes VT, login defaults, outputs or a device's ACL.
+    # Passing only DRM intentionally does not open the global input devices.
+    e.update(WLR_BACKENDS="drm",WLR_DRM_DEVICES=node,XDG_SEAT=seat)
+    for name in ("WLR_HEADLESS_OUTPUTS","WAYLAND_SOCKET","WLR_DRM_LEASE_DEVICES"):e.pop(name,None)
+    print(json.dumps({"starting":"cage","card":node,"connector":t["connector"],"input_backend":False}),flush=True)
+    os.execve("/usr/bin/timeout",["timeout","--foreground","--kill-after=1s","12s","/usr/bin/cage","--","/usr/lib/cage-rodin/rodin-cage-marker","--output",t["connector"]],e)
+
+def main():
+    a=argparse.ArgumentParser(description=__doc__)
+    g=a.add_mutually_exclusive_group();g.add_argument("--inspect",action="store_true");g.add_argument("--run",action="store_true")
+    opt=a.parse_args()
+    try:
+        t=select(pathlib.Path("/sys")); node=devnode(t)
+        if opt.run:run(t)
+        else:print(json.dumps(dict(t,node=node,backend_opened=False,scanout=None)))
+    except (Blocked,OSError,subprocess.SubprocessError) as e:
+        print(json.dumps(dict(status="blocked",reason=str(e),scanout=None)),file=sys.stderr);return 3
+    return 0
+if __name__=="__main__":
+    raise SystemExit(main())
