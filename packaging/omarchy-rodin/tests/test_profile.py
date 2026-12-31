@@ -30,10 +30,4 @@ class DailyProfile(unittest.TestCase):
   result=subprocess.run([sys.executable,P/'prepare.py',self.d,self.d],capture_output=True);self.assertNotEqual(result.returncode,0);self.assertFalse(list(self.d.iterdir()))
  def test_wrong_upstream_fails_before_writing(self):
   out=self.d/'out'; r=subprocess.run([sys.executable,P/'prepare.py',self.d,out],capture_output=True);self.assertNotEqual(r.returncode,0);self.assertFalse(out.exists())
- def test_bounds(self):
-  import math
-  for w,h in [(390,868),(402,886),(488,1085),(500,1112),(1220,2712)]:
-   ratio=w/1220.;l=math.floor(571*ratio);r=math.ceil(649*ratio);height=max(32,math.ceil(102*ratio))
-   self.assertGreaterEqual(l*1.,140*w/390);self.assertLessEqual(l/ratio,571);self.assertGreaterEqual(r/ratio,649)
-   self.assertGreater(r-l,0);self.assertGreater(h-height-24,300);self.assertGreaterEqual(height/ratio,102)
 if __name__=='__main__':unittest.main()

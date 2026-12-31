@@ -112,3 +112,29 @@ opção. Para repetir, exporte `RODIN_QMLTESTRUNNER` com o caminho do
 captura, defina `RODIN_MODAL_CAPTURE` como um **novo** destino PNG. Os bytes
 dependem da fonte e da versão do Qt; os testes comparam posições e cores, não
 um hash global de pixels.
+
+### #58 · A barra reserva o furo somente no painel do Rodin
+
+O monitor virtual da bancada herdava o vazio da câmera do telefone apenas por
+ter formato retrato. Agora, no topo da barra, há duas metades contíguas e
+altura normal de 32 unidades quando não existe uma exclusão física aplicável.
+
+Para reservar o envelope, o QML precisa da **mesma** saída DSI em três
+espaços: placa Rodin identificada por uma entrada NUL-exata no Device Tree,
+monitor `DSI-n` ativo do próprio Hyprland com backend DRM direto e modo
+nativo 1220×2712, e tela lógica inteira usada pela barra. Espelho (inclusive
+quando a DSI é *origem*), outro backend, letterbox, monitor desconhecido,
+transformação refletida ou rotação não usam o recorte no topo. Eventos de
+geometria/orientação ou reconexão invalidam o recibo; uma consulta antiga
+não pode repor a reserva na saída nova. A consulta local é limitada a 2 s,
+sem polling e sem alterar modo, entrada, brilho ou hardware.
+
+A cópia [do perfil geométrico](panel-profile.json) é verificada byte a byte
+contra [a revisão comum 4d75332](https://github.com/Deivisan/rodin-mobile-shell/blob/4d7533226026ce39920d0e8d9b225347a771b4ba/hardware/rodin/panel-profile.json).
+O envelope [571,0,649,102) é da integração Android, não uma medição da lente.
+A projeção usa largura **e** altura lógicas observadas; por exemplo,
+390×867 → [182,0,208,33), sem multiplicar novamente pelo DPR do pai.
+A API de referência é o [IPC na revisão exata do Hyprland da bancada](https://github.com/hyprwm/Hyprland/blob/11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947/src/ipc/s1/Commands.cpp#L222-L320).
+A prova local executa o handler QML preparado com registros sintéticos; não
+afirma que esta sessão controlou a DSI. Confirmar visual/gesto e barras das
+outras bordas em rotação continua sendo teste físico.

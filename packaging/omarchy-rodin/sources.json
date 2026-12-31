@@ -64,7 +64,7 @@
     },
     "overlay/mobile/shell.qml": {
       "upstream_sha256": "26c92ac4d286b2c088440cfabb66c314955034c9b4416bd51ce295c100171be3",
-      "profile_sha256": "69557698d871f34a78a74df4331e7c353eadca3d7413af240bee7583e8bd72a2"
+      "profile_sha256": "a7cb8ab1d4b0ad3fff194bac11a6253191d72c7537d2b02c59d20a62d4ffa7fe"
     }
   }
 }
