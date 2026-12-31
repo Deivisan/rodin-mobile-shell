@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Check actual clap parser without a socket or device; pass [runner…] catacomb."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+if len(sys.argv) < 2:
+    sys.exit("usage: check-ipc-parser [user-mode runner + loader…] catacomb")
+runner = sys.argv[1:]
+plan = json.loads(subprocess.check_output([Path(__file__).resolve().parents[1]/"catacomb-rodin",
+                                           "plan"], text=True))
+env = {k:v for k,v in os.environ.items() if k != "WAYLAND_DISPLAY"}
+for args in plan["ipc"] + [["scale"]]:
+    p = subprocess.run(runner + ["msg"] + args, text=True, capture_output=True,
+                       env=env, timeout=8)
+    if p.returncode != 101 or "WAYLAND_DISPLAY is not set" not in p.stderr:
+        sys.exit(f"{args!r}: unexpected rc={p.returncode}: {p.stderr}")
+p = subprocess.run(runner + ["msg", "deadzone", "global", "--wrong-option"], env=env,
+                   text=True, capture_output=True, timeout=8)
+if p.returncode != 2 or "--wrong-option" not in p.stderr:
+    sys.exit("negative parser control failed")
+print("6 real IPC command vectors reached intentional no-display exit; invalid flag rejected")

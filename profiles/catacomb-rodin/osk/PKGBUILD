@@ -1,0 +1,23 @@
+pkgname=wvkbd-rodinbr
+pkgver=0.21.1
+pkgrel=1
+pkgdesc="Catacomb Rodin: portrait OSK with direct ç/Ç and a terminal row"
+arch=('aarch64' 'x86_64')
+url='https://git.sr.ht/~proycon/wvkbd'
+license=('GPL-3.0-only' 'MIT')
+depends=('wayland' 'libxkbcommon' 'pango' 'cairo')
+makedepends=('git')
+source=("wvkbd::git+https://git.sr.ht/~proycon/wvkbd#commit=a7a1d7fd0af0a0bb0bb5e193eb849078ad9095a6" 'direct-cedilla.patch')
+sha256sums=('SKIP' '400e4bd5fe6630dcb8bc34e3d12ae9f796c884fa2e403158644af6536fbd567f')
+prepare() {
+  cd "$srcdir/wvkbd"
+  for h in layout config keymap; do cp "$h.mobintl.h" "$h.rodinbr.h"; done
+  patch -p1 < "$srcdir/direct-cedilla.patch"
+}
+build() {
+  make -C "$srcdir/wvkbd" LAYOUT=rodinbr wvkbd-rodinbr
+}
+package() {
+  install -Dm755 "$srcdir/wvkbd/wvkbd-rodinbr" "$pkgdir/usr/bin/wvkbd-rodinbr"
+  install -Dm644 "$srcdir/wvkbd/COPYING_WESTON" "$pkgdir/usr/share/licenses/$pkgname/COPYING_WESTON"
+}
