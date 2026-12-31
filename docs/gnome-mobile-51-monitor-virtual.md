@@ -167,3 +167,53 @@ da sessão de controle remoto após clique no indicador da barra (causa prováve
 não prova de crash), e os dois serviços isolados foram confirmados inativos.
 O monitor de captura não passou pelo painel físico. Tiling e gestos seguem
 pendentes de prova.
+
+### Galeria final: 34 estados nativos distintos, split e gestos
+
+A terceira rodada priorizou estados ainda não registrados. O compositor permaneceu
+o GNOME Mobile 51.2.mobile.27 em hardware Rodin, ARM64 nativo, saída Meta-0
+isolada. A imagem abaixo mostra **duas aplicações reais em split vertical**,
+sem composição: Console (KGX) em cima e Nautilus embaixo.
+
+![Split nativo no Rodin: Console e Files](assets/gnome-mobile-51-native/gallery/37-split-foreground.png)
+
+| Captura adicional | Observação |
+|---|---|
+| [Files Home](assets/gnome-mobile-51-native/gallery/30-files-home-clean.png) | Home privado, quatro diretórios |
+| [Files list view](assets/gnome-mobile-51-native/gallery/31-files-list-view.png) | Mudança de visualização por clique no controle do Nautilus |
+| [Pictures](assets/gnome-mobile-51-native/gallery/32-files-pictures.png) | Arquivo do wallpaper Arch real |
+| [Overview](assets/gnome-mobile-51-native/gallery/34-overview.png) | Super abriu overview com apps reais |
+| [App grid](assets/gnome-mobile-51-native/gallery/35-app-grid.png) | Launcher e previews de workspaces; contém fixtures identificadas |
+| [Split preview](assets/gnome-mobile-51-native/gallery/36-split-attempt.png) | Arraste real de Console sobre Files; preview com duas metades |
+| [Split foreground](assets/gnome-mobile-51-native/gallery/37-split-foreground.png) | PASS: Console e Files no mesmo workspace, metade superior/inferior |
+| [Add Input Source](assets/gnome-mobile-51-native/gallery/40-keyboard-input-source.png) | Diálogo real de fontes de teclado |
+| [Input source search](assets/gnome-mobile-51-native/gallery/41-input-sources-expanded.png) | Pesquisa de idiomas |
+| [Input layouts](assets/gnome-mobile-51-native/gallery/42-input-layout-options.png) | Lista efetiva de layouts (não prova ABNT2 aplicado/OSK) |
+| [Notifications shade](assets/gnome-mobile-51-native/gallery/43-shade-swipe.png) | PASS: swipe de cima/centro abriu notificações |
+| [Quick Settings](assets/gnome-mobile-51-native/gallery/44-quick-settings-swipe.png) | PASS: swipe de cima/direita abriu controles; rádios/áudio ausentes no ambiente isolado |
+
+**Reprodução do split no monitor 450×1000:** abrir Files e Console, pressionar
+Super, clicar Mostrar Aplicativos (345,950), arrastar o thumbnail do Console
+de (225,215) para (121,262), depois clicar no preview (224,200). As duas
+janelas aparecem em metades distintas. A tentativa de arrastar a divisória
+de (225,516) para (225,390) desfez o split; portanto **resize granular não
+foi aprovado**. Não é prova de gesto no painel Goodix físico: a entrada usada
+foi a API de RemoteDesktop do Mutter no monitor virtual.
+
+**Reprodução de gestos:** swipe sintético de toque via Mutter, (225,2)→(225,500)
+para as notificações, swipe inverso a partir de (225,985) para fechá-las,
+(444,1)→(444,500) para Quick Settings. Sem clicar no indicador de captura.
+Não há teste de Wi-Fi, Bluetooth, áudio, GDM ou desbloqueio.
+
+Esta rodada encerrou voluntariamente com 80 amostras de temperatura:
+máximo SoC 57,337 °C, bateria 36,6 °C, última leitura 47,621 °C/36,6 °C,
+sem disparar watchdog. Os dois serviços temporários foram confirmados
+inativos e o lease independente removido. A soma é **34 estados visuais
+distintos (home original + 33 na galeria)**, com dois claros e 32 escuros.
+Capturas duplicadas, sobrepostas e tentativa de resize sem êxito foram excluídas
+da contagem. Três painéis exibem indisponibilidades (Night Light, Apps, Sound);
+são estados diagnósticos, não funções aprovadas. Portanto há pelo menos
+31 estados visuais positivos ou informativos sem contar os três bloqueios.
+A evidência não certifica desempenho da Mali nem estabilidade no painel físico.
+
+[Hashes dos 33 PNGs da galeria e telemetria](assets/gnome-mobile-51-native/gallery/SHA256SUMS).
