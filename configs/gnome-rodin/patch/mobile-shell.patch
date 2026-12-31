@@ -73,6 +73,41 @@ index 937b728..31e1d6e 100644
      switch (sessionMode.colorScheme) {
      case 'force-dark':
          return 'dark';
+diff --git a/js/ui/overviewControls.js b/js/ui/overviewControls.js
+index e44fd2a..1e4b4de 100644
+--- a/js/ui/overviewControls.js
++++ b/js/ui/overviewControls.js
+@@ -1111,14 +1111,28 @@ class ControlsManager extends St.Widget {
+ 
+         const startupPromises = [];
+ 
++        // On a phone WINDOW_PICKER hides the app grid. Without any restored
++        // app it has nothing to switch to. Choose the real drawer for a fresh
++        // Rodin login only; don't change a swipe, resumed app or lock screen.
++        const mobileLogin = Main.sessionMode.currentMode === 'user' &&
++            Main.sessionMode.hasOverview && !Main.sessionMode.isGreeter &&
++            !Main.sessionMode.isLocked &&
++            Main.layoutManager.size_class === SizeClass.XSMALL &&
++            Main.layoutManager.monitors.length === 1 &&
++            (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin');
++        const showApps = mobileLogin &&
++            !global.display.get_tab_list(Meta.TabList.NORMAL_ALL, null)
++                .some(w => !w.skip_taskbar);
++        const target = showApps ? ControlsState.APP_GRID : ControlsState.WINDOW_PICKER;
++
+         this._stateAdjustment.value = ControlsState.HIDDEN;
+         startupPromises.push(
+-            this._stateAdjustment.easeAsync(ControlsState.WINDOW_PICKER, {
++            this._stateAdjustment.easeAsync(target, {
+                 duration: Overview.ANIMATION_TIME,
+                 mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+             }));
+ 
+-        this.dash.showAppsButton.checked = false;
++        this.dash.showAppsButton.checked = showApps;
+         this._ignoreShowAppsButtonToggle = false;
+ 
+         // Set the opacity here to avoid a 1-frame flicker
 diff --git a/js/ui/panel.js b/js/ui/panel.js
 index 29d0139..11017df 100644
 --- a/js/ui/panel.js
