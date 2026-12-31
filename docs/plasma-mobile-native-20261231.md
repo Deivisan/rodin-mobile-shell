@@ -137,3 +137,20 @@ Essas telas são KCMs reais do KWin/Plasma executados no Rodin, alguns têm layo
 - [Leituras de temperatura E](../visual-qa/plasma-native-20261231/gallery-e-thermal.csv) · [35 hashes verificados](../visual-qa/plasma-native-20261231/screenshots.sha256) · [pasta de imagens](../visual-qa/plasma-native-20261231/).
 
 Plasma Mobile Virtual **PASS** visual/launcher, apps, KCMs, tema escuro/claro e tiling top/bottom visível; DSI nested **BLOCKED**; lock real, teclado/toque, gestos, hardware e gestão de GPU continuam NOT_TESTED nesta configuração. Não é release para uso diário nem substituição de Umbriel.
+
+## Gate DSI nested: diagnóstico confirmado pela registry Wayland
+
+Prova curta e somente leitura, sem acender/alterar DSI, criar surface, renderizar ou tocar em drivers. Executado `wayland-info` no Rodin diretamente no parent Umbriel e na configuração bwrap idêntica (UID/GID e bind absoluto do socket parent). Ambos retornaram rc0: o socket e o namespace **não são** o motivo primário do fracasso.
+
+| Protocolo/contrato | Parent | Mesmo sandbox |
+|---|---:|---:|
+| Conexão Wayland | PASS | PASS |
+| wl_compositor / wl_subcompositor / xdg_wm_base | presente | presente |
+| wp_viewporter / wl_seat / pointer constraints / wp_presentation | presente | presente |
+| **wp_single_pixel_buffer_manager_v1** | **ausente** | **ausente** |
+| zwp_linux_dmabuf_v1 | v4 | v4 |
+| mainDevice | 0xE200 (/dev/dri/card0) | 0xE200; drmGetDeviceFromDevId falha (node indisponível) |
+
+No [KWin v6.8.4 WaylandDisplay::initialize](https://invent.kde.org/plasma/kwin/-/blob/v6.8.4/src/backends/wayland/wayland_display.cpp#L252), a falta de single-pixel-buffer é condição fatal explícita de retorno false. Isso é uma incompatibilidade **confirmada**, não hipótese de FPS, temperatura ou posição do monitor. Mesmo corrigindo o protocolo, o próximo gate é o device compatível para dma-buf: o KWin nested só oferece OpenGL quando o render device correspondente existe. O sandbox deliberadamente não fornece card0/Mali e o Rodin ainda não apresenta renderD. Não conceder acesso KMS ou substituir driver apenas para tentar superar o gate.
+
+Próximos passos: implementar/ativar protocolo single-pixel-buffer no Umbriel em trabalho separado; validar sua registry com a mesma consulta RO. Depois comprovar render device/dma-buf compatível antes de lançar outro nested; o KWin virtual e sua galeria de 35 provas continuam independentes. [Recibo sanitizado da registry](../visual-qa/plasma-native-20261231/parent-wayland-protocol-receipt.json).
