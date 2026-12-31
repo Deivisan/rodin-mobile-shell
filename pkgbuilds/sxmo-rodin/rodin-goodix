@@ -1,0 +1,16 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+# Resolve just one present touchscreen: do not read/grab a single input event.
+set -eu
+selected=
+for path in /sys/class/input/event*; do
+    [ -r "$path/device/name" ] || continue
+    case "$(tr '[:upper:]' '[:lower:]' < "$path/device/name")" in *goodix*) ;; *) continue ;; esac
+    node=/dev/input/${path##*/}
+    [ -c "$node" ] && [ -r "$node" ] || continue
+    udevadm info --query=property --name="$node" | grep -qx 'ID_INPUT_TOUCHSCREEN=1' || continue
+    [ -z "$selected" ] || exit 1
+    selected=$node
+done
+[ -n "$selected" ] || exit 1
+printf '%s\n' "$selected"

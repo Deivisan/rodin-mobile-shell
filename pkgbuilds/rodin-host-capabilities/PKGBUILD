@@ -1,0 +1,24 @@
+# Internal owner-controlled package. No service, udev rule, driver or hook.
+pkgname=rodin-host-capabilities
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Pinned read-only Rodin host identity, capability and panel geometry contract'
+arch=('any')
+url='https://github.com/Deivisan/rodin-mobile-shell'
+license=('LicenseRef-Rodin-project-internal')
+depends=('python')
+optdepends=('iw: read an existing WLAN association only on request')
+makedepends=('coreutils')
+options=('!strip' '!debug')
+_pin=4d7533226026ce39920d0e8d9b225347a771b4ba
+source=("rodin-host-capabilities-${_pin}.tar" 'NOTICE')
+sha256sums=('3141abbaff9c21c9f6317793483f08339b4c65383f3c3420637666e6575fba8b' '9510b4f332570a65963e32e6996aa9f7fdb33862fa2cb9acc4e9572bd549c7b3')
+check() {
+  cd "$srcdir/contract"
+  python3 -B -m unittest discover -s hardware/rodin
+}
+package() {
+  cd "$srcdir"
+  sh contract/hardware/rodin/stage.sh "$pkgdir"
+  install -Dm644 NOTICE "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
+}

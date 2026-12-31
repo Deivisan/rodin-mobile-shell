@@ -1,0 +1,31 @@
+// Experimental Rodin session. Windowed testing keeps the parent compositor untouched.
+input {
+    keyboard { xkb { layout "br"; }; }
+}
+layout {
+    gaps 6
+    center-focused-column "on-overflow"
+    default-column-width { proportion 1.0; }
+    preset-column-widths { proportion 0.5; proportion 1.0; }
+    focus-ring {
+        width 2
+        active-color "#57c3ed"
+        inactive-color "#273944"
+    }
+    background-color "#0c1520"
+}
+hotkey-overlay { skip-at-startup; }
+spawn-at-startup "niri-rodin-ui" "bars"
+spawn-at-startup "squeekboard"
+binds {
+    Mod+Space { toggle-overview; }
+    Mod+D { spawn "niri-rodin-ui" "apps"; }
+    Mod+K { spawn "niri-rodin-ui" "osk"; }
+    Mod+Left { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Shift+Left { move-column-left; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Up { focus-workspace-up; }
+    Mod+Down { focus-workspace-down; }
+    Mod+Shift+E { quit; }
+}

@@ -1,0 +1,7 @@
+--- a/layout.rodinbr.h
++++ b/layout.rodinbr.h
+@@ -212 +211,0 @@
+-  {"", "", 0.5, Pad},
+@@ -222 +221 @@
+-  {"", "", 0.5, Pad},
++  {"ç", "Ç", 1.0, Copy, 0x00E7, .code_mod = 0x00C7},

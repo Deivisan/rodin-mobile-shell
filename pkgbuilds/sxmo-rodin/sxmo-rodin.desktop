@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Sxmo-Rodin
+Comment=Sxmo + Sway para a tela e o toque do POCO X7 Pro
+Exec=rodin-sxmo-session
+TryExec=rodin-sxmo-session
+Type=Application

@@ -1,0 +1,58 @@
+{
+  "bzip2": {
+    "name": "bzip2",
+    "repo": "core",
+    "version": "1.0.8-6",
+    "file": "bzip2-1.0.8-6-aarch64.pkg.tar.xz",
+    "sha256": "b11f21c0bc3d1193dd02040644cd604d49cc89184db1b7bc76a623532fcb0dcb",
+    "bytes": 56252
+  },
+  "xz": {
+    "name": "xz",
+    "repo": "core",
+    "version": "5.8.5-1",
+    "file": "xz-5.8.5-1-aarch64.pkg.tar.xz",
+    "sha256": "7c4813b7681ee46a7b2d4af4c360069b884f7814b8c8378e828ce3c0f63c2e9f",
+    "bytes": 931144
+  },
+  "zlib": {
+    "name": "zlib",
+    "repo": "core",
+    "version": "1:1.4-1",
+    "file": "zlib-1:1.4-1-aarch64.pkg.tar.xz",
+    "sha256": "41599dc1681537721b80178a567fe11ea93eb45fc025417fb63e6efc6ed2f7d9",
+    "bytes": 78200
+  },
+  "zstd": {
+    "name": "zstd",
+    "repo": "core",
+    "version": "1.6.0-1",
+    "file": "zstd-1.6.0-1-aarch64.pkg.tar.xz",
+    "sha256": "5868e065483ccee3f35fd8c79fa4dfb385c8c3883b30c2af311a29efd5118d0e",
+    "bytes": 387800
+  },
+  "boost": {
+    "name": "boost",
+    "repo": "extra",
+    "version": "1.93.0-1",
+    "file": "boost-1.93.0-1-aarch64.pkg.tar.xz",
+    "sha256": "86089c6bc2352bb8d2aa2c05774448351c9d4e4d90297ac38046d557fdf084aa",
+    "bytes": 13313584
+  },
+  "boost-libs": {
+    "name": "boost-libs",
+    "repo": "extra",
+    "version": "1.93.0-1",
+    "file": "boost-libs-1.93.0-1-aarch64.pkg.tar.xz",
+    "sha256": "c0c902f6796bff337eb6d54227abb6aed315064e8bebf687c0c111fc7ca1bec5",
+    "bytes": 5594768
+  },
+  "cmake-extras": {
+    "name": "cmake-extras",
+    "repo": "extra",
+    "version": "1.10-1",
+    "file": "cmake-extras-1.10-1-any.pkg.tar.xz",
+    "sha256": "f9508a0c3b9d07e14cfb28dcbb5b921792cf3ab08ba9ffd0b40eb60083896224",
+    "bytes": 48948
+  }
+}
