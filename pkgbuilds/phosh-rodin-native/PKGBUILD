@@ -1,0 +1,52 @@
+# CI-only packaging of the *actual* pinned, patched ARM payload. The archive
+# and digest are generated after the three upstream builds, never committed.
+pkgname=phosh-rodin-native
+pkgver=0.59.0
+pkgrel=1
+pkgdesc='Phosh-Rodin native Phosh, Phoc and Stevia ARM64 runtime'
+arch=('aarch64')
+url='https://github.com/Deivisan/rodin-mobile-shell'
+license=('GPL-3.0-or-later' 'MIT' 'LGPL-2.1-or-later')
+# Union of actual ALARM phosh 0.59.0-1, phoc 0.59.0-2 and
+# stevia 0.59.0-1 runtime dependencies. The three built packages and the OSK
+# provider are internal; the EGL/GBM owner is the Rodin provider pair.
+# Preserve distro runtime dependencies (including desktop/session services).
+depends=(
+  'appstream' 'at-spi2-core' 'bash' 'cairo' 'callaudiod' 'dconf'
+  'evince' 'evolution-data-server' 'feedbackd' 'fribidi' 'gcr'
+  'gdk-pixbuf2' 'glib2' 'glibc' 'gnome-bluetooth-3.0' 'gnome-desktop'
+  'gnome-session' 'gnome-shell' 'gsettings-desktop-schemas'
+  'gst-plugins-base-libs' 'gstreamer' 'gtk3' 'gtk4'
+  'hicolor-icon-theme' 'hunspell' 'iio-sensor-proxy' 'json-glib'
+  'lcms2' 'libadwaita' 'libdisplay-info' 'libdrm' 'libgcc'
+  'libgmobile>=0.7.5' 'libgudev' 'libhandy' 'libical'
+  'libinput' 'libliftoff' 'libmm-glib' 'libnm' 'libpipewire'
+  'libpulse' 'libsecret' 'libsoup3' 'libxcb' 'libxkbcommon'
+  'mesa-kbase-provider' 'rodin-libglvnd' 'mutter' 'pam'
+  'pango' 'pixman' 'polkit' 'qrcodegen' 'seatd' 'systemd-libs'
+  'upower' 'vulkan-icd-loader' 'wayland' 'xcb-util-errors'
+  'xcb-util-renderutil' 'xcb-util-wm' 'xdg-desktop-portal-gtk'
+  'xdg-desktop-portal-phosh' 'xdg-desktop-portal-wlr' 'xdg-user-dirs'
+  'xorg-xwayland'
+)
+# These provides correspond to the three actual built runtimes, not stubs.
+provides=('phosh=0.59.0' 'phoc=0.59.0' 'stevia=0.59.0' 'phosh-osk-provider')
+conflicts=('phosh' 'phoc' 'stevia' 'squeekboard')
+# Keep existing locally modified authentication policy on upgrade.
+backup=('etc/pam.d/phosh')
+optdepends=('phosh-mobile-settings: mobile settings UI (not built in this stack)' 'gnome-keyring: secrets service')
+options=('!strip' '!debug')
+source=('native-stage.tar.zst')
+sha256sums=("$(< "$startdir/native-stage.sha256")")
+package() {
+  # All components are required before the package can be produced.
+  for f in usr/bin/phoc usr/lib/phosh/phosh usr/bin/phosh-osk-stevia etc/pam.d/phosh; do
+    test -f "$srcdir/$f" || return 1
+  done
+  mkdir -p "$pkgdir"
+  cp -a "$srcdir/usr" "$srcdir/etc" "$pkgdir/"
+  # ALPM's glib/hicolor hooks handle shared caches. Never own generated caches.
+  test ! -e "$pkgdir/usr/share/glib-2.0/schemas/gschemas.compiled"
+  test ! -e "$pkgdir/usr/share/rodin-host-capabilities"
+  test ! -e "$pkgdir/usr/share/phosh-rodin"
+}
