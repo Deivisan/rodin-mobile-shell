@@ -1,0 +1,80 @@
+import copy
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+
+FILE=pathlib.Path(__file__).resolve().parents[1]/'acceptance/session-gate.py'
+spec=importlib.util.spec_from_file_location('gate',FILE)
+gate=importlib.util.module_from_spec(spec);spec.loader.exec_module(gate)
+env={'schema':gate.SCHEMA,'kind':'artifact','artifact_sha256':'a'*64,'files':{k:'b'*64 for k in gate.FILES}}
+ds=['DSI-1','_','_','_']
+mode=['full',1220,2712,60,3,[3],{'is-current':True}]
+display=[1,[[ds,[mode],{'is-builtin':True}]],[[0,0,3,0,True,[ds],{}]],{'layout-mode':1}]
+session=dict(schema=gate.SCHEMA,kind='session',qualifies_physical=True,session_tag='1'*24,
+    artifact_sha256='2'*64,display=dict(native_px=[1220,2712],scale=3),
+    checks={**{k:True for k in gate.REQUIRED},'gdm_owner':True},utc='2026-12-31T01:02:03+00:00')
+after={**session,'utc':'2026-12-31T01:12:30+00:00'}
+mark=lambda k,s='pass':k+':'+s+':'+'3'*64
+
+
+class TestGate(unittest.TestCase):
+    def test_dsi_required(self):
+        self.assertEqual(gate.display_evidence(display)['logical'],[407,904])
+        for change in ('virt','wrongmode','two','mirror','rotated','notinternal','unselected'):
+            st=copy.deepcopy(display)
+            if change=='virt': st[1][0][0][0]='Meta-0'
+            if change=='wrongmode': st[1][0][1][0][1]=1080
+            if change=='two': st[2].append(st[2][0])
+            if change=='mirror': st[2][0][5].append(ds)
+            if change=='rotated': st[2][0][3]=1
+            if change=='notinternal': st[1][0][2]['is-builtin']=False
+            if change=='unselected': st[1][0][1][0][6].clear()
+            self.assertIsNone(gate.display_evidence(st),change)
+
+    def test_wrong_session_does_not_probe(self):
+        with patch.dict(os.environ,{'XDG_CURRENT_DESKTOP':'KDE'},clear=True):
+            r=gate.capture(env)
+        self.assertFalse(r['qualifies_physical']);self.assertNotIn('display',r)
+        self.assertTrue(all(t=='NOT_TESTED' for t in r['physical_tests'].values()))
+        with self.assertRaises(ValueError): gate.capture(dict(env,files={}))
+        with self.assertRaises(ValueError): gate.capture(env,120)
+
+    def test_archive(self):
+        with tempfile.TemporaryDirectory() as d:
+            t=pathlib.Path(d)/'test.tar';z=t.with_suffix('.zst')
+            with tarfile.open(t,'w') as out:
+                for k in gate.FILES:
+                    info=tarfile.TarInfo('./'+k);info.size=3;out.addfile(info,io.BytesIO(b'ARM'))
+            subprocess.run(['zstd','-q',str(t),'-o',str(z)],check=True)
+            result=gate.fingerprint(z);gate.validate_ref(result)
+            self.assertEqual(result['missing'],[])
+            self.assertEqual(result['artifact_sha256'],hashlib.sha256(z.read_bytes()).hexdigest())
+            self.assertEqual(set(result['files'].values()),{hashlib.sha256(b'ARM').hexdigest()})
+
+    def test_review_not_software_pass(self):
+        partial=gate.review(session,after,[mark('home-and-grid')])
+        self.assertFalse(partial['complete'])
+        self.assertEqual(partial['physical_tests']['home-and-grid']['result'],'OPERATOR_PASS')
+        self.assertEqual(partial['physical_tests']['lock-and-return']['result'],'NOT_TESTED')
+        with self.assertRaises(ValueError): gate.review(session,after,[mark('lock-and-return')])
+        complete=gate.review(session,dict(after,lock_hint_cycle=True),[mark(k) for k in gate.CASES])
+        self.assertTrue(complete['complete'])
+
+    def test_cross_run_stale_and_invalid(self):
+        for other in [dict(after,session_tag='0'*24),dict(after,artifact_sha256='0'*64),
+                      dict(after,qualifies_physical=False),dict(after,utc=session['utc']),
+                      dict(after,checks={}),dict(after,display={'scale':2})]:
+            with self.assertRaises(ValueError): gate.review(session,other,[])
+        for marks in [[mark('home-and-grid')]*2, ['foo:pass:abc'],[mark('osk-text-in-gtk-and-terminal','maybe')]]:
+            with self.assertRaises(ValueError): gate.review(session,after,marks)
+
+if __name__=='__main__': unittest.main()
