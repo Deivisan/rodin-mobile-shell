@@ -12,7 +12,7 @@
     },
     "overlay/mobile/NotificationShade.qml": {
       "upstream_sha256": "1fb99d5f3f1e0d371a42c9a0843777954e458bbbff684afba2bff2d58445e34a",
-      "profile_sha256": "e1deea0c57f09e0c21e6b452ef3ae1583d1a8a8124c9af7132400164b269452a"
+      "profile_sha256": "c6a614812460ed8644c25ec772940231980f8064a5f8a4dd37300f9afb235401"
     },
     "overlay/mobile/PowerMenu.qml": {
       "upstream_sha256": "914a743ccf006cbaa8a142a20427dadd086675f7e732e0724b020a5c496e58e5",
@@ -24,7 +24,7 @@
     },
     "overlay/mobile/apps/wisp/shell.qml": {
       "upstream_sha256": "538f16a5c580d7eb234e8a2e3b9b9e28dce21c625fba36026ee02e06e9b33d86",
-      "profile_sha256": "ff3db2db9f1c39ddee2f264861693d5591d1c12c2ee53ed1e6069870ff312374"
+      "profile_sha256": "7a45c01cdc45d24bcf3fe0884cf1dc0ba4b4dab79977aa9da821ed44cc40cda6"
     },
     "overlay/mobile/dictate.py": {
       "upstream_sha256": "a38276603053c060d9e9770a357deff7ce875d73060d8aa89652b06d14fcce52",
