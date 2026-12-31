@@ -210,3 +210,22 @@ própria família e, se longo, abrevia antes de encobrir “Atual”. A
 bancada usa diretórios e arquivos temporários, o resolvedor real do
 pin, o adaptador da galeria e o Qt Quick real para controles/dados;
 não é instalação, troca de papel de parede pessoal ou prova no DSI.
+
+### #36 · Biometria sem provedor validado
+
+DeiVão já havia desmarcado a preferência visual sem leitor/digitais. Havia
+outro caminho: a página de Segurança ainda era a do Pixel e tentava abrir o
+socket do doador a cada 2 s; conectar e receber uma lista era o bastante
+para aparentar disponibilidade no POCO. O contrato
+[`input.fod`](https://github.com/Deivisan/rodin-mobile-shell/blob/4d7533226026ce39920d0e8d9b225347a771b4ba/hardware/rodin/catalog.json)
+classifica o leitor nativo como **não verificado**. Preferência, posição do
+sensor e toque na tela não comprovam reconhecimento.
+
+O perfil mantém uma página de **Segurança** somente informativa no lugar
+da página do Pixel. A navegação não consulta digitais, não abre sockets,
+não altera o bloqueio e não solicita PIN. O lockscreen não foi modificado.
+Para habilitar no futuro é necessária uma integração real Rodin com
+identificação do sensor, inscrição e correspondência via provedor confiável
+e aceite do lockscreen. Não registrar credenciais ou amostras em logs.
+O controle Qt foi testado em 280–444 unidades lógicas; não é autenticação
+nem prova do sensor físico.

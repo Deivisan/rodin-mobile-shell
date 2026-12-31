@@ -1,0 +1,78 @@
+diff --git a/overlay/mobile/settings/shell.qml b/overlay/mobile/settings/shell.qml
+index 7169351..0614384 100644
+--- a/overlay/mobile/settings/shell.qml
++++ b/overlay/mobile/settings/shell.qml
+@@ -69,4 +68,0 @@ ShellRoot {
+-        if (panel === "security" && security.step !== "main") {
+-            security.back();
+-            return;
+-        }
+@@ -268,2 +264 @@ ShellRoot {
+-                || (root.panel === "weather" && weatherPage.editing)
+-                || (root.panel === "security" && security.wantsKeyboard);
++                || (root.panel === "weather" && weatherPage.editing);
+@@ -350 +345 @@ ShellRoot {
+-                title: root.speedOpen ? "Speed test" : root.panel === "battery" && batteryPage.detailsOpen ? "Battery details" : ({home: "Settings", appearance: "Appearance", clipboard: "Clipboard", network: "Network", wifi: "Wi-Fi", sound: "Sound", battery: "Battery", about: "About", bluetooth: "Bluetooth", display: "Display", storage: "Storage", data: "Data usage", apps: "Apps", weather: "Weather", security: "Security", activity: "Activity", keyboard: "Keyboard"})[root.panel] || "Settings"
++                title: root.speedOpen ? "Speed test" : root.panel === "battery" && batteryPage.detailsOpen ? "Battery details" : ({home: "Settings", appearance: "Appearance", clipboard: "Clipboard", network: "Network", wifi: "Wi-Fi", sound: "Sound", battery: "Battery", about: "About", bluetooth: "Bluetooth", display: "Display", storage: "Storage", data: "Data usage", apps: "Apps", weather: "Weather", security: "Segurança", activity: "Activity", keyboard: "Keyboard"})[root.panel] || "Settings"
+@@ -367 +362 @@ ShellRoot {
+-                    SettingsRow { width: parent.width; label: "Security"; value: "Screen lock"; onClicked: root.panel = "security" }
++                    SettingsRow { width: parent.width; label: "Segurança"; value: "Biometria"; onClicked: root.panel = "security" }
+@@ -428,2 +423,5 @@ ShellRoot {
+-            SecurityPage {
+-                id: security
++            // input.fod: no trusted enroll/match provider for this profile.
++            // Do not instantiate the donor Pixel credential/enrollment page:
++            // a local socket or saved preference does not prove a Rodin match.
++            Flickable {
++                id: rodinSecurity
+@@ -432,0 +431,50 @@ ShellRoot {
++                clip: true
++                boundsBehavior: Flickable.StopAtBounds
++                contentHeight: securityBody.height
++                Column {
++                    id: securityBody
++                    width: rodinSecurity.width
++                    spacing: 12
++                    Text {
++                        width: parent.width
++                        text: "Leitor de digitais"
++                        wrapMode: Text.WordWrap
++                        color: MobileTheme.foreground
++                        font.family: MobileTheme.fontFamily
++                        font.pixelSize: 24
++                        font.bold: true
++                    }
++                    Rectangle {
++                        width: parent.width
++                        height: providerNote.implicitHeight + 32
++                        radius: MobileTheme.radius(16)
++                        color: MobileTheme.surface
++                        Text {
++                            id: providerNote
++                            anchors.left: parent.left; anchors.right: parent.right
++                            anchors.top: parent.top; anchors.margins: 16
++                            text: "Indisponível no Arch do Rodin"
++                            color: MobileTheme.accent
++                            font.family: MobileTheme.fontFamily
++                            font.pixelSize: 17
++                            font.bold: true
++                            wrapMode: Text.WordWrap
++                        }
++                    }
++                    Text {
++                        width: parent.width
++                        wrapMode: Text.WordWrap
++                        text: "O leitor sob a tela ainda não tem cadastro e reconhecimento validados neste perfil. Nenhuma digital é consultada aqui."
++                        color: MobileTheme.secondary
++                        font.family: MobileTheme.fontFamily
++                        font.pixelSize: 15
++                    }
++                    Text {
++                        width: parent.width
++                        wrapMode: Text.WordWrap
++                        text: "Esta página não altera o bloqueio de tela nem o seu PIN."
++                        color: MobileTheme.secondary
++                        font.family: MobileTheme.fontFamily
++                        font.pixelSize: 14
++                    }
++                }
