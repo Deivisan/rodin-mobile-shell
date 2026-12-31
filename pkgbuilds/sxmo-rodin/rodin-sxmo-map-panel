@@ -1,0 +1,24 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+# Invoked by this session's private copy of upstream sxmo_swayinitconf.sh.
+set -eu
+outputs=$(swaymsg -r -t get_outputs)
+panel=$(printf '%s\n' "$outputs" | jq -er '
+  [.[] | select(.active == true and (.name | test("^DSI-[0-9]+$"))
+         and .current_mode.width == 1220 and .current_mode.height == 2712) | .name]
+  | if length == 1 then .[0] else error("no unique native 1220x2712 DSI") end')
+inputs=$(swaymsg -r -t get_inputs)
+touch=$(printf '%s\n' "$inputs" | jq -er '
+  [.[] | select(.type == "touch" and (.name | test("Goodix"; "i"))
+    and (.identifier | test("^[0-9]+:[0-9]+:[A-Za-z0-9_:.-]+$"))) | .identifier]
+  | if length == 1 then .[0] else error("no unique Goodix touch identifier") end')
+# The cutout is in the top center. Put one reachable status strip below
+# instead of making a 102-physical-pixel blank margin across the whole top.
+bars=$(swaymsg -r -t get_bar_config)
+bar=$(printf '%s\n' "$bars" | jq -er 'if length == 1 and (.[0]|test("^[A-Za-z0-9_-]+$")) then .[0] else error("expected one Sxmo bar") end')
+swaymsg -- output "$panel" scale "$SXMO_SWAY_SCALE" >/dev/null
+swaymsg -- input "$touch" map_to_output "$panel" >/dev/null
+swaymsg -- bar "$bar" position bottom >/dev/null
+swaymsg -- bar "$bar" height 44 >/dev/null
+swaymsg -- bar "$bar" colors background '#11212e' >/dev/null
+swaymsg -- bar "$bar" colors statusline '#d0efff' >/dev/null

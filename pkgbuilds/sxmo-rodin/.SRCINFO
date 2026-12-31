@@ -1,0 +1,30 @@
+pkgbase = sxmo-rodin
+	pkgdesc = Sxmo-Rodin: mobile Sway session profile for POCO X7 Pro
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://sxmo.org/
+	arch = aarch64
+	license = AGPL-3.0-only
+	makedepends = git
+	makedepends = patch
+	depends = sxmo-utils
+	depends = sway
+	depends = jq
+	depends = lisgd
+	depends = systemd
+	source = sxmo-utils::git+https://git.sr.ht/~mil/sxmo-utils#commit=910d05d995d4eba7049a00f99d4bdcf92cdf0da0
+	source = panel.patch
+	source = rodin-sxmo-session
+	source = rodin-goodix
+	source = rodin-sxmo-map-panel
+	source = sxmo_deviceprofile_xiaomi,rodin.sh
+	source = sxmo-rodin.desktop
+	sha256sums = SKIP
+	sha256sums = 809a8f06b60dc0d0cc139fb329c69d117d37af0dc0a30c2cfdff91ee317fcff9
+	sha256sums = 6270745a816dc81c47ba41f40cdf2fdf8147eb66b40278fc4b239070b4560cd0
+	sha256sums = 5976223122499baaf810b294668f368199d4cb29f374de23e8ec47c264b46da7
+	sha256sums = 3552d3c737f944c71ca6fd88d9f97ae4d73a9f36b3f6124c62ad236f4b0d0b73
+	sha256sums = 75c2a3e9ea529cf24a21e7ec5e29edea451c20f7944610ab38e80ea2154ea1f4
+	sha256sums = c5c685bb09699ae240ac85a7eb782f930948dd3d3815a0cd89a080be42e866de
+
+pkgname = sxmo-rodin
