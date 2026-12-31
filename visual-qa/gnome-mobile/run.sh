@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Run the isolated monitor QA. No install, physical DRM/input, or network access.
 set -euo pipefail
-if [[ $# != 2 ]]; then
-  printf 'Uso: %s ROOTFS_ARM64_DESCARTAVEL DIRETORIO_NOVO_DE_EVIDENCIA\n' "$0" >&2
+if [[ $# != 2 && ( $# != 3 || ${3:-} != focus ) ]]; then
+  printf 'Uso: %s ROOTFS_ARM64_DESCARTAVEL DIRETORIO_NOVO_DE_EVIDENCIA [focus]\n' "$0" >&2
   exit 2
 fi
 root=$(realpath -e -- "$1")
@@ -19,4 +19,4 @@ exec timeout -k 3 180 bwrap --die-with-parent --new-session --unshare-all --uid 
   --ro-bind "$root" / --ro-bind "$qa" /qa --bind "$out" /lab \
   --dev /dev --proc /proc --tmpfs /run --tmpfs /tmp --tmpfs /home \
   --clearenv --setenv PATH /usr/bin:/bin --setenv LANG C.UTF-8 \
-  --setenv RODIN_GNOME_VISUAL 1 -- /usr/bin/bash /qa/test-gnome-headless.sh
+  --setenv RODIN_GNOME_VISUAL 1 --setenv RODIN_GNOME_QA_SCENARIO "${3:-full}" -- /usr/bin/bash /qa/test-gnome-headless.sh

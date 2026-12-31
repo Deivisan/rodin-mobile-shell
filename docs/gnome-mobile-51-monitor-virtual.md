@@ -44,7 +44,13 @@ Capturas reais do monitor virtual, sem pós-processamento, inspecionadas uma a u
 | Cliente gráfico Wayland | **PASS**: as duas janelas GTK foram mapeadas; uma aparece maximizada e separada na visão de recentes | [Janela GTK em retrato](assets/gnome-mobile-51-virtual/gtk-portrait.png) |
 | Recentes por gesto | **PASS**: subir da borda inferior da janela ativa revelou a visão de recentes, com os dois clientes da fixture | [Recentes](assets/gnome-mobile-51-virtual/recents.png) |
 | Grade de apps por segundo gesto | **PASS**: subir novamente mostrou a grade e miniaturas; apps da fixture aparecem com ícones depois de gerar o cache MIME | [Grade](assets/gnome-mobile-51-virtual/app-grid.png) |
-| Teclado virtual | **PARCIAL**: teclado abriu na busca da visão de recentes; foco e digitação pela tecla sintética no campo GTK não foram confirmados | [Teclado na busca, ensaio anterior da mesma versão](assets/gnome-mobile-51-virtual/overview-osk-search.png) |
+| Teclado virtual | **PASS de abertura** na busca e no campo GTK com foco confirmado; o gesto sobre a tecla A mostrou a lista de acentos. **PARCIAL de digitação**: a tentativa não inseriu a letra A | [Teclado no app](assets/gnome-mobile-51-virtual/gtk-osk.png) · [Acentos](assets/gnome-mobile-51-virtual/gtk-osk-accents.png) · [Busca](assets/gnome-mobile-51-virtual/overview-osk-search.png) |
 | Configurações | **PARCIAL**: GNOME Control Center 51.2.1 abriu o painel de monitores como terceira miniatura, mas o frame inspecionado não o mostrou em primeiro plano e o arraste superior não comprovou o painel rápido | [Miniatura do painel](assets/gnome-mobile-51-virtual/settings-thumbnail.png) |
 
 A recuperação de cache MIME (`update-mime-database` dentro da raiz descartável) separou ícones ausentes por empacotamento de problemas do Shell. O Glycin avisou que seu isolamento interno não iniciou sob QEMU/bubblewrap; a sandbox externa permaneceu ativa e a prova só decodificou ativos do rootfs e da própria fixture. Nenhuma conclusão de segurança de produção decorre dessa prova.
+
+### Contraprova focal de OSK
+
+No mesmo ambiente e com o mesmo artefato, o primeiro toque selecionou o cartão da janela B e o segundo tocou o campo de texto já em tamanho integral. O callback GTK de entrada no foco disparou, e os frames mostram o teclado virtual e, após toque sintético na tecla A, o seletor de caracteres acentuados. O callback de mudança do texto **não** registrou uma inserção de A; não é prova de digitação. A nova tentativa de Configurações em primeiro plano também não fechou esse caso.
+
+Para isolar essa entrada, use `visual-qa/gnome-mobile/run.sh "$ROOTFS_ARM64_DESCARTAVEL" "$EVIDENCIA_NOVA" focus`. O cenário publicado reaproveita o mesmo pipeline D-Bus/PipeWire; o auxiliar focal efetivamente executado antes da consolidação tem SHA-256 `503299748ff319613f9add342eae781451da43c087bdd36e9c01d1c9b5a7e46c`. A sequência termina sem interagir com controles de energia, rede ou áudio.

@@ -80,48 +80,87 @@ try:
         'pngenc ! appsink name=sink max-buffers=1 drop=true sync=false')
     sink=pipeline.get_by_name('sink')
     pipeline.set_state(Gst.State.PLAYING)
-    poll(4.0)
-    shot('01-home')
-    for tag in ('A','B'):
-        with open(f'/lab/fixture-{tag}.log','wb') as log:
-            fixtures.append(subprocess.Popen(['/usr/bin/python','/qa/gtk-fixture.py',tag],
+    if os.getenv('RODIN_GNOME_QA_SCENARIO') == 'focus':
+        # Focused follow-up: do not repeat the two-window or home/grid acceptance.
+        with open('/lab/fixture-B.log','wb') as log:
+            fixtures.append(subprocess.Popen(['/usr/bin/python','/qa/gtk-fixture.py','B'],
               stdin=subprocess.DEVNULL,stdout=log,stderr=log))
-        for _ in range(40):
-            if Path(f'/lab/fixture-{tag}-mapped').exists():
+        for _ in range(44):
+            if Path('/lab/fixture-B-mapped').exists():
                 break
             if fixtures[-1].poll() is not None:
-                raise RuntimeError(f'Fixture {tag} exited before GTK map')
+                raise RuntimeError('Fixture B exited before GTK map')
             poll(0.25)
         else:
-            raise RuntimeError(f'Fixture {tag} did not reach GTK map')
-    print('GTK mapped: A and B',flush=True)
-    poll(1.4)
-    shot('02-app')
-    tap(200,225)
-    poll(1.4)
-    shot('03-text-focus')
-    print('B field focus:', Path('/lab/fixture-B-focus').exists(),flush=True)
-    tap(44,844)
-    poll(1.2)
-    entry=Path('/lab/fixture-B-entry')
-    print('B field received synthetic screen-key a:', entry.exists() and entry.read_text() == 'a',flush=True)
-    shot('04-after-screen-key')
-    tap(225,284)
-    poll(1.0)
-    swipe(220,993,220,665)
-    poll(1.0)
-    shot('05-swipe-overview')
-    swipe(220,993,220,370)
-    poll(1.2)
-    shot('06-app-grid')
-    with open('/lab/settings-start.log','wb') as log:
-        fixtures.append(subprocess.Popen(['/usr/bin/gnome-control-center','display'],
-          stdin=subprocess.DEVNULL,stdout=log,stderr=log))
-    poll(5.5)
-    shot('07-settings-app')
-    swipe(420,12,420,450)
-    poll(1.0)
-    shot('08-top-shade')
+            raise RuntimeError('Fixture B did not reach GTK map')
+        # First touch selects the app card; second focuses the maximized app field.
+        tap(220,445)
+        poll(1.8)
+        tap(225,224)
+        poll(1.8)
+        shot('01-gtk-osk')
+        print('B field focus:', Path('/lab/fixture-B-focus').exists(),flush=True)
+        tap(44,844)
+        poll(1.1)
+        shot('02-gtk-after-key')
+        entry=Path('/lab/fixture-B-entry')
+        print('B field received synthetic screen-key a:', entry.exists() and entry.read_text() == 'a',flush=True)
+        tap(225,284)
+        poll(1.2)
+        swipe(220,993,220,665)
+        poll(0.7)
+        swipe(220,993,220,370)
+        poll(1.2)
+        # Gear is first item on the second row in this lab's app grid.
+        tap(42,476)
+        poll(7.5)
+        shot('03-settings-foreground')
+        swipe(420,12,420,560)
+        poll(1.3)
+        shot('04-quick-settings')
+    else:
+        poll(4.0)
+        shot('01-home')
+        for tag in ('A','B'):
+            with open(f'/lab/fixture-{tag}.log','wb') as log:
+                fixtures.append(subprocess.Popen(['/usr/bin/python','/qa/gtk-fixture.py',tag],
+                  stdin=subprocess.DEVNULL,stdout=log,stderr=log))
+            for _ in range(40):
+                if Path(f'/lab/fixture-{tag}-mapped').exists():
+                    break
+                if fixtures[-1].poll() is not None:
+                    raise RuntimeError(f'Fixture {tag} exited before GTK map')
+                poll(0.25)
+            else:
+                raise RuntimeError(f'Fixture {tag} did not reach GTK map')
+        print('GTK mapped: A and B',flush=True)
+        poll(1.4)
+        shot('02-app')
+        tap(200,225)
+        poll(1.4)
+        shot('03-text-focus')
+        print('B field focus:', Path('/lab/fixture-B-focus').exists(),flush=True)
+        tap(44,844)
+        poll(1.2)
+        entry=Path('/lab/fixture-B-entry')
+        print('B field received synthetic screen-key a:', entry.exists() and entry.read_text() == 'a',flush=True)
+        shot('04-after-screen-key')
+        tap(225,284)
+        poll(1.0)
+        swipe(220,993,220,665)
+        poll(1.0)
+        shot('05-swipe-overview')
+        swipe(220,993,220,370)
+        poll(1.2)
+        shot('06-app-grid')
+        with open('/lab/settings-start.log','wb') as log:
+            fixtures.append(subprocess.Popen(['/usr/bin/gnome-control-center','display'],
+              stdin=subprocess.DEVNULL,stdout=log,stderr=log))
+        poll(5.5)
+        shot('07-settings-app')
+        swipe(420,12,420,450)
+        poll(1.0)
+        shot('08-top-shade')
 finally:
     for proc in fixtures:
         proc.terminate()
