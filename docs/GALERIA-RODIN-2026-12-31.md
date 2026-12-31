@@ -66,7 +66,7 @@ Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no pr
 
 ## Plasma Mobile — 35 capturas nativas
 
-**Rodin real, não QEMU:** Plasma Mobile 6.8.4, KWin virtual 450×1000 a 60 Hz, BreezeDark, software. [Recibo das galerias C, D e E, e tentativa física](https://github.com/Deivisan/rodin-mobile-shell/blob/4acde5d2da1f1a29a78adcf2d2c7db239ec1f37a/docs/plasma-mobile-native-20261231.md).
+**Rodin real, não QEMU:** Plasma Mobile 6.8.4, KWin virtual 450×1000 a 60 Hz, BreezeDark, software. [Recibo das galerias C, D e E, e tentativa física](https://github.com/Deivisan/rodin-mobile-shell/blob/62355ef75094092764a138727c63df02ae587e10/docs/plasma-mobile-native-20261231.md).
 
 O lote C demonstrou apps de verdade e layout de duas janelas distintas, **uma em cima e a outra embaixo**, por quick tile do KWin. A ação foi comandada pelo script do compositor, não por gesto de toque. O tema claro do lote C não mudou os pixels e foi excluído; no lote D, após corrigir o fluxo, **Breeze Light realmente apareceu**. Agora são **33 imagens escuras e 2 claras**, incluindo módulos avançados do Plasma/KWin executados a 610×1356 na rodada E. A meta visual foi atingida. Um painel vazio e qualquer captura com possível credencial foram excluídos, assim como duplicatas de módulos ausentes.
 
@@ -111,7 +111,7 @@ O lote C demonstrou apps de verdade e layout de duas janelas distintas, **uma em
 |:---:|
 | <a href="assets/galeria-rodin-nativo/plasma/43-network-proxy.png"><img src="assets/galeria-rodin-nativo/plasma/43-network-proxy.png" width="190" alt="35 · Proxy: ✅ Interface de preferências; sem alterar rede" title="35 · Proxy"></a><br><sub>✅ Interface de preferências; sem alterar rede</sub> |
 
-**Pendente:** toque e digitação física, gesto de arraste, DSI, Mali/kbase e controles reais de áudio, sensores ou rede. A tentativa física nested encerrou antes de gerar frame; o rollback preservou a sessão Umbriel. O código do KWin exige OpenGL e dispositivo de renderização compatível com o dma-buf do compositor pai no backend nested, sem fallback SHM/QPainter nessa rota. O recibo da tentativa não mede os protocolos efetivos do pai; compatibilidade continua uma hipótese técnica separada, não uma causa única confirmada. Nenhuma captura DSI é contabilizada.
+**Pendente:** toque e digitação física, gesto de arraste, DSI, Mali/kbase e controles reais de áudio, sensores ou rede. A tentativa física nested encerrou antes de gerar frame; o rollback preservou a sessão Umbriel. Uma [consulta posterior, apenas leitura, da registry Wayland](https://github.com/Deivisan/rodin-mobile-shell/blob/62355ef75094092764a138727c63df02ae587e10/visual-qa/plasma-native-20261231/parent-wayland-protocol-receipt.json) confirmou a ausência de `wp_single_pixel_buffer_manager_v1` no Umbriel pai, que é fatal para a inicialização do KWin nested 6.8.4. Há também um segundo gate independente: OpenGL exige um render device compatível com o dma-buf do pai. A registry anunciou dma-buf v4, mas o nó correspondente não estava disponível no sandbox, e o Rodin ainda não expõe renderD. Nenhum dos dois gates foi corrigido nesse ensaio; não é um teste de DSI bem-sucedido. Nenhuma captura DSI é contabilizada.
 
 ## Phosh — 32 capturas nativas
 
