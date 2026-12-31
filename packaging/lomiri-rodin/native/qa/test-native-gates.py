@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 root=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location("check",root/"check.py")
 gate=importlib.util.module_from_spec(spec);spec.loader.exec_module(gate)
 spec=importlib.util.spec_from_file_location("prepare",root/"prepare-sources.py")
 prepare=importlib.util.module_from_spec(spec);spec.loader.exec_module(prepare)
+
+spec=importlib.util.spec_from_file_location("elf_audit",root/"cross-deviceinfo/elf-audit.py")
+elf=importlib.util.module_from_spec(spec);spec.loader.exec_module(elf)
 
 class Gate(unittest.TestCase):
     def test_seed_exact_versions(self):
@@ -41,6 +46,26 @@ class Gate(unittest.TestCase):
             (p/"escape").symlink_to("../../../../etc/passwd")
             (d/"outside").touch()
             self.assertEqual(len(gate.stage_errors(d)),9)
+    def test_runpath_only_for_exact_pinned_sysroot_binary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"sys"
+            lib=root/"usr/lib/libproxy.so"
+            lib.parent.mkdir(parents=True)
+            lib.write_bytes(b"known")
+            content=" 0x000000000000001d (RUNPATH) Library runpath: [/usr/lib/libproxy]"
+            key="usr/lib/libproxy.so"
+            pins={key:{"sha256":hashlib.sha256(b"known").hexdigest(),"runpath":"/usr/lib/libproxy"}}
+            with patch.object(elf,"readelf",return_value=content):
+                with self.assertRaises(ValueError):elf.needs(lib,root)
+                self.assertEqual(elf.needs(lib,root,pins),([], [root/"usr/lib/libproxy"]))
+                outside=Path(tmp)/"private.so"
+                outside.write_bytes(b"known")
+                with self.assertRaises(ValueError):elf.needs(outside,root,pins)
+                lib.write_bytes(b"modified")
+                with self.assertRaises(ValueError):elf.needs(lib,root,pins)
+            with patch.object(elf,"readelf",return_value=content.replace("RUNPATH","RPATH")):
+                with self.assertRaises(ValueError):elf.needs(lib,root,pins)
+
     def test_source_digest_fail_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/"source.tar"

@@ -1,0 +1,16 @@
+{
+  "name": "lomiri-rodin-gsettingsqt-arm64.tar.gz",
+  "bytes": 137461,
+  "sha256": "984c5b643cb88accb37a5614ebbfe8070ce10be5017fd1656287b5599da35fe8",
+  "status": "CROSS_ELF_ONLY_RUNTIME_NOT_TESTED",
+  "contains": [
+    "matching source",
+    "native cross recipe",
+    "private lib/plugin/consumer"
+  ],
+  "excluded": [
+    "system libs",
+    "Mesa",
+    "credentials"
+  ]
+}

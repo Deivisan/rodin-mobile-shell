@@ -1,0 +1,20 @@
+--- a/GSettings/CMakeLists.txt
++++ b/GSettings/CMakeLists.txt
+@@ -0,0 +1 @@
++if(NOT CMAKE_CROSSCOMPILING)
+@@ -11,0 +13,2 @@
++endif()
++
+@@ -35,0 +39,9 @@
++if(CMAKE_CROSSCOMPILING)
++    # Cross builds cannot run qmlplugindump on an AArch64 plugin. Install its
++    # real binary and runtime registration without claiming a types dump exists.
++    file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/qmldir" QMLDIR_LINES REGEX "^(module|plugin) ")
++    string(REPLACE ";" "\n" QMLDIR_CONTENT "${QMLDIR_LINES}")
++    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/qmldir" "${QMLDIR_CONTENT}\n")
++    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/qmldir" DESTINATION ${QML_PLUGIN_DIR})
++    install(TARGETS GSettingsQmlPlugin LIBRARY DESTINATION ${QML_PLUGIN_DIR})
++else()
+@@ -41,0 +54,2 @@
++
++endif()

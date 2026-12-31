@@ -33,7 +33,7 @@ def seed_errors(installed, profile):
 def abi_errors(build, host, profile):
     names = list(LOCK["runtime_abi_floor"])
     if profile == "qtmir":
-        names += ["qt5-base", "qt5-declarative", "qt5-wayland"]
+        names += LOCK["qtmir_runtime_additional"]
     errors = [f"{n}: ABI lock {build.get(n, 'absent')} != host {host.get(n, 'absent')}"
               for n in names if n not in build or build[n] != host.get(n)]
     for name in ["mesa", "llvm-libs"]:
