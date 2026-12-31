@@ -1,8 +1,8 @@
 [mobi/phosh/shell]
 shell-layout='device'
 app-filter-mode=['adaptive']
-force-adaptive=['firefox.desktop','org.telegram.desktop.desktop','vlc.desktop','opencode-dev.desktop']
-favorites=['firefox.desktop','org.telegram.desktop.desktop','opencode-dev.desktop','vlc.desktop']
+force-adaptive=@as []
+favorites=@as []
 
 [mobi/phosh/shell/lockscreen]
 require-unlock=true
@@ -11,6 +11,9 @@ require-unlock=true
 lock-enabled=true
 picture-uri='file:///usr/share/phosh-rodin/lockscape.svg'
 picture-options='zoom'
+
+[org/gnome/desktop/notifications]
+show-in-lock-screen=false
 
 [org/gnome/desktop/background]
 picture-uri='file:///usr/share/phosh-rodin/lockscape.svg'

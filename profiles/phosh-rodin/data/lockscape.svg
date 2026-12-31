@@ -6,6 +6,6 @@
   <path fill="url(#sky)" d="M0 0h1220v2712H0z"/>
   <path fill="#152d3f" d="M0 2250l248-175 137 61 257-214 129 50 280-236 169 38v938H0z"/>
   <path fill="#102535" d="M0 2430l378-198 240 71 353-216 249 23v602H0z"/>
-  <path fill="none" stroke="url(#edge)" stroke-width="4" d="M0 2430l378-198 240 71 353-216 249 23"/>
+  <path fill="none" stroke="url(#edge)" stroke-width="4" stroke-opacity=".15" d="M0 2430l378-198 240 71 353-216 249 23"/>
   <path fill="#0a1825" d="M0 2600l239-52 297 52 252-89 432-18v219H0z"/>
 </svg>
