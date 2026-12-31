@@ -168,10 +168,10 @@ def main():
             lc=str(b/"capsule/bin/lxc-start"); attach=str(b/"capsule/bin/lxc-attach"); args=["-P",str(b/"agents"),"-n","waydroid"]
             thermal(temps)
             trace=(len(sys.argv)>3 and sys.argv[3]=="trace-own-init")
-            prefix=(["strace","-ff","-qq","-s","96","-e","trace=execve,execveat,bpf,setrlimit,prlimit64,statx,socket,setsockopt,getsockopt,bind,exit_group,mount,umount2,mknod,mknodat,mkdir,mkdirat,chmod,fchmodat,openat,setns,unshare,capset,prctl,dup3,readlinkat,setuid,setgid,write","-o",str(b/"trace")] if trace else [])
+            prefix=(["strace","-ff","-qq","-s","96","-e","trace=execve,execveat,bpf,setrlimit,prlimit64,setpriority,sched_setscheduler,epoll_ctl,faccessat,faccessat2,listen,statx,socket,setsockopt,getsockopt,bind,exit_group,mount,umount2,mknod,mknodat,mkdir,mkdirat,chmod,fchmodat,openat,setns,unshare,capset,prctl,dup3,readlinkat,setuid,setgid,write","-o",str(b/"trace")] if trace else [])
             with (b/"stderr").open("wb") as err:
                 child=sp.Popen([*prefix,lc,*args,"-F","-o",str(b/"log"),"-l","INFO"],env=env,stdin=sp.DEVNULL,stdout=err,stderr=err)
-                services={};pid_seen=False
+                services={};pid_seen=False;guest_logs=[]
                 for idx in range(38):
                     time.sleep(.1 if idx<10 else 2);tval,bval=thermal(temps);max_t=max(max_t,tval);max_b=max(max_b,bval)
                     if child.poll() is not None:break
@@ -191,7 +191,7 @@ def main():
                     # a fixed allowlist, discarding all other values immediately.
                     try: rr=sp.run([attach,*args,"--","/system/bin/getprop"],env=env,stdout=sp.PIPE,stderr=sp.DEVNULL,timeout=3)
                     except sp.TimeoutExpired: continue
-                    wanted={"init.svc.servicemanager","init.svc.hwservicemanager","init.svc.surfaceflinger","init.svc.apexd","init.svc.vold","init.svc.zygote","init.svc.ueventd","init.svc.bpfloader","bpf.progs_loaded","init.svc.boringssl_self_test64_vendor","sys.boot_completed","ro.cold_boot_done"}
+                    wanted={"init.svc.servicemanager","init.svc.hwservicemanager","init.svc.surfaceflinger","init.svc.apexd","init.svc.vold","init.svc.zygote","init.svc.ueventd","init.svc.lmkd","init.svc.logd","init.svc.bpfloader","bpf.progs_loaded","init.svc.boringssl_self_test64_vendor","sys.boot_completed","ro.cold_boot_done"}
                     for row in rr.stdout.decode(errors="replace").splitlines():
                         m=re.fullmatch(r"\[([^]]+)\]: \[([^]]*)\]",row)
                         if not m: continue
@@ -199,7 +199,17 @@ def main():
                         if name in wanted and val in ("1","true","running","stopped","restarting"):services[name]=val
                         elif name in ("ro.product.cpu.abilist32","ro.product.cpu.abilist64") and val in ("","arm64-v8a","armeabi-v7a,armeabi"):
                             services[name]=val
+                    if services.get("init.svc.logd")=="running" and idx%3==0:
+                        try:
+                            r=sp.run([attach,*args,"--","/system/bin/logcat","-d","-t","50","-s","lmkd","lowmemorykiller","Zygote","SurfaceFlinger"],env=env,stdout=sp.PIPE,stderr=sp.DEVNULL,timeout=2)
+                            # Only named Android guest log tags; no host logs.
+                            for msg in r.stdout.decode(errors="replace").splitlines():
+                                if re.search(r"(?i) (lmkd|lowmemorykiller|Zygote|SurfaceFlinger)\s*:",msg):
+                                    guest_logs.append(msg[:320])
+                                    if len(guest_logs)>120:guest_logs=guest_logs[-120:]
+                        except sp.TimeoutExpired:pass
                     if services.get("sys.boot_completed")=="1":break
+                if guest_logs: print("guest_late_services_log="+json.dumps(list(dict.fromkeys(guest_logs))[-50:]),flush=True)
                 print("init_pid_seen="+str(pid_seen),"services="+json.dumps(services,sort_keys=True),f"peak_soc_mC={max_t} peak_bms_dC={max_b}",flush=True)
             if child.poll() is None:
                 sp.run([str(b/"capsule/bin/lxc-stop"),*args,"-k"],env=env,timeout=7,capture_output=True)
@@ -221,7 +231,7 @@ def main():
                     pos=next((i for i,l in enumerate(lines) if ('execve("/init"' in l or 'execveat(' in l and '"/init"' in l) and l.endswith('= 0')),None)
                     if pos is None:
                         if compat:
-                            target=next((v for v in ("/system/bin/bootstrap/linkerconfig","/system/bin/linkerconfig","/system/bin/apexd","/system/bin/vold","/system/bin/bpfloader","/system/bin/ueventd","/vendor/bin/boringssl_self_test64","/vendor/bin/boringssl_self_test32") if any(row.startswith("execve(") and row[8:].startswith(v+'"') for row in lines)),None)
+                            target=next((v for v in ("/system/bin/bootstrap/linkerconfig","/system/bin/linkerconfig","/system/bin/apexd","/system/bin/vold","/system/bin/lmkd","/system/bin/app_process64","/system/bin/surfaceflinger","/system/bin/bpfloader","/system/bin/ueventd","/vendor/bin/boringssl_self_test64","/vendor/bin/boringssl_self_test32") if any(row.startswith("execve(") and row[8:].startswith(v+'"') for row in lines)),None)
                             if target:
                                 ex=next((l for l in lines if l.startswith("execve(") and l[8:].startswith(target+'"')),"")
                                 status=ex.rsplit(" = ",1)[-1][:80]
@@ -235,6 +245,11 @@ def main():
                                             result=row.rsplit(" = ",1)[-1][:110] if " = " in row else "not_retained"
                                             print("bpfloader_guest_trace="+operation+" => "+result,flush=True)
                                         else:print("bpfloader_guest_trace="+row[:240],flush=True)
+                                    if target in ("/system/bin/lmkd","/system/bin/app_process64","/system/bin/surfaceflinger"):
+                                        if ((row.startswith(("openat(","faccessat(","faccessat2(")) and any(k in row for k in ("/proc/pressure","/sys/fs/cgroup","memory.pressure","memory.events","memory.pressure_level","/dev/memcg","/dev/socket","/linkerconfig/")))
+                                            or (row.startswith(("setpriority(","setrlimit(","prlimit64(","sched_setscheduler(","epoll_ctl(","listen(")) and " = -1 " in row)
+                                            or (row.startswith("write(") and ("some " in row or "full " in row)) or row.startswith("exit_group(")):
+                                            print("late_service_probe="+target+":"+row[:400],flush=True)
                                     if row.startswith("exit_group("):
                                         errs.append(row[:120])
                                     if row.startswith(("openat(","mount(","mkdir","statx(")) and (" EACCES " in row or " EPERM " in row or (" ENOENT " in row and ("/apex/" in row or ".so" in row or "ld.config.txt" in row))):
