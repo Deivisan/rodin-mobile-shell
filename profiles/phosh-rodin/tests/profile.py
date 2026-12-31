@@ -17,6 +17,12 @@ STAGE=Path(sys.argv.pop(1)) if len(sys.argv)>1 and not sys.argv[1].startswith('-
 def read(name): return (P/'data'/name).read_text()
 def output(*args,**kw): return sp.check_output(list(map(str,args)),**kw)
 class Profile(unittest.TestCase):
+    def test_installed_apps(self):
+        env = dict(os.environ)
+        if STAGE:
+            env["PHOSH_APP_TEST_ENTRY"] = str((STAGE / "usr/lib/phosh-rodin/setup.py").resolve())
+        sp.run([sys.executable, P / "tests/apps.py"], env=env, check=True)
+
     def test_only_dsi_scaled(self):
         c=configparser.ConfigParser(); c.read_string(read('phoc.ini'))
         self.assertEqual(c.sections(),['core','output:DSI-1'])
@@ -51,7 +57,7 @@ class Profile(unittest.TestCase):
             packed=folder/'usr/share/phosh-rodin'
             profile=root/'profile'; profile.write_text('file-db:'+str(packed/'defaults')+'\n')
             env={**os.environ,'DCONF_PROFILE':str(profile),'XDG_CONFIG_HOME':d,'HOME':d}
-            expect={'mobi/phosh/shell/shell-layout':"'device'",'org/gnome/desktop/screensaver/lock-enabled':'true','mobi/phosh/shell/lockscreen/require-unlock':'true','org/gnome/desktop/input-sources/sources':"[('xkb', 'br')]",'org/gnome/desktop/wm/preferences/button-layout':"':close'",'org/gnome/desktop/interface/font-name':"'Noto Sans 11'",'mobi/phosh/osk/terminal/shortcuts':"['Tab', 'Escape', '<ctrl>', 'Left', 'Right']"}
+            expect={'mobi/phosh/shell/favorites':'@as []','mobi/phosh/shell/force-adaptive':'@as []','mobi/phosh/shell/shell-layout':"'device'",'org/gnome/desktop/screensaver/lock-enabled':'true','mobi/phosh/shell/lockscreen/require-unlock':'true','org/gnome/desktop/input-sources/sources':"[('xkb', 'br')]",'org/gnome/desktop/wm/preferences/button-layout':"':close'",'org/gnome/desktop/interface/font-name':"'Noto Sans 11'",'mobi/phosh/osk/terminal/shortcuts':"['Tab', 'Escape', '<ctrl>', 'Left', 'Right']"}
             for k,v in expect.items(): self.assertEqual(output('dconf','read','/'+k,env=env).decode().strip(),v)
     @unittest.skipUnless(STAGE,'real ELFs & catalog only in ARM post-build stage')
     def test_arm_payload(self):
