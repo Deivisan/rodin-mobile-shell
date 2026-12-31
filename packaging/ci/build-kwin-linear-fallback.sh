@@ -29,8 +29,15 @@ g++ -std=c++23 -Wall -Wextra -Werror -fPIC -I"$SRC/src/wayland-client" \
 "$WORK/kwin-linear-contract" | tee "$DIST/contract-test.txt"
 endgroup
 group "build KWin ARM64 (CI only)"
+# Match the ARM distro reference, not CMake Release's implicit -O3 or an
+# unconfigured non-makepkg link (which had introduced extra direct dependencies).
+# The installed baseline .BUILDINFO uses the same GCC/glibc/Qt and !lto/!debug.
+export CFLAGS="-march=armv8-a -mno-omit-leaf-frame-pointer -O2 -pipe -fstack-protector-strong -fno-plt -fexceptions -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security -fstack-clash-protection -fno-omit-frame-pointer"
+export CXXFLAGS="$CFLAGS -Wp,-D_GLIBCXX_ASSERTIONS"
+export LDFLAGS="-Wl,-O1 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,-z,pack-relative-relocs"
+note 'distro_recipe=kwin-6.8.4-3-arm64-makepkg-flags-v2 (!lto,!debug)'
 cmake -S "$SRC" -B "$WORK/kwin-build" -G Ninja \
-    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DKDE_INSTALL_LIBEXECDIR=lib \
+    -DCMAKE_INSTALL_PREFIX=/usr -DKDE_INSTALL_LIBEXECDIR=lib \
     -DBUILD_TESTING=OFF -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 cmake --build "$WORK/kwin-build" --parallel 4
 DESTDIR="$STAGE" cmake --install "$WORK/kwin-build"
