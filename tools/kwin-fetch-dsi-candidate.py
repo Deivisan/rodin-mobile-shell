@@ -8,8 +8,8 @@ from contextlib import closing
 import tarfile
 from importlib.machinery import SourceFileLoader
 g=SourceFileLoader('kwin_abi',str(pathlib.Path(__file__).with_name('kwin-candidate-abi.py'))).load_module()
-repo='Deivisan/rodin-mobile-shell';runid=52887404307
-head='d28e557c29d55e3b21dfbcd1961f61600372ebce'
+repo='Deivisan/rodin-mobile-shell';runid=52890062671
+head='089650a9c8b4dcf67a16cb09a281657f40fffd72'
 source='f5aab060c861f0961b747585da631d7bd781052d5096335af2afbec535daad2b'
 member='kwin-linear-fallback-aarch64-alarm.tar.zst'
 def api(path,**kwargs):
