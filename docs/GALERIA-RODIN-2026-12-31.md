@@ -10,7 +10,7 @@
 | [Plasma Mobile](#plasma-mobile--32-capturas) | **32** | ✅ Meta visual de 30 atingida; apps, temas, ajustes e split vertical |
 | [GNOME Mobile](#gnome-mobile--31-capturas) | **31** | ✅ Meta visual atingida; gestos sintéticos, split, apps e temas |
 | [Phosh](#phosh--30-capturas) | **30** | ✅ Meta visual atingida; bloqueio, navegação, teclado e configurações |
-| [Omarchy Mobile](#omarchy-mobile--36-capturas) | **36** | 🟠 Galeria visual da adaptação QML sobre KWin; Hyprland falhou |
+| [Omarchy Mobile](#omarchy-mobile--36-capturas) | **36** | 🟠 Galeria visual da adaptação QML sobre KWin; Hyprland já iniciou em prova separada (software) |
 
 Nenhuma dessas contagens equivale à porcentagem do port. Umbriel + Noctalia e Sailfish aguardam provas visuais deste lote.
 
@@ -214,3 +214,9 @@ As duas imagens abaixo foram produzidas no Rodin .166, não em QEMU. São canár
 [Recibo Wine](https://github.com/Deivisan/Rodin-Benchmarks/blob/e6273c6ca4ce549923c9d362fff22aaa5659e6ef/gaming/evidence/modern/README.md#a-primeira-janela-windows-desta-bancada) · [Recibo Sailfish](https://github.com/Deivisan/rodin-mobile-shell/blob/1e25db4d040864c230b8e9d443e56673f6b14313/research/sailfish-rodin.md#o-frame-diagnóstico-não-entra-na-galeria-de-interfaces) · [Benchmark Vulkan mínimo 128×128, CSV bruto](https://github.com/Deivisan/Rodin-Benchmarks/blob/2ab51107a62d7f6003bc9e36843645bfc9df674a/gaming/evidence/modern/README.md#fps-sem-o-limitador-do-jogo-medido-no-rodin).
 
 O benchmark mediu 7.561,19 quadros/s concluídos na carga mínima sem limitador, mas não produziu gameplay ou apresentação física; não é o máximo de FPS de jogos. Não acrescentamos imagens artificiais desse benchmark.
+
+## Hyprland nativo — primeira janela real
+
+<a href="https://github.com/Deivisan/rodin-mobile-shell/blob/d2c8c1ff14e4b2146d651ab283ddb969ffe716c1/visual-qa/evidence/omarchy-hyprland-rodin-20261231/hyprland-native-files.png"><img src="https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/d2c8c1ff14e4b2146d651ab283ddb969ffe716c1/visual-qa/evidence/omarchy-hyprland-rodin-20261231/hyprland-native-files.png" width="260" alt="Dolphin real no Hyprland nativo do Rodin, saída virtual aninhada"></a>
+
+**PASS parcial:** Hyprland 0.57.2 executado no Rodin ARM64, saída WAYLAND-1 1280×720@60, Dolphin mapeado e visível, acceptsInput=true, xwayland=false. Captura do compositor pai em 540×960; recorte pela geometria paisagem do filho. Renderização por software, **não acelerada pela Mali**. Não comprova ainda o shell Omarchy completo sobre Hyprland nem desempenho no painel. [Recibo](https://github.com/Deivisan/rodin-mobile-shell/blob/d2c8c1ff14e4b2146d651ab283ddb969ffe716c1/research/omarchy-mobile.md). Esta captura adicional não altera a contagem das 36 imagens da adaptação QML sobre KWin.
