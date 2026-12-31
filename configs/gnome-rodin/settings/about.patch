@@ -1,0 +1,141 @@
+diff --git a/panels/system/about/cc-about-page.c b/panels/system/about/cc-about-page.c
+index deb2878..205022c 100644
+--- a/panels/system/about/cc-about-page.c
++++ b/panels/system/about/cc-about-page.c
+@@ -541,16 +541,25 @@ get_cpu_info ()
+     counts = g_hash_table_new (g_str_hash, g_str_equal);
+     info = glibtop_get_sysinfo ();
+ 
++    if (!info || info->ncpu == 0 || info->ncpu > G_N_ELEMENTS (info->cpuinfo))
++        return g_strdup (_("Not reported"));
++
+     /* count duplicates */
+     for (i = 0; i != info->ncpu; ++i) {
+         const char *const keys[] = { "model name", "cpu", "Processor", "Model Name" };
+         char *model;
+         int *count;
+ 
++        if (!info->cpuinfo[i].values)
++            continue;
+         model = NULL;
+ 
+         for (j = 0; model == NULL && j != G_N_ELEMENTS (keys); ++j) {
+             model = g_hash_table_lookup (info->cpuinfo[i].values, keys[j]);
++            while (model && g_ascii_isspace (*model))
++                model++;
++            if (model && !*model)
++                model = NULL;
+         }
+ 
+         if (model == NULL)
+@@ -563,6 +572,14 @@ get_cpu_info ()
+             g_hash_table_replace (counts, model, GINT_TO_POINTER (GPOINTER_TO_INT (count) + 1));
+     }
+ 
++    if (g_hash_table_size (counts) == 0) {
++        guint n = (guint) info->ncpu;
++
++        /* No model string in this session's cpuinfo (common on arm64). */
++        return g_strdup_printf (ngettext ("%u logical processor (model not reported)",
++                                          "%u logical processors (model not reported)", n), n);
++    }
++
+     cpu = g_string_new (NULL);
+     g_hash_table_iter_init (&iter, counts);
+     while (g_hash_table_iter_next (&iter, &key, &value)) {
+@@ -725,6 +742,23 @@ get_ram_size_dmi (void)
+     return ram_total;
+ }
+ 
++static char *
++format_memory_details (void)
++{
++    guint64 bytes = get_ram_size_dmi ();
++    gboolean from_firmware = bytes != 0;
++    g_autofree char *size = NULL;
++
++    if (!from_firmware)
++        bytes = get_ram_size_libgtop ();
++    if (bytes == 0)
++        return g_strdup (_("Not reported"));
++
++    size = g_format_size_full (bytes, G_FORMAT_SIZE_IEC_UNITS);
++    return g_strdup_printf (from_firmware ? _("%s (installed memory reported by firmware)")
++                                        : _("%s (total reported by the kernel)"), size);
++}
++
+ static void
+ system_details_window_title_print_padding (const gchar *title, GString *dst_string, gsize maxlen)
+ {
+@@ -750,7 +784,6 @@ on_copy_row_activated_cb (GtkWidget *widget, CcAboutPage *self)
+     GdkDisplay *display;
+     g_autofree gchar *date_string = NULL;
+     g_autoptr(GDateTime) date = NULL;
+-    guint64 ram_size;
+     g_autofree char *memory_text = NULL;
+     g_autofree char *cpu_text = NULL;
+     g_autofree char *os_type_text = NULL;
+@@ -792,10 +825,7 @@ on_copy_row_activated_cb (GtkWidget *widget, CcAboutPage *self)
+ 
+     g_string_append (result_str, "- ");
+     system_details_window_title_print_padding ("**Memory:**", result_str, 0);
+-    ram_size = get_ram_size_dmi ();
+-    if (ram_size == 0)
+-        ram_size = get_ram_size_libgtop ();
+-    memory_text = g_format_size_full (ram_size, G_FORMAT_SIZE_IEC_UNITS);
++    memory_text = format_memory_details ();
+     g_string_append_printf (result_str, "%s\n", memory_text);
+ 
+     g_string_append (result_str, "- ");
+@@ -874,7 +904,6 @@ on_copy_row_activated_cb (GtkWidget *widget, CcAboutPage *self)
+ static void
+ cc_about_page_setup_overview (CcAboutPage *self)
+ {
+-    guint64 ram_size;
+     g_autofree char *memory_text = NULL;
+     g_autofree char *cpu_text = NULL;
+     g_autofree char *os_type_text = NULL;
+@@ -894,10 +923,7 @@ cc_about_page_setup_overview (CcAboutPage *self)
+     adw_action_row_set_subtitle (self->firmware_version_row, firmware_version_text);
+     gtk_widget_set_visible (GTK_WIDGET (self->firmware_version_row), firmware_version_text != NULL);
+ 
+-    ram_size = get_ram_size_dmi ();
+-    if (ram_size == 0)
+-        ram_size = get_ram_size_libgtop ();
+-    memory_text = g_format_size_full (ram_size, G_FORMAT_SIZE_IEC_UNITS);
++    memory_text = format_memory_details ();
+     adw_action_row_set_subtitle (self->memory_row, memory_text);
+ 
+     cpu_text = get_cpu_info ();
+diff --git a/po/pt_BR.po b/po/pt_BR.po
+index 1d29a35..f340d6c 100644
+--- a/po/pt_BR.po
++++ b/po/pt_BR.po
+@@ -10598,6 +10598,27 @@ msgstr[1] "%u entradas"
+ msgid "System Sounds"
+ msgstr "Sons do sistema"
+ 
++#: panels/system/about/cc-about-page.c
++msgid "Not reported"
++msgstr "Não informado"
++
++#: panels/system/about/cc-about-page.c
++#, c-format
++msgid "%u logical processor (model not reported)"
++msgid_plural "%u logical processors (model not reported)"
++msgstr[0] "%u processador lógico (modelo não informado)"
++msgstr[1] "%u processadores lógicos (modelo não informado)"
++
++#: panels/system/about/cc-about-page.c
++#, c-format
++msgid "%s (installed memory reported by firmware)"
++msgstr "%s (memória instalada informada pelo firmware)"
++
++#: panels/system/about/cc-about-page.c
++#, c-format
++msgid "%s (total reported by the kernel)"
++msgstr "%s (total informado pelo kernel)"
++
+ #~ msgid "No Fingerprint device"
+ #~ msgstr "Nenhum dispositivo de impressão digital"
+ 

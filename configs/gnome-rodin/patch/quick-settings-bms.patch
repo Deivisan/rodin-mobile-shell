@@ -1,0 +1,42 @@
+diff --git a/js/js-resources.gresource.xml b/js/js-resources.gresource.xml
+index e071202..e4517e8 100644
+--- a/js/js-resources.gresource.xml
++++ b/js/js-resources.gresource.xml
+@@ -99,6 +99,7 @@
+     <file>ui/main.js</file>
+     <file>ui/messageList.js</file>
+     <file>ui/messageTray.js</file>
++    <file>ui/rodinBatteryReadout.js</file>
+     <file>ui/modalDialog.js</file>
+     <file>ui/mpris.js</file>
+     <file>ui/notificationDaemon.js</file>
+diff --git a/js/ui/status/system.js b/js/ui/status/system.js
+index c2dafba..6688c13 100644
+--- a/js/ui/status/system.js
++++ b/js/ui/status/system.js
+@@ -9,6 +9,7 @@ import St from 'gi://St';
+ import UPower from 'gi://UPowerGlib';
+ 
+ import * as SystemActions from '../../misc/systemActions.js';
++import {attachBatteryReadout} from '../rodinBatteryReadout.js';
+ import * as Main from '../main.js';
+ import * as PopupMenu from '../popupMenu.js';
+ 
+@@ -310,6 +311,17 @@ class SystemItem extends QuickSettingsItem {
+ 
+         this._powerToggle = new PowerToggle();
+         this.child.add_child(this._powerToggle);
++        if ((GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin')) {
++            // Supplement, do not duplicate, a live UPower row. This label cannot
++            // switch charging, trigger a radio or open a settings application.
++            const readout = new St.Label({
++                visible: false,
++                reactive: false,
++                y_align: Clutter.ActorAlign.CENTER,
++            });
++            this.child.add_child(readout);
++            attachBatteryReadout(this, this._powerToggle, readout);
++        }
+ 
+         this._laptopSpacer = new Clutter.Actor({x_expand: true});
+         this._powerToggle.bind_property('visible',
