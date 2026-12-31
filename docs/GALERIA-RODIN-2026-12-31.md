@@ -1,6 +1,6 @@
 # 📱 Rodin — galeria nativa
 
-**129 capturas selecionadas, executadas no próprio POCO X7 Pro Rodin.** 121 em sessões com tema predominantemente escuro e 8 em tema claro. Clique em uma miniatura para abrir a imagem original.
+**129 capturas selecionadas, executadas no próprio POCO X7 Pro Rodin.** 121 em sessões com tema predominantemente escuro e 8 em tema claro. Clique em uma miniatura para abrir a imagem original. A seção de [jogos e emuladores](#jogos-e-emuladores--3-capturas-nativas) reúne 3 capturas de gameplay nativo adicionais.
 
 > [!NOTE]
 > Estas são sessões ARM64 de teste em monitores virtuais do aparelho, com renderização por software. Não são fotos/capturas do painel DSI, nem provas de aceleração Mali-G720.
@@ -188,3 +188,16 @@ Phosh e Phoc 0.59.0, HEADLESS-1 1080×2400, escala 2, pixman/CPU. Navegação, p
 ---
 
 [Manifesto dos 129 PNGs selecionados](assets/galeria-rodin-nativo/manifest.json) — origem, versão, dimensão, tema e SHA-256 de cada captura. Cada imagem é uma cópia byte a byte do original; nenhum retoque ou montagem.
+
+
+## Jogos e emuladores — 3 capturas nativas
+
+**PPSSPP 1.20.4 · Sky Hopper v0.2 (MIT)** — executado no Rodin .166, saída virtual Wayland, resolução interna 480×272 (1×), OpenGL por software **llvmpipe**. Entrada por teclado virtual. Não é prova de aceleração Mali ou desempenho sustentado.
+
+| **Partida com FPS + frametime** | **Jogabilidade** | **Placar de outra tentativa** |
+|:---:|:---:|:---:|
+| <a href="https://github.com/Deivisan/Rodin-Benchmarks/blob/5d5abb351aaa6e2f0a87bbdcb32efbf0bf63ff75/gaming/evidence/native/rodin-sky-hopper-hud.png"><img src="https://raw.githubusercontent.com/Deivisan/Rodin-Benchmarks/5d5abb351aaa6e2f0a87bbdcb32efbf0bf63ff75/gaming/evidence/native/rodin-sky-hopper-hud.png" width="300" alt="Sky Hopper, personagem no ar, FPS 58 no HUD do PPSSPP"></a><br><sub>58,0 FPS instantâneos no HUD real</sub> | <a href="https://github.com/Deivisan/Rodin-Benchmarks/blob/5d5abb351aaa6e2f0a87bbdcb32efbf0bf63ff75/gaming/evidence/native/rodin-sky-hopper-gameplay.png"><img src="https://raw.githubusercontent.com/Deivisan/Rodin-Benchmarks/5d5abb351aaa6e2f0a87bbdcb32efbf0bf63ff75/gaming/evidence/native/rodin-sky-hopper-gameplay.png" width="300" alt="Sky Hopper, partida real com plataformas flutuantes"></a><br><sub>Personagem em movimento</sub> | <a href="https://github.com/Deivisan/Rodin-Benchmarks/blob/5d5abb351aaa6e2f0a87bbdcb32efbf0bf63ff75/gaming/evidence/native/rodin-sky-hopper-result.png"><img src="https://raw.githubusercontent.com/Deivisan/Rodin-Benchmarks/5d5abb351aaa6e2f0a87bbdcb32efbf0bf63ff75/gaming/evidence/native/rodin-sky-hopper-result.png" width="300" alt="Sky Hopper, tela de resultado com 94 pontos"></a><br><sub>94 pontos (pontuação, não FPS)</sub> |
+
+O overlay é do próprio PPSSPP. Em uma série separada de 45 intervalos de submissão de buffers Wayland (0,831 s), a mediana foi **16,12 ms** e p95 **31,98 ms** — não é tempo de GPU nem apresentação no painel físico. [Relatório, comandos e CSV](https://github.com/Deivisan/Rodin-Benchmarks/blob/5d5abb351aaa6e2f0a87bbdcb32efbf0bf63ff75/gaming/evidence/native/README.md). Jogo por [Danyele360](https://github.com/Danyele360/sky-hopper-psp/releases/tag/v0.2), licença MIT.
+
+Estas três capturas são adicionais: não alteram a contagem de 129 imagens de interfaces acima. 
