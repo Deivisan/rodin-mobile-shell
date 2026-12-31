@@ -1,0 +1,210 @@
+{
+  "status": "ELF_AND_VERSION_NODES_PASS_ONLY",
+  "runtime": "NOT_TESTED",
+  "binaries": [
+    {
+      "file": "lib/libQt5Sensors.so.5.15.19",
+      "sha256": "cacdb187b696e2650940e2f3c3e10e085669ec9ebd8245a609d54b1b9aac3150",
+      "machine": "AArch64",
+      "needed": [
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libc.so.6"
+      ],
+      "required_versions": {
+        "libstdc++.so.6": [
+          "CXXABI_1.3",
+          "CXXABI_1.3.9",
+          "GLIBCXX_3.4"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.17"
+        ],
+        "libQt5Core.so.5": [
+          "Qt_5",
+          "Qt_5_PRIVATE_API"
+        ]
+      }
+    },
+    {
+      "file": "qa/qtsensors-probe-arm64",
+      "sha256": "4606e4592ce0c6dbd4cac6654b2b9d8915f23ec766811df295ef9653921a80a9",
+      "machine": "AArch64",
+      "needed": [
+        "libQt5Sensors.so.5",
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ],
+      "required_versions": {
+        "libgcc_s.so.1": [
+          "GCC_3.0"
+        ],
+        "libc.so.6": [
+          "GLIBC_2.17",
+          "GLIBC_2.34"
+        ],
+        "libstdc++.so.6": [
+          "CXXABI_1.3"
+        ],
+        "libQt5Core.so.5": [
+          "Qt_5"
+        ],
+        "libQt5Sensors.so.5": [
+          "Qt_5"
+        ]
+      },
+      "interpreter": "/lib/ld-linux-aarch64.so.1"
+    }
+  ],
+  "transitive_closure": [
+    {
+      "file": "ld-linux-aarch64.so.1",
+      "needed": []
+    },
+    {
+      "file": "libQt5Core.so.5.15.19",
+      "needed": [
+        "libsystemd.so.0",
+        "libz.so.1",
+        "libdouble-conversion.so.3",
+        "libicui18n.so.78",
+        "libicuuc.so.78",
+        "libpcre2-16.so.0",
+        "libzstd.so.1",
+        "libglib-2.0.so.0",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libQt5Sensors.so.5.15.19",
+      "needed": [
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "libc.so.6",
+      "needed": [
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libdouble-conversion.so.3.4.0",
+      "needed": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libgcc_s.so.1",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "libglib-2.0.so.0.9000.3",
+      "needed": [
+        "libpcre2-8.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libicudata.so.78.3",
+      "needed": []
+    },
+    {
+      "file": "libicui18n.so.78.3",
+      "needed": [
+        "libicuuc.so.78",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libicuuc.so.78.3",
+      "needed": [
+        "libicudata.so.78",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libm.so.6",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libpcre2-16.so.0.17.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libpcre2-8.so.0.17.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libstdc++.so.6.0.35",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1",
+        "libgcc_s.so.1"
+      ]
+    },
+    {
+      "file": "libsystemd.so.0.46.0",
+      "needed": [
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libz.so.1.4",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "libzstd.so.1.6.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "file": "qtsensors-probe-arm64",
+      "needed": [
+        "libQt5Sensors.so.5",
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "lomiri-rodin-qtsensors-arm64.tar.gz",
+  "bytes": 4617037,
+  "sha256": "76701d3ed5752468494d9ab29b12cb749f1c641c5a20cfb5204492717f462b61",
+  "status": "CORE_CROSS_ELF_ONLY_RUNTIME_NOT_TESTED",
+  "backends": "NOT_BUILT/NOT_TESTED"
+}
