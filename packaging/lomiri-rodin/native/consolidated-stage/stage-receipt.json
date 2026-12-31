@@ -1,0 +1,17 @@
+{
+  "status": "STAGE_AND_ELF_CLOSURE_PASS_ONLY",
+  "runtime": "NOT_TESTED",
+  "qtmir": "NOT_BUILT",
+  "providers": {
+    "deviceinfo": 18,
+    "properties-process": 25,
+    "gsettings-qt": 9,
+    "api28": 41,
+    "qtsensors-core": 136
+  },
+  "files": 229,
+  "owners_sha256": "91b97d579b5cb2825280802105827a36f00e99353ed50d522c59b83a8a63e06e",
+  "elfs": 11,
+  "transitive_elfs": 64,
+  "no_collisions": true
+}
