@@ -1,0 +1,96 @@
+diff --git a/overlay/mobile/kit/ChoicePicker.qml b/overlay/mobile/kit/ChoicePicker.qml
+index fbf3dfb..57e46fb 100644
+--- a/overlay/mobile/kit/ChoicePicker.qml
++++ b/overlay/mobile/kit/ChoicePicker.qml
+@@ -36,10 +36,16 @@ MenuOverlay {
+             boundsBehavior: Flickable.StopAtBounds
+             model: picker.options
+             delegate: Rectangle {
++                id: option
+                 required property var modelData
+                 readonly property bool isCurrent: modelData.value === picker.current
+                 width: list.width
+                 height: 64
++                Accessible.role: Accessible.RadioButton
++                Accessible.name: modelData.label
++                Accessible.checked: isCurrent
++                Accessible.onPressAction: option.choose()
++                function choose() { picker.chosen(modelData.value); picker.open = false; }
+                 radius: MobileTheme.radius(16)
+                 color: isCurrent ? MobileTheme.selection : MobileTheme.surface
+                 border.width: isCurrent ? 1 : 0
+@@ -48,26 +54,30 @@ MenuOverlay {
+                     anchors.verticalCenter: parent.verticalCenter
+                     anchors.left: parent.left
+                     anchors.leftMargin: 18
++                    anchors.right: currentBadge.visible ? currentBadge.left : parent.right
++                    anchors.rightMargin: currentBadge.visible ? 10 : 18
+                     text: modelData.label
++                    textFormat: Text.PlainText
++                    maximumLineCount: 2
++                    elide: Text.ElideRight
++                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                     color: MobileTheme.foreground
+                     font.family: MobileTheme.fontFamily
+                     font.pixelSize: 18
+                 }
+                 Text {
+-                    visible: parent.isCurrent
++                    id: currentBadge
++                    visible: option.isCurrent
+                     anchors.verticalCenter: parent.verticalCenter
+                     anchors.right: parent.right
+                     anchors.rightMargin: 18
+-                    text: "Current"
++                    text: Qt.locale().name.toLowerCase().startsWith("pt") ? "Atual" : "Current"
+                     color: MobileTheme.accent
+                     font.family: MobileTheme.fontFamily
+                     font.pixelSize: 13
+                 }
+                 TapHandler {
+-                    onTapped: {
+-                        picker.chosen(modelData.value);
+-                        picker.open = false;
+-                    }
++                    onTapped: option.choose()
+                 }
+             }
+         }
+diff --git a/overlay/mobile/kit/MenuOverlay.qml b/overlay/mobile/kit/MenuOverlay.qml
+index d1178f7..e5000ba 100644
+--- a/overlay/mobile/kit/MenuOverlay.qml
++++ b/overlay/mobile/kit/MenuOverlay.qml
+@@ -12,11 +12,14 @@ Item {
+     signal closed()
+ 
+     anchors.fill: parent
+-    visible: open || opacity > 0.01
+-    opacity: open ? 1 : 0
+-    Behavior on opacity { NumberAnimation { duration: overlay.duration; easing.type: Easing.OutCubic } }
+-    onOpenChanged: if (open) wasOpen = true
+-    onOpacityChanged: if (wasOpen && !open && opacity <= 0.01) { wasOpen = false; closed() }
++    // Paint the opaque scrim from the first visible frame through dismissal.
++    // Only the contents fade: underlying text must not shine through the sheet.
++    property real progress: open ? 1 : 0
++    visible: open || progress > 0
++    Behavior on progress { NumberAnimation { duration: overlay.duration; easing.type: Easing.OutCubic } }
++    function finishClose() { if (wasOpen && !open && progress === 0) { wasOpen = false; closed(); } }
++    onOpenChanged: { if (open) wasOpen = true; else finishClose(); }
++    onProgressChanged: finishClose()
+ 
+     Rectangle {
+         anchors.fill: parent
+@@ -27,11 +30,9 @@ Item {
+     Item {
+         id: body
+         anchors.fill: parent
+-        scale: overlay.open ? 1 : 0.96
++        scale: 0.96 + 0.04 * overlay.progress
+         transformOrigin: Item.Center
+-        opacity: overlay.open ? 1 : 0
+-        Behavior on scale { NumberAnimation { duration: overlay.duration; easing.type: Easing.OutCubic } }
+-        Behavior on opacity { NumberAnimation { duration: overlay.duration; easing.type: Easing.OutCubic } }
++        opacity: overlay.progress
+ 
+     }
+ }

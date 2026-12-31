@@ -92,3 +92,23 @@ uma calculadora ausente da gaveta. Nenhum pacote é desinstalado.
 O [leitor de desktop entries do Quickshell](https://github.com/quickshell-mirror/quickshell/blob/9b0f339b19057f4731bf3b48293307d7ef241671/src/core/desktopentry.cpp)
 usa `completeBaseName()` no nome do arquivo; os [IDs de desktop do freedesktop.org](https://specifications.freedesktop.org/desktop-entry/latest-single/)
 também distinguem a identidade do nome apresentado na interface.
+
+### #57 · Modal renderizado no Qt Quick
+
+O seletor não deixa a tela anterior aparecer mesmo durante a animação de
+abertura. Um nome longo ocupa no máximo duas linhas, preserva o marcador
+**Atual** e fica disponível por inteiro como nome acessível. Tocar fora cancela;
+selecionar uma opção dispara apenas uma escolha. O teste usa os dois QML do
+perfil preparado (`ChoicePicker.qml`, `MenuOverlay.qml`) em Qt Quick 6.8.2,
+backend software/offscreen x86_64, e uma paleta de teste no lugar do tema da
+sessão. Nenhum compositor nem display físico do Rodin participa deste ensaio.
+
+[Captura 390×868 do componente de teste em português](evidence/picker-390x868-ptBR.png).
+Pontos exercitados: 320×720, 390×868, 444×986, 868×390; leitura do pixel do
+scrim, área dos textos, clique externo e evento touch sintético na segunda
+opção. Para repetir, exporte `RODIN_QMLTESTRUNNER` com o caminho do
+`qmltestrunner` Qt 6, com Qt Quick/Qt Test instalados, além de
+`RODIN_OMARCHY_UPSTREAM` e `RODIN_QMLCACHEGEN`, e rode a suíte. Para salvar a
+captura, defina `RODIN_MODAL_CAPTURE` como um **novo** destino PNG. Os bytes
+dependem da fonte e da versão do Qt; os testes comparam posições e cores, não
+um hash global de pixels.
