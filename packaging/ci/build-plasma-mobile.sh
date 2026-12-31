@@ -13,6 +13,14 @@ else
     note "Rodin Navigation tutorial raster-safe patch not applied (source not pinned to 6.8.4)"
 fi
 group "cmake plasma-mobile"
+folio_patch="$ROOT/patches/plasma-mobile/0007-folio-handset-drawer.patch"
+if [[ "$(git -C "$WORK/plasma-mobile" rev-parse HEAD)" == 31aaf38d87cf34b01a59773b3a8fcb2da9a5efa0 ]]; then
+    git -C "$WORK/plasma-mobile" apply --check "$folio_patch"
+    git -C "$WORK/plasma-mobile" apply "$folio_patch"
+    note "Rodin Folio portrait drawer patch sha256=$(sha256sum "$folio_patch" | cut -d' ' -f1)"
+else
+    note "Rodin Folio portrait drawer patch not applied (source not pinned to 6.8.4)"
+fi
 cmake -S "$WORK/plasma-mobile" -B "$WORK/plasma-mobile/build" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DKDE_INSTALL_LIBEXECDIR=lib \
     -DBUILD_TESTING=OFF -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
