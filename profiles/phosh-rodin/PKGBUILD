@@ -1,0 +1,36 @@
+pkgname=phosh-rodin-profile
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Phosh-Rodin opt-in profile, requires the actual patched ARM native stack"
+arch=('aarch64')
+url='https://github.com/Deivisan/rodin-mobile-shell'
+license=('GPL-3.0-or-later')
+depends=('phosh-rodin-native=0.59.0' 'rodin-host-capabilities>=0.1.0' 'dconf' 'python' 'python-gobject' 'gnome-session' 'coreutils' 'bash')
+# phosh-rodin-native must be provided by the actual pinned, patched runtime,
+# not a dummy provider or unpatched upstream package. No fake runtime payload.
+source=('stage.sh' "session::file://$startdir/bin/session" "places.py::file://$startdir/bin/places.py" "panel-probe.py::file://$startdir/bin/panel-probe.py"
+        "setup.py::file://$startdir/bin/setup.py" "session.desktop::file://$startdir/data/session.desktop" "phoc.ini::file://$startdir/data/phoc.ini"
+        "dconf-profile::file://$startdir/data/dconf-profile" "lockscape.svg::file://$startdir/data/lockscape.svg" "settings::file://$startdir/data/settings")
+sha256sums=(
+  '10fbaad0a2a5c1e4a33c1ef895476bb1c000124f1a8fd1d7295124045c03d109'
+  '5e43af530f27ca036102a4157a955735f0e2559abfc6f2ab1f7f13221f0520cd'
+  'be2d304a3f01830e7e0638ad53f561626155cc75f7345c193fd0e027fe00aba7'
+  '79c55648615a5b38a821c73a91e48683dab5bbf66a25910d967814f306c40053'
+  '5784fb953711645461d6700c523ff20e73aa7ca8afbc1f5cfaad0c91803f6be0'
+  'c148efd0934869273e0ba1a2f223c1533474581ebc5e7592c428e66e69753e03'
+  '2e59f941b39d7051020da59fac560da4b16d23fafaac7c35278394a936e3ec08'
+  'c0611bfe9ddb0bcaf1d4a806ff6c65091efa03012b51ac70ae4f52fe03fe37cc'
+  '97755f24ed37c612155f28bf2305db9fa58549d62f7c40685ef9f4d2f9b7afbc'
+  '48219cd5e00d0b603f8c295be555b44ed1792b57bc37e4fe5357a5d51a33ed3e'
+ )
+package() {
+  local tree="$srcdir/profile"
+  install -Dm755 "$srcdir/stage.sh" "$tree/stage.sh"
+  for f in session places.py panel-probe.py setup.py; do
+    install -Dm755 "$srcdir/$f" "$tree/bin/$f"
+  done
+  for f in session.desktop phoc.ini dconf-profile lockscape.svg settings; do
+    install -Dm644 "$srcdir/$f" "$tree/data/$f"
+  done
+  "$tree/stage.sh" --alpm "$pkgdir"
+}
