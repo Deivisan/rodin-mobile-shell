@@ -1,0 +1,43 @@
+{
+  "effect_failure_before": "TaskList.qml:129:33 Type annotations on default parameters are not supported; mobiletaskswitcher enabled and discovered but did not load. TasksModel 3 mapped windows non-skip; ActivityManager present.",
+  "patch": {
+    "original_sha256": "d64c29d4af10c4aa1f0fdbfcfcc79c04790b2061ad8d8ce14568bd9a3a3f45b5",
+    "candidate_sha256": "bc47ed80daa1052e9dca0780394404cad5581376c0b2b1c974a135a935ad0b9f",
+    "scope": "remove int/void type annotations only from setTaskOffsetValue with defaults; body/defaults unchanged; other typed helpers compiled and left intact",
+    "qmlcachegen_original": "FAIL exact Type annotations on default parameters",
+    "qmlcachegen_candidate": "PASS"
+  },
+  "new_physical_result": "PASS native DSI, KWin Mali, corrected Recents mobiletaskswitcher loaded, two visible cards Calculator/Settings; private synthetic touch activated effect without fallback; global shortcuts only child; duration factor 0.65",
+  "before_inventory": {
+    "known": 55,
+    "reported_supported_with_diagnostic_override": 55,
+    "loaded": 24,
+    "enabled_missing": [
+      "mobiletaskswitcher"
+    ]
+  },
+  "after_inventory": {
+    "known": 55,
+    "reported_supported_with_diagnostic_override": 55,
+    "loaded": 25,
+    "enabled_missing": []
+  },
+  "frame_sha256": "ee4f20dc532b9e7cccd80a0f76a10d1ffc60bb4bc98897a776fc0e505b0d33ca",
+  "firefox": {
+    "DNS_google": true,
+    "visible_public_page": "www.google.com",
+    "login": false,
+    "keyboard_visible": true,
+    "sha256": "9dd6b9a98c2f1bb673899e5d841a9d1d7611140dee97c610b86f1951744986f6",
+    "network": "existing shared network in isolated app test, no network configuration changes"
+  },
+  "vlc": {
+    "installed": "VLC 3.0.24-8 / Qt6",
+    "gui_launch": "FAIL no suitable interface module qt",
+    "dummy_gles2_launch": "FAIL video output parent window unavailable",
+    "current_stable_protocol": "xdg_wm_base v6",
+    "vlc_legacy_protocol": "xdg_shell",
+    "native_video_decode_or_audio": "NOT_PROVEN",
+    "cause": "VLC xdg_shell window provider requires obsolete unstable interface, child KWin advertises stable xdg_wm_base; no window created, decoder buffer errors follow."
+  }
+}

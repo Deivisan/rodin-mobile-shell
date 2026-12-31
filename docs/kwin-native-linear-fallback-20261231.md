@@ -120,3 +120,92 @@ A janela Telegram sumia porque a instância D-Bus ativada **não tinha sessão W
 <img src="../visual-qa/plasma-native-20261231/dsi-telegram-wayland-welcome.png" width="300" alt="Telegram Desktop real após correção Wayland"/>
 
 Firefox: janela e teclado visíveis, DNS do Google resolveu pela rede normal do dispositivo (sem alteração de rede; namespace de apps de teste apenas compartilha rede e cópia RO de DNS). O onboarding inicial não mostrou Google. Mensagem de canal encerrado após o stop controlado não comprova crash. VLC instalado, mas módulo Qt da interface não inicializou; a primeira rodada não provou vídeo. Próxima prova específica: perfil Firefox pré-configurado sem onboarding e URL explícita, VLC vout GLES2 com interface dummy, decoder software e clipe sintético mudo (640×360, 30fps, 8s). Nenhum desses resultados é prova de áudio ou hardware decode. [Recibo de QtQuick, Telegram e apps parciais](../visual-qa/plasma-native-20261231/kwin-kbase-qtquick-telegram-repair.json).
+
+### Recents corrigido e auditoria de efeitos
+
+O bug dos aplicativos recentes não era falta de janelas: o TasksModel real encontrou três linhas IsWindow=true/skipTaskbar=false, e ActivityManager/KGlobalAccel estavam presentes. O KWin identifica suporte de animações pelo EGLDisplay do dispositivo primário ([fonte KWin](https://github.com/KDE/kwin/blob/0fc378024a1bc85c6105a347cba626e2e9051bb6/src/scene/workspacescene.cpp#L861-L864)); o dispositivo híbrido kbase pode ter classificação EGL diferente do renderer real Mali já comprovado. O opt-in de diagnóstico `KWIN_EFFECTS_FORCE_ANIMATIONS=1` só no processo privado, `AnimationDurationFactor=0.65` e atalhos privados permitiram uma auditoria útil, mantendo efeitos extras explicitamente desabilitados. **55/55 lógico reportado suportado não significa 55/55 testado.** No primeiro diagnóstico 24 loaded, único explicitamente habilitado faltante: mobiletaskswitcher. O loader tentou carregar e rejeitou o QML em TaskList.qml:129:33 ("Type annotations on default parameters are not supported"). O mesmo erro foi reproduzido por `qmlcachegen --only-bytecode` no PC. O [patch mínimo](../patches/plasma-mobile/0002-recents-qt-default-argument-compat.patch) remove somente int/void na função setTaskOffsetValue, preservando defaults e corpo; bytecode RC0. Os outros helpers foram testados e não exigiram mudanças.
+
+No Rodin, bind RO do TaskList corrigido sem override ActionDrawer/qmldir: mobiletaskswitcher loaded, botão Recentes do filho gera efeito ativo, screenshot mostra cartões Settings+Calculator e Close All. Foi toque sintético controlado no socket próprio, não uma alegação de validação do gesto físico global. O [recibo](../visual-qa/plasma-native-20261231/kwin-recents-apps-correction.json) inclui SHAs, inventário e prova do app.
+
+<img src="../visual-qa/plasma-native-20261231/dsi-recents-mobile-effect.png" width="310" alt="Recents corrigido com cartões de dois apps reais"/>
+
+#### Efeitos: 55 conhecidos, 55 suportados no perfil corrigido, 25 carregados
+
+A tabela é inventário, não execução de cada efeito. "Opcional" significa sem pedido/override de habilitação nesse perfil; não é erro por não estar carregado. Nenhum dos 30 não carregados está explicitamente habilitado no perfil. O único requisito mobile antes ausente era `mobiletaskswitcher`, agora comprovado acima. Não habilitar tudo para inflar completude.
+
+| Efeito | Suportado | Carregado | Configuração/classificação |
+|---|---|---|---|
+| `dialogparent` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `dimscreen` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `eyeonscreen` | Sim | Não | Opcional/transição; não selecionado no perfil |
+| `fade` | Sim | Não | Opcional/transição; não selecionado no perfil |
+| `fadedesktop` | Sim | Não | Desabilitado explicitamente na configuração privada/mobile |
+| `fadingpopups` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `frozenapp` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `fullscreen` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `login` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `logout` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `maximize` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `mobiletaskswitcher` | Sim | Sim | Requisito mobile, corrigido/PASS Recents |
+| `scale` | Sim | Não | Desabilitado explicitamente na configuração privada/mobile |
+| `sessionquit` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `squash` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `translucency` | Sim | Não | Desabilitado explicitamente na configuração privada/mobile |
+| `windowaperture` | Sim | Não | Desabilitado explicitamente na configuração privada/mobile |
+| `blendchanges` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `blur` | Sim | Não | Desabilitado explicitamente na configuração privada/mobile |
+| `colorblindnesscorrection` | Sim | Não | Opcional de acessibilidade/visualização |
+| `colorpicker` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `diminactive` | Sim | Não | Opcional de acessibilidade/visualização |
+| `dwellclicker` | Sim | Não | Opcional de acessibilidade/visualização |
+| `fallapart` | Sim | Não | Opcional/transição; não selecionado no perfil |
+| `glide` | Sim | Não | Opcional/transição; não selecionado no perfil |
+| `hidecursor` | Sim | Não | Opcional de acessibilidade/visualização |
+| `highlightwindow` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `invert` | Sim | Não | Opcional de acessibilidade/visualização |
+| `kscreen` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `magiclamp` | Sim | Não | Opcional/transição; não selecionado no perfil |
+| `magnifier` | Sim | Não | Opcional de acessibilidade/visualização |
+| `mouseclick` | Sim | Não | Opcional de diagnóstico |
+| `mousemark` | Sim | Não | Opcional de acessibilidade/visualização |
+| `outputlocator` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `overview` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `screenedge` | Sim | Não | Desabilitado explicitamente na configuração privada/mobile |
+| `screentransform` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `shakecursor` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `sheet` | Sim | Não | Opcional/transição; não selecionado no perfil |
+| `showcompositing` | Sim | Não | Opcional de diagnóstico |
+| `showfps` | Sim | Não | Opcional de diagnóstico |
+| `showpaint` | Sim | Não | Opcional de diagnóstico |
+| `slide` | Sim | Não | Desabilitado explicitamente na configuração privada/mobile |
+| `slideback` | Sim | Não | Opcional/transição; não selecionado no perfil |
+| `slidingnotifications` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `slidingpopups` | Sim | Não | Desabilitado explicitamente na configuração privada/mobile |
+| `startupfeedback` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `systembell` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `thumbnailaside` | Sim | Não | Opcional/transição; não selecionado no perfil |
+| `tileseditor` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `touchpoints` | Sim | Não | Opcional de acessibilidade/visualização |
+| `trackmouse` | Sim | Não | Opcional de acessibilidade/visualização |
+| `windowview` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+| `wobblywindows` | Sim | Não | Desabilitado explicitamente na configuração privada/mobile |
+| `zoom` | Sim | Sim | Carregado por defaults; funcionalidade individual não testada |
+
+Serviços do bus privado naquele ensaio:
+
+| Serviço | Owner | Interpretação |
+|---|---|---|
+| `org.kde.KWin` | Sim | Presente; capacidade individual ainda exige teste |
+| `org.kde.plasmashell` | Sim | Presente; capacidade individual ainda exige teste |
+| `org.kde.ActivityManager` | Sim | Presente; capacidade individual ainda exige teste |
+| `org.kde.kglobalaccel` | Sim | Presente; capacidade individual ainda exige teste |
+| `org.kde.StatusNotifierWatcher` | Não | Ausente: bandeja/StatusNotifier ainda não integrada |
+| `org.freedesktop.Notifications` | Sim | Presente; capacidade individual ainda exige teste |
+| `org.freedesktop.portal.Desktop` | Sim | Presente; capacidade individual ainda exige teste |
+| `org.kde.Solid.PowerManagement` | Não | Ausente no sandbox: energia do sistema não deve ser inferida |
+
+O efeito Recents passou com módulos QML reais do pacote, sem recompilar o driver. A sobreposição anterior de ActionDrawer/QML filesystem revelou warnings de enum/tipos no log stderr (e ícones recolhidos ausentes). **Não promover aquela técnica como solução final.** Usar preset nativo, densidade apropriada e/ou compilar o componente Plasma Mobile com patch em fonte (mantendo registro qrc).
+
+Firefox/Google público também passou em ensaio separado com Qt Quick GPU: screenshot de www.google.com em português, sem conta, teclado visível, DNS OK e rede normal do Rodin. <img src="../visual-qa/plasma-native-20261231/dsi-firefox-google-public.png" width="290" alt="Firefox Google público real no Plasma do Rodin"/>
+
+VLC 3.0.24-8: plugin Qt6 instalado, interface Qt não inicializou; tentativa específica dummy/GLES2 com clip sintético mudo chega ao decoder mas falha na abertura de janela (`parent window not available`) e depois em get_buffer. O [código oficial VLC3](https://github.com/videolan/vlc/blob/3.0.24/modules/video_output/wayland/xdg-shell.c#L192-L206) liga o protocolo legado xdg_shell, enquanto o compositor filho anuncia xdg_wm_base estável v6. Portanto não alegar falha de codec ou GPU; falta caminho de janela compatível (VLC4 ou adaptação do window provider, investigação Qt interface), sem voltar para X11. Áudio/hardware decode seguem não provados.
