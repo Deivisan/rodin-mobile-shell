@@ -62,7 +62,11 @@ PARENTGEOM
     printf '%s  %s\n' '047c40b14be2464b5917c1398da32bcddc096fdb0556d78d7882d1f75e2a5cc7' "$usr/${tile#usr/}" | sha256sum --strict --status -c -
     args+=(--ro-bind "$bundle/kde-overlays/$tile" "/$tile")
     qm=usr/lib/qt6/qml/org/kde/plasma/private/mobileshell
-    for rel in ActionDrawer.qml actiondrawer/private/ContentContainer.qml actiondrawer/private/NotificationDrawer.qml libmobileshellplugin.so; do
+    overlay=(ActionDrawer.qml actiondrawer/private/ContentContainer.qml actiondrawer/private/NotificationDrawer.qml libmobileshellplugin.so)
+    if [[ -f $bundle/config/kde-rodin-qrc-handset.enabled ]]; then
+        overlay+=(StatusBar.qml actiondrawer/private/QuickSettings.qml actiondrawer/private/QuickSettingsMinimizedDelegate.qml)
+    fi
+    for rel in "${overlay[@]}"; do
         [[ -f $usr/${qm#usr/}/$rel && -f $bundle/qrc/$qm/$rel ]]
         args+=(--ro-bind "$bundle/qrc/$qm/$rel" "/$qm/$rel")
     done
