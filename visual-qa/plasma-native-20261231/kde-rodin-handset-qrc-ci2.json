@@ -1,0 +1,20 @@
+{
+  "result": "PINNED_CANDIDATE_ONLY",
+  "abi": "NOT_TESTED",
+  "dsi": "NOT_TESTED",
+  "run_id": 52924837511,
+  "artifact_id": 18313462237,
+  "verified_files": 7,
+  "candidate_sha256": "a42986a180c94c24117c40b1f38daae8cb34b118527eba0e6148c3ac5186b353",
+  "build_id": "7ba7d73411dd8feed5cef3313af4d084ab7fa9d1",
+  "strong_imports": 481,
+  "removed_exports": 0,
+  "old_strong_imports": 480,
+  "new_strong_import": "_ZNK4QUrl8toStringE12QUrlTwoFlagsINS_19UrlFormattingOptionENS_25ComponentFormattingOptionEE@Qt_6",
+  "changed_relative_to_v1": [
+    "StatusBar.qml",
+    "actiondrawer/private/QuickSettings.qml",
+    "actiondrawer/private/QuickSettingsMinimizedDelegate.qml",
+    "libmobileshellplugin.so"
+  ]
+}
