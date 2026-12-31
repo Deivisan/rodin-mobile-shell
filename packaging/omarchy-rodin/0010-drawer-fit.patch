@@ -1,0 +1,67 @@
+diff --git a/overlay/mobile/shell.qml b/overlay/mobile/shell.qml
+index c6c1340..dc92301 100644
+--- a/overlay/mobile/shell.qml
++++ b/overlay/mobile/shell.qml
+@@ -3,6 +3,7 @@
+ // icons are the same in every colour variant.
+ import QtQuick
+ import QtQuick.Layouts
++import QtQuick.Controls as QQC
+ import QtQuick.Window
+ import Quickshell
+ import Quickshell.Io
+@@ -2431,7 +2432,7 @@ ShellRoot {
+                 anchors.fill: parent
+                 anchors.margins: root.page === "spaces" ? 0 : 24
+                 // The keyboard's room, which the window no longer gives up.
+-                anchors.bottomMargin: root.page === "spaces" ? 0 : 24 + root.drawerKeyboardRoom
++                anchors.bottomMargin: root.page === "spaces" ? 0 : Math.max(navigation.height + 4, root.drawerKeyboardRoom + 12)
+                 spacing: root.page === "spaces" ? 0 : 24
+                 Item {
+                     id: drawerHeader
+@@ -2553,6 +2554,14 @@ ShellRoot {
+                     visible: root.page === "apps" && !root.drawerPanelActive
+                     Layout.fillWidth: true; Layout.fillHeight: visible
+                     clip: true; contentHeight: contents.height
++                    // Visible before the first flick when a row continues under the keyboard.
++                    // Passive indicator; it does not intercept the swipe target.
++                    QQC.ScrollIndicator.vertical: QQC.ScrollIndicator {
++                        id: drawerScroll; active: true
++                        visible: appList.contentHeight > appList.height + 1
++                        width: 3; padding: 0
++                        contentItem: Rectangle { implicitWidth: 3; radius: 1.5; color: MobileTheme.accent }
++                    }
+                     // Android 12's stretch at the ends. A drag past an end
+                     // stretches the list away from it: the content stays at
+                     // the bound and verticalOvershoot reports the pull. A
+@@ -2658,8 +2667,14 @@ ShellRoot {
+                                     // Framed: its own width, so a section shorter than a
+                                     // row keeps the grid's spacing (two Android apps were
+                                     // spread across the whole row, October 19).
++                                    id: drawerGrid
+                                     width: MobileTheme.framed ? implicitWidth : parent.width
+-                                    columns: MobileTheme.framed ? 5 : 3
++                                    readonly property int maxColumns: MobileTheme.framed ? 5 : 3
++                                    readonly property int minCell: MobileTheme.framed ? 65 : 78
++                                    columns: Math.max(1, Math.min(maxColumns, Math.floor(
++                                        (contents.width + columnSpacing) / (minCell + columnSpacing))))
++                                    readonly property real cellWidth: Math.max(1,
++                                        (contents.width - (columns - 1) * columnSpacing) / columns)
+                                     columnSpacing: MobileTheme.framed ? 6 : 12; rowSpacing: MobileTheme.framed ? 12 : 24
+                                     Repeater {
+                                         model: section.modelData.apps
+@@ -2668,12 +2683,12 @@ ShellRoot {
+                                             // Framed: fixed cells, so a short search result
+                                             // keeps the grid's spacing.
+                                             Layout.fillWidth: !MobileTheme.framed
+-                                            Layout.preferredWidth: MobileTheme.framed ? (contents.width - 4 * 6) / 5 : 1
++                                            Layout.preferredWidth: MobileTheme.framed ? drawerGrid.cellWidth : 1
+                                             implicitHeight: MobileTheme.framed ? 88 : 116
+                                             AppIcon {
+                                                 id: appTile
+                                                 anchors.horizontalCenter: parent.horizontalCenter
+-                                                width: MobileTheme.framed ? 54 : 66; height: width
++                                                width: Math.min(Math.max(1, parent.width - 4), MobileTheme.framed ? 54 : 66); height: width
+                                                 icon: modelData.icon || ""; name: modelData.name || ""; pressed: appTap.pressed
+                                                 framed: MobileTheme.framed; mono: MobileTheme.monoIcons
+                                             }

@@ -1,0 +1,2 @@
+usr/bin/Hyprland: OK
+usr/lib/libaquamarine.so.0.16.0: OK

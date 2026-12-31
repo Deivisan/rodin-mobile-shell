@@ -1,0 +1,30 @@
+2026-12-31T03:08:27Z | Rodin real .166
+cgroup_namespace_private=True
+cgroup_root_contains_only_own_process=True
+cgroup_controllers=cpuset cpu io memory pids
+mkdir_in_delegated=PASS
+cgroup_mount=unmounted
+second_stage_delegated_trial:
+ cgroup_root=private_delegated_only; mkdir=PASS
+ root image+vendor=ro and idmapped
+ adapter_linker_open=True
+ adapter_validated_kmsg=True
+ init_second_stage_exec=True
+ init.svc.servicemanager=running
+ init.svc.hwservicemanager=running
+ cgroup mkdir uid_0 / uid_1000 no longer EROFS (subsequent EEXIST)
+ failure=boringssl_self_test32_vendor and vold reboot_on_failure in guest
+ sys.boot_completed=NOT_OBSERVED
+ peak_soc_mC=47932
+ peak_bms_dC=351
+ private_mounts=unmounted
+
+2026-12-31T03:09Z | native AArch32 EL0
+system_image_arm64_mixed_vendor_property_abilist=arm64-v8a,armeabi-v7a,armeabi
+system_image_arm64_mixed_vendor32_selftest=ELF32_ARM_EABI5
+CONFIG_COMPAT=y
+/sys/devices/system/cpu/aarch32_el0 absent
+a32-exit-canary SHA256=ce221090d443d8d6b8d6acf144a24121301e51a3276a2a947a4b32802d2718b5
+a32-exit-canary native exec=ENOEXEC
+# no registered ARM binary interpreter; static assembly only exec exit(73)
+# no BoringSSL self-test removed or skipped; instead choose official arm64_only product.

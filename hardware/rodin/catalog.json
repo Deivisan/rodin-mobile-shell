@@ -1,0 +1,1156 @@
+{
+  "version": 1,
+  "reviewed_utc": "2026-12-31",
+  "target": {
+    "codename": "rodin",
+    "soc": "mt6899",
+    "kernel_base": "6.6.166",
+    "cohort_tag": "015870cf3f8a4237",
+    "product_scope": "Arch A nativo; os ausentes por projeto referem-se ao POCO X7 Pro global. Não generalizar identificação a outras variantes."
+  },
+  "sources": {
+    "physical30": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/swarm/janela-fisica-20261230.md"
+    },
+    "goodix": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/swarm/issue31-irq-storm-20261230.md"
+    },
+    "radio25": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/rodin-super20-infinityx-wifi-gpu-milestone-2026-12-25.md"
+    },
+    "cold25": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/rodin-coldboot-dddd-checkpoint-2026-12-25.md"
+    },
+    "sensors": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/swarm/apoio19-544-sensores-iio-proximity.md"
+    },
+    "audio": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/swarm/rea-adsp-probe-20261230.md"
+    },
+    "camera_dt": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/arch1-camera-isp8-audit.md"
+    },
+    "camera_ready": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/swarm/issue33-camera-readiness.md"
+    },
+    "hostusb": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/issue8-garantias-ufs-vs-otg-vbus.md"
+    },
+    "hapticrtc": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/arch1-haptics-rtc-route.md"
+    },
+    "gnss": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/arch1-gnss-v051-route.md"
+    },
+    "nfc": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/arch1-nfc-route.md"
+    },
+    "fod": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/checkpoint-66-2026-12-25/recibos/bloco-vvv-66-fingerprint/recibo.md"
+    },
+    "drr": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/blob/1b8477516866d3da8dda2d055036c37d8eaa57f7/docs/swarm/issue521-drr.md"
+    },
+    "charge": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/602"
+    },
+    "bms": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/603"
+    },
+    "typec": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/604"
+    },
+    "cooling": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/620"
+    },
+    "cell": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/32"
+    },
+    "wifi_ui": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/539"
+    },
+    "usb_stability": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/621"
+    },
+    "audio_sink": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/520"
+    },
+    "irq30": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/31#issuecomment-8229679171"
+    },
+    "gpu_dvfs": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/611#issuecomment-8222590325"
+    },
+    "gpu_wsi": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/538#issuecomment-8222588702"
+    },
+    "idle": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/517#issuecomment-8177677777"
+    },
+    "cpu_clock": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/610"
+    },
+    "cpu_load": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/605"
+    },
+    "rtc": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/607"
+    },
+    "r30": {
+      "kind": "port-issue",
+      "url": "https://github.com/Deivisan/arch-linux-rodin/issues/627"
+    },
+    "mesa": {
+      "kind": "shell-evidence-or-source",
+      "url": "https://github.com/Deivisan/rodin-mobile-shell/blob/231d660330568ae1dd8246d34f97db324b8a7499/docs/mali-g720-auditoria-2026-12-31.md"
+    },
+    "plasma": {
+      "kind": "shell-evidence-or-source",
+      "url": "https://github.com/Deivisan/rodin-mobile-shell/blob/47524663e083ab2f502a2883d9a9540018e48733/docs/plasma-mobile-virtual-20261231.md"
+    },
+    "gnome": {
+      "kind": "shell-evidence-or-source",
+      "url": "https://github.com/Deivisan/rodin-mobile-shell/blob/34de2c6cc475cf4a62f07a5c64b71df76d814057/docs/gnome-mobile-51-monitor-virtual.md"
+    },
+    "omarchy": {
+      "kind": "shell-evidence-or-source",
+      "url": "https://github.com/Deivisan/rodin-mobile-shell/blob/cffb6a9c6cd7c944ed74a5ca8d57c2b3bec4f384/research/omarchy-mobile.md"
+    },
+    "geometry": {
+      "kind": "shell-evidence-or-source",
+      "url": "https://github.com/Deivisan/rodin-mobile-shell/blob/7ae2bc30018742489e42827f25876ace33a1e0d5/visual-qa/RODIN-HARDWARE-PUZZLE.md"
+    },
+    "led": {
+      "kind": "shell-evidence-or-source",
+      "url": "https://github.com/Deivisan/rodin-mobile-shell/blob/7ae2bc30018742489e42827f25876ace33a1e0d5/patches/noctalia/0001-brightness-led-fallback.patch"
+    },
+    "phosh": {
+      "kind": "shell-evidence-or-source",
+      "url": "https://github.com/Deivisan/rodin-mobile-shell/blob/7ae2bc30018742489e42827f25876ace33a1e0d5/research/phosh-phoc-stevia.md"
+    },
+    "essential": {
+      "kind": "android-source",
+      "url": "https://github.com/NEESCHAL-3/Rodin-Essential/blob/39100038da83f7b784fea0f324b2ef0ddcfdfb8c/README.md"
+    },
+    "touch_android": {
+      "kind": "android-source",
+      "url": "https://github.com/NEESCHAL-3/Rodin-Essential/blob/39100038da83f7b784fea0f324b2ef0ddcfdfb8c/runtime/daemon-rust/src/touch_resampler.rs"
+    },
+    "gpu_android": {
+      "kind": "android-source",
+      "url": "https://github.com/NEESCHAL-3/Rodin-Essential/blob/39100038da83f7b784fea0f324b2ef0ddcfdfb8c/runtime/daemon-rust/src/gpu.rs"
+    },
+    "charging_android": {
+      "kind": "android-source",
+      "url": "https://github.com/NEESCHAL-3/Rodin-Essential/blob/39100038da83f7b784fea0f324b2ef0ddcfdfb8c/runtime/daemon-rust/src/charging.rs"
+    },
+    "parts": {
+      "kind": "android-source",
+      "url": "https://github.com/xiaomi-rodin-mtk6899/device_xiaomi_rodin/blob/daf8b59f3f17c712be5b964c8b3dbe00a0523745/parts/Android.bp"
+    },
+    "parts_product": {
+      "kind": "android-source",
+      "url": "https://github.com/xiaomi-rodin-mtk6899/device_xiaomi_rodin/blob/daf8b59f3f17c712be5b964c8b3dbe00a0523745/device.mk"
+    },
+    "parts_touch": {
+      "kind": "android-source",
+      "url": "https://github.com/xiaomi-rodin-mtk6899/device_xiaomi_rodin/blob/daf8b59f3f17c712be5b964c8b3dbe00a0523745/parts/src/com/xiaomi/settings/touchsampling/TouchSamplingService.kt"
+    },
+    "parts_color": {
+      "kind": "android-source",
+      "url": "https://github.com/xiaomi-rodin-mtk6899/device_xiaomi_rodin/blob/daf8b59f3f17c712be5b964c8b3dbe00a0523745/parts/src/com/xiaomi/settings/display/DisplayFeatureWrapper.kt"
+    },
+    "parts_charge": {
+      "kind": "android-source",
+      "url": "https://github.com/xiaomi-rodin-mtk6899/device_xiaomi_rodin/blob/daf8b59f3f17c712be5b964c8b3dbe00a0523745/parts/src/com/xiaomi/settings/battery/FastChargeUtils.kt"
+    },
+    "parts_thermal": {
+      "kind": "android-source",
+      "url": "https://github.com/xiaomi-rodin-mtk6899/device_xiaomi_rodin/blob/daf8b59f3f17c712be5b964c8b3dbe00a0523745/parts/src/com/xiaomi/settings/thermal/ThermalUtils.kt"
+    },
+    "parts_zram": {
+      "kind": "android-source",
+      "url": "https://github.com/xiaomi-rodin-mtk6899/device_xiaomi_rodin/blob/daf8b59f3f17c712be5b964c8b3dbe00a0523745/parts/src/com/xiaomi/settings/zram/ZramUtils.kt"
+    },
+    "parts_monitor": {
+      "kind": "android-source",
+      "url": "https://github.com/xiaomi-rodin-mtk6899/device_xiaomi_rodin/blob/daf8b59f3f17c712be5b964c8b3dbe00a0523745/parts/src/com/xiaomi/settings/monitor/MonitorUtils.kt"
+    },
+    "public_status": {
+      "kind": "port-receipt-or-audit",
+      "url": "https://github.com/Deivisan/rodin-arch-kernel-7.3/blob/b4c62f3e27a744646e83d801a28c13cec1b33559/docs/STATUS-PORT.md"
+    },
+    "overlay": {
+      "kind": "android-source",
+      "url": "https://github.com/NEESCHAL-3/Rodin-Capability-Extension/blob/11d2e88372ca5f18d5ebc0cb6860b1666be0f698/README.md"
+    },
+    "poco": {
+      "kind": "product-spec",
+      "url": "https://www.mi.com/global/product/poco-x7-pro/specs/"
+    },
+    "faq": {
+      "kind": "product-spec",
+      "url": "https://www.mi.com/global/support/faq/details/KA-522489/"
+    },
+    "soc": {
+      "kind": "chip-spec",
+      "url": "https://www.mediatek.com/products/smartphones/mediatek-dimensity-8400"
+    }
+  },
+  "capabilities": [
+    {
+      "id": "display.panel",
+      "title": "Painel físico",
+      "scope": "board",
+      "native_status": "pass",
+      "sources": [
+        "physical30",
+        "geometry"
+      ],
+      "provider": "DRM/KMS → compositor Wayland",
+      "require": [
+        "dsi_connected",
+        "current_mode",
+        "physical_frame"
+      ],
+      "accept": "1220×2712 na DSI; flip e imagem visível no painel. Captura virtual não serve."
+    },
+    {
+      "id": "display.brightness",
+      "title": "Brilho do painel",
+      "scope": "board",
+      "native_status": "pass",
+      "sources": [
+        "public_status",
+        "radio25",
+        "physical30",
+        "led"
+      ],
+      "provider": "LED lcd-backlight → logind/mediador",
+      "require": [
+        "panel_led",
+        "valid_range",
+        "authorised_readback"
+      ],
+      "accept": "O nó/valor e fallback são conhecidos. Para liberar um slider genérico: prova na sessão alvo com mudança visível, lida de volta, mínimo e restauração; não usar LED de notificação."
+    },
+    {
+      "id": "display.refresh_control",
+      "title": "Seleção dinâmica 60/90/120 Hz",
+      "scope": "board",
+      "native_status": "blocked",
+      "sources": [
+        "drr",
+        "poco"
+      ],
+      "provider": "modos DRM + compositor da DSI",
+      "require": [
+        "modes_verified",
+        "modeset_receipt",
+        "restore_proven"
+      ],
+      "accept": "Listar modos ≠ troca sem piscar. Homologar por painel, compositor e frequência antes do controle."
+    },
+    {
+      "id": "display.colors_hdr",
+      "title": "Perfis de cor / HDR / luz solar",
+      "scope": "vendor",
+      "native_status": "unverified",
+      "sources": [
+        "parts_color",
+        "essential",
+        "poco"
+      ],
+      "provider": "Android DisplayFeature AIDL; no Arch seria pipeline DRM/color-management",
+      "require": [
+        "color_backend",
+        "panel_metadata",
+        "validated_profile"
+      ],
+      "accept": "HDR Android ou tela anunciada não validam bit depth, cor ou HBM em Wayland."
+    },
+    {
+      "id": "input.multitouch",
+      "title": "Toque e multitoque Goodix",
+      "scope": "board",
+      "native_status": "pass",
+      "sources": [
+        "irq30",
+        "goodix",
+        "physical30"
+      ],
+      "provider": "libinput/evdev do touchscreen físico do seat",
+      "require": [
+        "touch_identity",
+        "evdev_multislot",
+        "seat_mapped"
+      ],
+      "accept": "Toque funcional nesta unidade: três slots simultâneos medidos, dez anunciados; separar gesto do shell e FocalTech de outra variante."
+    },
+    {
+      "id": "input.sample_boost",
+      "title": "Taxa especial de toque / Game Turbo",
+      "scope": "vendor",
+      "native_status": "unverified",
+      "sources": [
+        "parts_touch",
+        "touch_android",
+        "essential",
+        "poco"
+      ],
+      "provider": "Xiaomi TouchFeature AIDL/perfil Android",
+      "require": [
+        "controller_mode",
+        "hardware_timestamps",
+        "no_resampling"
+      ],
+      "accept": "Medir cadência do IC. Eventos de 1 ms reamostrados a partir de 480 Hz não são 1 kHz nativos; confirmar variante."
+    },
+    {
+      "id": "input.fod",
+      "title": "Leitor sob a tela",
+      "scope": "board",
+      "native_status": "unverified",
+      "sources": [
+        "fod",
+        "geometry",
+        "poco"
+      ],
+      "provider": "sensor/TEE e pilha biométrica nativa mediada",
+      "require": [
+        "verified_sensor",
+        "trusted_enroll",
+        "trusted_match"
+      ],
+      "accept": "Cutout/FOD geométrico e evento de dedo não autenticam. Sem enroll/match legítimo e integração no lockscreen, esconder desbloqueio biométrico."
+    },
+    {
+      "id": "input.haptics",
+      "title": "Vibração tátil",
+      "scope": "board",
+      "native_status": "unverified",
+      "sources": [
+        "hapticrtc",
+        "poco"
+      ],
+      "provider": "driver identificado + evdev FF/feedbackd",
+      "require": [
+        "bound_actuator",
+        "feedback_service",
+        "felt_response"
+      ],
+      "accept": "Um atuador confirmado e resposta sentida; múltiplos nós DT não identificam variante instalada."
+    },
+    {
+      "id": "input.ir_remote",
+      "title": "Infravermelho",
+      "scope": "sku",
+      "native_status": "unverified",
+      "sources": [
+        "poco",
+        "faq"
+      ],
+      "provider": "transmissor identificado + serviço Linux",
+      "require": [
+        "ir_tx_provider",
+        "remote_response"
+      ],
+      "accept": "Exigir resposta de receptor de teste; sem transposição automática do serviço Android."
+    },
+    {
+      "id": "power.battery_level",
+      "title": "Nível informado pelo BMS",
+      "scope": "board",
+      "native_status": "pass",
+      "sources": [
+        "physical30",
+        "bms"
+      ],
+      "provider": "power_supply bms (capacidade, não STATUS)",
+      "require": [
+        "correct_pack",
+        "fresh_capacity",
+        "valid_percent"
+      ],
+      "accept": "Mostrar porcentagem como leitura do BMS de 0–100, não estimativa de autonomia. Valor indisponível nunca vira 0%."
+    },
+    {
+      "id": "power.charging",
+      "title": "Raio de carregamento",
+      "scope": "board",
+      "native_status": "blocked",
+      "sources": [
+        "bms",
+        "charge",
+        "typec",
+        "physical30"
+      ],
+      "provider": "power_supply + Type-C + gauge",
+      "require": [
+        "charge_state",
+        "physical_sink",
+        "consistent_flow"
+      ],
+      "accept": "STATUS ausente no ensaio; online/present sozinho não prova carga. Exigir direção, polaridade, validade e confirmação do mesmo pacote/cabo."
+    },
+    {
+      "id": "power.pd_bypass",
+      "title": "Carga rápida, potência negociada, bypass",
+      "scope": "board",
+      "native_status": "blocked",
+      "sources": [
+        "typec",
+        "charge",
+        "bms",
+        "charging_android",
+        "parts_charge"
+      ],
+      "provider": "charger/TCPC/gauge + protocolo PD real",
+      "require": [
+        "pd_contract",
+        "charger_backend",
+        "valid_flow",
+        "safe_control"
+      ],
+      "accept": "Potência de catálogo não é potência negociada/entregue. Não oferecer thresholds, boost ou bypass até existir controle nativo validado e proteção."
+    },
+    {
+      "id": "power.wireless_charge",
+      "title": "Carregamento sem fio nativo",
+      "scope": "sku",
+      "native_status": "unsupported",
+      "sources": [
+        "faq"
+      ],
+      "provider": "não há no POCO X7 Pro global",
+      "require": [
+        "oem_variant_support"
+      ],
+      "accept": "FAQ da Xiaomi exclui carga sem fio normal e reversa neste modelo; não generalizar a outro SKU pelo SoC."
+    },
+    {
+      "id": "cpu.idle",
+      "title": "Residência em idle profundo",
+      "scope": "soc",
+      "native_status": "pass",
+      "sources": [
+        "idle"
+      ],
+      "provider": "cpuidle por CPU/estado, MCUPM na coorte",
+      "require": [
+        "cpuidle_states",
+        "interval_deltas",
+        "coherent_epoch"
+      ],
+      "accept": "Contadores por intervalo e cluster no .166 confirmado; os números de política não são consumo nem clock real."
+    },
+    {
+      "id": "cpu.clock_control",
+      "title": "Clock real e controle por cluster",
+      "scope": "soc",
+      "native_status": "blocked",
+      "sources": [
+        "cpu_clock",
+        "idle",
+        "essential"
+      ],
+      "provider": "CPUFreq + fonte independente + thermal",
+      "require": [
+        "independent_clock",
+        "effective_opp",
+        "safe_control"
+      ],
+      "accept": "OPPs e frequência pedida são política, não MHz efetivos; sem confirmação e rollback não oferecer trava de clock nem core mask."
+    },
+    {
+      "id": "gpu.vulkan",
+      "title": "Renderização Vulkan",
+      "scope": "soc",
+      "native_status": "pass",
+      "sources": [
+        "gpu_wsi",
+        "physical30",
+        "mesa"
+      ],
+      "provider": "mesa-kbase ↔ PanVK ↔ Mali-G720; WSI Wayland",
+      "require": [
+        "hw_renderer",
+        "panvk_icd",
+        "rendered_frame"
+      ],
+      "accept": "Wrapper e WSI em coorte comprovada; distinguir emulador/llvmpipe, mesa stock, versão anunciada e conformidade/jogos."
+    },
+    {
+      "id": "gpu.gles",
+      "title": "Renderização OpenGL ES",
+      "scope": "soc",
+      "native_status": "pass",
+      "sources": [
+        "physical30",
+        "mesa"
+      ],
+      "provider": "EGL + Panfrost/kbase",
+      "require": [
+        "hw_renderer",
+        "gles_context",
+        "rendered_frame"
+      ],
+      "accept": "GLES 3.1 nesta pilha. Janelas de teste virtual/DRM de outro host não contam."
+    },
+    {
+      "id": "gpu.clock_busy",
+      "title": "Clock efetivo / ocupação / controle Mali",
+      "scope": "soc",
+      "native_status": "blocked",
+      "sources": [
+        "gpu_dvfs",
+        "gpu_android",
+        "physical30"
+      ],
+      "provider": "devfreq + GED + fonte física independente",
+      "require": [
+        "independent_clock",
+        "independent_busy",
+        "coherent_epoch"
+      ],
+      "accept": "Não aceitar dummy 26 MHz nem GED 0/0/100 com render ativo como medição. Sem slider de governador, OPP ou overclock."
+    },
+    {
+      "id": "thermal.sensor",
+      "title": "Temperatura identificada",
+      "scope": "soc",
+      "native_status": "pass",
+      "sources": [
+        "physical30",
+        "cooling"
+      ],
+      "provider": "thermal_zone tipada / LVTS",
+      "require": [
+        "sensor_identity",
+        "plausible_temp",
+        "fresh_sample"
+      ],
+      "accept": "Mostrar temperatura do sensor identificado e unidade, não supor chip = bateria nem proteção ativa."
+    },
+    {
+      "id": "thermal.protection",
+      "title": "Proteção térmica e perfis",
+      "scope": "soc",
+      "native_status": "blocked",
+      "sources": [
+        "cooling",
+        "parts_thermal",
+        "physical30"
+      ],
+      "provider": "zona, trips, cooling device + política",
+      "require": [
+        "zone_linked",
+        "actuator_verified",
+        "protected_policy"
+      ],
+      "accept": "Temperatura legível não prova throttling funcional. Nunca copiar perfil térmico OEM nem permitir desligar proteção."
+    },
+    {
+      "id": "wifi.link",
+      "title": "Wi-Fi associado",
+      "scope": "board",
+      "native_status": "pass",
+      "sources": [
+        "radio25",
+        "wifi_ui",
+        "r30"
+      ],
+      "provider": "nl80211 + wpa_supplicant/dhcpcd ou NetworkManager",
+      "require": [
+        "wireless_interface",
+        "association_verified"
+      ],
+      "accept": "Mostrar associação confirmada no dispositivo certo, mesmo sem NetworkManager; não confundir com alcance da Internet."
+    },
+    {
+      "id": "wifi.internet",
+      "title": "Internet via Wi-Fi",
+      "scope": "board",
+      "native_status": "partial",
+      "sources": [
+        "radio25",
+        "r30",
+        "wifi_ui"
+      ],
+      "provider": "rota/DNS efetivos no enlace WLAN",
+      "require": [
+        "wlan_route",
+        "wlan_dns",
+        "wlan_reachability"
+      ],
+      "accept": "HTTPS com interface forçada já passou; R30 viu rota/DNS padrão no USB mesmo sem peer. Não prometer Internet padrão pela mera presença de wlan0."
+    },
+    {
+      "id": "bluetooth.pair",
+      "title": "Pareamento Bluetooth",
+      "scope": "board",
+      "native_status": "unverified",
+      "sources": [
+        "public_status",
+        "radio25",
+        "cold25"
+      ],
+      "provider": "BlueZ Adapter1/Device1 + transação confirmada",
+      "require": [
+        "hci_bound",
+        "bluez_adapter",
+        "pair_receipt"
+      ],
+      "accept": "Pré-calibração stpbt não é hci0, descoberta ou pareamento. Áudio Bluetooth exige perfil e fluxo próprios."
+    },
+    {
+      "id": "cell.service",
+      "title": "SIM, chamadas e dados móveis",
+      "scope": "board",
+      "native_status": "blocked",
+      "sources": [
+        "cell",
+        "r30",
+        "poco"
+      ],
+      "provider": "CCCI/MD1 → ModemManager ou oFono",
+      "require": [
+        "modem_ready",
+        "sim_detected",
+        "operator_registered"
+      ],
+      "accept": "Sem modem registrado no serviço nativo, ocultar chamadas/SIM. Pedido de chamada e de dados exigem recibos diferentes; sem simular barras de sinal."
+    },
+    {
+      "id": "gnss.fix",
+      "title": "Posição por satélite",
+      "scope": "board",
+      "native_status": "unverified",
+      "sources": [
+        "gnss",
+        "poco"
+      ],
+      "provider": "transporte GNSS + gpsd/GeoClue com origem GNSS",
+      "require": [
+        "gnss_provider",
+        "actual_fix",
+        "valid_accuracy"
+      ],
+      "accept": "Fix válido e consentido; geolocalização IP/WLAN ou firmware presente não provam GNSS. Não publicar coordenadas."
+    },
+    {
+      "id": "nfc.reader",
+      "title": "NFC leitor de tags",
+      "scope": "sku",
+      "native_status": "unverified",
+      "sources": [
+        "nfc",
+        "poco",
+        "overlay"
+      ],
+      "provider": "NFCC + backend NFC em Linux",
+      "require": [
+        "bound_nfcc",
+        "tag_exchange"
+      ],
+      "accept": "Apenas tag de teste com SKU/chip identificados; NFC leitor ≠ eSE, pagamento ou credenciais. Overlay Secure NFC Android não é driver."
+    },
+    {
+      "id": "audio.speaker",
+      "title": "Alto-falante interno",
+      "scope": "board",
+      "native_status": "blocked",
+      "sources": [
+        "physical30",
+        "audio",
+        "audio_sink"
+      ],
+      "provider": "ALSA/UCM → PipeWire/WirePlumber",
+      "require": [
+        "real_sink",
+        "speaker_route",
+        "audible_receipt"
+      ],
+      "accept": "auto_null ou card enumerado não produz áudio. Sem som ouvido e rota/amp aprovados, ocultar controle do alto-falante; nenhum playback automático."
+    },
+    {
+      "id": "audio.microphone",
+      "title": "Microfone físico",
+      "scope": "board",
+      "native_status": "unverified",
+      "sources": [
+        "audio",
+        "physical30",
+        "overlay"
+      ],
+      "provider": "ALSA/UCM → PipeWire input",
+      "require": [
+        "real_capture_source",
+        "verified_capture",
+        "valid_samples"
+      ],
+      "accept": "Exigir fonte real (não monitor de saída) e gravação consentida por rota; Pro Audio Android não é prova."
+    },
+    {
+      "id": "camera.main",
+      "title": "Câmera principal IMX882 (DT)",
+      "scope": "board",
+      "native_status": "unverified",
+      "sources": [
+        "camera_dt",
+        "camera_ready",
+        "poco"
+      ],
+      "provider": "I²C8 → SENINF2 → ISP8 → media/libcamera",
+      "require": [
+        "sensor_main",
+        "media_capture_graph",
+        "consented_frame"
+      ],
+      "accept": "Publicar frame de teste autorizado da principal por API nativa; 50 MP/OIS ou Camera2 Android não classificam libcamera."
+    },
+    {
+      "id": "camera.front",
+      "title": "Câmera frontal OV20B (DT)",
+      "scope": "board",
+      "native_status": "unverified",
+      "sources": [
+        "camera_dt",
+        "camera_ready",
+        "poco"
+      ],
+      "provider": "I²C9 → SENINF0 → ISP8 → media/libcamera",
+      "require": [
+        "sensor_front",
+        "media_capture_graph",
+        "consented_frame"
+      ],
+      "accept": "Provar sensor e frame da frontal independentemente; nunca fallback silencioso para câmera traseira."
+    },
+    {
+      "id": "camera.ultrawide",
+      "title": "Câmera ultrawide SC820CS (DT)",
+      "scope": "board",
+      "native_status": "unverified",
+      "sources": [
+        "camera_dt",
+        "camera_ready",
+        "poco"
+      ],
+      "provider": "I²C2 → SENINF4 → ISP8 → media/libcamera",
+      "require": [
+        "sensor_ultrawide",
+        "media_capture_graph",
+        "consented_frame"
+      ],
+      "accept": "Frame da ultrawide com grafo próprio; nó /dev/video de codec M2M não é uma câmera."
+    },
+    {
+      "id": "camera.torch",
+      "title": "Lanterna traseira",
+      "scope": "board",
+      "native_status": "unverified",
+      "sources": [
+        "camera_dt"
+      ],
+      "provider": "flash LED OCP81377 declarado; media/LED flash",
+      "require": [
+        "flash_led_identity",
+        "safe_torch",
+        "visible_light"
+      ],
+      "accept": "Não usar o LED do painel como flash. Não ligar ao iniciar shell nem abrir câmera para descobrir recursos."
+    },
+    {
+      "id": "sensors.orientation",
+      "title": "Orientação / rotação",
+      "scope": "board",
+      "native_status": "partial",
+      "sources": [
+        "sensors"
+      ],
+      "provider": "hf_manager → mediador/IIO → iio-sensor-proxy",
+      "require": [
+        "accelerometer_source",
+        "sensor_proxy",
+        "orientation_events"
+      ],
+      "accept": "Acelerômetro e giroscópio emitiram eventos vendor; exigir orientação correta pela API de sessão. Quatro ADCs não equivalem a acelerômetro IIO."
+    },
+    {
+      "id": "sensors.ambient",
+      "title": "Brilho automático / bússola",
+      "scope": "board",
+      "native_status": "partial",
+      "sources": [
+        "sensors"
+      ],
+      "provider": "ALS ou magnetômetro → IIO/SensorProxy",
+      "require": [
+        "calibrated_source",
+        "reliable_quality",
+        "desktop_provider"
+      ],
+      "accept": "Amostras com accuracy UNRELIABLE não são lux/rumo. Habilitar cada uso apenas com calibração e sinal independente."
+    },
+    {
+      "id": "sensors.proximity",
+      "title": "Sensor de proximidade",
+      "scope": "sku",
+      "native_status": "unverified",
+      "sources": [
+        "sensors",
+        "poco"
+      ],
+      "provider": "evento de proximidade por provedor identificado",
+      "require": [
+        "proximity_registered",
+        "near_far",
+        "persistent_units"
+      ],
+      "accept": "Tipo 8 não registrado no ensaio. Não fingir near/far usando SAR, luz ambiente ou valor fixo."
+    },
+    {
+      "id": "storage.internal",
+      "title": "Armazenamento interno do Arch",
+      "scope": "board",
+      "native_status": "pass",
+      "sources": [
+        "cold25",
+        "hostusb",
+        "physical30"
+      ],
+      "provider": "statvfs no filesystem montado da raiz nativa",
+      "require": [
+        "root_mount",
+        "native_backing",
+        "usage_sample"
+      ],
+      "accept": "Espaço medido no FS certo; UFS local funcional não autoriza particionar Android nem indica OTG."
+    },
+    {
+      "id": "usb.gadget",
+      "title": "USB como periférico / ECM",
+      "scope": "board",
+      "native_status": "partial",
+      "sources": [
+        "cold25",
+        "usb_stability"
+      ],
+      "provider": "gadget configurado + carrier/peer",
+      "require": [
+        "gadget_configured",
+        "carrier_present",
+        "peer_reachable"
+      ],
+      "accept": "Separar canal de manutenção por USB de estabilidade sustentada, rota de Internet e modo host."
+    },
+    {
+      "id": "usb.otg_host",
+      "title": "USB OTG host",
+      "scope": "board",
+      "native_status": "blocked",
+      "sources": [
+        "hostusb",
+        "typec",
+        "faq"
+      ],
+      "provider": "role-switch + MT6375 VBUS + controlador host",
+      "require": [
+        "host_role",
+        "vbus_verified",
+        "peripheral_enumerated"
+      ],
+      "accept": "Exigir periférico real na porta no papel HOST. Especificação Android, root na UFS ou ECM não provam alimentação/enumeração."
+    },
+    {
+      "id": "usb.native_display",
+      "title": "Vídeo nativo por cabo USB-C",
+      "scope": "sku",
+      "native_status": "unsupported",
+      "sources": [
+        "faq"
+      ],
+      "provider": "não há saída de vídeo por cabo no POCO X7 Pro global",
+      "require": [
+        "oem_variant_support"
+      ],
+      "accept": "Não mostrar DisplayPort Alt Mode/HDMI na porta nativa. Não exclui monitor Wayland virtual, transmissão de tela ou adaptador gráfico USB com driver próprio."
+    },
+    {
+      "id": "time.rtc",
+      "title": "Relógio RTC de hardware",
+      "scope": "board",
+      "native_status": "blocked",
+      "sources": [
+        "rtc",
+        "hapticrtc"
+      ],
+      "provider": "RTC PMIC/rtc-class",
+      "require": [
+        "rtc_identity",
+        "valid_time",
+        "persists_without_network"
+      ],
+      "accept": "Mostrar hora do sistema separadamente; NTP/rede e uma hora plausível não provam RTC persistente."
+    },
+    {
+      "id": "video.hwcodec",
+      "title": "Vídeo com decodificação acelerada",
+      "scope": "soc",
+      "native_status": "unverified",
+      "sources": [
+        "soc",
+        "poco",
+        "mesa"
+      ],
+      "provider": "MediaTek VDec/V4L2 → pipeline app",
+      "require": [
+        "hardware_decoder",
+        "codec_specific",
+        "real_playback"
+      ],
+      "accept": "Desempenho 3D ou suporte 4K do Android não provam decode HW Linux. Exigir codec/perfil específico sem fallback SW."
+    },
+    {
+      "id": "memory.zram",
+      "title": "Memória comprimida",
+      "scope": "linux",
+      "native_status": "unverified",
+      "sources": [
+        "parts_zram",
+        "essential"
+      ],
+      "provider": "/sys/block/zram*/mm_stat + /proc/swaps",
+      "require": [
+        "zram_active",
+        "stats_valid"
+      ],
+      "accept": "Preferência Android não cria swap. Se observável, só leitura; sem redimensionar zram, UFS ou DVFS para descoberta."
+    },
+    {
+      "id": "display.brightness_read",
+      "title": "Leitura do brilho solicitado",
+      "scope": "board",
+      "native_status": "pass",
+      "sources": [
+        "radio25",
+        "led"
+      ],
+      "provider": "classe LED do painel identificada",
+      "require": [
+        "panel_led",
+        "valid_range",
+        "fresh_level"
+      ],
+      "accept": "Ler atual/máximo da saída certa; não chamar nits nem inferir painel aceso de brilho programado."
+    },
+    {
+      "id": "display.lock_wake",
+      "title": "Power, bloqueio e despertar",
+      "scope": "board",
+      "native_status": "partial",
+      "sources": [
+        "physical30",
+        "drr",
+        "geometry"
+      ],
+      "provider": "tecla física → logind/compositor → DPMS da DSI",
+      "require": [
+        "single_handler",
+        "seat_active",
+        "lock_verified",
+        "real_panel_wake"
+      ],
+      "accept": "Conferir uma ação por toque, foco seguro e saída certa por shell; DPMS, autenticação e suspensão são capacidades distintas."
+    },
+    {
+      "id": "shell.keyboard",
+      "title": "Teclado e entrada de texto",
+      "scope": "linux",
+      "native_status": "partial",
+      "sources": [
+        "physical30",
+        "plasma",
+        "gnome",
+        "phosh"
+      ],
+      "provider": "protocolo do compositor + IME + cliente",
+      "require": [
+        "target_shell",
+        "physical_input",
+        "text_committed"
+      ],
+      "accept": "Abertura virtual não prova texto, acentos, bloqueio seguro ou teclado do console archcon. Testar PT-BR em cada shell."
+    },
+    {
+      "id": "usb.power_role",
+      "title": "Papel de energia da porta",
+      "scope": "board",
+      "native_status": "blocked",
+      "sources": [
+        "typec",
+        "charge",
+        "hostusb"
+      ],
+      "provider": "USB Type-C/PD e estado independente",
+      "require": [
+        "typec_role",
+        "fresh_pd",
+        "port_identified"
+      ],
+      "accept": "Distinguir sink/source e papel de dados; inconsistências não podem aparecer como cabo conectado."
+    },
+    {
+      "id": "bluetooth.audio",
+      "title": "Áudio em fone Bluetooth",
+      "scope": "board",
+      "native_status": "unverified",
+      "sources": [
+        "radio25",
+        "cold25",
+        "audio_sink"
+      ],
+      "provider": "BlueZ + PipeWire + perfil A2DP/HFP",
+      "require": [
+        "bluez_link",
+        "profile_negotiated",
+        "real_audio_flow"
+      ],
+      "accept": "Não inferir música ou voz a partir da detecção ou pareamento; confirmar cada perfil."
+    },
+    {
+      "id": "cell.voice",
+      "title": "Chamada de voz",
+      "scope": "board",
+      "native_status": "blocked",
+      "sources": [
+        "cell",
+        "r30",
+        "poco"
+      ],
+      "provider": "oFono/ModemManager + rota de áudio de chamada",
+      "require": [
+        "registered_operator",
+        "voice_service",
+        "duplex_audio"
+      ],
+      "accept": "Apenas após ligação consentida e áudio bidirecional; SIM detectado não basta."
+    },
+    {
+      "id": "cell.packet_data",
+      "title": "Dados móveis",
+      "scope": "board",
+      "native_status": "blocked",
+      "sources": [
+        "cell",
+        "r30",
+        "poco"
+      ],
+      "provider": "serviço modem + bearer + rota IP",
+      "require": [
+        "packet_bearer",
+        "link_bound",
+        "route_verified"
+      ],
+      "accept": "Separar LTE/5G e dados de conexão por Wi-Fi/ECM; nunca transmitir identificadores de SIM."
+    },
+    {
+      "id": "cpu.util",
+      "title": "Carga de CPU observável",
+      "scope": "linux",
+      "native_status": "pass",
+      "sources": [
+        "cpu_load",
+        "parts_monitor"
+      ],
+      "provider": "deltas de /proc/stat, leitura local",
+      "require": [
+        "counter_pair",
+        "positive_interval",
+        "coherent_epoch"
+      ],
+      "accept": "Inicialização do coletor, ausência de amostra ou erro não se tornam 0%; carga não é frequência."
+    },
+    {
+      "id": "storage.scheduler",
+      "title": "Política de escalonamento UFS",
+      "scope": "linux",
+      "native_status": "unverified",
+      "sources": [
+        "essential",
+        "hostusb"
+      ],
+      "provider": "sysfs da fila por dispositivo de bloco; distinguir LU e mapper",
+      "require": [
+        "real_ufs_queue",
+        "backend_readback",
+        "safe_restore"
+      ],
+      "accept": "Ler política anunciada separada de controle; não aplicar mudança a todas as LUs nem confundir armazenamento Android."
+    },
+    {
+      "id": "memory.dvfs",
+      "title": "DVFS da memória/interconexão",
+      "scope": "soc",
+      "native_status": "unverified",
+      "sources": [
+        "essential",
+        "soc"
+      ],
+      "provider": "OPPs/provedor interconnect aplicado",
+      "require": [
+        "interconnect_provider",
+        "independently_measured",
+        "safe_restore"
+      ],
+      "accept": "Controles do daemon Android são referência; nenhum travamento de OPP ou ajuste automático no shell."
+    },
+    {
+      "id": "shell.per_app",
+      "title": "Perfis por aplicativo",
+      "scope": "vendor",
+      "native_status": "unverified",
+      "sources": [
+        "essential",
+        "parts_product"
+      ],
+      "provider": "identidade Wayland confiável + adaptador por capacidade",
+      "require": [
+        "appid_identity",
+        "individual_feature_gates",
+        "restored_on_exit"
+      ],
+      "accept": "No Android o daemon conhece o foreground. No Arch não copiar perfil CPU/GPU/cor global; ausência de uma capability não bloqueia o app."
+    }
+  ]
+}

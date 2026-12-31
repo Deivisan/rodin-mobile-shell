@@ -1,0 +1,299 @@
+diff --git a/js/js-resources.gresource.xml b/js/js-resources.gresource.xml
+index e071202..83cb311 100644
+--- a/js/js-resources.gresource.xml
++++ b/js/js-resources.gresource.xml
+@@ -109,6 +109,7 @@
+     <file>ui/padOsd.js</file>
+     <file>ui/pageIndicators.js</file>
+     <file>ui/panel.js</file>
++    <file>ui/rodinProfile.js</file>
+     <file>ui/panelMenu.js</file>
+     <file>ui/phoneShade.js</file>
+     <file>ui/pointerA11yTimeout.js</file>
+diff --git a/js/ui/appDisplay.js b/js/ui/appDisplay.js
+index 6eb91e0..7996782 100644
+--- a/js/ui/appDisplay.js
++++ b/js/ui/appDisplay.js
+@@ -10,6 +10,7 @@ import Shell from 'gi://Shell';
+ import St from 'gi://St';
+ 
+ import * as AppFavorites from './appFavorites.js';
++import {appAllowed} from './rodinProfile.js';
+ import {AppMenu} from './appMenu.js';
+ import * as DND from './dnd.js';
+ import * as GrabHelper from './grabHelper.js';
+@@ -1850,6 +1851,7 @@ export class AppDisplay extends BaseAppView {
+     }
+ 
+     _loadApps() {
++        const rodin = (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin');
+         const appIcons = [];
+         this._appInfoList = Shell.AppSystem.get_default().get_installed().filter(appInfo => {
+             try {
+@@ -1857,7 +1859,7 @@ export class AppDisplay extends BaseAppView {
+             } catch {
+                 return false;
+             }
+-            return !this._appFavorites.isFavorite(appInfo.get_id()) &&
++            return (rodin ? appAllowed(appInfo.get_id()) : !this._appFavorites.isFavorite(appInfo.get_id())) &&
+                 this._parentalControlsManager.shouldShowApp(appInfo);
+         });
+ 
+diff --git a/js/ui/layout.js b/js/ui/layout.js
+index 123cf23..7e3fd45 100644
+--- a/js/ui/layout.js
++++ b/js/ui/layout.js
+@@ -994,7 +994,11 @@ export const LayoutManager = GObject.registerClass({
+     // phones, where the overview only comes with a swipe up from the bottom
+     // edge: they start on their workspace
+     _startsInOverview() {
+-        return Main.sessionMode.hasOverview && this.size_class !== SizeClass.XSMALL;
++        const rodinUser = Main.sessionMode.currentMode === 'user' &&
++            (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin');
++        // Use upstream's overview/dash entrance; do not manufacture a lock screen
++        // or override the greeter, screen shield, launch an application or unlock.
++        return Main.sessionMode.hasOverview && (rodinUser || this.size_class !== SizeClass.XSMALL);
+     }
+ 
+     async _startupAnimationSession() {
+diff --git a/js/ui/main.js b/js/ui/main.js
+index 937b728..31e1d6e 100644
+--- a/js/ui/main.js
++++ b/js/ui/main.js
+@@ -454,6 +454,12 @@ function _getStylesheet(name) {
+ /** @returns {string} */
+ export function getStyleVariant() {
+     const {colorScheme} = St.Settings.get();
++    // Mobile Settings maps the light button to DEFAULT. Prefer-dark otherwise keeps a
++    // dark shell even when GTK has switched to light. Leave greeter/lock/H-C policies intact.
++    if (sessionMode.currentMode === 'user' &&
++        (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin'))
++        return colorScheme === St.SystemColorScheme.PREFER_DARK ? 'dark' : 'light';
++
+     switch (sessionMode.colorScheme) {
+     case 'force-dark':
+         return 'dark';
+diff --git a/js/ui/overviewControls.js b/js/ui/overviewControls.js
+index e44fd2a..1e4b4de 100644
+--- a/js/ui/overviewControls.js
++++ b/js/ui/overviewControls.js
+@@ -1111,14 +1111,28 @@ class ControlsManager extends St.Widget {
+ 
+         const startupPromises = [];
+ 
++        // On a phone WINDOW_PICKER hides the app grid. Without any restored
++        // app it has nothing to switch to. Choose the real drawer for a fresh
++        // Rodin login only; don't change a swipe, resumed app or lock screen.
++        const mobileLogin = Main.sessionMode.currentMode === 'user' &&
++            Main.sessionMode.hasOverview && !Main.sessionMode.isGreeter &&
++            !Main.sessionMode.isLocked &&
++            Main.layoutManager.size_class === SizeClass.XSMALL &&
++            Main.layoutManager.monitors.length === 1 &&
++            (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin');
++        const showApps = mobileLogin &&
++            !global.display.get_tab_list(Meta.TabList.NORMAL_ALL, null)
++                .some(w => !w.skip_taskbar);
++        const target = showApps ? ControlsState.APP_GRID : ControlsState.WINDOW_PICKER;
++
+         this._stateAdjustment.value = ControlsState.HIDDEN;
+         startupPromises.push(
+-            this._stateAdjustment.easeAsync(ControlsState.WINDOW_PICKER, {
++            this._stateAdjustment.easeAsync(target, {
+                 duration: Overview.ANIMATION_TIME,
+                 mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+             }));
+ 
+-        this.dash.showAppsButton.checked = false;
++        this.dash.showAppsButton.checked = showApps;
+         this._ignoreShowAppsButtonToggle = false;
+ 
+         // Set the opacity here to avoid a 1-frame flicker
+diff --git a/js/ui/panel.js b/js/ui/panel.js
+index 29d0139..fcdd6d2 100644
+--- a/js/ui/panel.js
++++ b/js/ui/panel.js
+@@ -1,6 +1,8 @@
+ import Atk from 'gi://Atk';
+ import Clutter from 'gi://Clutter';
+ import GLib from 'gi://GLib';
++import Gio from 'gi://Gio';
++import {cutoutBoxes, fromDisplayConfig, safePanel} from './rodinProfile.js';
+ import GObject from 'gi://GObject';
+ import Graphene from 'gi://Graphene';
+ import Meta from 'gi://Meta';
+@@ -567,6 +569,25 @@ export class Panel extends St.Widget {
+         this.add_action(this._panGesture);
+ 
+         Main.layoutManager.panelBox.add_child(this);
++        this._rodinSerial = 0;
++        this._rodinDisplay = null;
++        if ((GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin')) {
++            // Asynchronous: never call the compositor's own D-Bus service synchronously.
++            Main.layoutManager.connectObject('monitors-changed',
++                () => this._refreshRodinMonitor(), this);
++            const watch = Gio.bus_watch_name(Gio.BusType.SESSION,
++                'org.gnome.Mutter.DisplayConfig', Gio.BusNameWatcherFlags.NONE,
++                () => this._refreshRodinMonitor(), () => {
++                    this._rodinSerial++;
++                    this._rodinDisplay = null;
++                    this.queue_relayout();
++                });
++            this.connect('destroy', () => {
++                this._rodinSerial++;
++                Gio.bus_unwatch_name(watch);
++            });
++        }
++
+         Main.ctrlAltTabManager.addGroup(this,
+             _('Top Bar'), 'shell-focus-top-bar-symbolic',
+             {sortGroup: CtrlAltTab.SortGroup.TOP});
+@@ -622,6 +643,35 @@ export class Panel extends St.Widget {
+             this.statusArea.quickSettings.menu.panelPanCancel(gesture);
+     }
+ 
++    async _refreshRodinMonitor() {
++        const serial = ++this._rodinSerial;
++        this._rodinDisplay = null;
++        this.queue_relayout();
++        try {
++            const reply = await Gio.DBus.session.call('org.gnome.Mutter.DisplayConfig',
++                '/org/gnome/Mutter/DisplayConfig', 'org.gnome.Mutter.DisplayConfig',
++                'GetCurrentState', null, null, Gio.DBusCallFlags.NO_AUTO_START, 2000, null);
++            const [, monitors, logical, props] = reply.deepUnpack();
++            if (serial === this._rodinSerial) {
++                this._rodinDisplay = fromDisplayConfig(monitors, logical, props);
++                this.queue_relayout();
++            }
++        } catch {
++            // Service absent/denied: do not invent a DSI or borrow the host panel.
++        }
++    }
++
++    _rodinInset() {
++        const primary = Main.layoutManager.primaryMonitor;
++        return primary && safePanel(this._rodinDisplay, primary.width, primary.height);
++    }
++
++    vfunc_get_preferred_height(forWidth) {
++        const [minimum, natural] = super.vfunc_get_preferred_height(forWidth);
++        const height = this._rodinInset()?.height ?? 0;
++        return [Math.max(minimum, height), Math.max(natural, height)];
++    }
++
+     vfunc_get_preferred_width(_forHeight) {
+         const primaryMonitor = Main.layoutManager.primaryMonitor;
+ 
+@@ -641,12 +691,18 @@ export class Panel extends St.Widget {
+         const [, centerNaturalWidth] = this._centerBox.get_preferred_width(-1);
+         const [, rightNaturalWidth] = this._rightBox.get_preferred_width(-1);
+ 
+-        if (Main.layoutManager.size_class === SizeClass.XSMALL) {
++        // During hotplug the primary geometry may update before this allocation.
++        const primaryWidth = Main.layoutManager.primaryMonitor?.width;
++        const safe = Math.abs(primaryWidth - allocWidth) <= 1 ? this._rodinInset() : null;
++        if (safe || Main.layoutManager.size_class === SizeClass.XSMALL) {
+             this._allocatePhoneBoxes(allocWidth, allocHeight,
+-                leftNaturalWidth, centerNaturalWidth, rightNaturalWidth);
++                leftNaturalWidth, centerNaturalWidth, rightNaturalWidth, safe);
+             return;
+         }
+ 
++        this._leftBox.clip_to_allocation = false;
++        this._centerBox.clip_to_allocation = false;
++        this._rightBox.clip_to_allocation = false;
+         const centerWidth = centerNaturalWidth;
+ 
+         // get workspace area and center date entry relative to it
+@@ -699,17 +755,23 @@ export class Panel extends St.Widget {
+     // the clock on the left what they leave, and the center box (the
+     // workspace indicator) moves into the space between them when it can't
+     // stay centered, squeezed and clipped when even that space is too small
+-    _allocatePhoneBoxes(allocWidth, allocHeight, leftNatural, centerNatural, rightNatural) {
+-        const rightWidth = Math.min(rightNatural, allocWidth);
+-        const leftWidth = Math.min(leftNatural, allocWidth - rightWidth);
+-        const centerWidth = Math.min(centerNatural,
+-            allocWidth - leftWidth - rightWidth);
+-        const centerX = Math.max(leftWidth, Math.min(
+-            Math.round((allocWidth - centerWidth) / 2),
+-            allocWidth - rightWidth - centerWidth));
+-        this._centerBox.clip_to_allocation = centerWidth < centerNatural;
+-
++    _allocatePhoneBoxes(allocWidth, allocHeight, leftNatural, centerNatural, rightNatural, safe) {
+         const rtl = this.get_text_direction() === Clutter.TextDirection.RTL;
++        this._leftBox.clip_to_allocation = !!safe;
++        this._rightBox.clip_to_allocation = !!safe;
++        let leftWidth, centerX, centerWidth, rightWidth;
++        if (safe) {
++            ({leftWidth, centerX, centerWidth, rightWidth} =
++                cutoutBoxes(safe, allocWidth, leftNatural, centerNatural, rightNatural, rtl));
++        } else {
++            rightWidth = Math.min(rightNatural, allocWidth);
++            leftWidth = Math.min(leftNatural, allocWidth - rightWidth);
++            centerWidth = Math.min(centerNatural, allocWidth - leftWidth - rightWidth);
++            centerX = Math.max(leftWidth, Math.min(
++                Math.round((allocWidth - centerWidth) / 2), allocWidth - rightWidth - centerWidth));
++        }
++        this._centerBox.clip_to_allocation = !!safe || centerWidth < centerNatural;
++
+         const allocateAt = (actor, x, width) => {
+             const childBox = new Clutter.ActorBox();
+             childBox.x1 = rtl ? allocWidth - x - width : x;
+diff --git a/js/ui/windowManager.js b/js/ui/windowManager.js
+index 4406a8b..3436a8b 100644
+--- a/js/ui/windowManager.js
++++ b/js/ui/windowManager.js
+@@ -9,6 +9,7 @@ import Shell from 'gi://Shell';
+ import St from 'gi://St';
+ 
+ import * as AltTab from './altTab.js';
++import {seamDirection} from './rodinProfile.js';
+ import * as AppFavorites from './appFavorites.js';
+ import * as Dialog from './dialog.js';
+ import * as WorkspaceSwitcherPopup from './workspaceSwitcherPopup.js';
+@@ -381,6 +382,8 @@ const WorkspaceTracker = GObject.registerClass({
+         // view is one, and a swipe up from near the bottom would take the
+         // window off the screen)
+         global.stage.connect('captured-event', (stage, event) => {
++            if (this._tryRodinSeamResize(event))
++                return Clutter.EVENT_STOP;
+             this._limitGrabsToHeader(event);
+             return Clutter.EVENT_PROPAGATE;
+         });
+@@ -615,6 +618,37 @@ const WorkspaceTracker = GObject.registerClass({
+         return false;
+     }
+ 
++    _tryRodinSeamResize(event) {
++        if (event.type() !== Clutter.EventType.TOUCH_BEGIN ||
++            !this._useSingleWindowWorkspaces || Main.modalCount || Main.overview.visible ||
++            Main.sessionMode.isLocked || Main.sessionMode.isGreeter ||
++            !(GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin'))
++            return false;
++        let actor = global.stage.get_event_actor(event);
++        while (actor && !(actor instanceof Meta.WindowActor))
++            actor = actor.get_parent();
++        const window = actor?.meta_window;
++        if (!window || window.get_workspace() !== global.workspace_manager.get_active_workspace())
++            return false;
++        const match = window.get_tile_match();
++        if (!match || match.get_tile_match() !== window || !this._areSplit(window, match))
++            return false;
++        const sides = {
++            [Meta.Side.TOP]: 'top', [Meta.Side.BOTTOM]: 'bottom',
++            [Meta.Side.LEFT]: 'left', [Meta.Side.RIGHT]: 'right',
++        };
++        const [x, y] = event.get_coords();
++        const edge = seamDirection(window.get_frame_rect(), match.get_frame_rect(),
++            sides[tiledHalf(window)], x, y);
++        if (!edge)
++            return false;
++        const sprite = global.stage.get_context().get_backend().get_sprite(global.stage, event);
++        if (!sprite)
++            return false;
++        // Mutter owns the grab, min sizes, matching tile fraction, release and cancellation.
++        return window.begin_grab_op(Meta.GrabOp[`RESIZING_${edge}`], sprite, event.get_time(), null);
++    }
++
+     _limitGrabsToHeader(event) {
+         const type = event.type();
+         const begin = type === Clutter.EventType.TOUCH_BEGIN ||

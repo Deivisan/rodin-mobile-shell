@@ -1,0 +1,45 @@
+{
+  "home": {
+    "dimensions": [
+      450,
+      1000
+    ],
+    "changed_bbox_vs_home": null
+  },
+  "drawer": {
+    "dimensions": [
+      450,
+      1000
+    ],
+    "changed_bbox_vs_home": [
+      24,
+      62,
+      426,
+      628
+    ]
+  },
+  "shade": {
+    "dimensions": [
+      450,
+      1000
+    ],
+    "changed_bbox_vs_home": [
+      0,
+      36,
+      450,
+      1000
+    ]
+  },
+  "spaces": {
+    "dimensions": [
+      450,
+      1000
+    ],
+    "changed_bbox_vs_home": [
+      0,
+      36,
+      450,
+      1000
+    ]
+  }
+}

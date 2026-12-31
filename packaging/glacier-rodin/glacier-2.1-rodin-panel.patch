@@ -1,0 +1,139 @@
+diff --git a/src/main.cpp b/src/main.cpp
+index 0aa4829..778bfcd 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -146,6 +146,13 @@ int main(int argc, char** argv)
+         nativeOrientation = app.primaryScreen()->primaryOrientation();
+     }
+ 
++    // Do not punch a hole into virtual/external monitors or into another board's UI.
++    QString rodinOutput;
++    QFile deviceTree(QStringLiteral("/proc/device-tree/compatible"));
++    if (deviceTree.open(QIODevice::ReadOnly) && deviceTree.readAll().split('\0').contains("xiaomi,rodin")) {
++        rodinOutput = qEnvironmentVariable("GLACIER_RODIN_INTERNAL_OUTPUT");
++    }
++    app.engine()->rootContext()->setContextProperty("rodinInternalOutput", rodinOutput);
+     app.engine()->rootContext()->setContextProperty("nativeOrientation", nativeOrientation);
+     app.engine()->rootContext()->setContextProperty("fileUtils", fileUtils);
+     app.engine()->rootContext()->setContextProperty("pkgUtils", pkgUtils);
+diff --git a/src/qml/GlacierCompositor.qml b/src/qml/GlacierCompositor.qml
+index de12306..2543be4 100644
+--- a/src/qml/GlacierCompositor.qml
++++ b/src/qml/GlacierCompositor.qml
+@@ -29,10 +29,12 @@ import org.nemomobile.devicelock
+ import org.nemomobile.glacier
+ 
+ import "compositor"
++import "RodinPanel.js" as RodinPanel
+ 
+ Item {
+     id: root
+     anchors.fill: parent
++    readonly property var rodinSafe: RodinPanel.metrics(Screen.name, typeof rodinInternalOutput === "string" ? rodinInternalOutput : "", Screen.width, Screen.height, Lipstick.compositor && Lipstick.compositor.screenOrientation !== undefined ? ((Screen.angleBetween(Lipstick.compositor.screenOrientation, Screen.primaryOrientation) % 360) + 360) % 360 : -1)
+     property bool isShaderUsed: false
+     property bool gestureSwipeActive: false
+     property bool swipeAxisDecided: false
+@@ -131,7 +133,7 @@ Item {
+             id: appLayer
+             z: 2
+ 
+-            property real statusBarHeight: Math.round(Math.min(Screen.width, Screen.height) * 0.07)
++            property real statusBarHeight: root.rodinSafe.height
+ 
+             x: 0
+             y: statusBarHeight
+@@ -231,7 +233,7 @@ Item {
+                 var a = Screen.angleBetween(comp.screenOrientation, Screen.primaryOrientation)
+                 return ((a % 360) + 360) % 360
+             }
+-            property real barH: Math.round(Math.min(Screen.width, Screen.height) * 0.07)
++            property real barH: root.rodinSafe.height
+             width: (o === 90 || o === 270) ? parent.height : parent.width
+             height: barH
+             x: {
+diff --git a/src/qml/MainScreen.qml b/src/qml/MainScreen.qml
+index 4a9bfb4..1da30d0 100644
+--- a/src/qml/MainScreen.qml
++++ b/src/qml/MainScreen.qml
+@@ -32,6 +32,7 @@
+ ****************************************************************************************/
+ 
+ import QtQuick
++import "RodinPanel.js" as RodinPanel
+ import QtQml.Models
+ import Nemo
+ import Nemo.Controls
+@@ -768,6 +769,10 @@ Item {
+         property bool dragging: false
+ 
+         onPressed: function(mouse) {
++            if (RodinPanel.blocksTopPress(statusbar.safe, mouse.x, mouse.y)) {
++                mouse.accepted = false
++                return
++            }
+             pressY = mouse.y
+             startHeight = notificationShade.stage === 2 ? notificationShade.expandedHeight : (notificationShade.stage === 1 ? notificationShade.compactHeight : 0)
+             dragging = false
+diff --git a/src/qml/RodinPanel.js b/src/qml/RodinPanel.js
+new file mode 100644
+index 0000000..17e7634
+--- /dev/null
++++ b/src/qml/RodinPanel.js
+@@ -0,0 +1,18 @@
++// SPDX-License-Identifier: MIT
++.pragma library
++
++// 4d753322 panel contract: 1220x2712, half-open portrait-native envelope 571,0..649,102.
++// Qt gives logical pixels; outward rounding must keep the full opaque region reserved.
++function metrics(output, requestedOutput, w, h, angle) {
++    var base = Math.round(Math.min(w,h)*0.07);
++    var off = {active:false, height:base, left:0, right:0, cutoutH:0};
++    if (!requestedOutput || output !== requestedOutput || !/^DSI-[0-9]+$/.test(output) ||
++        !isFinite(w) || !isFinite(h) || w <= 0 || h <= 0 || angle !== 0 ||
++        Math.abs(h - w * 2712 / 1220) > 3) return off;
++    var cutoutH = Math.ceil(102 * h / 2712);
++    return {active:true, height:Math.max(base,cutoutH), left:Math.floor(571*w/1220),
++            right:Math.ceil(649*w/1220), cutoutH:cutoutH};
++}
++function blocksTopPress(m,x,y) {
++    return m.active && x >= m.left && x < m.right && y >= 0 && y < m.cutoutH;
++}
+diff --git a/src/qml/Statusbar.qml b/src/qml/Statusbar.qml
+index 0b0b42c..fa03734 100644
+--- a/src/qml/Statusbar.qml
++++ b/src/qml/Statusbar.qml
+@@ -42,11 +42,13 @@ import org.nemomobile.lipstick
+ import org.nemomobile.statusnotifier
+ 
+ import "statusbar"
++import "RodinPanel.js" as RodinPanel
+ 
+ Item {
+     id: root
+     z: 198
+-    height: Math.round(Math.min(Screen.width, Screen.height) * 0.07)
++    readonly property var safe: RodinPanel.metrics(Screen.name, typeof rodinInternalOutput === "string" ? rodinInternalOutput : "", Screen.width, Screen.height, Lipstick.compositor && Lipstick.compositor.screenOrientation !== undefined ? ((Screen.angleBetween(Lipstick.compositor.screenOrientation, Screen.primaryOrientation) % 360) + 360) % 360 : -1)
++    height: safe.height
+     width: parent.width
+     anchors.top: parent.top
+ 
+@@ -88,7 +90,8 @@ Item {
+     Item {
+         id: statusbarLeft
+         height: parent.height*0.5
+-        width:  parent.width*0.5
++        width: root.safe.active ? Math.max(0, root.safe.left - anchors.leftMargin) : parent.width*0.5
++        clip: root.safe.active
+         anchors{
+             verticalCenter: parent.verticalCenter
+             left: parent.left
+@@ -116,7 +119,8 @@ Item {
+     Item {
+         id: statusbarRight
+         height: parent.height*0.5
+-        width:  parent.width*0.5
++        width: root.safe.active ? Math.max(0, root.width - root.safe.right - anchors.rightMargin) : parent.width*0.5
++        clip: root.safe.active
+         anchors{
+             verticalCenter: statusbarLeft.verticalCenter
+             right: parent.right

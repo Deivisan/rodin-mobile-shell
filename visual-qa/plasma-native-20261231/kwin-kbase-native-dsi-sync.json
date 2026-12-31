@@ -1,0 +1,81 @@
+{
+  "result": "PASS_NATIVE_KWIN_MALI_COMPOSITION_USER_MOTION_POSITIVE; APPLICATIONS_NOT_COMPLETE",
+  "presentation_canary": {
+    "binary_sha256": "762cfadf0092051832fc644b09e6d83e196d375a3ba4d88f46f9f25d60910b5c",
+    "renderer": "Mali-G720 MC7 (Panfrost)",
+    "sync_env": "PAN_MESA_DEBUG=sync",
+    "XR24_64x64_linear_red_green_readback": true,
+    "glFinish": true,
+    "parent_created": true,
+    "presented": true,
+    "released": true,
+    "refresh_ns": 16665555,
+    "flags_hex": "0x7",
+    "owner_umbriel_master_before_after": true,
+    "parent_focus_outputs_unchanged": true,
+    "fault_matches": 0,
+    "rc": 0,
+    "scope": "1 tiny virtual presentation/release, not performance or implicit sync proof"
+  },
+  "kwin_hardware_trial": {
+    "run": 52890062671,
+    "candidate_executable_sha256": "4a1618f5a36c4580550741af2e46b1a07a2223bb82883e52723c2a3c475d3d31",
+    "candidate_libkwin_sha256": "486f9b9340777bb154c419d2f1e3a704ab43012d139b0561b73ea94b944e0828",
+    "renderer": [
+      "Compositing is active",
+      "Compositing Type: OpenGL ES",
+      "OpenGL vendor string: Mesa",
+      "OpenGL renderer string: Mali-G720 MC7 (Panfrost)",
+      "OpenGL version string: OpenGL ES 3.1 Mesa 26.3.0-devel (git-2f7cea2a59)",
+      "Driver: Panfrost",
+      "GPU class: Mali Gxx series",
+      "OpenGL version: 3.1"
+    ],
+    "fd_device_nodes": [
+      "/dev/dri/card0",
+      "/dev/mali0",
+      "/dev/dma_heap/system"
+    ],
+    "mapped_mesa_kbase": [
+      "libEGL_mesa.so.0.0.0",
+      "libgallium-26.3.0-devel.so",
+      "libgbm.so.1.0.0",
+      "gbm/dri_gbm.so"
+    ],
+    "no_drm_master": true,
+    "owner_umbriel_preserved": true,
+    "env": {
+      "PAN_MESA_DEBUG": "sync",
+      "KWIN_RENDER_NODES": "/dev/dri/card0",
+      "KWIN_USE_OVERLAYS": "0",
+      "KWIN_DISABLE_VULKAN": "1",
+      "QT_QUICK_BACKEND": "software"
+    },
+    "runtime_s": 100.312,
+    "cpu_s": 32.212,
+    "memory_peak": "1G",
+    "soc_max_mC": 73856,
+    "battery_max_mC": 35900,
+    "cpu_stat_last": {
+      "usage_usec": 31858917,
+      "user_usec": 28788638,
+      "system_usec": 3070279,
+      "nr_periods": 825,
+      "nr_throttled": 0,
+      "throttled_usec": 0,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "guard_rc": 0,
+    "gpu_fault_matches": 0,
+    "user_feedback": "Tela muito melhor; artefatos sa\u00edram (observa\u00e7\u00e3o f\u00edsica). Telegram splash, janela desapareceu novamente (FAIL de app; processo vivo observado; sandbox ainda sem rede). FPS during user gestures not measured.",
+    "frame_sha256": "d8d5d9c521c46ed47ed6113f4770cbc18f8d21f909630a416c5f8d9384652bad",
+    "rollback": {
+      "focus": "Virtual-1",
+      "dsi_powered": false,
+      "dsi_workspace": "ws-1",
+      "virtual_workspace": "ws-2",
+      "nested_windows": 0
+    }
+  }
+}

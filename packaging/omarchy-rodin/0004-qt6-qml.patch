@@ -1,0 +1,56 @@
+diff --git a/overlay/mobile/NotificationShade.qml b/overlay/mobile/NotificationShade.qml
+index cb39973..c98f247 100644
+--- a/overlay/mobile/NotificationShade.qml
++++ b/overlay/mobile/NotificationShade.qml
+@@ -447,20 +447,20 @@ PanelWindow {
+                         id: brightnessThrottle
+                         property int wanted: -1
+                         property int sent: -1
+-                        property bool final: false
++                        property bool sendLast: false
+                         function want(level, last) {
+                             wanted = level;
+-                            final = final || last;
++                            sendLast = sendLast || last;
+                             if (!running) send();
+                         }
+                         function send() {
+                             sent = wanted;
+-                            MobileStatus.brightness(wanted, final);
+-                            final = false;
++                            MobileStatus.brightness(wanted, sendLast);
++                            sendLast = false;
+                             start();
+                         }
+                         interval: 16
+-                        onTriggered: if (wanted !== sent || final) send()
++                        onTriggered: if (wanted !== sent || sendLast) send()
+                     }
+                 }
+                 Text { font.family: MobileTheme.fontFamily; text: "󰃠"; color: MobileTheme.secondary; font.pixelSize: 20 }
+diff --git a/overlay/mobile/apps/wisp/shell.qml b/overlay/mobile/apps/wisp/shell.qml
+index 5697c4d..57c413d 100644
+--- a/overlay/mobile/apps/wisp/shell.qml
++++ b/overlay/mobile/apps/wisp/shell.qml
+@@ -161,9 +161,9 @@ ShellRoot {
+         else speak("Hi, I'm Wisp. This is how I sound.");
+     }
+     // Whole sentences of the reply as they arrive, the rest at its end.
+-    function speakAlong(text, final) {
+-        let end = final ? text.length : spokenTo;
+-        if (!final) {
++    function speakAlong(text, completeReply) {
++        let end = completeReply ? text.length : spokenTo;
++        if (!completeReply) {
+             const boundary = /[.!?…]["')\]]*\s|\n/g;
+             boundary.lastIndex = spokenTo;
+             let found;
+@@ -171,7 +171,7 @@ ShellRoot {
+         }
+         const piece = text.slice(spokenTo, end).trim();
+         // Not a list's "1." alone.
+-        if (!final && piece.length < 16) return;
++        if (!completeReply && piece.length < 16) return;
+         spokenTo = end;
+         if (piece) speak(piece);
+     }

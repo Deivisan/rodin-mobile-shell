@@ -1,0 +1,16 @@
+{
+  "classification": "QEMU-user virtual; not physical",
+  "sha256": {
+    "home": "526e9881c536261f52e37c5c7ab956a3abfb55ce7cd50b8da465e68beb314859",
+    "shade": "526e9881c536261f52e37c5c7ab956a3abfb55ce7cd50b8da465e68beb314859",
+    "drawer": "526e9881c536261f52e37c5c7ab956a3abfb55ce7cd50b8da465e68beb314859",
+    "recent": "526e9881c536261f52e37c5c7ab956a3abfb55ce7cd50b8da465e68beb314859",
+    "launcher-dbus": "38e770879c59867fff9c4b3414a011c34f28721d2dd4e0e699a0109f3e85a0ca"
+  },
+  "synthetic_shade": "FAIL_NO_EFFECT",
+  "synthetic_drawer": "FAIL_NO_EFFECT",
+  "synthetic_recents": "FAIL_NO_EFFECT",
+  "dbus_launcher": "PASS_VISUAL",
+  "osk_available": false,
+  "osk_visible": false
+}

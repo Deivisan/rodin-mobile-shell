@@ -1,0 +1,8 @@
+[
+  ["firefox.desktop", "org.mozilla.firefox.desktop", "firefox-esr.desktop"],
+  ["google-chrome.desktop", "com.google.Chrome.desktop"],
+  ["org.ladybird.Ladybird.desktop"],
+  ["ai.opencode.desktop.dev.desktop", "opencode-dev.desktop", "opencode.desktop", "ai.opencode.desktop.desktop", "ai.opencode.desktop"],
+  ["org.telegram.desktop.desktop", "telegramdesktop.desktop", "telegram-desktop.desktop"],
+  ["vlc.desktop", "org.videolan.VLC.desktop"]
+]

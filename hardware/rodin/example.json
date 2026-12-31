@@ -1,0 +1,9 @@
+{
+  "epoch": "synthetic-demo",
+  "seat": "physical",
+  "identity": {"platform": "arch-native", "codename": "rodin", "soc": "mt6899", "kernel_base": "6.6.166", "cohort_tag": "015870cf3f8a4237", "product": "poco-x7-pro-global"},
+  "observations": {
+    "wifi.link": {"origin":"fixture","epoch":"synthetic-demo","observed_ms":1000,"facts":{"wireless_interface":true,"association_verified":true}},
+    "gpu.clock_busy":{"origin":"fixture","epoch":"synthetic-demo","observed_ms":1000,"facts":{"independent_clock":true,"independent_busy":true,"coherent_epoch":true}}
+  }
+}

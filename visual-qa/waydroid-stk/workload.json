@@ -1,0 +1,18 @@
+{
+  "id": "stk-1.5-black-forest-replay",
+  "source": "https://github.com/supertuxkart/stk-code",
+  "source_commit": "1fb491f507216c5d181ccd85f29ff08eca003827",
+  "software_license": "GPL; see upstream COPYING; assets have individual licences",
+  "apk_url": "https://github.com/supertuxkart/stk-code/releases/download/1.5/SuperTuxKart-1.5.apk",
+  "apk_filename": "SuperTuxKart-1.5.apk",
+  "apk_bytes": 183727403,
+  "apk_sha256": "e1f2f49152abfb8f3ed0ced47981e84096758bff9758563aa3b917111a2a3cbd",
+  "apk_verified_on_pc": true,
+  "arm64_native_library": "lib/arm64-v8a/libmain.so",
+  "android_package": "org.supertuxkart.stk",
+  "android_launcher": "org.supertuxkart.stk.SuperTuxKartActivity",
+  "replay_zip_entry": "assets/data/replay/benchmark_black_forest.replay",
+  "replay_sha256": "0049a18428049c02dcfdb6e2944c7ba7196f2a0017f239d0305ed12fb15614df",
+  "first_comparison": "GLES, same render target/settings/replay, Android native vs Waydroid, no forced API fallback",
+  "execution_status": "NOT_TESTED"
+}

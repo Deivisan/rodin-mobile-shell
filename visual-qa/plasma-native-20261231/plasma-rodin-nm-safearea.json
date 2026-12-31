@@ -1,0 +1,159 @@
+{
+  "scope": "actual Rodin ARM64 nested KWin on full physical DSI in Umbriel, no direct DRM or driver change",
+  "source_physical_preset_sha256": "bee6b23a1fbba1b579b91aac9b3ee4c9b64b81bb2c81cd7589ef3ff842ba5d94",
+  "nested_parent_scale": 3.125,
+  "plasma_panel_probes": [
+    {
+      "mode": "before",
+      "panel": {
+        "statusBarHeight": 32.64,
+        "statusBarLeftPadding": 17.92,
+        "statusBarRightPadding": 17.92,
+        "statusBarCenterSpacing": 24.96,
+        "navigationPanelHeight": -1.0
+      },
+      "kscreen": [
+        {
+          "name": "WL-0",
+          "scale": 1,
+          "rotation": 1,
+          "size": {
+            "height": 2709,
+            "width": 1219
+          },
+          "pos": {
+            "x": 0,
+            "y": 0
+          },
+          "currentModeId": "1"
+        }
+      ],
+      "network": {
+        "state": 70,
+        "connectivity": 4,
+        "wlan0_state": 100,
+        "active_ap": true,
+        "strength": 70
+      }
+    },
+    {
+      "mode": "after",
+      "panel": {
+        "statusBarHeight": 32.64,
+        "statusBarLeftPadding": 17.92,
+        "statusBarRightPadding": 17.92,
+        "statusBarCenterSpacing": 24.96,
+        "navigationPanelHeight": -1.0
+      },
+      "kscreen": [
+        {
+          "name": "WL-0",
+          "scale": 1,
+          "rotation": 1,
+          "size": {
+            "height": 2709,
+            "width": 1219
+          },
+          "pos": {
+            "x": 0,
+            "y": 0
+          },
+          "currentModeId": "1"
+        }
+      ],
+      "network": {
+        "state": 70,
+        "connectivity": 4,
+        "wlan0_state": 100,
+        "active_ap": true,
+        "strength": 70
+      }
+    }
+  ],
+  "active_profile_count": 1,
+  "network_ap_cache_counts": {
+    "host_nm_properties": 1,
+    "host_nm_get_access_points": 1,
+    "host_nm_get_all_access_points": 1,
+    "proxy_nm_properties": 1,
+    "proxy_nm_get_access_points": 1,
+    "proxy_nm_get_all_access_points": 1,
+    "host_strength_property_readable": true,
+    "proxy_strength_property_readable": true,
+    "nmcli_no_rescan": 1,
+    "wpa_supplicant_cache": 1,
+    "last_scan_available": true,
+    "active_rescan_not_requested": true
+  },
+  "host_nmpkg": {
+    "name": "xdg-dbus-proxy 0.1.9-1 aarch64",
+    "package_SHA256": "e757b530b6a388c94c4b1e249c9a57e2914a25dc08e3196fa0404aa73e278cdf",
+    "binary_SHA256": "03881440c8ba43700cb449330e4b9737b2d89e5ebc514c96281230dc8a4b8ffb",
+    "ArchLinuxARM_signature_verified": true
+  },
+  "proxy_test_fixture": {
+    "allowed_reads": 5,
+    "denied_methods_paths": 6,
+    "unrelated_service_denied": true
+  },
+  "source_failure_trials": [
+    {
+      "attempt": 1,
+      "failure": "Unix socket path length >107; abort before shell; rollback pass"
+    },
+    {
+      "attempt": 2,
+      "failure": "NM real state query passes but plasmashell KCrash with no saved-profile access; probable null connection dereference per upstream source; rollback pass"
+    },
+    {
+      "attempt": 3,
+      "result": "actual physical visual PASS, user confirmed status bar aligned; no KCrash, real NM status and AP cache equality"
+    }
+  ],
+  "visual_clock_center_y_logical_approx": {
+    "before": 52,
+    "after": 17
+  },
+  "human_feedback": "statusbar alignment PASS; no other available networks listed; actual backend cache holds one AP",
+  "kwin_renderer": [
+    "Compositing is active",
+    "Compositing Type: OpenGL ES",
+    "OpenGL vendor string: Mesa",
+    "OpenGL renderer string: Mali-G720 MC7 (Panfrost)",
+    "OpenGL version string: OpenGL ES 3.1 Mesa 26.3.0-devel (git-2f7cea2a59)",
+    "Driver: Panfrost",
+    "GPU class: Mali Gxx series",
+    "OpenGL version: 3.1"
+  ],
+  "qml_renderer": {
+    "gallium_mapped": true,
+    "mali_fd": true,
+    "qt_quick_backend": "",
+    "qsg_rhi_backend": "opengl"
+  },
+  "thermal": {
+    "samples": 71,
+    "soc_peak_mC": 60888,
+    "battery_peak_mC": 36600
+  },
+  "plasmashell_KCrash_lines": 0,
+  "gpu_faults_zero": true,
+  "rollback": {
+    "focus": "Virtual-1",
+    "dsi_powered": false,
+    "dsi_workspace": "ws-1",
+    "virtual_workspace": "ws-2",
+    "nested_windows": 0,
+    "dsi_scale": 1.5,
+    "virtual_scale": 1.0
+  },
+  "rollback_pass": true,
+  "remaining_proxy_processes": 0,
+  "remaining_proxy_sockets": 0,
+  "screenshots_crop_SHA256": {
+    "dsi-density-3125-statusbar-nm-corrected.png": "63aa0d28fe6a20f06e8e0adc4e7b3244850a4381a28288ce4117e4b6a0be8c00",
+    "dsi-density-3125-statusbar-before.png": "0dc51e5d17cf6fafa4f6034e139c630b86f08f102547aeb03c41e2e114d2f84b"
+  },
+  "normalizer_SHA256": "4708aedb869478412940e3762368da8478c5bc335422956d39c30b1d0961e59a",
+  "remaining": "center safe-area exclusion under full icon width, alternate orientation, arbitrary profile switching, RF scan/available cache, actual direct DRM; no secrets/SSID captured"
+}

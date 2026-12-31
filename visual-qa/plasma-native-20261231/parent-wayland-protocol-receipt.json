@@ -1,0 +1,56 @@
+{
+  "scope": "Actual Rodin parent Wayland registry only; no surfaces, input, physical DSI, DRM/Mali writes; same private bwrap path with absolute parent socket",
+  "native_target": "aarch64 .166",
+  "baseline_soc_mC": 43894,
+  "baseline_battery_mC": 36100,
+  "direct_exit_code": 0,
+  "sandbox_absolute_exit_code": 0,
+  "sections": {
+    "direct": {
+      "result": "PASS_CONNECTION",
+      "required_globals": {
+        "wl_compositor": 6,
+        "wl_subcompositor": 1,
+        "xdg_wm_base": 6,
+        "wp_single_pixel_buffer_manager_v1": null,
+        "wp_viewporter": 1,
+        "wl_seat": 9,
+        "zwp_pointer_constraints_v1": 1,
+        "wp_presentation": 2,
+        "zwp_linux_dmabuf_v1": 4,
+        "wl_shm": 2
+      },
+      "missing_required": [
+        "wp_single_pixel_buffer_manager_v1"
+      ],
+      "dmabuf_main_device": [
+        "0xE200",
+        "/dev/dri/card0"
+      ],
+      "drm_lookup_unavailable": false
+    },
+    "sandbox-absolute": {
+      "result": "PASS_CONNECTION",
+      "required_globals": {
+        "wl_compositor": 6,
+        "wl_subcompositor": 1,
+        "xdg_wm_base": 6,
+        "wp_single_pixel_buffer_manager_v1": null,
+        "wp_viewporter": 1,
+        "wl_seat": 9,
+        "zwp_pointer_constraints_v1": 1,
+        "wp_presentation": 2,
+        "zwp_linux_dmabuf_v1": 4,
+        "wl_shm": 2
+      },
+      "missing_required": [
+        "wp_single_pixel_buffer_manager_v1"
+      ],
+      "dmabuf_main_device": [
+        "0xE200",
+        null
+      ],
+      "drm_lookup_unavailable": true
+    }
+  }
+}

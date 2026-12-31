@@ -1,0 +1,71 @@
+diff --git a/data/keymap.txt b/data/keymap.txt
+index c2f4214..b05b529 100644
+--- a/data/keymap.txt
++++ b/data/keymap.txt
+@@ -1170,2 +1170,3 @@ xkb_symbols "(unnamed)" {
+
++        key <AB11>               { [ ccedilla, Ccedilla ] };
+         key <ESC>                {	[          Escape ] };
+diff --git a/src/layouts/meson.build b/src/layouts/meson.build
+index 8bbb2c3..6744244 100644
+--- a/src/layouts/meson.build
++++ b/src/layouts/meson.build
+@@ -7,2 +7,3 @@ layouts = [
+   'bg.json',
++  'br.json',
+   'by.json',
+diff --git a/src/phosh-osk-stevia.gresources.xml b/src/phosh-osk-stevia.gresources.xml
+index 7655d24..2a70ace 100644
+--- a/src/phosh-osk-stevia.gresources.xml
++++ b/src/phosh-osk-stevia.gresources.xml
+@@ -20,2 +20,3 @@
+     <file preprocess="json-stripblanks">layouts/bg.json</file>
++    <file preprocess="json-stripblanks">layouts/br.json</file>
+     <file preprocess="json-stripblanks">layouts/by.json</file>
+@@ -78,2 +79,3 @@
+     <file preprocess="json-stripblanks" >layouts/terminal.json</file>
++    <file alias="layouts/terminal+br.json" preprocess="json-stripblanks">rodin-terminal-br.json</file>
+
+diff --git a/src/pos-input-surface.c b/src/pos-input-surface.c
+index 374f33f..17af579 100644
+--- a/src/pos-input-surface.c
++++ b/src/pos-input-surface.c
+@@ -2205,2 +2205,4 @@ on_input_setting_changed (PosInputSurface *self, const char *key, GSettings *set
+   gboolean first_set = FALSE;
++  gboolean terminal_br = FALSE;
++  g_autoptr (GError) err = NULL;
+
+@@ -2209,2 +2211,15 @@ on_input_setting_changed (PosInputSurface *self, const char *key, GSettings *set
+   sources = g_settings_get_value (settings, "sources");
++  /* The terminal is a separate OSK, not the normal language widget. Keep
++   * its special menu ID and Ctrl shortcuts; load the BR visual variant when
++   * the first configured input source requests it. Subsequent source changes
++   * reselect the layout without affecting other locales or the physical XKB. */
++  if (g_variant_n_children (sources)) {
++    g_variant_get_child (sources, 0, "(&s&s)", &type, &id);
++    terminal_br = g_str_equal (type, "xkb") && g_str_equal (id, "br");
++  }
++  if (!pos_osk_widget_set_layout (POS_OSK_WIDGET (self->osk_terminal),
++                                  "terminal", terminal_br ? "terminal:br" : "terminal",
++                                  _("Terminal"), "terminal", terminal_br ? "br" : NULL, &err))
++    g_warning ("Failed to set terminal layout: %s", err->message);
++
+   g_variant_iter_init (&iter, sources);
+diff --git a/src/pos-osk-widget.c b/src/pos-osk-widget.c
+index 7cd3aa9..7859329 100644
+--- a/src/pos-osk-widget.c
++++ b/src/pos-osk-widget.c
+@@ -1999,3 +1999,3 @@ pos_osk_widget_set_layout (PosOskWidget *self,
+
+-  if (g_strcmp0 (self->name, name) == 0)
++  if (g_strcmp0 (self->name, name) == 0 && g_strcmp0 (self->layout_id, layout_id) == 0)
+     return TRUE;
+diff --git a/src/pos-vk-driver.c b/src/pos-vk-driver.c
+index f2a0d67..e2c9430 100644
+--- a/src/pos-vk-driver.c
++++ b/src/pos-vk-driver.c
+@@ -88,2 +88,4 @@ static const PosKeycode keycodes_common[] = {
+ static const PosKeycode keycodes_terminal[] = {
++  { "ç", KEY_RO, POS_KEYCODE_MODIFIER_NONE },
++  { "Ç", KEY_RO, POS_KEYCODE_MODIFIER_SHIFT },
+   { "!", KEY_1, POS_KEYCODE_MODIFIER_SHIFT },

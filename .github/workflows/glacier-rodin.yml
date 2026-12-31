@@ -1,0 +1,31 @@
+name: Glacier-Rodin ARM64
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/glacier-rodin-open-shell-20261231]
+    paths: ['packaging/glacier-rodin/build-ci.sh','packaging/glacier-rodin/*.patch','.github/workflows/glacier-rodin.yml']
+permissions:
+  contents: read
+concurrency:
+  group: glacier-rodin-native
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    container:
+      image: registry.opensuse.org/opensuse/tumbleweed@sha256:7d5143b99d7927358afc49d82b598c7f2618865790dc85cb25b39c2b6b09fff1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build the genuine ARM64 Glacier Home without installing a session on the Rodin
+        shell: bash
+        run: packaging/glacier-rodin/build-ci.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: glacier-rodin-2.1-aarch64
+          path: dist/glacier-rodin
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

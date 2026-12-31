@@ -1,0 +1,38 @@
+--- a/modules/video_output/wayland/shm.c
++++ b/modules/video_output/wayland/shm.c
+@@ -72,14 +72,13 @@
+ 
+ static void buffer_release_cb(void *data, struct wl_buffer *buffer)
+ {
+-    picture_t *pic = data;
++    picture_t *pic = wl_buffer_get_user_data(buffer);
+ 
+-#ifndef NDEBUG
+-    assert(pic != NULL);
++/* Release ownership exactly once in both debug and release builds.
++     * PictureDetach also consults this same user-data field. */
++    if (pic == NULL || data != pic)
++        return;
+     wl_buffer_set_user_data(buffer, NULL);
+-#else
+-    (void) buffer;
+-#endif
+     picture_Release(pic);
+ }
+ 
+@@ -505,11 +504,11 @@
+ }
+ 
+ vlc_module_begin()
+-    set_shortname(N_("WL SHM"))
+-    set_description(N_("Wayland shared memory video output"))
++    set_shortname(N_("Rodin WL SHM"))
++    set_description(N_("Wayland shared memory video output (Rodin release ownership fix)"))
+     set_category(CAT_VIDEO)
+     set_subcategory(SUBCAT_VIDEO_VOUT)
+-    set_capability("vout display", 170)
++    set_capability("vout display", 175)
+     set_callbacks(Open, Close)
+-    add_shortcut("wl")
++    add_shortcut("rodin_wl_shm")
+ vlc_module_end()

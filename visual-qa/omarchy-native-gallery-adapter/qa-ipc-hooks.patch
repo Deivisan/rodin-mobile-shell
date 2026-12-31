@@ -1,0 +1,29 @@
+--- a/shell.qml
++++ b/shell.qml
+@@ -1395,6 +1395,13 @@
+     IpcHandler {
+         target: "mobile"
+         function apps(): void { root.showPage("apps"); }
++        // Rodin virtual QA adapter: drive upstream UI methods without fabricating Hyprland state.
++        function qaHomeEdit(enabled: bool): void { home.editing = enabled; }
++        function qaHomeSheet(name: string): void { if (home.editing && ["apps","widgets","layout",""].indexOf(name) >= 0) home.sheet = name; }
++        function qaHomeState(): string { return JSON.stringify({editing:home.editing,sheet:home.sheet,items:home.layout.pages[0].items.length,theme:MobileTheme.state.name}); }
++        function qaNotifications(): string { return JSON.stringify({count:shade.notificationCount}); }
++        function qaPowerClose(): void { systemPowerMenu.close(); }
++        function qaGalleryState(): string { return JSON.stringify({input:root.inputState(),shade:{detail:shade.detail,open:shade.opened,notifications:shade.notificationCount},home:{editing:home.editing,sheet:home.sheet,items:home.layout.pages[0].items.length,theme:MobileTheme.state.name},lock:{locked:lockScreen.locked,credential:lockScreen.credential,service:lockScreen.serviceUp}}); }
+         // The drawer with a search filled in (for tests, voice and Wisp).
+         function search(query: string): void {
+             if (root.page !== "apps" || motion.progress === 0) root.showPage("apps");
+--- a/settings/shell.qml
++++ b/settings/shell.qml
+@@ -201,6 +201,10 @@
+         target: "settings"
+         function open(name: string): void { win.visible = true; root.openPanel(name); }
+         function panel(): string { return root.panel; }
++        // QA-only methods call the real AppearancePage picker.
++        function qaPicker(kind: string): void { if (root.panel === "appearance") appearance.openPicker(kind); }
++        function qaClosePicker(): void { appearance.closePicker(); }
++        function qaState(): string { return JSON.stringify({panel:root.panel,picker:appearance.activePicker,theme:MobileTheme.state.name}); }
+         function back(): void { root.goBack(); }
+     }
+     Process {

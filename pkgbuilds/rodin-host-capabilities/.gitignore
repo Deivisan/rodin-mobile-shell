@@ -1,0 +1,4 @@
+/rodin-host-capabilities-*.tar
+/src/
+/pkg/
+/*.pkg.tar.*

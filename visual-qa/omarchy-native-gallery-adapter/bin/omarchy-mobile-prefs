@@ -1,0 +1,16 @@
+#!/usr/bin/python3
+from pathlib import Path
+import json,sys,subprocess
+p=Path.home()/'.config/omarchy-mobile/prefs.json'
+try: state=json.loads(p.read_text())
+except (OSError,ValueError): state={}
+if sys.argv[1:]==['fonts']:
+ r=subprocess.run(['fc-list',':','family'],capture_output=True,text=True)
+ print(json.dumps({'fonts':sorted(set(x.strip().split(',')[0] for x in r.stdout.splitlines() if x.strip()))}));raise SystemExit
+if sys.argv[1:]==['set']:
+ obj=json.load(sys.stdin)
+ allowed={'fontFamily','homeStyle','homeIcons','dnd','animations','lockScreen'}
+ state.update({k:v for k,v in obj.items() if k in allowed and isinstance(v,(str,bool,int))})
+ p.parent.mkdir(parents=True,exist_ok=True);tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(state));tmp.replace(p)
+ subprocess.run([str(Path.home()/'.local/bin/omarchy-mobile-theme'),'sync'],stdout=subprocess.DEVNULL)
+print(json.dumps(state))

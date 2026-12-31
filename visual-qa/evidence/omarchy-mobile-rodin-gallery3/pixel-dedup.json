@@ -1,0 +1,357 @@
+[
+  {
+    "name": "home",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "drawer",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "search-terminal",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "search-file",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "search-calculator",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "home-edit",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "edit-apps",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "edit-widgets",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "edit-layout",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "shade",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "detail-battery",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "detail-calendar",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "detail-stats",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "detail-weather",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "detail-wifi",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "detail-clipboard",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "detail-speedtest",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "notify",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": [
+      [
+        "detail-speedtest",
+        0.129
+      ]
+    ]
+  },
+  {
+    "name": "notifications",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "power-menu",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-home",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-appearance",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "picker-theme",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "picker-wallpaper",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "picker-font",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-network",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-wifi",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-battery",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-display",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-about",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-storage",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-keyboard",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-apps",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-security",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-sound",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-bluetooth",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "settings-activity",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "files",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "terminal",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "tile",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": []
+  },
+  {
+    "name": "wallpaper-arch",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": [
+      [
+        "tile",
+        0.0
+      ]
+    ]
+  },
+  {
+    "name": "theme-light",
+    "size": [
+      540,
+      1200
+    ],
+    "near_duplicate": [
+      [
+        "tile",
+        0.021
+      ],
+      [
+        "wallpaper-arch",
+        0.021
+      ]
+    ]
+  }
+]

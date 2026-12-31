@@ -1,0 +1,84 @@
+--- a/src/Compositor.cpp
++++ b/src/Compositor.cpp
+@@ -325,6 +325,13 @@
+     option.backendRequestMode = Aquamarine::eBackendRequestMode::AQ_BACKEND_REQUEST_FALLBACK;
+     implementations.emplace_back(option);
+ 
++    if (Env::envEnabled("RODIN_NESTED_LINEAR")) {
++        if (!getenv("WAYLAND_DISPLAY") || !Env::envEnabled("LIBGL_ALWAYS_SOFTWARE"))
++            throwError("RODIN_NESTED_LINEAR needs an isolated Wayland parent and software renderer");
++        option.backendType = Aquamarine::AQ_BACKEND_WAYLAND;
++        option.backendRequestMode = Aquamarine::AQ_BACKEND_REQUEST_MANDATORY;
++        implementations = {option};
++    }
+     m_aqBackend = CBackend::create(implementations, options);
+ 
+     if (!m_aqBackend) {
+--- a/src/managers/ProtocolManager.cpp
++++ b/src/managers/ProtocolManager.cpp
+@@ -81,6 +81,7 @@
+ 
+ #include <aquamarine/buffer/Buffer.hpp>
+ #include <xf86drm.h>
++#include "../helpers/env/Env.hpp"
+ #include <aquamarine/backend/Backend.hpp>
+ #include <hyprutils/memory/UniquePtr.hpp>
+ 
+@@ -257,7 +258,7 @@
+         }
+     }
+ 
+-    if (!g_pHyprRenderer->getDRMFormats().empty()) {
++    if (!(g_pCompositor->m_drm.fd < 0 && Env::envEnabled("RODIN_NESTED_LINEAR")) && !g_pHyprRenderer->getDRMFormats().empty()) {
+         PROTO::mesaDRM  = makeUnique<CMesaDRMProtocol>(&wl_drm_interface, 2, "MesaDRM");
+         PROTO::linuxDma = makeUnique<CLinuxDMABufV1Protocol>(&zwp_linux_dmabuf_v1_interface, 5, "LinuxDMABUF");
+     } else
+--- a/src/render/OpenGL.cpp
++++ b/src/render/OpenGL.cpp
+@@ -166,7 +166,10 @@
+ 
+     attrs.push_back(EGL_NONE);
+ 
+-    m_eglDisplay = m_proc.eglGetPlatformDisplayEXT(gbm ? EGL_PLATFORM_GBM_KHR : EGL_PLATFORM_DEVICE_EXT, gbm ? m_gbmDevice : m_eglDevice, attrs.data());
++    if (Env::envEnabled("RODIN_NESTED_LINEAR"))
++        m_eglDisplay = m_proc.eglGetPlatformDisplayEXT(EGL_PLATFORM_SURFACELESS_MESA, EGL_DEFAULT_DISPLAY, nullptr);
++    else
++        m_eglDisplay = m_proc.eglGetPlatformDisplayEXT(gbm ? EGL_PLATFORM_GBM_KHR : EGL_PLATFORM_DEVICE_EXT, gbm ? m_gbmDevice : m_eglDevice, attrs.data());
+     if (m_eglDisplay == EGL_NO_DISPLAY)
+         RASSERT(false, "EGL: failed to create a platform display");
+ 
+@@ -338,7 +341,11 @@
+     RASSERT(eglBindAPI(EGL_OPENGL_ES_API) != EGL_FALSE, "Couldn't bind to EGL's opengl ES API. This means your gpu driver f'd up. This is not a hyprland issue.");
+ 
+     bool success = false;
+-    if (EGLEXTENSIONS.contains("EXT_platform_device") || !m_proc.eglQueryDevicesEXT || !m_proc.eglQueryDeviceStringEXT) {
++    if (Env::envEnabled("RODIN_NESTED_LINEAR")) {
++        RASSERT(m_drmFD < 0 && EGLEXTENSIONS.contains("EGL_MESA_platform_surfaceless"), "Rodin nested requires a surfaceless EGL display with no DRM fd");
++        initEGL(false);
++        success = true;
++    } else if (EGLEXTENSIONS.contains("EXT_platform_device") || !m_proc.eglQueryDevicesEXT || !m_proc.eglQueryDeviceStringEXT) {
+         m_eglDevice = eglDeviceFromDRMFD(m_drmFD);
+ 
+         if (m_eglDevice != EGL_NO_DEVICE_EXT) {
+@@ -368,6 +375,11 @@
+     auto* const EXTENSIONS = rc<const char*>(glGetString(GL_EXTENSIONS));
+     RASSERT(EXTENSIONS, "Couldn't retrieve openGL extensions!");
+ 
++    if (Env::envEnabled("RODIN_NESTED_LINEAR")) {
++        const auto* renderer = reinterpret_cast<const char*>(glGetString(GL_RENDERER));
++        RASSERT(renderer && std::string_view(renderer).contains("llvmpipe") && m_exts.EXT_image_dma_buf_import,
++                "Rodin nested requires the verified llvmpipe dma-buf importer");
++    }
+     m_extensions = EXTENSIONS;
+ 
+     LOG(Log::DEBUG, "Creating the Hypr OpenGL Renderer!");
+--- a/src/render/gl/GLRenderbuffer.cpp
++++ b/src/render/gl/GLRenderbuffer.cpp
+@@ -69,5 +69,7 @@
+ }
+ 
+ void CGLRenderbuffer::unbind() {
++    if (m_hlBuffer && g_pCompositor->m_drm.fd < 0)
++        glFinish(); // parent wl_shm reads CPU-visible pages; no implicit GPU fence on wl_shm
+     GLFB(m_framebuffer)->unbind();
+ }

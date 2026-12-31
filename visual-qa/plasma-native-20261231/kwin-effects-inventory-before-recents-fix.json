@@ -1,0 +1,470 @@
+{
+  "effects": [
+    {
+      "name": "dialogparent",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "dimscreen",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "eyeonscreen",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "fade",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "fadedesktop",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": [
+        {
+          "source": "local_profile",
+          "immutable": false,
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "name": "fadingpopups",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "frozenapp",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "fullscreen",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "login",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "logout",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "maximize",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "mobiletaskswitcher",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": [
+        {
+          "source": "mobile_defaults",
+          "immutable": true,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "name": "scale",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": [
+        {
+          "source": "local_profile",
+          "immutable": false,
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "name": "sessionquit",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "squash",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "translucency",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": [
+        {
+          "source": "local_profile",
+          "immutable": false,
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "name": "windowaperture",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": [
+        {
+          "source": "local_profile",
+          "immutable": false,
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "name": "blendchanges",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "blur",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": [
+        {
+          "source": "mobile_defaults",
+          "immutable": true,
+          "enabled": false
+        },
+        {
+          "source": "local_profile",
+          "immutable": false,
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "name": "colorblindnesscorrection",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "colorpicker",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "diminactive",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "dwellclicker",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "fallapart",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "glide",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "hidecursor",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "highlightwindow",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "invert",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "kscreen",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "magiclamp",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "magnifier",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "mouseclick",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "mousemark",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "outputlocator",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "overview",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "screenedge",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": [
+        {
+          "source": "mobile_defaults",
+          "immutable": true,
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "name": "screentransform",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "shakecursor",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "sheet",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "showcompositing",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "showfps",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "showpaint",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "slide",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": [
+        {
+          "source": "local_profile",
+          "immutable": false,
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "name": "slideback",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "slidingnotifications",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "slidingpopups",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": [
+        {
+          "source": "local_profile",
+          "immutable": false,
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "name": "startupfeedback",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "systembell",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "thumbnailaside",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "tileseditor",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "touchpoints",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "trackmouse",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "windowview",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    },
+    {
+      "name": "wobblywindows",
+      "supported": true,
+      "loaded": false,
+      "active": false,
+      "config": [
+        {
+          "source": "local_profile",
+          "immutable": false,
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "name": "zoom",
+      "supported": true,
+      "loaded": true,
+      "active": false,
+      "config": []
+    }
+  ],
+  "private_services": {
+    "org.kde.KWin": true,
+    "org.kde.plasmashell": true,
+    "org.kde.ActivityManager": true,
+    "org.kde.kglobalaccel": true,
+    "org.kde.StatusNotifierWatcher": false,
+    "org.freedesktop.Notifications": true,
+    "org.freedesktop.portal.Desktop": true,
+    "org.kde.Solid.PowerManagement": false
+  },
+  "mobile_load_call": [
+    false
+  ],
+  "mobile_loaded_after_call": [
+    false
+  ]
+}

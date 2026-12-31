@@ -1,0 +1,2 @@
+plasma-mobile ref=v6.8.4 commit=31aaf38d87cf34b01a59773b3a8fcb2da9a5efa0 mode=pinned
+arch=aarch64 glibc=2.43+r22+g8362e8ce10b2-2 gcc=16.1.1+r12+g301eb08fa2c5-1

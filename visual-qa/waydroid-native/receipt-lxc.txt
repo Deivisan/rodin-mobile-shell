@@ -1,0 +1,3 @@
+lxc_version=7.0.0
+pid1=PASS uid0=native-namespace private-root=PASS
+lxc_process=PASS

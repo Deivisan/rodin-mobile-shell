@@ -1,0 +1,78 @@
+{
+  "WAYLAND-1": {
+    "levels": {
+      "0": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 540,
+          "h": 960,
+          "alpha": 1,
+          "namespace": "omarchy-mobile-wallpaper"
+        }
+      ],
+      "1": [
+        {
+          "x": 0,
+          "y": 36,
+          "w": 540,
+          "h": 924,
+          "alpha": 1,
+          "namespace": "omarchy-mobile-home"
+        }
+      ],
+      "2": [
+        {
+          "x": 0,
+          "y": 36,
+          "w": 540,
+          "h": 924,
+          "alpha": 1,
+          "namespace": "omarchy-mobile-shade"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "w": 540,
+          "h": 36,
+          "alpha": 1,
+          "namespace": "omarchy-mobile-status"
+        },
+        {
+          "x": 0,
+          "y": 36,
+          "w": 540,
+          "h": 924,
+          "alpha": 1,
+          "namespace": "omarchy-mobile-drawer"
+        }
+      ],
+      "3": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 200,
+          "h": 960,
+          "alpha": 1,
+          "namespace": "omarchy-mobile-back"
+        },
+        {
+          "x": 340,
+          "y": 0,
+          "w": 200,
+          "h": 960,
+          "alpha": 1,
+          "namespace": "omarchy-mobile-back-right"
+        },
+        {
+          "x": 0,
+          "y": 920,
+          "w": 540,
+          "h": 40,
+          "alpha": 1,
+          "namespace": "omarchy-mobile-navigation"
+        }
+      ]
+    }
+  }
+}

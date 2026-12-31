@@ -4,6 +4,8 @@ Shells e compositores Wayland mobile compilados para **aarch64 (Arch Linux ARM)*
 
 > Experimental. Nada aqui foi validado em scanout no aparelho; build verde só prova que compila.
 
+**Adaptando uma interface?** Comece pelo [contrato de capacidades do Rodin](docs/adaptacao-hardware-rodin.md): o que exibir, o que ocultar e como distinguir prova no aparelho de suporte apenas no Android.
+
 ## Hardware-alvo
 MT6899 · Mali-G720 MC7 (`mali_kbase`) · `DSI-1` 1220×2712 · sem `renderD*` e sem VT · mesa-kbase (GLES2 + GBM, PanVK).
 

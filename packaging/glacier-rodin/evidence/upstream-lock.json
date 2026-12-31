@@ -1,0 +1,54 @@
+{
+  "target": "aarch64",
+  "note": "Published by upstream; checked before downstream compilation. Not native execution.",
+  "repo": "https://download.opensuse.org/repositories/devel:/NemoMobile/openSUSE_Tumbleweed/",
+  "repository_signer": "98F6048B3769B3BF5D746F141BCCAE7626E28283",
+  "repomd_sha256": "b90c5938735ea4879b437f2c043053a0bd251742b9a4fc4c4630a5673c87f423",
+  "primary_sha512": "60d64bf7cbac3540aa312679091d5f138271affe1647a32214f1252e34750828ce999e1335f3737aeb26e540643a2685f8d59cc310b15bf6b8e99ffee658eeb1",
+  "packages": [
+    {
+      "name": "glacier-settings",
+      "release": {
+        "epoch": "0",
+        "ver": "0.11.4",
+        "rel": "1.1"
+      },
+      "license": "LGPL-2.0",
+      "rpm": "aarch64/glacier-settings-0.11.4-1.1.aarch64.rpm",
+      "digest": "sha512:90062ca04657c3445562db3d6b128c08ebd8da2c8503580c294f9ec7250741cd130db2c66c11702388ae92dcfb5f2b6fd238d4a3bb98a22eaf6ca7041faba231"
+    },
+    {
+      "name": "lipstick-glacier-home",
+      "release": {
+        "epoch": "0",
+        "ver": "2.1",
+        "rel": "1.2"
+      },
+      "license": "BSD-3-Clause",
+      "rpm": "aarch64/lipstick-glacier-home-2.1-1.2.aarch64.rpm",
+      "digest": "sha512:64824058be43ac63cb95d1663ce2c1d3083cb3b69c92cd5e1cca1d7a60345722cbcc1df3b5a32226d8cc2592fe0691529141c67db448d0c49e891aa5c2f7c13e"
+    },
+    {
+      "name": "lipstick-qt6",
+      "release": {
+        "epoch": "0",
+        "ver": "1.8.0",
+        "rel": "1.1"
+      },
+      "license": "LGPL-2.1",
+      "rpm": "aarch64/lipstick-qt6-1.8.0-1.1.aarch64.rpm",
+      "digest": "sha512:876e03403ba584ebf2444757135a3665b27d60d521fce97798acf90030301036ea3b60eb4bd3523d06793035c3e701aa771c3bcaea037768af165e9cc4337e0f"
+    },
+    {
+      "name": "qtquickcontrols-nemo",
+      "release": {
+        "epoch": "0",
+        "ver": "6.7.7",
+        "rel": "1.1"
+      },
+      "license": "LGPL-2.1-only",
+      "rpm": "aarch64/qtquickcontrols-nemo-6.7.7-1.1.aarch64.rpm",
+      "digest": "sha512:919df98dd6e3ec4428b0db9270099f9b9c3e6b3b62e389bf07b96e37bb906cbe46b795521d5c88aac24d97d6a79e861b18dc68581f5dd2bc232e86ab6d15399d"
+    }
+  ]
+}

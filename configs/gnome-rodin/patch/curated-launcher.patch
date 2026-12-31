@@ -1,0 +1,131 @@
+diff --git a/js/ui/appDisplay.js b/js/ui/appDisplay.js
+index 7996782..6d9d1d2 100644
+--- a/js/ui/appDisplay.js
++++ b/js/ui/appDisplay.js
+@@ -1528,10 +1528,11 @@ var BaseAppView = GObject.registerClass({
+         this._grid.goToPage(pageNumber, animate);
+     }
+ 
+-    removeItemById(id) {
++    removeItemById(id, persist = true) {
+         const item = this._orderedItems.find(i => i.id === id);
+         this._removeItem(item);
+-        this._saveCurrentLayout();
++        if (persist)
++            this._saveCurrentLayout();
+         this.emit('view-loaded');
+     }
+ });
+@@ -1597,6 +1598,10 @@ const PageManager = GObject.registerClass({
+     }
+ });
+ 
++function isRodinDesktop() {
++    return (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin');
++}
++
+ export class AppDisplay extends BaseAppView {
+     static {
+         GObject.registerClass(this);
+@@ -1798,6 +1803,9 @@ export class AppDisplay extends BaseAppView {
+     }
+ 
+     _ensureDefaultFolders() {
++        // A curated phone launcher must not create GNOME's shared stock folders.
++        if (isRodinDesktop())
++            return;
+         if (this._folderSettings.get_user_value('folder-children') !== null ||
+             this._folderSettings.get_strv('folder-children').length > 0)
+             return;
+@@ -1851,7 +1859,7 @@ export class AppDisplay extends BaseAppView {
+     }
+ 
+     _loadApps() {
+-        const rodin = (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin');
++        const rodin = isRodinDesktop();
+         const appIcons = [];
+         this._appInfoList = Shell.AppSystem.get_default().get_installed().filter(appInfo => {
+             try {
+@@ -1885,13 +1893,19 @@ export class AppDisplay extends BaseAppView {
+             // Remove any duplicate apps in the folders
+             let folderAppItems = icon.view.getAllItems();
+             folderAppItems.forEach(item => {
+-                if (appsInsideFolders.has(item.id))
+-                    icon.view.removeItemById(item.id);
++                if (appsInsideFolders.has(item.id)) {
++                    // Deduplicate the curated projection, not the user's
++                    // complete shared folder (which can contain hidden apps).
++                    icon.view.removeItemById(item.id, !rodin);
++                }
+             });
+ 
+             folderAppItems = icon.view.getAllItems();
+             if (folderAppItems.length <= 1) {
+-                this.deleteFolder(id);
++                // A filtered folder can still contain apps in another desktop.
++                // Leave settings intact and show its one eligible app in the grid.
++                if (!rodin)
++                    this.deleteFolder(id);
+                 if (newlyCreated)
+                     icon.destroy();
+                 return;
+@@ -2171,12 +2185,15 @@ export class AppSearchProvider {
+         }
+ 
+         const query = terms.join(' ');
++        const rodin = isRodinDesktop();
+         const groups = Shell.AppSystem.search(query);
+         const usage = Shell.AppUsage.get_default();
+         let results = [];
+ 
+         groups.forEach(group => {
+             group = group.filter(appID => {
++                if (rodin && !appAllowed(appID))
++                    return false;
+                 const app = this._appSys.lookup_app(appID);
+                 return app && this._parentalControlsManager.shouldShowApp(app.app_info);
+             });
+@@ -2528,13 +2545,14 @@ class FolderView extends BaseAppView {
+ 
+     _loadApps() {
+         this._apps = [];
++        const rodin = isRodinDesktop();
+         const excludedApps = this._folder.get_strv('excluded-apps');
+         const appSys = Shell.AppSystem.get_default();
+         const addAppId = appId => {
+             if (excludedApps.includes(appId))
+                 return;
+ 
+-            if (this._appFavorites.isFavorite(appId))
++            if (rodin ? !appAllowed(appId) : this._appFavorites.isFavorite(appId))
+                 return;
+ 
+             const app = appSys.lookup_app(appId);
+diff --git a/js/ui/workspacesView.js b/js/ui/workspacesView.js
+index ef9346a..72f8570 100644
+--- a/js/ui/workspacesView.js
++++ b/js/ui/workspacesView.js
+@@ -193,6 +193,23 @@ export const WorkspacesView = GObject.registerClass({
+             const [, workspaceWidth] = workspace.get_preferred_width(height);
+             x1 += (width - workspaceWidth) / 2;
+             x1 -= currentWorkspace * (workspaceWidth + spacing);
++
++            // On the Rodin app grid, a short strip can fit without shrinking
++            // a single preview. Center the entire strip instead of clipping
++            // neighbours just to center the active one. Keep the native swipe
++            // layout for long strips and transition continuously from overview.
++            const activeRodin = Main.layoutManager.size_class === SizeClass.XSMALL &&
++                Main.layoutManager.primaryIndex === this._monitorIndex &&
++                (GLib.getenv('XDG_CURRENT_DESKTOP') ?? '').split(':').includes('GNOME-Rodin');
++            const n = this._workspaces.length;
++            const stripWidth = n * workspaceWidth + (n - 1) * spacing;
++            if (activeRodin && n > 1 && stripWidth <= width - 2 * spacing) {
++                const {WINDOW_PICKER, APP_GRID} = OverviewControls.ControlsState;
++                const progress = Math.clamp((this._overviewAdjustment.value - WINDOW_PICKER) /
++                    (APP_GRID - WINDOW_PICKER), 0, 1);
++                const allX = box.x1 + (width - stripWidth) / 2;
++                x1 = Util.lerp(x1, allX, progress);
++            }
+         }
+ 
+         const fitSingleBox = new Clutter.ActorBox({x1, y1});

@@ -1,0 +1,86 @@
+--- a/overlay/mobile/widgets/system/Widget.qml
++++ b/overlay/mobile/widgets/system/Widget.qml
+@@ -15,16 +15,49 @@
+     property int spanY: 2
+
+     property var facts: ({})
++    property string packReading: ""
+     property string logoText: ""
+     readonly property bool showLogo: spanX >= 4 && logoText.length > 0
+     readonly property var rows: [
+         ["os", facts.os], ["host", facts.model], ["kernel", facts.kernel], ["uptime", facts.uptime],
+-        ["packages", facts.packages], ["memory", facts.memory], ["battery", facts.battery], ["theme", facts.theme]
++        ["packages", facts.packages], ["memory", facts.memory], ["battery", widget.packReading], ["theme", facts.theme]
+     ].filter(row => !!row[1])
+
+     function refresh() { if (!reader.running) reader.running = true; }
+-    onActiveChanged: if (active) refresh()
+-    Component.onCompleted: if (active) refresh()
++    onActiveChanged: {
++        packReading = ""
++        if (active) { refresh(); readPack() }
++    }
++    Component.onCompleted: if (active) { refresh(); readPack() }
++    function readPack() {
++        if (!pack.running) { pack.startedAt = Date.now(); pack.running = true }
++    }
++    Timer {
++        running: widget.active
++        repeat: true
++        interval: 10000
++        onTriggered: widget.readPack()
++    }
++    Timer { id: expiry; interval: 11000; onTriggered: widget.packReading = "" }
++    Process {
++        id: pack
++        property double startedAt: 0
++        command: ["/usr/bin/python3", "-E", "-s", "-B", "/usr/share/rodin-host-capabilities/export.py",
++                  "--only", "power.battery_level", "--cards"]
++        stdout: StdioCollector {}
++        onExited: (code, status) => {
++            widget.packReading = ""
++            const elapsed = Date.now() - startedAt
++            if (!widget.active || code !== 0 || elapsed < 0 || elapsed > 2000) return
++            try {
++                const r = JSON.parse(stdout.text)
++                if (r.schema !== "org.rodin.host-capabilities/1" || r.view !== "cards" ||
++                    r.scope !== "host-readonly" || !Array.isArray(r.items)) return
++                const b = r.items.find(i => i.id === "power.battery_level")
++                if (b) { widget.packReading = b.text; expiry.restart() }
++            } catch (e) { /* fail closed */ }
++        }
++    }
+     Timer {
+         running: widget.active
+         repeat: true
+@@ -53,21 +86,6 @@
+             echo "uptime=$(cut -d. -f1 /proc/uptime)"
+             command -v pacman >/dev/null && echo "packages=$(pacman -Qq 2>/dev/null | wc -l)"
+             awk '/^MemTotal/ {t=$2} /^MemAvailable/ {a=$2} END {print "memory=" t-a " " t}' /proc/meminfo
+-            for p in /sys/class/power_supply/*; do
+-                [ "$(cat "$p/type" 2>/dev/null)" = Battery ] || continue
+-                status=$(cat "$p/status" 2>/dev/null)
+-                # A charger in at a full battery: the OnePlus 13's gauge
+-                # still says Discharging (while 14 mA go in).
+-                if [ "$status" = Discharging ] || [ "$status" = "Not charging" ]; then
+-                    for q in /sys/class/power_supply/*; do
+-                        case $(cat "$q/type" 2>/dev/null) in
+-                            USB|Mains|Wireless) [ "$(cat "$q/online" 2>/dev/null)" = 1 ] && status="plugged in" ;;
+-                        esac
+-                    done
+-                fi
+-                echo "battery=$(cat "$p/capacity" 2>/dev/null) $status"
+-                break
+-            done
+             theme=
+             for d in "$state/omarchy/current" "$HOME/.config/omarchy/current"; do
+                 [ -e "$d/theme" ] || continue
+@@ -97,8 +115,6 @@
+                 const memory = (raw.memory || "").split(" ").map(Number);
+                 if (memory.length === 2 && memory[1] > 0)
+                     out.memory = (memory[0] / 1048576).toFixed(1) + " / " + (memory[1] / 1048576).toFixed(1) + " GiB";
+-                const battery = (raw.battery || "").split(" ");
+-                if (battery[0]) out.battery = battery[0] + "%" + (battery[1] ? " · " + battery.slice(1).join(" ").toLowerCase() : "");
+                 widget.facts = out;
+             }
+         }

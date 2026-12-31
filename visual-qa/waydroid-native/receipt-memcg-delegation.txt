@@ -1,0 +1,12 @@
+2026-12-31T04:23Z | native Rodin .166 | authorized zero-pressure canary
+transient systemd service, private mount/network/IPC/cgroup, supervisor moved to own leaf
+cgroup_root=private_delegated_only; mkdir=PASS
+private_cgroup_type=cgroup2fs
+delegated_memory_controller=true; root_processes=0; probe_processes=0
+memory.high=50331648
+memory.max=67108864
+memory.current=0
+memory.events=high:0,max:0,oom:0,oom_kill:0
+memory.pressure_present=False
+pressure_generated=false
+private_cgroups_removed_and_mount_unmounted=true

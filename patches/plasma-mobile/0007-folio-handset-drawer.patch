@@ -1,0 +1,245 @@
+--- a/containments/homescreens/folio/CMakeLists.txt
++++ b/containments/homescreens/folio/CMakeLists.txt
+@@ -67,6 +67,7 @@
+     qml/private/WidgetResizeHandle.qml
+     qml/private/WidgetResizeHandleFrame.qml
+     qml/private/AbstractAppDrawerGrid.qml
++    qml/private/DrawerMetrics.qml
+     qml/private/PillTabBar.qml
+     PATH private
+ )
+--- a/containments/homescreens/folio/qml/AppDrawer.qml
++++ b/containments/homescreens/folio/qml/AppDrawer.qml
+@@ -67,6 +67,15 @@
+         root.flickable.returnToBounds();
+     }
+
++    // An inexpensive backdrop, independent of shader blur. Only the drawer
++    // owns it and its parent's swipe opacity; the home wallpaper stays intact.
++    Rectangle {
++        anchors.fill: parent
++        visible: Screen.height > Screen.width && root.width <= 480
++        color: "#101317"
++        opacity: 0.94
++    }
++
+     // App drawer container
+     Item {
+         id: appDrawerContainer
+@@ -131,7 +140,7 @@
+
+                     width: swipeContainer.width
+                     height: swipeContainer.height
+-                    containerTopMargin: Math.round(Kirigami.Units.gridUnit * 2.5)
++                    containerTopMargin: Screen.height > Screen.width && root.width <= 480 ? Math.max(Math.round(Kirigami.Units.gridUnit * 2.5), root.headerHeight - swipeContainer.anchors.topMargin) : Math.round(Kirigami.Units.gridUnit * 2.5)
+                     containerBottomMargin: swipeContainer.anchors.bottomMargin
+
+                     model: Folio.ApplicationListSearchModel {
+@@ -156,7 +165,7 @@
+                     width: swipeContainer.width
+                     height: swipeContainer.height
+                     x: swipeContainer.width
+-                    containerTopMargin: Math.round(Kirigami.Units.gridUnit * 2.5)
++                    containerTopMargin: Screen.height > Screen.width && root.width <= 480 ? Math.max(Math.round(Kirigami.Units.gridUnit * 2.5), root.headerHeight - swipeContainer.anchors.topMargin) : Math.round(Kirigami.Units.gridUnit * 2.5)
+                     containerBottomMargin: swipeContainer.anchors.bottomMargin
+
+                     model: root.folio.ApplicationListModel.categories.slice(1)
+--- a/containments/homescreens/folio/qml/AppDrawerAppGrid.qml
++++ b/containments/homescreens/folio/qml/AppDrawerAppGrid.qml
+@@ -15,19 +15,31 @@
+ AbstractAppDrawerGrid {
+     id: root
+
+-    readonly property int columns: baseColumns
++    DrawerMetrics {
++        id: drawerMetrics
++        viewportWidth: root.width
++        portrait: Screen.height > Screen.width
++        iconSize: folio.FolioSettings.delegateIconSize
++        legacyColumns: root.baseColumns
++        legacyMargin: Screen.height > Screen.width ? __portraitHorizontalMargin : horizontalMargin
++        legacyLabelHeight: folio.HomeScreenState.pageDelegateLabelHeight
++        labelSpacing: folio.HomeScreenState.pageDelegateLabelSpacing
++    }
++    readonly property int columns: drawerMetrics.columns
++    readonly property bool handsetPortrait: drawerMetrics.handsetPortrait
++    readonly property real drawerLabelHeight: drawerMetrics.labelHeight
+
+-    cellWidth: Math.floor(effectiveContentWidth / columns)
+-    cellHeight: Math.max(folio.FolioSettings.delegateIconSize + folio.HomeScreenState.pageDelegateLabelHeight + Kirigami.Units.gridUnit * 2, cellWidth * 0.75)
++    cellWidth: drawerMetrics.cellWidth
++    cellHeight: drawerMetrics.cellHeight
+
+     // separate margins for portrait mode as aesthetically it does not look great to have excessive padding when the screen height is larger then the width
+     readonly property real __portraitHorizontalMargin: Math.max(Kirigami.Units.largeSpacing, horizontalMargin * 0.25)
+     // the space above the icon within the cell to be able to subtract it from the top margin to line the icons up at the top of the grid list view
+-    readonly property real __appDelegateTopMargin: (cellHeight - (folio.FolioSettings.delegateIconSize + folio.HomeScreenState.pageDelegateLabelSpacing + folio.HomeScreenState.pageDelegateLabelHeight)) * 0.5
++    readonly property real __appDelegateTopMargin: (cellHeight - (folio.FolioSettings.delegateIconSize + folio.HomeScreenState.pageDelegateLabelSpacing + drawerLabelHeight)) * 0.5
+
+     topMargin: containerTopMargin + Kirigami.Units.largeSpacing - __appDelegateTopMargin
+     bottomMargin: containerBottomMargin
+-    leftMargin: Screen.height > Screen.width ? __portraitHorizontalMargin : horizontalMargin
++    leftMargin: drawerMetrics.margin
+     rightMargin: leftMargin
+
+     // keyboard navigation for moving to the page on the right
+@@ -49,6 +61,8 @@
+     delegate: AppDelegate {
+         folio: root.folio
+         shadow: false
++        handsetDrawerLabel: root.handsetPortrait
++        handsetDrawerLabelHeight: root.drawerLabelHeight
+         application: model.delegate.application
+         width: root.cellWidth
+         height: root.cellHeight
+--- a/containments/homescreens/folio/qml/AppDrawerHeader.qml
++++ b/containments/homescreens/folio/qml/AppDrawerHeader.qml
+@@ -17,6 +17,7 @@
+ ColumnLayout {
+     id: root
+     property Folio.HomeScreen folio
++    readonly property bool handsetPortrait: Screen.height > Screen.width && width <= 480
+
+     property alias currentCategoryIndex: tabBar.currentIndex
+     property alias searchText: searchField.text
+@@ -78,6 +79,7 @@
+
+         Kirigami.SearchField {
+             id: searchField
++            Layout.minimumHeight: root.handsetPortrait ? 52 : 0
+             Layout.maximumWidth: Kirigami.Units.gridUnit * 26
+             Layout.alignment: Qt.AlignHCenter
+
+@@ -149,7 +151,7 @@
+         Layout.maximumWidth: Math.min(Kirigami.Units.gridUnit * 12, searchField.width)
+         Layout.bottomMargin: Kirigami.Units.largeSpacing
+
+-        implicitHeight: Kirigami.Units.gridUnit * 1.5
++        implicitHeight: root.handsetPortrait ? Math.max(48, Kirigami.Units.gridUnit * 1.5) : Kirigami.Units.gridUnit * 1.5
+         font: Kirigami.Theme.smallFont
+
+         model: [i18n("All Apps"), i18n("Categories")]
+--- a/containments/homescreens/folio/qml/ExpandedCategoryAppGrid.qml
++++ b/containments/homescreens/folio/qml/ExpandedCategoryAppGrid.qml
+@@ -76,6 +76,8 @@
+         id: delegateItem
+         folio: root.folio
+         shadow: false
++        handsetDrawerLabel: root.handsetPortrait
++        handsetDrawerLabelHeight: root.drawerLabelHeight
+         application: model.delegate.application
+         width: root.cellWidth
+         height: root.cellHeight
+@@ -87,7 +89,7 @@
+         // index based grid centers
+         readonly property int column: index % root.columns
+         readonly property int row: Math.floor(index / root.columns)
+-        readonly property real labelOffset: (folio.HomeScreenState.pageDelegateLabelHeight + folio.HomeScreenState.pageDelegateLabelSpacing) * -0.25
++        readonly property real labelOffset: (root.drawerLabelHeight + folio.HomeScreenState.pageDelegateLabelSpacing) * -0.25
+         readonly property real stableCenterX: root.leftMargin + column * root.cellWidth + root.cellWidth * 0.5
+         readonly property real stableCenterY: labelOffset + root.topMargin + row * root.cellHeight + root.cellHeight * 0.5
+
+@@ -192,7 +194,7 @@
+         }
+
+         function getInterpolatedY(isTop, targetRow) {
+-            let labelOffset = (folio.HomeScreenState.pageDelegateLabelHeight + folio.HomeScreenState.pageDelegateLabelSpacing) * -0.5;
++            let labelOffset = (root.drawerLabelHeight + folio.HomeScreenState.pageDelegateLabelSpacing) * -0.5;
+
+             let startY = root.__originY + (isTop ? (-(root.miniSpacing * 0.5) - root.halfMiniIcon) : ((root.miniSpacing * 0.5) + root.halfMiniIcon));
+             let endY = labelOffset + root.topMargin + targetRow * root.cellHeight + root.cellHeight * 0.5;
+--- a/containments/homescreens/folio/qml/delegate/AbstractDelegate.qml
++++ b/containments/homescreens/folio/qml/delegate/AbstractDelegate.qml
+@@ -17,7 +17,8 @@
+
+ Folio.DelegateTouchArea {
+     id: root
+-    hitItem: visualItem
++    // The two-line drawer label is part of the same tile, not a dead zone.
++    hitItem: handsetDrawerLabel ? null : visualItem
+     hitPadding: Math.max(0, Math.min(Kirigami.Units.smallSpacing, (root.width - visualItem.width) * 0.5))
+
+     property Folio.HomeScreen folio
+@@ -28,6 +29,8 @@
+     property string accessibleName: name
+
+     property bool shadow: false
++    property bool handsetDrawerLabel: false
++    property real handsetDrawerLabelHeight: 0
+
+     property alias contentItem: visualItem.contentItem
+     property alias delegateItem: delegateWrapper
+@@ -157,11 +160,12 @@
+
+                 Layout.alignment: Qt.AlignHCenter
+                 Layout.fillWidth: true
+-                Layout.preferredHeight: folio.HomeScreenState.pageDelegateLabelHeight
++                Layout.preferredHeight: root.handsetDrawerLabel ? root.handsetDrawerLabelHeight : folio.HomeScreenState.pageDelegateLabelHeight
+                 Layout.topMargin: folio.HomeScreenState.pageDelegateLabelSpacing
+                 Layout.leftMargin: -parent.anchors.leftMargin + Kirigami.Units.smallSpacing
+                 Layout.rightMargin: -parent.anchors.rightMargin + Kirigami.Units.smallSpacing
+
++                handsetDrawerLabel: root.handsetDrawerLabel
+                 text: root.name
+                 color: "white"
+             }
+--- a/containments/homescreens/folio/qml/delegate/DelegateLabel.qml
++++ b/containments/homescreens/folio/qml/delegate/DelegateLabel.qml
+@@ -11,12 +11,13 @@
+
+ PC3.Label {
+     id: label
+-    wrapMode: Text.WordWrap
+-    maximumLineCount: 1
++    property bool handsetDrawerLabel: false
++    wrapMode: handsetDrawerLabel ? Text.Wrap : Text.WordWrap
++    maximumLineCount: handsetDrawerLabel ? 2 : 1
+     horizontalAlignment: Text.AlignHCenter
+     verticalAlignment: Text.AlignTop
+     elide: Text.ElideRight
+
+-    font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.8
++    font.pointSize: handsetDrawerLabel ? Math.max(10, Kirigami.Theme.defaultFont.pointSize) : Kirigami.Theme.defaultFont.pointSize * 0.8
+     font.weight: Font.Bold
+ }
+--- /dev/null
++++ b/containments/homescreens/folio/qml/private/DrawerMetrics.qml
+@@ -0,0 +1,38 @@
++// SPDX-FileCopyrightText: 2026 Rodin contributors
++// SPDX-License-Identifier: LGPL-2.0-or-later
++import QtQuick
++import org.kde.kirigami as Kirigami
++import "../delegate"
++
++Item {
++    visible: false
++    required property real viewportWidth
++    required property bool portrait
++    required property real iconSize
++    required property int legacyColumns
++    required property real legacyMargin
++    required property real legacyLabelHeight
++    required property real labelSpacing
++
++    readonly property bool handsetPortrait: portrait && viewportWidth <= 480
++    readonly property real margin: handsetPortrait ? Math.max(16, Kirigami.Units.largeSpacing) : legacyMargin
++    readonly property real usable: Math.max(1, viewportWidth - 2 * margin)
++    // Cap portrait at four columns; respect larger user icon sizes instead of
++    // overlapping their neighbours. Do not make desktop/landscape sparser.
++    readonly property int columns: handsetPortrait ? Math.min(4, Math.max(1, Math.floor(usable / Math.max(80, iconSize + 8)))) : legacyColumns
++    readonly property real labelHeight: handsetPortrait ? Math.ceil(labelFont.lineSpacing * 2 + 2) : legacyLabelHeight
++    readonly property real cellWidth: Math.floor(usable / columns)
++    readonly property real cellHeight: handsetPortrait ?
++        Math.max(104, iconSize + labelHeight + labelSpacing + 16, cellWidth * 0.75) :
++        Math.max(iconSize + legacyLabelHeight + Kirigami.Units.gridUnit * 2, cellWidth * 0.75)
++
++    DelegateLabel {
++        id: handsetFontSample
++        visible: false
++        handsetDrawerLabel: true
++    }
++    FontMetrics {
++        id: labelFont
++        font: handsetFontSample.font
++    }
++}

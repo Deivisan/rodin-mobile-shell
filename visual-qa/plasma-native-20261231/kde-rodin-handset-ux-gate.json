@@ -1,0 +1,41 @@
+{
+  "target": "aarch64 / POCO X7 Pro / Arch .166",
+  "session": "KWin --virtual at 390x867 on device; Qt Quick software; no DSI/input, no Mali access; not a performance or DSI test",
+  "code": "80ab6f4",
+  "ELF_mapped_by_plasmashell": "d422bfc576da12e0d4788ce6ec31d7d9b53cbdae77b642daa9ab04a6568bfa8c",
+  "process_locale": {
+    "charmap": "UTF-8",
+    "decimal_point": ","
+  },
+  "application_seed": {
+    "package": "kde-rodin",
+    "visible": {
+      "browser": [
+        "firefox.desktop"
+      ],
+      "telegram": [
+        "org.telegram.desktop.desktop"
+      ],
+      "opencode": [],
+      "vlc": [
+        "vlc.desktop"
+      ],
+      "settings": [
+        "org.kde.mobile.plasmasettings.desktop"
+      ]
+    },
+    "masked": 22,
+    "package_removals": 0
+  },
+  "captures": {
+    "home": "d9b4e644931609e77d72230ef6070bdef201f6510489774e1ae0705261f25d66",
+    "pinned": "d9b4e644931609e77d72230ef6070bdef201f6510489774e1ae0705261f25d66",
+    "expanded": "d9b4e644931609e77d72230ef6070bdef201f6510489774e1ae0705261f25d66"
+  },
+  "visual_result": "FAIL identical near-white frames after different input requests. Not uploaded as functional gallery frames. Does not demonstrate a working drawer, proper translation or gestures.",
+  "hardware": {
+    "soc_max_mC": 53154,
+    "battery_max_mC": 34800
+  },
+  "prior_physical_attempt": "STOP before KWin launch; Umbriel did not report DSI focus/power after wake. Focus, DPMS, DSI and virtual scale/workspace, zero child windows independently verified restored; rollback command incorrectly tried an absent override. No global caffeine changes."
+}

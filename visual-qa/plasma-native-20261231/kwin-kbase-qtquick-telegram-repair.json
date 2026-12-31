@@ -1,0 +1,71 @@
+{
+  "result": "PASS_KWIN_MALI_QTQUICK_NATIVE_GPU; TELEGRAM_WAYLAND_LAUNCH_FIXED; OTHER_APPS_PARTIAL",
+  "kwin_renderer": [
+    "Compositing is active",
+    "Compositing Type: OpenGL ES",
+    "OpenGL vendor string: Mesa",
+    "OpenGL renderer string: Mali-G720 MC7 (Panfrost)",
+    "OpenGL version string: OpenGL ES 3.1 Mesa 26.3.0-devel (git-2f7cea2a59)",
+    "Driver: Panfrost",
+    "GPU class: Mali Gxx series",
+    "OpenGL version: 3.1"
+  ],
+  "plasmashell": {
+    "gallium_mapped": true,
+    "mali_fd": true,
+    "qt_quick_backend": "",
+    "qsg_rhi_backend": "opengl"
+  },
+  "runtime_s": 141.814,
+  "cpu_s": 40.76,
+  "memory_peak": "1.6G",
+  "soc_max_mC": 72131,
+  "battery_max_mC": 36200,
+  "gpu_fault_matches": 0,
+  "guard_rc": 0,
+  "rollback": {
+    "focus": "Virtual-1",
+    "dsi_powered": false,
+    "dsi_workspace": "ws-1",
+    "virtual_workspace": "ws-2",
+    "nested_windows": 0
+  },
+  "telegram_before": {
+    "process_alive": true,
+    "env_QT_QPA_PLATFORM": "offscreen",
+    "WAYLAND_DISPLAY_absent": true,
+    "libqoffscreen_mapped": true,
+    "log": [
+      "QRhiGles2 Failed to create context",
+      "QOpenGLWidget is not supported on this platform",
+      "Renderer Raster"
+    ]
+  },
+  "telegram_fix": {
+    "private_bus_update_only": true,
+    "owned_offscreen_instance_stopped": true,
+    "new_process_env": {
+      "WAYLAND_DISPLAY": "rodin-plasma-dsi",
+      "QT_QPA_PLATFORM": "wayland",
+      "QSG_RHI_BACKEND": "opengl"
+    },
+    "libqwayland_mapped": true,
+    "welcome_fullscreen_capture_verified": true,
+    "login_or_account_data": false,
+    "frame_sha256": "bac982beb570a39b5138b30485fc6de3ff55a3d136500540e67ce8eb24278f0b"
+  },
+  "firefox": {
+    "window_and_virtual_keyboard_visible": true,
+    "google_dns": true,
+    "google_page_rendered": false,
+    "first_run_onboarding": true,
+    "channel_error_after_stop_app": "not crash evidence",
+    "frame_sha256": "461843ff0218594988185ce7b60ead902735cb8e70f46bc176ee419ef17aca31"
+  },
+  "vlc": {
+    "installed": true,
+    "qt_interface_no_suitable_module": true,
+    "video_playback_verified": false,
+    "audio_verified": false
+  }
+}

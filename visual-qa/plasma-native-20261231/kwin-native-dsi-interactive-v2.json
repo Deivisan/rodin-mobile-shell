@@ -1,0 +1,114 @@
+{
+  "result": "PASS_NATIVE_NESTED_DSI_AND_USER_VISUAL; FAIL_USABILITY; FALLBACK_INTERNAL_BRANCH_LOG_NOT_PROVEN",
+  "candidate_run": 52890062671,
+  "candidate_elf_sha_verified_in_process": {
+    "kwin_wayland": "4a1618f5a36c4580550741af2e46b1a07a2223bb82883e52723c2a3c475d3d31",
+    "libkwin": "486f9b9340777bb154c419d2f1e3a704ab43012d139b0561b73ea94b944e0828"
+  },
+  "physical_window": {
+    "fullscreen": true,
+    "visible": true,
+    "output": "DSI-1",
+    "logical_size": [
+      813,
+      1808
+    ],
+    "panel_physical_size": [
+      1220,
+      2712
+    ],
+    "parent_scale": 1.5
+  },
+  "child_runtime_socket": {
+    "listener": "wayland-0",
+    "listener_fd_same_owned_process": true,
+    "expected_alias_private": true
+  },
+  "render": {
+    "Compositing Type": "OpenGL ES",
+    "OpenGL vendor": "Mesa",
+    "OpenGL renderer": "llvmpipe (LLVM 23.1.7, 128 bits)",
+    "OpenGL version": "OpenGL ES 3.2 Mesa 26.3.3-arch1.1",
+    "GPU class": "Unknown",
+    "fd_udmabuf": true,
+    "fd_lp_dma_buf_memfd": true,
+    "namespace_drm_nodes": false,
+    "namespace_mali_node": false,
+    "opt_in_marker_present_in_binary": true,
+    "explicit_fallback_log_observed": false
+  },
+  "cpu_profile": {
+    "duration_s": 4.000682630000483,
+    "cpu_max": "150000 100000",
+    "cpuset_effective": "0-1",
+    "kwin_status": [
+      "Cpus_allowed_list:\t0-1",
+      "Threads:\t10"
+    ],
+    "llvmpipe_threads": [
+      "llvmpipe-0",
+      "llvmpipe-1"
+    ],
+    "LP_NUM_THREADS": "2",
+    "QT_QUICK_BACKEND": "software",
+    "LIBGL_ALWAYS_SOFTWARE": "1",
+    "cpu_delta": {
+      "usage_usec": 13423,
+      "user_usec": 13163,
+      "system_usec": 259,
+      "nr_periods": 0,
+      "nr_throttled": 0,
+      "throttled_usec": 0,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "policy_range_only": [
+      {
+        "affected": "0 1 2 3",
+        "min_khz": 300000,
+        "max_khz": 2100000
+      }
+    ]
+  },
+  "passive_idle_only": true,
+  "frames": {
+    "dsi-quick-settings-portrait-breakpoint.png": {
+      "sha256": "e3691e6d57495269ee5fffc3c4574aeb3b1441b78b8003ec9785ca740bb6b1c8",
+      "dimensions": [
+        813,
+        1808
+      ]
+    },
+    "dsi-wifi-window-docked-profile.png": {
+      "sha256": "213e5b476dbf585ea3758fa43e740278de435997c342d769e5206ea1b37fc8f4",
+      "dimensions": [
+        813,
+        1808
+      ]
+    }
+  },
+  "user_feedback": "Physical touch and drawer observed, animations very sluggish and quick settings broken/not acceptable. FPS during touch not measured.",
+  "ui_findings": {
+    "portrait_breakpoint": "height > width && width <= 35 * Kirigami.Units.gridUnit",
+    "effective_profile_convergenceModeEnabled": true,
+    "note": "Quick settings reports sandbox-only values, not actual BMS/network/radio state."
+  },
+  "native_unit_times": {
+    "runtime_s": 205.529,
+    "cpu_time_s": 75.055,
+    "reported_peak_memory_M": 659.1
+  },
+  "soc_max_mC": 56503,
+  "battery_max_mC": 36200,
+  "native_service_rc": 0,
+  "guard_rc": 1,
+  "guard_rejected_because_missing_explicit_fallback_log": true,
+  "rollback": {
+    "focus": "Virtual-1",
+    "dsi_powered": false,
+    "dsi_workspace": "ws-1",
+    "virtual_workspace": "ws-2",
+    "nested_windows": 0
+  },
+  "thermal_stop": false
+}

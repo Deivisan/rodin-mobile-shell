@@ -1,0 +1,31 @@
+2026-12-31T03:14:49Z .. 03:16:55Z | Rodin .166
+capsule_verified_on_device_sha256=9afbba49a38d673ff5a9dfeb1c2033c8126bdd06ab6cae48bb0e8fb9e0109774
+capsule_bytes=1030971392
+cgroup_root=private_delegated_only; mkdir=PASS
+official_system_vendor=read_only_and_idmapped
+compat_adapter_sha_verified=True
+adapter_linker_open=True; adapter_validated_kmsg=True; init_second_stage_exec=True
+runtime_ro.product.cpu.abilist32=""
+runtime_ro.product.cpu.abilist64="arm64-v8a"
+vendor_boringssl_self_test64 exec=0; exit_group(0)
+apexd_bootstrap exec=0; exit_group(0)
+bootstrap_linkerconfig exec=0; exit_group(0)
+# Actual guest log, not a host error:
+init: Command 'update_linker_config' action=early-init failed: failed to execute linkerconfig: Operation not permitted
+logwrapper: Cannot create parent ptty
+ueventd: Could not open uevent socket
+ueventd: Could not open uevent socket
+ueventd: Could not open uevent socket
+ueventd: Could not open uevent socket
+init: critical process 'ueventd' exited 4 times before boot completed
+init: InitFatalReboot: signal 6
+sys.boot_completed=NOT_OBSERVED
+peak_soc_mC=50360
+peak_bms_dC=353
+private_mounts=unmounted
+# Configuration delta candidate (separate physical trial pending)
+system/etc/ueventd.rc SHA256=85b38f6ba8ab92b866e0138dbd2c8f99ba8f3e935ee55155b610c10f983e8f2e
+original_uevent_socket_rcvbuf_size=16M
+physical_read_only_net.core.rmem_max=229376
+proposed_guest_private_override=128K
+No host sysctl changes, no privileged netlink, no disable of critical ueventd.

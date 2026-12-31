@@ -1,0 +1,193 @@
+diff --git a/overlay/mobile/about.py b/overlay/mobile/about.py
+index 5b79cc0..4cd8f00 100644
+--- a/overlay/mobile/about.py
++++ b/overlay/mobile/about.py
+@@ -2,8 +2 @@
+-"""Portable device identity for Settings → About.
+-
+-The page also shows the phone's IMEIs and serial number: from
+-$XDG_CONFIG_HOME/omarchy-mobile/identity.json ({"imei": [...], "serial": ...},
+-written on the phone from its box label, never kept in this repository) or
+-the modem's own IMEI when it reports one. The copyable report leaves them
+-out, with serials and USB addresses.
+-"""
++"""Read-only runtime report for Omarchy-Rodin. No identifiers or modem queries."""
+@@ -14 +6,0 @@ import re
+-import subprocess
+@@ -18,2 +9,0 @@ STATE = Path(os.environ.get('XDG_STATE_HOME', str(Path.home() / '.local/state'))
+-IDENTITY = (Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config')
+-            / 'omarchy-mobile/identity.json')
+@@ -34,4 +24,12 @@ def slot_from_cmdline(text):
+-    match = re.search(r'(?:androidboot\.)?slot(?:_suffix)?[=_](_?[ab])\b', text)
+-    if not match:
+-        return ''
+-    return match.group(1).lstrip('_')
++    # An explicit Android boot argument from this boot only. Do not infer the
++    # active slot from root partition names, labels, or a random substring.
++    slots = set()
++    for word in text.split():
++        key, sep, value = word.partition('=')
++        if key not in ('androidboot.slot', 'androidboot.slot_suffix'):
++            continue
++        forms = {'androidboot.slot': ('a', 'b'), 'androidboot.slot_suffix': ('_a', '_b')}
++        if not sep or value not in forms[key]:
++            return ''
++        slots.add(value[-1])
++    return slots.pop() if len(slots) == 1 else ''
+@@ -51,37 +49 @@ def latest_backup(root):
+-def imei_valid(text):
+-    """15 digits with the Luhn check digit."""
+-    if not isinstance(text, str) or not re.fullmatch(r'\d{15}', text):
+-        return False
+-    total = 0
+-    for index, digit in enumerate(int(c) for c in reversed(text)):
+-        if index % 2:
+-            digit = digit * 2 - 9 if digit > 4 else digit * 2
+-        total += digit
+-    return total % 10 == 0
+-
+-
+-def modem_imei():
+-    try:
+-        out = subprocess.run(['mmcli', '-m', 'any', '-J'], capture_output=True, text=True, timeout=3).stdout
+-        value = json.loads(out)['modem']['generic']['equipment-identifier']
+-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+-        return ''
+-    return value if imei_valid(value) else ''
+-
+-
+-def identity(path=IDENTITY, modem=modem_imei):
+-    try:
+-        data = json.loads(path.read_text())
+-    except (OSError, ValueError):
+-        data = {}
+-    if not isinstance(data, dict):
+-        data = {}
+-    imeis = [value for value in data.get('imei', []) if imei_valid(value)][:2] if isinstance(data.get('imei'), list) else []
+-    if not imeis:
+-        imeis = [value for value in [modem()] if value]
+-    serial = data.get('serial')
+-    serial = serial if isinstance(serial, str) and re.fullmatch(r'[A-Za-z0-9-]{4,32}', serial) else ''
+-    return {'imei': imeis, 'serial': serial}
+-
+-
+-def snapshot(proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None):
++def snapshot(proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None, dt=Path('/sys/firmware/devicetree/base')):
+@@ -94 +56,5 @@ def snapshot(proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None):
+-        slot = slot_from_cmdline((proc / 'cmdline').read_text().replace('\0', ' '))
++        rodin = b'xiaomi,rodin' in (dt / 'compatible').read_bytes().split(b'\0')
++    except OSError:
++        rodin = False
++    try:
++        slot = slot_from_cmdline((proc / 'cmdline').read_text().replace('\0', ' ')) if rodin else ''
+@@ -103 +69 @@ def snapshot(proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None):
+-        model = (Path('/sys/firmware/devicetree/base/model')).read_text().strip('\0').strip()
++        model = (dt / 'model').read_text().strip('\0').strip() if rodin else ''
+@@ -108,0 +75,2 @@ def snapshot(proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None):
++        'source': 'runtime',
++        'rodin_dt': rodin,
+@@ -120,0 +89 @@ def report(data):
++        'Fonte: ambiente em execução; versão do kernel via uname; saída física não medida.',
+@@ -124 +93 @@ def report(data):
+-        f"Slot: {data.get('slot') or '—'}",
++        f"Slot (cmdline): {data.get('slot') or '—'}",
+@@ -131 +100 @@ def report(data):
+-def main(argv=None, proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None):
++def main(argv=None, proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=None, dt=Path('/sys/firmware/devicetree/base')):
+@@ -133 +102 @@ def main(argv=None, proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=Non
+-    data = snapshot(proc=proc, etc=etc, state=state, uname=uname)
++    data = snapshot(proc=proc, etc=etc, state=state, uname=uname, dt=dt)
+@@ -136 +105 @@ def main(argv=None, proc=Path('/proc'), etc=Path('/etc'), state=STATE, uname=Non
+-    return dict(data, **identity())
++    return data
+diff --git a/overlay/mobile/kit/AboutPage.qml b/overlay/mobile/kit/AboutPage.qml
+index befc411..1533375 100644
+--- a/overlay/mobile/kit/AboutPage.qml
++++ b/overlay/mobile/kit/AboutPage.qml
+@@ -12,0 +13,18 @@ Flickable {
++    function acceptSnapshot(code, output) {
++        try {
++            const data = JSON.parse(output);
++            if (code === 0 && data && data.available === true &&
++                    (data.source === "runtime" || data.source === "rodin-private-virtual"))
++                return data;
++        } catch (e) {}
++        return {available: false};
++    }
++    function reportPayload(code, output) {
++        try {
++            const data = JSON.parse(output);
++            if (code === 0 && data && data.available === true &&
++                    typeof data.text === "string" && data.text.trim())
++                return JSON.stringify({text: data.text}) + "\n";
++        } catch (e) {}
++        return "";
++    }
+@@ -15 +33,3 @@ Flickable {
+-        if (copy.running) return;
++        if (copy.running || record.running || !page.about.available) return;
++        page.message = "";
++        record.payload = "";
+@@ -24,4 +44 @@ Flickable {
+-        onExited: {
+-            try { page.about = JSON.parse(stdout.text); }
+-            catch (e) { page.about = {available: false}; }
+-        }
++        onExited: code => { page.about = page.acceptSnapshot(code, stdout.text); }
+@@ -33,6 +50,4 @@ Flickable {
+-        onExited: {
+-            try {
+-                const result = JSON.parse(stdout.text);
+-                if (result.text) record.payload = JSON.stringify({text: result.text}) + "\n";
+-                record.running = true;
+-            } catch (e) { page.message = "Could not copy device report"; }
++        onExited: code => {
++            record.payload = page.reportPayload(code, stdout.text);
++            if (record.payload.length) record.running = true;
++            else page.message = "Relatório indisponível; nada foi copiado.";
+@@ -50 +65 @@ Flickable {
+-            page.message = code === 0 ? "Copied a device report to the clipboard." : "Could not copy device report";
++            page.message = code === 0 ? "Relatório copiado." : "Não foi possível copiar.";
+@@ -57,14 +72,11 @@ Flickable {
+-        DetailRow { width: parent.width; label: "Host"; value: page.about.hostname || "—" }
+-        DetailRow { width: parent.width; label: "OS"; value: page.about.os || "—" }
+-        DetailRow { width: parent.width; label: "Kernel"; value: page.about.kernel || "—" }
+-        DetailRow { width: parent.width; label: "Slot"; value: page.about.slot || "—" }
+-        DetailRow { width: parent.width; visible: !!page.about.model; label: "Model"; value: page.about.model || "—" }
+-        Repeater {
+-            model: page.about.imei || []
+-            delegate: DetailRow {
+-                required property var modelData
+-                required property int index
+-                width: body.width
+-                label: (page.about.imei || []).length > 1 ? "IMEI " + (index + 1) : "IMEI"
+-                value: modelData
+-            }
++        Text {
++            width: parent.width
++            wrapMode: Text.WordWrap
++            color: MobileTheme.secondary
++            font.family: MobileTheme.fontFamily
++            text: !page.about.available ? "Sem leitura do ambiente." :
++                  page.about.source === "rodin-private-virtual" ?
++                  "Galeria virtual · kernel do host da captura; tela física não testada." :
++                  page.about.rodin_dt === true ?
++                  "Runtime · árvore de dispositivos Rodin detectada; saída de vídeo não verificada." :
++                  "Ambiente em execução · placa Rodin não confirmada."
+@@ -72 +84,5 @@ Flickable {
+-        DetailRow { width: parent.width; visible: !!page.about.serial; label: "Serial"; value: page.about.serial || "—" }
++        DetailRow { width: parent.width; label: "Host do runtime"; value: page.about.hostname || "—" }
++        DetailRow { width: parent.width; label: "Sistema do runtime"; value: page.about.os || "—" }
++        DetailRow { width: parent.width; label: "Kernel (uname)"; value: page.about.kernel || "—" }
++        DetailRow { width: parent.width; label: "Slot (cmdline)"; value: page.about.slot || "—" }
++        DetailRow { width: parent.width; visible: !!page.about.model && page.about.rodin_dt === true; label: "Modelo (DT)"; value: page.about.model || "—" }
+@@ -77 +93 @@ Flickable {
+-            text: page.about.backup || "No installer backups yet."
++            text: page.about.backup || "Nenhum backup observado."
+@@ -84 +100,2 @@ Flickable {
+-            label: "Copy device report"
++            label: "Copiar relatório"
++            enabled: page.about.available === true && !copy.running && !record.running
+@@ -99 +116 @@ Flickable {
+-            text: "The report is hostname, OS, kernel, slot and backup path. It does not include the IMEI, serial numbers or USB addresses."
++            text: "O relatório descreve o runtime. Não coleta IMEI, serial ou endereços USB."

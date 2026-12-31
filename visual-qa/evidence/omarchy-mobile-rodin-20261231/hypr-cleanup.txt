@@ -1,0 +1,5 @@
+ActiveState=failed
+MainPID=0
+Result=exit-code
+ExecMainStatus=11
+MemoryPeak=146911232

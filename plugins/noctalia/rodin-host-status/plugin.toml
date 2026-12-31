@@ -1,0 +1,12 @@
+id = "rodin/host-status"
+name = "Rodin · Nível da bateria"
+version = "0.1.0"
+plugin_api = 55
+author = "rodin"
+description = "Indicador somente leitura do BMS do Rodin; não simula estado de carga."
+icon = "battery"
+dependencies = ["python3"]
+
+[[widget]]
+id = "bar"
+entry = "bar.luau"

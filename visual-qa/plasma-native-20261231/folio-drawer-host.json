@@ -1,0 +1,1053 @@
+{
+  "scope": "host Qt Quick exact DrawerMetrics/DelegateLabel/PC3 Label/PillTabBar; isolated layout and scrim, not Folio runtime or DSI",
+  "qt": "Qml Runtime 6.8.2",
+  "source": "31aaf38d87cf34b01a59773b3a8fcb2da9a5efa0",
+  "plasma_label_source": "3e0d12038f6e78a8f5f7cefeb1b1a7e5bd969f0c",
+  "cases": [
+    {
+      "before": {
+        "columns": 4,
+        "cell": [
+          93,
+          95
+        ],
+        "label": 11,
+        "header": [
+          39,
+          27
+        ]
+      },
+      "after": {
+        "columns": 4,
+        "cell": [
+          89,
+          104
+        ],
+        "label": 34,
+        "header": [
+          52,
+          48
+        ]
+      },
+      "handset": true,
+      "labels": [
+        {
+          "text": "Mozilla Firefox",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Google Chrome",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Ladybird",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            16,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "OpenCode Dev",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Telegram Desktop",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "VLC media player",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Configurações Móveis",
+          "before": [
+            1,
+            true,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Hardware Local",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Thunar File Manager",
+          "before": [
+            1,
+            true,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Thunar Preferences",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        }
+      ],
+      "backdrop_rgb": [
+        31,
+        34,
+        38
+      ],
+      "screen": [
+        390,
+        867
+      ],
+      "icon": 48
+    },
+    {
+      "before": {
+        "columns": 5,
+        "cell": [
+          85,
+          95
+        ],
+        "label": 11,
+        "header": [
+          39,
+          27
+        ]
+      },
+      "after": {
+        "columns": 4,
+        "cell": [
+          103,
+          104
+        ],
+        "label": 34,
+        "header": [
+          52,
+          48
+        ]
+      },
+      "handset": true,
+      "labels": [
+        {
+          "text": "Mozilla Firefox",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            16,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Google Chrome",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Ladybird",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            16,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "OpenCode Dev",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            16,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Telegram Desktop",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "VLC media player",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Configurações Móveis",
+          "before": [
+            1,
+            true,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Hardware Local",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Thunar File Manager",
+          "before": [
+            1,
+            true,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Thunar Preferences",
+          "before": [
+            1,
+            true,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        }
+      ],
+      "backdrop_rgb": [
+        31,
+        34,
+        38
+      ],
+      "screen": [
+        444,
+        986
+      ],
+      "icon": 48
+    },
+    {
+      "before": {
+        "columns": 4,
+        "cell": [
+          93,
+          147
+        ],
+        "label": 11,
+        "header": [
+          39,
+          27
+        ]
+      },
+      "after": {
+        "columns": 3,
+        "cell": [
+          119,
+          154
+        ],
+        "label": 34,
+        "header": [
+          52,
+          48
+        ]
+      },
+      "handset": true,
+      "labels": [
+        {
+          "text": "Mozilla Firefox",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            16,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Google Chrome",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            16,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Ladybird",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            16,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "OpenCode Dev",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            16,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Telegram Desktop",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            16,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "VLC media player",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            16,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Configurações Móveis",
+          "before": [
+            1,
+            true,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Hardware Local",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            16,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Thunar File Manager",
+          "before": [
+            1,
+            true,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        },
+        {
+          "text": "Thunar Preferences",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            2,
+            false,
+            32,
+            34,
+            10
+          ]
+        }
+      ],
+      "backdrop_rgb": [
+        31,
+        34,
+        38
+      ],
+      "screen": [
+        390,
+        867
+      ],
+      "icon": 100
+    },
+    {
+      "before": {
+        "columns": 7,
+        "cell": [
+          104,
+          95
+        ],
+        "label": 11,
+        "header": [
+          39,
+          27
+        ]
+      },
+      "after": {
+        "columns": 7,
+        "cell": [
+          104,
+          95
+        ],
+        "label": 11,
+        "header": [
+          39,
+          27
+        ]
+      },
+      "handset": false,
+      "labels": [
+        {
+          "text": "Mozilla Firefox",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Google Chrome",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Ladybird",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "OpenCode Dev",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Telegram Desktop",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "VLC media player",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Configurações Móveis",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Hardware Local",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Thunar File Manager",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Thunar Preferences",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        }
+      ],
+      "backdrop_rgb": [
+        255,
+        255,
+        255
+      ],
+      "screen": [
+        867,
+        390
+      ],
+      "icon": 48
+    },
+    {
+      "before": {
+        "columns": 8,
+        "cell": [
+          106,
+          95
+        ],
+        "label": 11,
+        "header": [
+          39,
+          27
+        ]
+      },
+      "after": {
+        "columns": 8,
+        "cell": [
+          106,
+          95
+        ],
+        "label": 11,
+        "header": [
+          39,
+          27
+        ]
+      },
+      "handset": false,
+      "labels": [
+        {
+          "text": "Mozilla Firefox",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Google Chrome",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Ladybird",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "OpenCode Dev",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Telegram Desktop",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "VLC media player",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Configurações Móveis",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Hardware Local",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Thunar File Manager",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        },
+        {
+          "text": "Thunar Preferences",
+          "before": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ],
+          "after": [
+            1,
+            false,
+            11,
+            11,
+            7.2
+          ]
+        }
+      ],
+      "backdrop_rgb": [
+        255,
+        255,
+        255
+      ],
+      "screen": [
+        1024,
+        768
+      ],
+      "icon": 48
+    }
+  ]
+}

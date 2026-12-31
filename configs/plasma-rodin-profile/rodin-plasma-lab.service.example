@@ -1,0 +1,16 @@
+# Experimental manual-only user unit template, NOT installed or enabled.
+# Use only inside coordinator lease and prepared read-only mount context.
+[Unit]
+Description=Rodin Plasma Mobile nested diagnostic lab (not daily autostart)
+ConditionPathExists=%h/.local/share/rodin-plasma-profile/profile.lock.json
+
+[Service]
+Type=exec
+EnvironmentFile=%h/.config/rodin-plasma-profile/lab.env
+ExecStart=%h/.local/share/rodin-plasma-profile/tools/plasma-rodin-profile-session.sh --diagnostic
+RuntimeMaxSec=165
+TimeoutStopSec=8
+KillMode=control-group
+CPUQuota=400%
+Restart=no
+# Intentionally no [Install]; manual start only after all external trial gates.

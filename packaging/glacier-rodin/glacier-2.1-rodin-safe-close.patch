@@ -1,0 +1,236 @@
+diff --git a/src/models/glacierwindowmodel.cpp b/src/models/glacierwindowmodel.cpp
+index 0206bf7..7389006 100644
+--- a/src/models/glacierwindowmodel.cpp
++++ b/src/models/glacierwindowmodel.cpp
+@@ -47,6 +47,23 @@ bool GlacierWindowModel::approveWindow(LipstickCompositorWindow* window)
+         && window->title() != QLatin1String("maliit6-server");
+ }
+ 
++bool GlacierWindowModel::canCloseWindow(QObject* candidate)
++{
++    auto window = qobject_cast<LipstickCompositorWindow*>(candidate);
++    return window && approveWindow(window) && window->surface() && window->topLevel();
++}
++
++bool GlacierWindowModel::requestCloseWindow(int id, QObject* expected)
++{
++    auto compositor = LipstickCompositor::instance();
++    if (!compositor || !expected || compositor->windowForId(id) != expected || !canCloseWindow(expected))
++        return false;
++    // Lipstick 1.8.0 has an exported topLevel() returning QWaylandXdgToplevel.
++    // sendClose is a request, not an acknowledgement; no client quit or kill.
++    qobject_cast<LipstickCompositorWindow*>(expected)->topLevel()->sendClose();
++    return true;
++}
++
+ bool GlacierWindowModel::belongsTo(QObject* window, LauncherItem* app) const
+ {
+     LipstickCompositorWindow* compositorWindow = qobject_cast<LipstickCompositorWindow*>(window);
+diff --git a/src/models/glacierwindowmodel.h b/src/models/glacierwindowmodel.h
+index 7675329..df40a49 100644
+--- a/src/models/glacierwindowmodel.h
++++ b/src/models/glacierwindowmodel.h
+@@ -42,6 +42,11 @@ class Q_DECL_EXPORT GlacierWindowModel : public WindowModel {
+ public:
+     explicit GlacierWindowModel();
+     bool approveWindow(LipstickCompositorWindow* window);
++    // Only XDG toplevels support a per-window polite close request. Do not
++    // use Lipstick's client-wide fallback on non-XDG surfaces.
++    Q_INVOKABLE bool canCloseWindow(QObject* window);
++    Q_INVOKABLE bool requestCloseWindow(int id, QObject* expected);
++
+ 
+     // Whether window (a LipstickCompositorWindow) is a window of app
+     Q_INVOKABLE bool belongsTo(QObject* window, LauncherItem* app) const;
+diff --git a/src/qml/AppSwitcher.qml b/src/qml/AppSwitcher.qml
+index d939912..9d26b91 100644
+--- a/src/qml/AppSwitcher.qml
++++ b/src/qml/AppSwitcher.qml
+@@ -121,6 +121,7 @@ Item {
+                 width: cardsList.currentItemWidth
+                 height: cardsList.cardHeight
+                 property string appIcon: switcherItem.appIcon
++                readonly property var windowIdentity: switcherItem.window
+ 
+                 function closeWindow() {
+                     switcherItem.close()
+@@ -136,12 +137,8 @@ Item {
+                     id: switcherItem
+                     anchors.fill: parent
+                     launcherModel: switcherRoot.launcherModel
++                    closeModel: switcherModel
+                     onActivated: switcherRoot.close()
+-                    onDismissed: {
+-                        if (switcherModel.itemCount <= 1) {
+-                            switcherRoot.close()
+-                        }
+-                    }
+                 }
+             }
+ 
+@@ -157,16 +154,23 @@ Item {
+             anchors.horizontalCenter: parent.horizontalCenter
+             anchors.bottom: parent.bottom
+             visible: switcherModel.itemCount > 0
+-            text: qsTr("Close all")
++            text: qsTr("Request close all windows")
+             onClicked: {
+-                // The list has delegates only for the cards near the visible ones
+-                for (var i = cardsList.count - 1; i >= 0; i--) {
+-                    var delegateItem = cardsList.itemAtIndex(i)
+-                    if (delegateItem && delegateItem.closeWindow) {
++                // Snapshot IDs + objects before sending any request. The
++                // model can mutate, and some surfaces lack an XDG toplevel.
++                const targets = []
++                for (let i = 0; i < cardsList.count; i++) {
++                    const id = switcherModel.windowId(i)
++                    const object = Lipstick.compositor && Lipstick.compositor.windowForId(id)
++                    if (object && switcherModel.canCloseWindow(object))
++                        targets.push({id: id, surface: object, index: i})
++                }
++                for (let target of targets) {
++                    const delegateItem = cardsList.itemAtIndex(target.index)
++                    if (delegateItem && delegateItem.windowIdentity === target.surface)
+                         delegateItem.closeWindow()
+-                    } else {
+-                        Lipstick.compositor.closeClientForWindowId(switcherModel.windowId(i))
+-                    }
++                    else
++                        switcherModel.requestCloseWindow(target.id, target.surface)
+                 }
+             }
+         }
+diff --git a/src/qml/appswitcher/RodinOverviewCard.qml b/src/qml/appswitcher/RodinOverviewCard.qml
+index 792d460..5739975 100644
+--- a/src/qml/appswitcher/RodinOverviewCard.qml
++++ b/src/qml/appswitcher/RodinOverviewCard.qml
+@@ -14,6 +14,7 @@ Item {
+     property color background: "#18232a"
+     property color accent: "#77c9ef"
+     property alias surfaceContent: surfaceLayer.data
++    property bool closeEnabled: true
+     signal closeRequested()
+ 
+     readonly property bool quarterTurn: Math.abs(surfaceAngle) % 180 === 90
+@@ -66,9 +67,11 @@ Item {
+             height: header.height
+             radius: width / 4
+             color: pointer.pressed || activeFocus ? card.accent : "transparent"
+-            activeFocusOnTab: true
++            enabled: card.closeEnabled
++            opacity: enabled ? 1 : 0.35
++            activeFocusOnTab: enabled
+             Accessible.role: Accessible.Button
+-            Accessible.name: qsTr("Close %1").arg(card.title)
++            Accessible.name: qsTr("Request close window %1").arg(card.title)
+             Accessible.onPressAction: card.closeRequested()
+             Keys.onReturnPressed: card.closeRequested()
+             Keys.onSpacePressed: card.closeRequested()
+diff --git a/src/qml/appswitcher/SwitcherItem.qml b/src/qml/appswitcher/SwitcherItem.qml
+index d7c72f7..0af7ecf 100644
+--- a/src/qml/appswitcher/SwitcherItem.qml
++++ b/src/qml/appswitcher/SwitcherItem.qml
+@@ -12,12 +12,16 @@ Item {
+     property bool draggingAway: false
+     property bool closing: false
+     property int closingWindowId: -1
++    property var closingWindow: null
++    property var closeModel: null
++    readonly property bool closeAvailable: !!(window && closeModel && closeModel.canCloseWindow(window))
+     property var launcherModel: null
+ 
+     signal activated()
+     signal dismissed()
+ 
+     readonly property var window: Lipstick.compositor ? Lipstick.compositor.windowForId(model.window) : null
++    onWindowChanged: if (closing && window !== closingWindow) resetClose()
+     function resolveIconSource(iconId) {
+         if (!iconId || iconId.length === 0) {
+             return ""
+@@ -100,6 +104,7 @@ Item {
+             ? Screen.angleBetween(switcherItemRoot.window.contentOrientation, Screen.primaryOrientation) : 0
+         surfaceWidth: switcherItemRoot.window ? switcherItemRoot.window.width : 0
+         surfaceHeight: switcherItemRoot.window ? switcherItemRoot.window.height : 0
++        closeEnabled: switcherItemRoot.closeAvailable && !switcherItemRoot.closing
+         onCloseRequested: switcherItemRoot.close()
+         surfaceContent: [
+             WindowPixmapItem {
+@@ -113,8 +118,8 @@ Item {
+ 
+     transform: Translate { y: switcherItemRoot.dragOffsetY }
+ 
+-    opacity: closing ? 0 : (1 - Math.min(0.45, Math.abs(dragOffsetY) / Math.max(1, height)))
+-    scale: closing ? 0.96 : 1
++    opacity: closing ? 0.58 : (1 - Math.min(0.45, Math.abs(dragOffsetY) / Math.max(1, height)))
++    scale: closing ? 0.985 : 1
+ 
+     Behavior on dragOffsetY {
+         enabled: !dragArea.pressed && !switcherItemRoot.closing
+@@ -128,14 +133,26 @@ Item {
+         NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+     }
+ 
++    function resetClose() {
++        closeTimer.stop()
++        closeTimeout.stop()
++        closing = false
++        closingWindowId = -1
++        closingWindow = null
++        dragOffsetY = 0
++        draggingAway = false
++    }
++
+     function close() {
+-        if (closing || !window || model.window === undefined) {
++        if (closing || !closeAvailable || model.window === undefined) {
++            dragOffsetY = 0
++            draggingAway = false
+             return
+         }
+-        // The row may be reassigned while its dismissal animation is running.
+         closingWindowId = model.window
++        closingWindow = window
+         closing = true
+-        dragOffsetY = -height * 0.35
++        dragOffsetY = 0
+         closeTimer.restart()
+     }
+ 
+@@ -144,15 +161,30 @@ Item {
+         interval: 160
+         repeat: false
+         onTriggered: {
+-            if (Lipstick.compositor && model.window === closingWindowId
+-                    && Lipstick.compositor.windowForId(closingWindowId)) {
+-                Lipstick.compositor.closeClientForWindowId(closingWindowId)
+-            } else {
+-                switcherItemRoot.closing = false
+-                switcherItemRoot.dragOffsetY = 0
++            // Revalidate current ID and object; row reuse and disappearance
++            // cannot redirect a request to another surface.
++            if (!closingWindow || model.window !== closingWindowId || window !== closingWindow
++                    || !closeModel || !closeModel.requestCloseWindow(closingWindowId, closingWindow)) {
++                resetClose()
+                 return
+             }
+-            switcherItemRoot.dismissed()
++            closeTimeout.restart()
++        }
++    }
++
++    Timer {
++        id: closeTimeout
++        interval: 900
++        repeat: false
++        onTriggered: {
++            // The list model removes confirmed vanished windows. An app may
++            // refuse the request or show its own save dialog. Restore the card
++            // instead of hiding it or reporting success while still alive.
++            const confirmed = Lipstick.compositor && model.window === closingWindowId
++                    && !Lipstick.compositor.windowForId(closingWindowId)
++            resetClose()
++            if (confirmed)
++                switcherItemRoot.dismissed()
+         }
+     }
+ 

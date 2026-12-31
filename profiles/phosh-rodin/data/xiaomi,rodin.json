@@ -1,0 +1,8 @@
+{
+  "name": "POCO X7 Pro / Redmi Turbo 4 (rodin)",
+  "x-res": 1220,
+  "y-res": 2712,
+  "cutouts": [
+    {"name": "Android reserved camera envelope", "path": "M 571 0 H 649 V 102 H 571 Z"}
+  ]
+}

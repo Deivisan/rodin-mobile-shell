@@ -1,0 +1,14 @@
+DEBUG from aquamarine ]: [libseat] [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+ERR from aquamarine ]: [libseat] [libseat/backend/logind.c:638] Could not get primary session for user: No data available
+ERR from aquamarine ]: [libseat] [libseat/libseat.c:79] No backend was able to open a seat
+ERR from aquamarine ]: Failed to open a session
+ERR from aquamarine ]: DRM Backend failed
+DEBUG from aquamarine ]: Starting the Wayland backend!
+DEBUG from aquamarine ]: Connected to a wayland compositor: unknown (XDG_CURRENT_DEKSTOP unset?)
+DEBUG from aquamarine ]: zwp_linux_dmabuf_v1: Got format XR24 with modifier LINEAR
+DEBUG from aquamarine ]: zwp_linux_dmabuf_v1: Got format XR24 with modifier INVALID
+Config parsing: config ok
+Combined EROFS + host three-layer overlay reached native binary.
+Child socket absent; CBackend::create() failed!
+Exit status 11, MainPID=0, MemoryPeak=146911232 B.
+Parent KWin log: Mesa software rendering/device selection warning (not independently proven as sole cause).

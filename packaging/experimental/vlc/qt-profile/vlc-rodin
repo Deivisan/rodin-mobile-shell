@@ -1,0 +1,65 @@
+#!/usr/bin/python3
+"""Launch user-facing VLC Qt + the paired native Wayland software outputs."""
+import hashlib
+import os
+from pathlib import Path
+import sys
+
+CORE = Path("/usr/lib/libvlccore.so.9.0.1")
+CORE_SHA = "140f133966e2190b13e37346a2c8b0a8a43ffdb6ff2c6cf1ba04204313e09cf1"
+PLUGINS = {
+    "librodin_xdg_stable_plugin.so": "b0f7792462031c39b3384a15087569f7fc5e5c40862baaa170cf5f9a10231f77",
+    "librodin_wl_shm_plugin.so": "b14c825b599ff486e97e7592cece22e6615e2b8153d32887c3f3f2cc503b6dd5",
+}
+QT = Path("/usr/lib/vlc/plugins/gui/libqt_plugin.so")
+LIB = Path("/usr/lib/rodin-vlc-qt/plugins")
+VLC = "/usr/bin/vlc"
+
+def verify_file(path, digest):
+    if not path.is_file():
+        raise ValueError("faltando: "+str(path))
+    with path.open("rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != digest:
+            raise ValueError("versão diferente da validada: "+str(path))
+
+def verify_plugins(folder):
+    if not folder.is_dir() or {p.name for p in folder.iterdir()} != set(PLUGINS):
+        raise ValueError("diretório dos dois plugins Rodin ausente ou inesperado")
+    for name, digest in PLUGINS.items():
+        if (folder/name).is_symlink():
+            raise ValueError("plugin Rodin não deve ser link")
+        verify_file(folder/name, digest)
+
+def prepare(files, env, folder=LIB):
+    # %F in the desktop entry means local filenames (not arbitrary VLC MRLs
+    # or :input-options). Turn them into literal file URIs, never shell input.
+    uris = []
+    for file in files:
+        path = Path(file)
+        if not path.is_file():
+            raise ValueError("arquivo local não encontrado: "+file)
+        uris.append(path.resolve(strict=True).as_uri())
+    display = env.get("WAYLAND_DISPLAY") or "wayland-0"
+    run = Path(env.get("XDG_RUNTIME_DIR") or "")
+    socket = Path(display) if os.path.isabs(display) else run/display
+    if (not os.path.isabs(display) and not run.is_absolute()) or not socket.is_socket():
+        raise ValueError("sem socket Wayland desta sessão")
+    e = env.copy()
+    e.pop("DISPLAY", None)
+    e.update(QT_QPA_PLATFORM="wayland", VLC_PLUGIN_PATH=str(folder))
+    return [VLC,"--intf","qt","--no-one-instance","--no-embedded-video",
+            "--vout","rodin_wl_shm","--avcodec-hw=none",*uris], e
+
+def main():
+    if os.geteuid()==0:
+        raise ValueError("abra como usuário da sessão gráfica, não como root")
+    verify_file(CORE,CORE_SHA)
+    verify_plugins(LIB)
+    if not QT.is_file() or not os.access(VLC, os.X_OK):
+        raise ValueError("VLC ou interface Qt não instalada")
+    argv, env = prepare(sys.argv[1:], os.environ)
+    os.execve(VLC, argv, env)
+
+if __name__=="__main__":
+    try: main()
+    except (OSError,ValueError) as exc: sys.exit("VLC-Rodin: "+str(exc))

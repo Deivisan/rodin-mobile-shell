@@ -1,0 +1,3 @@
+before: soc_mC=43423 battery_mC=35100
+{"GL_EXT_texture_format_BGRA8888": true, "argb8888_linear_cpu_copy": "PASS", "egl_extensions": {"EGL_EXT_image_dma_buf_import": true, "EGL_EXT_image_dma_buf_import_modifiers": true, "EGL_KHR_no_config_context": true, "EGL_KHR_surfaceless_context": true}, "existing_gl_renderbuffer_import": "PASS", "hyprland_session": false, "offscreen_rgba": "PASS", "renderer": "llvmpipe (LLVM 23.1.7, 128 bits)", "size": [32, 32], "version": "OpenGL ES 3.2 Mesa 26.3.3-arch1.1", "wl_surface": false}
+after: soc_mC=44031 battery_mC=35100 unit_rc=0

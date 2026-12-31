@@ -1,0 +1,31 @@
+2026-12-31T04:18:57Z | actual Rodin .166 ARM64-only Waydroid experiment
+live_kernel_release=6.6.166-android15-8-maybe-dirty-rodin-arch1
+live_ikconfig_sha256=722d5675421de350b16d76947d564610ba8ce9ffab4d98257cafc47b80456ef4
+live_CONFIG_PSI=y; CONFIG_CGROUPS=y; CONFIG_MEMCG=y; CONFIG_DEFAULT_SECURITY_SELINUX=y
+live_bootarg=cgroup_disable=pressure
+live_proc_pressure_memory_mode=0444
+live_system.slice/memory.pressure=absent
+live_system.slice/cgroup.pressure=absent
+original_lmkd_ELF_SHA256=f732b87f1265800bd8e94bfc8aa87abdda932f2f8a9698b9bb6ab933d10992f8
+
+# Five traced invocations of original lmkd in UID-mapped Android guest:
+execve("/system/bin/lmkd",...) = 0
+openat(AT_FDCWD,"/linkerconfig/ld.config.txt", O_RDONLY|O_NOFOLLOW|O_CLOEXEC) = 3
+openat(AT_FDCWD,"/proc/pressure/memory", O_WRONLY|O_CLOEXEC) = -1 EACCES
+openat(AT_FDCWD,"/dev/memcg/memory.pressure_level", O_RDONLY|O_CLOEXEC) = -1 ENOENT
+exit_group(0)
+# State at peak before bounded guest cleanup:
+init.svc.lmkd=restarting
+init.svc.logd=restarting
+init.svc.zygote=restarting
+init.svc.surfaceflinger=restarting
+init.svc.servicemanager=running
+init.svc.hwservicemanager=running
+init.svc.vold=running
+init.svc.ueventd=running
+ro.cold_boot_done=true
+bpf.progs_loaded=1 (original stock Waydroid no-BPF fallback; not evidence that BPF is loaded)
+sys.boot_completed=NOT_OBSERVED
+peak_soc_mC=52572
+peak_bms_dC=360
+private_mounts=unmounted

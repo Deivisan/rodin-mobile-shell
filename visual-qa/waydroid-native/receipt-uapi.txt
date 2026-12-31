@@ -1,0 +1,5 @@
+wd-binder=protocol8
+wd-hwbinder=protocol8
+wd-vndbinder=protocol8
+memfd=write-seal-map
+private_binderfs=unmounted

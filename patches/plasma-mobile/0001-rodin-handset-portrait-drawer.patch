@@ -1,0 +1,23 @@
+--- a/usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/ActionDrawer.qml
++++ b/usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/ActionDrawer.qml
+@@ -15,6 +15,7 @@
+ import org.kde.kirigami as Kirigami
+ import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
+ import org.kde.plasma.private.mobileshell as MobileShell
++import org.kde.plasma.private.mobileshell.shellsettingsplugin as ShellSettings
+ 
+ import 'actiondrawer/private'
+ 
+@@ -98,7 +99,11 @@
+     /**
+      * The mode of the action drawer (portrait or landscape).
+      */
+-    property int mode: (height > width && width <= largePortraitThreshold) ? MobileShell.ActionDrawer.Portrait : MobileShell.ActionDrawer.Landscape
++    // Rodin handset-only overlay; preserve the upstream rule outside narrow portrait.
++    // 1220×2712 is the native panel; 813×1808 is its current nested logical size.
++    // Convergence/docked mode must never acquire this extra portrait override.
++    readonly property bool rodinHandsetPortrait: !ShellSettings.Settings.convergenceModeEnabled && height > width && width <= 1220 && height / Math.max(width, 1) >= 1.8
++    property int mode: (height > width && (width <= largePortraitThreshold || rodinHandsetPortrait)) ? MobileShell.ActionDrawer.Portrait : MobileShell.ActionDrawer.Landscape
+ 
+     /**
+      * At some point, even if the screen is technically portrait, if we have a ton of width it'd be best to just show the landscape mode.

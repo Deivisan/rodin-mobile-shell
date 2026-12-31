@@ -1,0 +1,22 @@
+#!/bin/sh
+# Actual phone session, never auto-started. No fake system bus, debug lock,
+# PAM changes, or writes to another desktop's settings.
+set -eu
+prefix=/usr/share/phosh-rodin
+[ "$(id -u)" != 0 ] || { echo "Phosh-Rodin: requer uma sessão de usuário" >&2; exit 1; }
+[ -r /etc/pam.d/phosh ] || [ -r /usr/lib/pam.d/phosh ] || { echo "Phosh-Rodin: política PAM phosh ausente" >&2; exit 1; }
+[ -r "$prefix/defaults" ] || { echo "Phosh-Rodin: defaults não instalados" >&2; exit 1; }
+export DCONF_PROFILE="$prefix/dconf-profile" XDG_CURRENT_DESKTOP=Phosh:GNOME XDG_SESSION_TYPE=wayland
+unset GDK_SCALE GDK_DPI_SCALE QT_SCALE_FACTOR QT_SCREEN_SCALE_FACTORS
+if locale -a | grep -Eiq '^pt_BR\.utf-?8$'; then
+  export LANG=pt_BR.UTF-8 LANGUAGE=pt_BR:pt
+fi
+# The distro's stock launcher overrides PHOC_INI; pass the isolated config
+# explicitly. No WLR renderer/backend overrides: use the actual seat/device.
+# gnome-session exports session env to its D-Bus/systemd activation environment.
+# Do not update a different user's manager or open another seat from here.
+# Seed before activating apps, in this user session. An unavailable file
+# manager or read-only home must not prevent login.
+/usr/lib/phosh-rodin/places.py || :
+/usr/lib/phosh-rodin/setup.py
+exec /usr/bin/phoc -S -C "$prefix/phoc.ini" -E 'gnome-session --session=phosh'

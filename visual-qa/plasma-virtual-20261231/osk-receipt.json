@@ -1,0 +1,30 @@
+{
+  "scope": "QEMU-user virtual arm64, not physical",
+  "inputmethod": "/usr/bin/plasma-keyboard",
+  "client": "qmlscene6 /home/lab/PlasmaTest.qml",
+  "before": {
+    "available": true,
+    "active": true,
+    "activeClientSupportsTextInput": true,
+    "visible": false
+  },
+  "after_forceActivate": {
+    "available": true,
+    "active": true,
+    "activeClientSupportsTextInput": true,
+    "visible": true
+  },
+  "after_hide": {
+    "available": true,
+    "active": true,
+    "activeClientSupportsTextInput": true,
+    "visible": false
+  },
+  "screenshots": {
+    "visible": "e33e0f9b48a6060e2ae9c66c5b62787e3e2f9567498fce301014c6346384e61b",
+    "hidden": "309d3698fcdac111cf32597f271d3a487e2b260ea364d98edfdb90e33a296d3f"
+  },
+  "typing": "NOT_TESTED",
+  "ABNT2": "NOT_TESTED",
+  "Overview": "invokeShortcut returned; screenshot normal window, not confirmed"
+}

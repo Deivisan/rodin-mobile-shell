@@ -1,0 +1,140 @@
+{
+  "cpu_wide": {
+    "soc_max_mC": 65715,
+    "battery_max_mC": 35700,
+    "cpu_stat_last": {
+      "usage_usec": 4992311,
+      "user_usec": 3713895,
+      "system_usec": 1278415,
+      "nr_periods": 80,
+      "nr_throttled": 0,
+      "throttled_usec": 0,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "rollback": {
+      "focus": "Virtual-1",
+      "dsi_powered": false,
+      "dsi_workspace": "ws-1",
+      "virtual_workspace": "ws-2",
+      "nested_windows": 0
+    },
+    "native_service_and_guard_rc": 0,
+    "renderer": [
+      "Compositing is active",
+      "Compositing Type: OpenGL ES",
+      "OpenGL vendor string: Mesa",
+      "OpenGL renderer string: llvmpipe (LLVM 23.1.7, 128 bits)",
+      "OpenGL version string: OpenGL ES 3.2 Mesa 26.3.3-arch1.1",
+      "Driver: LLVMpipe",
+      "GPU class: Unknown",
+      "OpenGL version: 3.2"
+    ],
+    "caffeine_enabled_and_disabled": true,
+    "affinity": "0-7",
+    "cpu_max": "400000 100000",
+    "llvmpipe_threads": 4,
+    "same_geometry_and_effects_as_baseline": true,
+    "interaction_FPS": "NOT_MEASURED",
+    "note": "Stopped after 66.650s on user authorization to proceed with separate UX correction; idle sampled much of interval. Do not infer FPS benefit."
+  },
+  "handset": {
+    "soc_max_mC": 71330,
+    "battery_max_mC": 36300,
+    "cpu_stat_last": {
+      "usage_usec": 84185878,
+      "user_usec": 79174396,
+      "system_usec": 5011481,
+      "nr_periods": 2034,
+      "nr_throttled": 12,
+      "throttled_usec": 465428,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "rollback": {
+      "focus": "Virtual-1",
+      "dsi_powered": false,
+      "dsi_workspace": "ws-1",
+      "virtual_workspace": "ws-2",
+      "nested_windows": 0
+    },
+    "native_service_and_guard_rc": 0,
+    "renderer": [
+      "Compositing is active",
+      "Compositing Type: OpenGL ES",
+      "OpenGL vendor string: Mesa",
+      "OpenGL renderer string: llvmpipe (LLVM 23.1.7, 128 bits)",
+      "OpenGL version string: OpenGL ES 3.2 Mesa 26.3.3-arch1.1",
+      "Driver: LLVMpipe",
+      "GPU class: Unknown",
+      "OpenGL version: 3.2"
+    ],
+    "caffeine_enabled_and_disabled": true,
+    "mode": "private handset profile, convergenceModeEnabled=false, pinned ActionDrawer.qml replacement, filesystem qmldir override without preferred qrc, disk QML cache disabled",
+    "user_feedback": "bar better; movement/animations still defective; Telegram disappears after splash, process remains alive",
+    "full_drawer_rendered": "PASS layout: full available width, six columns, labels complete, Docked Mode Off",
+    "pinned_drawer": "FAIL empty icons visible",
+    "telegram": "UX FAIL: isolated process remained alive 25 threads/310484KiB RSS; network namespace separate, no real online account used, no crash proved",
+    "frames_sha256": {
+      "dsi-handset-portrait-corrected.png": "0377bc48aaf73a08400ba558f9fb129bb0a75cdd1deb40ff4745ecd715ca488a",
+      "dsi-handset-pinned-icons-missing.png": "eebf873e6b57b01542b955a8d00331345fd76efb66aa8fde63c9102576204e54",
+      "dsi-handset-home.png": "a9bccf015b4b7f5f839ca4d8666e98cc4b954841e50fdacddb8d18ec4bb850ce",
+      "dsi-handset-telegram-splash.png": "6bec29dfbb3bbb1ea25ba8e77e4f4dde1883fae82c0133c920d3b389f209d72c"
+    }
+  },
+  "gpu_canary": {
+    "source_sha": "0f07c9c06749a71c8d051a0499dd2566de533f9f6c1fb2844866c30c733d5047",
+    "binary_sha": "bd014968f77178d854483b43d74ab75328b64ed1f1d8fb71fcee4b575e32cb34",
+    "renderer": "Mali-G720 MC7 (Panfrost)",
+    "no_drm_master": true,
+    "owner_umbriel_master_before_after": true,
+    "feedback_main_device": "0xe200",
+    "non_scanout_AR24_XR24_LINEAR": true,
+    "AR24": {
+      "size": [
+        64,
+        64
+      ],
+      "pitch": 256,
+      "offset": 0,
+      "modifier": "LINEAR",
+      "pixels": "RED_GREEN",
+      "glFinish": "PASS",
+      "async_import": "CREATED"
+    },
+    "XR24": {
+      "size": [
+        64,
+        64
+      ],
+      "pitch": 256,
+      "offset": 0,
+      "modifier": "LINEAR",
+      "pixels": "RED_GREEN",
+      "glFinish": "PASS",
+      "async_import": "CREATED"
+    },
+    "gpu_fault_matches": 0,
+    "baseline_soc_mC": 44914,
+    "highest_sample_soc_mC": 46559,
+    "post_soc_mC": 45008,
+    "battery_mC": 36200,
+    "rc": 0,
+    "mesa_hashes": [
+      "b60e1f25aaf62897e749420996a3db3a224c803931e5ce465ad48a18b339a755  libEGL_mesa.so.0",
+      "b7a468b7ae355e02c7d6f36dd5b84094e1eb75d9fec7f67664b40d1ab4794233  libgbm.so.1",
+      "02ce34e43063fbd560a64e6ff78cdfafeb9ce3e65d2f6cb69e38721e1e515be0  libgallium-26.3.0-devel.so",
+      "ddcd66327bab89221f052bd8da620448b2e2896635bbf00d21fab119a8c2c729  dri/panfrost_dri.so",
+      "c12981cfb6d3e6a23b6070c8a757833623cfb049e9b4891c8de6f2ef47f1e9ac  gbm/dri_gbm.so"
+    ],
+    "dispatcher_hashes": [
+      "6ad72bbdc4ea54d4b259e56adc713856f871067e3033c1e713077c9a2cf0cdba  lib/libEGL.so.1",
+      "8171906ce230087d0a6c37137544a909f669a8e948948d95c470f22ab8e61a99  lib/libGLESv2.so.2",
+      "dd68f02d53949f1bcfc75f6ee5700305960d17903726769116d7a83f942136e5  lib/libGLdispatch.so.0",
+      "cd771d2c85a933b66874255b66edbf845b00519262b12d5994930ade3a56b48d  lib/libdrm.so.2",
+      "ccae8b4a09ec07ce893cf276697bab766d7e406efe4c42e0149680c755b96437  lib/libwayland-client.so.0"
+    ],
+    "first_probe": "EGL GPU PASS, GBM allocate EINVAL because explicit modifiers and GBM_BO_USE_LINEAR are disallowed; v2 exact GBM API flags as KWin",
+    "scope": "no surface/scanout/master, no GPU KWin session or implicit sync proof"
+  }
+}

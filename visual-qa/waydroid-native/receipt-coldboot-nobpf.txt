@@ -1,0 +1,54 @@
+2026-12-31T03:19:04Z–03:19:22Z | physical Rodin .166 arm64-only
+ueventd.original_rc_sha256=85b38f6ba8ab92b866e0138dbd2c8f99ba8f3e935ee55155b610c10f983e8f2e
+ueventd.private_rc_sha256=44ddbd38f8acbc7ba4b486417e3d87647e9310693ba41506bfe196a1f81568d9
+ueventd_guest_buffer=128KiB
+uevent_socket_proof=socket(AF_NETLINK, SOCK_DGRAM|SOCK_CLOEXEC, NETLINK_KOBJECT_UEVENT) = 4
+uevent_socket_proof=setsockopt(4,SOL_SOCKET,SO_RCVBUF,[131072],4) = 0
+uevent_socket_proof=getsockopt(4,SOL_SOCKET,SO_RCVBUF,[262144],[4]) = 0
+uevent_socket_proof=bind(4,{AF_NETLINK, nl_pid=0,nl_groups=0xffffffff},12) = 0
+init.svc.servicemanager=running
+init.svc.hwservicemanager=running
+init.svc.ueventd=running
+init.svc.vold=running
+ro.cold_boot_done=true
+ro.product.cpu.abilist32=""
+ro.product.cpu.abilist64=arm64-v8a
+peak_soc_mC=49403
+peak_bms_dC=352
+next_blocker=init fails to set memlock hard limit for bpfloader, guest shuts down.
+sys.boot_completed=NOT_OBSERVED
+private_mounts=unmounted
+
+2026-12-31T03:20:30Z–03:20:56Z | physical Rodin .166 arm64-only + upstream no-BPF
+bpfloader.elf SHA256=f7bc3bd3c9d14ddc2b969291da325846d41594ff8ba59a453dec3a07724459d5
+elf_return_path_verified=after failure diagnostic at 0x2654..0x26cc calls SetProperty for bpf.progs_loaded and returns zero; no sleep import.
+private_rlimit_memlock=1073741824; bpf_syscall_denied
+# memlock is a limit only, no 1GiB allocation. CPU and memory cgroup cap retained.
+child bpfloader exec=0
+setrlimit(RLIMIT_MEMLOCK, {rlim_cur=1073741824, rlim_max=1073741824}) = 0
+BPF_MAP_CREATE observed (two traced entries); seccomp configured errno 1 and dropped capabilities; the recorded trace truncated the return suffix, so exact errno was NOT directly retained
+child bpfloader exit_group(0)
+bpf.progs_loaded=1 (written by original upstream binary, NOT by launcher or observer)
+init.svc.bpfloader=stopped
+init.svc.ueventd=running
+init.svc.servicemanager=running
+init.svc.hwservicemanager=running
+init.svc.vold=running
+init.svc.surfaceflinger=restarting
+init.svc.zygote=restarting
+ro.cold_boot_done=true
+runtime_abi64=arm64-v8a
+runtime_abi32=""
+peak_soc_mC=50295
+peak_bms_dC=352
+# lmkd critical exits; no fake status:
+init: cannot set attribute for zygote: setpriority failed: Permission denied
+init: cannot set attribute for cameraserver: setrlimit(14, {rlim_cur=10, rlim_max=10}) failed: Operation not permitted
+init: failed to set task profiles
+init: critical process 'lmkd' exited 4 times before boot completed
+init: InitFatalReboot: signal 6
+sys.boot_completed=NOT_OBSERVED
+private_mounts=unmounted
+host_driver_network_clock_changes=none
+screenshot=NOT_TESTED
+fps=NOT_TESTED
