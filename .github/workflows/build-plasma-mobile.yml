@@ -13,6 +13,10 @@ on:
         type: string
         required: false
         default: ""
+      build_actiondrawer_qrc:
+        description: "CI-only rebuild of pinned mobileshell QRC plugin (no full stack or install)"
+        type: boolean
+        default: false
       build_kwin_linear_fallback:
         description: "CI-only KWin 6.8.4 opt-in software nested candidate (does not install)"
         type: boolean
@@ -40,7 +44,7 @@ jobs:
     env:
       MODE: ${{ github.event_name == 'schedule' && 'latest' || inputs.mode }}
       CUSTOM_REF: ${{ inputs.custom_ref }}
-      BUILD_VARIANT: ${{ (inputs.build_kwin_linear_fallback || inputs.custom_ref == 'kwin-linear-udmabuf') && 'kwin-linear-fallback' || 'plasma-mobile' }}
+      BUILD_VARIANT: ${{ (inputs.build_actiondrawer_qrc || inputs.custom_ref == 'plasma-actiondrawer-qrc') && 'plasma-actiondrawer-qrc' || (inputs.build_kwin_linear_fallback || inputs.custom_ref == 'kwin-linear-udmabuf') && 'kwin-linear-fallback' || 'plasma-mobile' }}
     steps:
       - name: Preparar pacman (Arch Linux ARM)
         run: |
@@ -61,6 +65,7 @@ jobs:
         run: |
           case "$BUILD_VARIANT" in
             kwin-linear-fallback) packaging/ci/build-kwin-linear-fallback.sh ;;
+            plasma-actiondrawer-qrc) packaging/ci/build-plasma-actiondrawer-qrc.sh ;;
             plasma-mobile) packaging/ci/build-plasma-mobile.sh ;;
             *) exit 2 ;;
           esac
