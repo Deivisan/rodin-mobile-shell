@@ -1,0 +1,54 @@
+--- a/kcms/navigation/ui/main.qml
++++ b/kcms/navigation/ui/main.qml
+@@ -7,9 +7,6 @@
+ import QtQuick
+ import QtQuick.Layouts
+ import QtQuick.Controls as Controls
+-import QtQuick.Effects
+-
+-import Qt5Compat.GraphicalEffects
+
+ import org.kde.kirigami as Kirigami
+ import org.kde.kcmutils as KCM
+@@ -102,26 +99,8 @@
+                 }
+             }
+
+-            layer.enabled: true
+-            layer.effect: OpacityMask {
+-                maskSource: Rectangle {
+-                    id: maskRect
+-                    width: tutorialView.width
+-                    height: tutorialView.height
+-
+-                    property real gradientBoundaries: Math.max((tutorialView.width * 0.5) - (tutorialView.phoneWidth * 0.5) - (Kirigami.Units.gridUnit * 6), 0) / Math.max(1, width)
+-                    property real gradientDistance: Math.max(((tutorialView.width * 0.5) - (tutorialView.phoneWidth * 0.5)) / Math.max(1, width), maskRect.gradientBoundaries)
+-
+-                    gradient: Gradient {
+-                        orientation: Gradient.Horizontal
+-
+-                        GradientStop { position: maskRect.gradientBoundaries; color: 'transparent' }
+-                        GradientStop { position: 0 + maskRect.gradientDistance; color: 'white' }
+-                        GradientStop { position: 1.0 - maskRect.gradientDistance; color: 'white' }
+-                        GradientStop { position: 1.0 - maskRect.gradientBoundaries; color: 'transparent' }
+-                    }
+-                }
+-            }
++            // Keep tutorial pages visible with the Qt Quick raster backend.
++            // The viewport already clips its children; a shader fade is ornamental.
+         }
+
+         Controls.PageIndicator {
+--- a/kcms/navigation/ui/TutorialPhone.qml
++++ b/kcms/navigation/ui/TutorialPhone.qml
+@@ -5,9 +5,7 @@
+
+ import QtQuick
+ import QtQuick.Layouts
+-import QtQuick.Effects
+-
+-import org.kde.plasma.components 3.0 as PlasmaComponents
++
+ import org.kde.kirigami as Kirigami
+
+ Item {
