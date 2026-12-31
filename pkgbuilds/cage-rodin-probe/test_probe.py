@@ -6,6 +6,7 @@ HERE=pathlib.Path(__file__).resolve().parent
 loader=importlib.machinery.SourceFileLoader("rodin_cage",str(HERE/"rodin-cage-probe"))
 probe=importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name,loader));loader.exec_module(probe)
 BIN=pathlib.Path(sys.argv.pop(1)).resolve()
+CONTRACT=pathlib.Path(sys.argv.pop(1)).resolve() if len(sys.argv)>1 else None
 class Gate(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
@@ -26,6 +27,21 @@ class Gate(unittest.TestCase):
         self.write("firmware/devicetree/base/compatible","xiaomi,rodin\0")
         self.conn('card7-DSI-2','disconnected');self.denied()
         self.conn('card7-DSI-2',modes='1080x2400');self.denied()
+    def test_native_generic_dt_requires_actual_canonical_identity(self):
+        if not CONTRACT:self.skipTest("pass the pinned host contract to test its real identity evaluator")
+        from importlib import import_module
+        sys.path.insert(0,str(CONTRACT))
+        try:
+            fixture=import_module("test_export")
+            root=self.root/'rootfs'
+            for name,value in fixture.FILES.items():
+                p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(value)
+        finally:
+            sys.path.pop(0)
+        self.write("firmware/devicetree/base/compatible","mediatek,MT6899\0")
+        self.assertEqual(probe.select(self.root,root=root,support=CONTRACT)['card'],'card7')
+        (root/'etc/rodin-persist-marker').write_text("foreign")
+        with self.assertRaises(probe.Blocked):probe.select(self.root,root=root,support=CONTRACT)
     def test_ambiguous_dsi_and_shared_card_are_blocked(self):
         self.conn('card2-DSI-1');self.denied()
         self.conn('card2-DSI-1','disconnected')

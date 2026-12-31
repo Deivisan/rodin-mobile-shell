@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python3 -I
 """Opt-in local-seat optical check. No device changes or permissions on --inspect."""
 import argparse, json, os, pathlib, re, stat, subprocess, sys
 
@@ -11,13 +11,27 @@ def txt(p):
     except (OSError, UnicodeError):
         return ""
 
-def select(sysfs):
+def cohort_board(root, support):
+    # Same, immutable policy as every other shell; no copy of root/tag checks.
+    sys.path.insert(0,str(support))
+    try:
+        from export import native_identity, read_json, boot_epoch
+        identity=native_identity(root,read_json(support/"catalog.json")["target"])
+        return bool(identity and identity["platform"]=="arch-native" and identity["codename"]=="rodin" and boot_epoch(root))
+    except (OSError,ValueError,ImportError,KeyError):
+        return False
+    finally:
+        sys.path.pop(0)
+
+def select(sysfs, *, root=None, support=pathlib.Path("/usr/share/rodin-host-capabilities")):
     try:
         compatibles=(sysfs/"firmware/devicetree/base/compatible").read_bytes().split(b"\x00")
     except OSError:
         compatibles=[]
-    if not compatibles or compatibles[0] != b"xiaomi,rodin":
-        raise Blocked("DT first compatible is not xiaomi,rodin")
+    if not compatibles or (compatibles[0] != b"xiaomi,rodin" and not (
+            b"mediatek,mt6899" in [s.lower() for s in compatibles]
+            and cohort_board(root or sysfs.parent,support))):
+        raise Blocked("neither explicit Rodin DT nor proven native MT6899 cohort")
     drm=sysfs/"class/drm"
     targets=[]
     for entry in drm.glob("card*-DSI-*"):
@@ -52,7 +66,7 @@ def devnode(t,root=pathlib.Path("/dev/dri")):
 
 def run(t):
     e=os.environ.copy()
-    if os.geteuid()==0 or not sys.stdin.isatty() or any(e.get(v) for v in ("SSH_CONNECTION","SSH_TTY","WAYLAND_DISPLAY","DISPLAY","SWAYSOCK")):
+    if os.geteuid()==0 or not sys.stdin.isatty() or any(e.get(v) for v in ("SSH_CONNECTION","SSH_TTY","WAYLAND_DISPLAY","DISPLAY","SWAYSOCK","WAYLAND_SOCKET")):
         raise Blocked("use a non-root local, unused login VT outside every compositor")
     sid=e.get("XDG_SESSION_ID","")
     if not re.fullmatch(r"[A-Za-z0-9_]{1,40}",sid): raise Blocked("missing local logind session")
