@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python3 -I
 """Isolated Niri session; never replace active Wayland or change a display manager."""
 import json
 import os
@@ -11,10 +11,29 @@ import tempfile
 DATA = Path('/usr/share/niri-rodin')
 
 
-def panel(drm=Path('/sys/class/drm'), dt=Path('/sys/firmware/devicetree/base/compatible'), profile=None):
+def cohort_board(root, support):
+    # Reuse the pinned, read-only host identity evaluator; do not run its sensors.
+    # In installation 'support' is a private, packaged directory, never caller input.
+    sys.path.insert(0,str(support))
+    try:
+        from export import native_identity
+        target=json.loads((support/'catalog.json').read_text())['target']
+        identity=native_identity(root,target)
+        return bool(identity and identity['platform']=='arch-native' and identity['codename']=='rodin')
+    except (OSError, ImportError, ValueError, KeyError):
+        return False
+    finally:
+        sys.path.pop(0)
+
+
+def panel(drm=Path('/sys/class/drm'), dt=Path('/sys/firmware/devicetree/base/compatible'),
+          profile=None, root=Path('/'), support=None):
     try:
         profile = profile or json.loads((DATA/'panel-profile.json').read_text())
-        if profile['board'].encode() not in dt.read_bytes().split(b'\0'):
+        compatible = dt.read_bytes().split(b'\0')
+        if (profile['board'].encode() not in compatible and not
+                (b'mediatek,mt6899' in [s.lower() for s in compatible]
+                 and cohort_board(root, support or DATA/'identity'))):
             return None
         connected = []
         for endpoint in drm.iterdir():

@@ -42,6 +42,29 @@ class TestNiri(unittest.TestCase):
             (ext/'status').write_text('disconnected\n'); (dsi/'modes').write_text('1080x2400\n')
             self.assertIsNone(launcher.panel(drm,dt,profile))
 
+    def test_recorded_generic_mtk_dt_needs_complete_native_cohort(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); drm=root/'sys/class/drm'; dsi='sys/class/drm/card0-DSI-1/'
+            dt=root/'sys/firmware/devicetree/base/compatible'
+            files={
+                'sys/firmware/devicetree/base/compatible':'mediatek,MT6899\0',
+                'etc/os-release':'ID=archarm', 'proc/1/comm':'systemd',
+                'proc/self/mountinfo':'42 1 8:94 / / rw - ext4 /dev/sdc94 rw\n',
+                'proc/sys/kernel/osrelease':'6.6.166-android15-8-maybe-dirty-rodin-arch1',
+                'etc/rodin-persist-marker':'rodin-arch-root94-populated-2026-12-25',
+                'run/rodin-boot-tag':json.loads((ROOT/'catalog.json').read_text())['target']['cohort_tag'],
+                dsi+'status':'connected',dsi+'modes':'1220x2712\n'}
+            for file,value in files.items():
+                q=root/file;q.parent.mkdir(exist_ok=True,parents=True);q.write_text(value)
+            probe=lambda: launcher.panel(drm,dt,profile,root,ROOT)
+            self.assertEqual(probe(),'DSI-1')
+            for file in ('etc/rodin-persist-marker','proc/self/mountinfo','run/rodin-boot-tag',
+                         'sys/firmware/devicetree/base/compatible','proc/sys/kernel/osrelease'):
+                q=root/file; original=q.read_text();q.write_text('other')
+                self.assertIsNone(probe(),file);q.write_text(original)
+            q=root/'run/systemd/container';q.parent.mkdir();q.touch()
+            self.assertIsNone(probe())
+
     def test_bounds(self):
         d = {'current_mode':0,'modes':[{'width':1220,'height':2712}],
              'logical':{'transform':'Normal','width':1220,'height':2712}}

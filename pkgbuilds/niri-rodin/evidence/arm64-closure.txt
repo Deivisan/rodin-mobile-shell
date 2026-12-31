@@ -259,4 +259,4 @@ extra fuzzel 1.15.1-1 134128
 extra libgirepository 1.86.0-2 178880
 extra gobject-introspection-runtime 1.86.0-2 30644
 extra python-gobject 3.58.2-1 299736
-rodin niri-rodin 26.12-2 11508
+rodin niri-rodin 26.12-3 26951
