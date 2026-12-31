@@ -1,6 +1,6 @@
 # 📱 Rodin — galeria nativa
 
-**129 capturas selecionadas, executadas no próprio POCO X7 Pro Rodin.** 121 em sessões com tema predominantemente escuro e 8 em tema claro. Clique em uma miniatura para abrir a imagem original. A seção de [jogos e emuladores](#jogos-e-emuladores--3-capturas-nativas) reúne 3 capturas de gameplay nativo adicionais.
+**129 capturas selecionadas, executadas no próprio POCO X7 Pro Rodin.** 121 em sessões com tema predominantemente escuro e 8 em tema claro. Clique em uma miniatura para abrir a imagem original. A seção de [jogos e emuladores](#jogos-e-emuladores--3-capturas-nativas) reúne 3 capturas de gameplay nativo adicionais. As [provas técnicas de Wine e Lipstick](#provas-técnicas-adicionais--wine-e-lipstick) ficam separadas das galerias.
 
 > [!NOTE]
 > Estas são sessões ARM64 de teste em monitores virtuais do aparelho, com renderização por software. Não são fotos/capturas do painel DSI, nem provas de aceleração Mali-G720.
@@ -201,3 +201,16 @@ Phosh e Phoc 0.59.0, HEADLESS-1 1080×2400, escala 2, pixman/CPU. Navegação, p
 O overlay é do próprio PPSSPP. Em uma série separada de 45 intervalos de submissão de buffers Wayland (0,831 s), a mediana foi **16,12 ms** e p95 **31,98 ms** — não é tempo de GPU nem apresentação no painel físico. [Relatório, comandos e CSV](https://github.com/Deivisan/Rodin-Benchmarks/blob/5d5abb351aaa6e2f0a87bbdcb32efbf0bf63ff75/gaming/evidence/native/README.md). Jogo por [Danyele360](https://github.com/Danyele360/sky-hopper-psp/releases/tag/v0.2), licença MIT.
 
 Estas três capturas são adicionais: não alteram a contagem de 129 imagens de interfaces acima. 
+
+
+## Provas técnicas adicionais — Wine e Lipstick
+
+As duas imagens abaixo foram produzidas no Rodin .166, não em QEMU. São canários técnicos, não demonstrações de jogos nem homescreens completos. Não entram na contagem das interfaces ou dos jogos.
+
+| **Wine/Box64 · janela Win32** | **Sailfish · framework Lipstick aberto** |
+|:---:|:---:|
+| <a href="https://github.com/Deivisan/Rodin-Benchmarks/blob/e6273c6ca4ce549923c9d362fff22aaa5659e6ef/gaming/evidence/modern/win32-canary.png"><img src="https://raw.githubusercontent.com/Deivisan/Rodin-Benchmarks/e6273c6ca4ce549923c9d362fff22aaa5659e6ef/gaming/evidence/modern/win32-canary.png" width="300" alt="Janela Windows PE64 aberta pelo Wine/Box64 em Wayland no Rodin"></a><br><sub>PASS funcional: Wine 11.23, winewayland.drv, execução PE64 RC48; interior branco proposital da fixture. Sem XWayland, Mali ou Direct3D.</sub> | <a href="https://github.com/Deivisan/rodin-mobile-shell/blob/1e25db4d040864c230b8e9d443e56673f6b14313/research/sailfish-native/native-lipstick-test-frame.png"><img src="https://raw.githubusercontent.com/Deivisan/rodin-mobile-shell/1e25db4d040864c230b8e9d443e56673f6b14313/research/sailfish-native/native-lipstick-test-frame.png" width="144" alt="Frame diagnóstico real do compositor aberto Lipstick, dois padrões de teste"></a><br><sub>PASS de composição Qt/EGL do exemplo aberto em softpipe CPU. NÃO é Home Sailfish/Jolla, nem boot completo ou GPU acelerada.</sub> |
+
+[Recibo Wine](https://github.com/Deivisan/Rodin-Benchmarks/blob/e6273c6ca4ce549923c9d362fff22aaa5659e6ef/gaming/evidence/modern/README.md#a-primeira-janela-windows-desta-bancada) · [Recibo Sailfish](https://github.com/Deivisan/rodin-mobile-shell/blob/1e25db4d040864c230b8e9d443e56673f6b14313/research/sailfish-rodin.md#o-frame-diagnóstico-não-entra-na-galeria-de-interfaces) · [Benchmark Vulkan mínimo 128×128, CSV bruto](https://github.com/Deivisan/Rodin-Benchmarks/blob/2ab51107a62d7f6003bc9e36843645bfc9df674a/gaming/evidence/modern/README.md#fps-sem-o-limitador-do-jogo-medido-no-rodin).
+
+O benchmark mediu 7.561,19 quadros/s concluídos na carga mínima sem limitador, mas não produziu gameplay ou apresentação física; não é o máximo de FPS de jogos. Não acrescentamos imagens artificiais desse benchmark.
