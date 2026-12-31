@@ -10,12 +10,12 @@
 | Interface | PNGs nativos únicos | Meta | Evidência publicada |
 |---|---:|---:|---|
 | Umbriel + Noctalia | 0 | 30 | Nenhuma captura nova neste catálogo nativo |
-| [Plasma Mobile](#plasma-mobile--26-capturas-nativas) | **26** | 30 | ✅ Apps, personalização clara/escura e tiling vertical por KWin |
+| [Plasma Mobile](#plasma-mobile--35-capturas-nativas) | **35** | ✅ 30/30 | Apps, temas claro/escuro, configurações avançadas e tiling vertical por KWin |
 | [GNOME Mobile](#gnome-mobile--34-capturas-nativas) | **34** | ✅ 30/30 | Meta visual atingida: 31 estados positivos/informativos + 3 diagnósticos de indisponibilidade |
 | [Phosh](#phosh--32-capturas-nativas) | **32** | ✅ 30/30 | Home, overview, bloqueio visual, configurações e teclado em uso; split pendente |
 | [Omarchy Mobile](#omarchy-mobile--4-capturas-nativas) | **4** | 30 | 🟠 QML em KWin; sessão Hyprland pendente |
 | Sailfish | 0 | 30 | Pendente |
-| **Total atual** | **96** | — | 0 do painel DSI; 96 de monitores virtuais no Rodin |
+| **Total atual** | **105** | — | 0 do painel DSI; 105 de monitores virtuais no Rodin |
 
 A tabela mede **capturas publicadas**, não completude do port. Uma cena inicial repetida, mudança apenas de relógio ou tema e quadro vazio sem finalidade de teste não podem inflar a contagem. Para cada interface, cobrir home, apps, recentes, controles rápidos, configurações, teclado, gestos e janelas separadamente apenas quando houver evidência real. Testes adicionais dependem de ambiente e autorização adequados.
 
@@ -64,11 +64,11 @@ Nesta retomada, o Control Center renderizou as páginas em **tema escuro** no pr
 
 **Novo:** dois apps reais em split vertical por arraste sintético no próprio Rodin; shade e controles rápidos abertos por swipes sintéticos. A tentativa de arrastar a divisória desfez o split; resize granular **não aprovado**. Ainda pendem toque físico/Goodix, digitação, ABNT2 aplicado, lockscreen, DSI, GPU Mali, sensores e serviços reais de energia/rádio. Mostrar configurações não comprova seus efeitos no hardware.
 
-## Plasma Mobile — 26 capturas nativas
+## Plasma Mobile — 35 capturas nativas
 
-**Rodin real, não QEMU:** Plasma Mobile 6.8.4, KWin virtual 450×1000 a 60 Hz, BreezeDark, software. [Recibo das galerias C e D e tentativa física](https://github.com/Deivisan/rodin-mobile-shell/blob/2875d3e04c6a4994a9749967175a7b9de475a7aa/docs/plasma-mobile-native-20261231.md).
+**Rodin real, não QEMU:** Plasma Mobile 6.8.4, KWin virtual 450×1000 a 60 Hz, BreezeDark, software. [Recibo das galerias C, D e E, e tentativa física](https://github.com/Deivisan/rodin-mobile-shell/blob/4acde5d2da1f1a29a78adcf2d2c7db239ec1f37a/docs/plasma-mobile-native-20261231.md).
 
-O lote C demonstrou apps de verdade e layout de duas janelas distintas, **uma em cima e a outra embaixo**, por quick tile do KWin. A ação foi comandada pelo script do compositor, não por gesto de toque. O tema claro do lote C não mudou os pixels e foi excluído; no lote D, após corrigir o fluxo, **Breeze Light realmente apareceu**. Agora são 24 imagens escuras e 2 claras.
+O lote C demonstrou apps de verdade e layout de duas janelas distintas, **uma em cima e a outra embaixo**, por quick tile do KWin. A ação foi comandada pelo script do compositor, não por gesto de toque. O tema claro do lote C não mudou os pixels e foi excluído; no lote D, após corrigir o fluxo, **Breeze Light realmente apareceu**. Agora são **33 imagens escuras e 2 claras**, incluindo módulos avançados do Plasma/KWin executados a 610×1356 na rodada E. A meta visual foi atingida. Um painel vazio e qualquer captura com possível credencial foram excluídos, assim como duplicatas de módulos ausentes.
 
 | **01 · Home** | **02 · Launcher** | **03 · Configurações** | **04 · Navegação** |
 |:---:|:---:|:---:|:---:|
@@ -98,7 +98,20 @@ O lote C demonstrou apps de verdade e layout de duas janelas distintas, **uma em
 |:---:|:---:|:---:|
 | <a href="assets/galeria-rodin-nativo/plasma/30-terminal-clean.png"><img src="assets/galeria-rodin-nativo/plasma/30-terminal-clean.png" width="190" alt="24 · Terminal: ✅ Saída do kernel e arquivos de QA" title="24 · Terminal"></a><br><sub>✅ Saída do kernel e arquivos de QA</sub> | <a href="assets/galeria-rodin-nativo/plasma/31-light-settings.png"><img src="assets/galeria-rodin-nativo/plasma/31-light-settings.png" width="190" alt="25 · Breeze Light: ✅ Tema claro realmente aplicado" title="25 · Breeze Light"></a><br><sub>✅ Tema claro realmente aplicado</sub> | <a href="assets/galeria-rodin-nativo/plasma/32-light-calculator.png"><img src="assets/galeria-rodin-nativo/plasma/32-light-calculator.png" width="190" alt="26 · Kalk claro: ✅ Calculadora em tema claro" title="26 · Kalk claro"></a><br><sub>✅ Calculadora em tema claro</sub> |
 
-**Pendente:** toque e digitação física, gesto de arraste, DSI, Mali/kbase e controles reais de áudio, sensores ou rede. A tentativa física nested encerrou antes de gerar frame; o rollback preservou a sessão Umbriel. Não se conta captura física nem se atribui a causa a um aviso EGL isolado.
+
+| **27 · Efeitos** | **28 · Áreas virtuais** | **29 · Janelas** | **30 · Decorações** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/plasma/33-wm-effects.png"><img src="assets/galeria-rodin-nativo/plasma/33-wm-effects.png" width="190" alt="27 · Efeitos: ✅ Preferências de efeitos KWin" title="27 · Efeitos"></a><br><sub>✅ Preferências de efeitos KWin</sub> | <a href="assets/galeria-rodin-nativo/plasma/34-wm-desktops.png"><img src="assets/galeria-rodin-nativo/plasma/34-wm-desktops.png" width="190" alt="28 · Áreas virtuais: ✅ Configuração de desktops" title="28 · Áreas virtuais"></a><br><sub>✅ Configuração de desktops</sub> | <a href="assets/galeria-rodin-nativo/plasma/35-wm-behavior.png"><img src="assets/galeria-rodin-nativo/plasma/35-wm-behavior.png" width="190" alt="29 · Janelas: ✅ Opções de comportamento" title="29 · Janelas"></a><br><sub>✅ Opções de comportamento</sub> | <a href="assets/galeria-rodin-nativo/plasma/36-wm-decoration.png"><img src="assets/galeria-rodin-nativo/plasma/36-wm-decoration.png" width="190" alt="30 · Decorações: ✅ Estilos das janelas" title="30 · Decorações"></a><br><sub>✅ Estilos das janelas</sub> |
+
+| **31 · Tema global** | **32 · Ethernet** | **33 · Rede celular** | **34 · Apps padrão** |
+|:---:|:---:|:---:|:---:|
+| <a href="assets/galeria-rodin-nativo/plasma/37-global-theme.png"><img src="assets/galeria-rodin-nativo/plasma/37-global-theme.png" width="190" alt="31 · Tema global: ✅ Temas incluindo Plasma Mobile Breeze" title="31 · Tema global"></a><br><sub>✅ Temas incluindo Plasma Mobile Breeze</sub> | <a href="assets/galeria-rodin-nativo/plasma/39-mobile-wired.png"><img src="assets/galeria-rodin-nativo/plasma/39-mobile-wired.png" width="190" alt="32 · Ethernet: ⚠️ Sem conexão na sessão isolada" title="32 · Ethernet"></a><br><sub>⚠️ Sem conexão na sessão isolada</sub> | <a href="assets/galeria-rodin-nativo/plasma/41-mobile-cellular.png"><img src="assets/galeria-rodin-nativo/plasma/41-mobile-cellular.png" width="190" alt="33 · Rede celular: ⚠️ Serviço indisponível no sandbox" title="33 · Rede celular"></a><br><sub>⚠️ Serviço indisponível no sandbox</sub> | <a href="assets/galeria-rodin-nativo/plasma/42-default-apps.png"><img src="assets/galeria-rodin-nativo/plasma/42-default-apps.png" width="190" alt="34 · Apps padrão: ✅ Painel de aplicativos padrão" title="34 · Apps padrão"></a><br><sub>✅ Painel de aplicativos padrão</sub> |
+
+| **35 · Proxy** |
+|:---:|
+| <a href="assets/galeria-rodin-nativo/plasma/43-network-proxy.png"><img src="assets/galeria-rodin-nativo/plasma/43-network-proxy.png" width="190" alt="35 · Proxy: ✅ Interface de preferências; sem alterar rede" title="35 · Proxy"></a><br><sub>✅ Interface de preferências; sem alterar rede</sub> |
+
+**Pendente:** toque e digitação física, gesto de arraste, DSI, Mali/kbase e controles reais de áudio, sensores ou rede. A tentativa física nested encerrou antes de gerar frame; o rollback preservou a sessão Umbriel. O código do KWin exige OpenGL e dispositivo de renderização compatível com o dma-buf do compositor pai no backend nested, sem fallback SHM/QPainter nessa rota. O recibo da tentativa não mede os protocolos efetivos do pai; compatibilidade continua uma hipótese técnica separada, não uma causa única confirmada. Nenhuma captura DSI é contabilizada.
 
 ## Phosh — 32 capturas nativas
 
@@ -150,7 +163,7 @@ Home, launcher, painel rápido, notificação local, bloqueio visual, preferênc
 
 **Pendente:** compositor Hyprland, abertura real de aplicações, tiling, gestos, áudio e rádio físicos, bloqueio, teclado, DSI e Mali. O ensaio QML encerrou a sua unidade sem sessão residual.
 
-[Manifesto dos 96 PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópias byte a byte, SHA-256, tema e contexto de cada ensaio. Atualizar esta seção com provas novas, mantendo este mesmo endereço.
+[Manifesto dos 105 PNGs nativos](assets/galeria-rodin-nativo/manifest.json) — cópias byte a byte, SHA-256, tema e contexto de cada ensaio. Atualizar esta seção com provas novas, mantendo este mesmo endereço.
 
 ---
 
