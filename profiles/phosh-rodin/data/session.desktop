@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Phosh-Rodin
+Comment=Interface móvel para POCO X7 Pro
+Exec=/usr/lib/phosh-rodin/session
+Type=Application
+DesktopNames=Phosh;GNOME;
