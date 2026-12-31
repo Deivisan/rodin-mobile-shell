@@ -1,0 +1,4460 @@
+{
+  "release": "5.2.0.22",
+  "target": "patterns-sailfish-ui",
+  "arch": "aarch64",
+  "source_sha256": "1e21dcf68cd4b98fe2555ecc5509b957a1446ba3a1565c8edf01ebbcd0f37ee4",
+  "weak_dependencies": false,
+  "system_installed": false,
+  "disposition": "SAT_METADATA_NOT_INSTALLABLE_RODIN_IMAGE",
+  "summary": {
+    "packages": 444,
+    "distribution": {
+      "non-oss": 54,
+      "oss": 390
+    },
+    "rpm_bytes": 172061173,
+    "installed_header_bytes": 562193594
+  },
+  "packages": [
+    {
+      "name": "PackageKit",
+      "evr": "1.2.5+git6-1.8.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+ and LGPLv2+",
+      "sha256": "71f36a397bf1bbdae7c2ff163bd974d1f999db12b431576952fa6c0e05646cde",
+      "rpm_bytes": 433140,
+      "installed_header_bytes": 2391988
+    },
+    {
+      "name": "PackageKit-Qt5",
+      "evr": "1.1.2+git1-1.6.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "c51ab0ac61c30b2239e4167ff1a4b264f47406182b7888046716355d258f0fe6",
+      "rpm_bytes": 99917,
+      "installed_header_bytes": 358939
+    },
+    {
+      "name": "PackageKit-glib",
+      "evr": "1.2.5+git6-1.8.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "a387e89a91fb31927fbf7a79a4f20c7db1d41e6ad8e6e503561d33d491acd496",
+      "rpm_bytes": 123002,
+      "installed_header_bytes": 465541
+    },
+    {
+      "name": "PackageKit-zypp",
+      "evr": "1.2.5+git6-1.8.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+ and LGPLv2+",
+      "sha256": "b2e68fcac1cdc3327f19234ef1ad6f52bec5feb118ea63f39d84f4db16d391a5",
+      "rpm_bytes": 124614,
+      "installed_header_bytes": 336261
+    },
+    {
+      "name": "SDL2",
+      "evr": "2.30.10+git1-1.10.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "zlib",
+      "sha256": "408fd6454b021e029d3870153b859f03df2c21fb513b83f3874b6db3cff14046",
+      "rpm_bytes": 543393,
+      "installed_header_bytes": 1669924
+    },
+    {
+      "name": "SDL2_gfx",
+      "evr": "1.0.4+git6-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "zlib",
+      "sha256": "1aad7cde60e5de0035086231aa5bdd46a4c5286e67dae6289a840fa6a2b56953",
+      "rpm_bytes": 45207,
+      "installed_header_bytes": 89579
+    },
+    {
+      "name": "SDL2_image",
+      "evr": "2.8.2+git1-1.8.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "zlib",
+      "sha256": "0135fe8353e4f8dae0d927bfe44c54552c3df63165cb8dfc136cb5bd63b7b11f",
+      "rpm_bytes": 99153,
+      "installed_header_bytes": 200330
+    },
+    {
+      "name": "SDL2_mixer",
+      "evr": "2.8.0+git1-1.8.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "zlib",
+      "sha256": "1da8737e0f5d067d87386075de460a5645af77a2e8d2f77b48bccb5c947e15ba",
+      "rpm_bytes": 134498,
+      "installed_header_bytes": 267394
+    },
+    {
+      "name": "SDL2_net",
+      "evr": "2.2.0+git1-1.7.8.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "zlib",
+      "sha256": "d9d9c5ad27c54ed27069fda7ba83f31d46a31666b14f4b5d7db1745f60ebb8a0",
+      "rpm_bytes": 18644,
+      "installed_header_bytes": 68902
+    },
+    {
+      "name": "SDL2_ttf",
+      "evr": "2.22.0+git1-1.8.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "zlib",
+      "sha256": "0f9274409f0186f8158d96d40d9250a26779e57875504df37ad15f9538efb959",
+      "rpm_bytes": 35330,
+      "installed_header_bytes": 69041
+    },
+    {
+      "name": "abseil-cpp",
+      "evr": "20250127.1+git1-1.3.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "Apache-2.0 AND Public Domain",
+      "sha256": "0f7fd2843040fdceefb466516577298e412970d630c3438f3c676ce1fa9a7250",
+      "rpm_bytes": 518155,
+      "installed_header_bytes": 6535040
+    },
+    {
+      "name": "alsa-lib",
+      "evr": "1.2.13+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "a9b9d50954c39381d391dfb5cf57975d056782298a18e336aad3aa1975582b62",
+      "rpm_bytes": 468429,
+      "installed_header_bytes": 1504426
+    },
+    {
+      "name": "amber-mpris",
+      "evr": "1.2.10-1.10.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "de47a495672b095e7003d9ca98b304d30cbbf35b4004683e15419f037c35743b",
+      "rpm_bytes": 162215,
+      "installed_header_bytes": 559887
+    },
+    {
+      "name": "amber-qml-plugin-mpris",
+      "evr": "1.2.10-1.10.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "e6cc4addcc4f76959471998c646268c6f5eec3a3411451eba924f7f71a3338a5",
+      "rpm_bytes": 27223,
+      "installed_header_bytes": 77932
+    },
+    {
+      "name": "ambienced",
+      "evr": "0.29.40-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "00fcbd6f66c920ab20cef05c935ba80a1cd83005264697324939d6f75379278f",
+      "rpm_bytes": 300370,
+      "installed_header_bytes": 1210742
+    },
+    {
+      "name": "audit-libs",
+      "evr": "3.1.5+git2-1.10.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "f8ec11364c76006dc5ec86e373e288ecb6b4f877b552e533a6fbc97c3f0a73b8",
+      "rpm_bytes": 123156,
+      "installed_header_bytes": 426582
+    },
+    {
+      "name": "basesystem",
+      "evr": "11+git1-1.5.3.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "Public Domain",
+      "sha256": "3840972a97ddb662ff9850f266b9ed48b63d445359e325cf579039ee0bb9694f",
+      "rpm_bytes": 10169,
+      "installed_header_bytes": 0
+    },
+    {
+      "name": "bluez5",
+      "evr": "5.87+git3-1.17.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "65e19b6d186328e82dab9d5535c314ad83c183b13cc6ba0391a835a15355f6e1",
+      "rpm_bytes": 669532,
+      "installed_header_bytes": 1944252
+    },
+    {
+      "name": "bluez5-configs-mer",
+      "evr": "5.87+git3-1.17.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "ff1de7ce69475b25df9ffd0552afc53ebc496c00c27973907bd293c99e81e778",
+      "rpm_bytes": 19553,
+      "installed_header_bytes": 18496
+    },
+    {
+      "name": "bluez5-obexd",
+      "evr": "5.87+git3-1.17.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "1190de12ae5d65daebb69d06402dc0a25e3245e78b9a5af0e03a77653c07f688",
+      "rpm_bytes": 223370,
+      "installed_header_bytes": 607369
+    },
+    {
+      "name": "boost-thread",
+      "evr": "1.81.0+git2-1.8.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "Boost and MIT and Python",
+      "sha256": "fb5bb1920aaa37303ddc8f104f943953209213d7a9bef874ca56f1283db22b6d",
+      "rpm_bytes": 61621,
+      "installed_header_bytes": 201538
+    },
+    {
+      "name": "busybox",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "74187eeb344e358b66696f3a2e7dba4db9b4862c8e111917288823f45e4f4888",
+      "rpm_bytes": 285104,
+      "installed_header_bytes": 547252
+    },
+    {
+      "name": "busybox-symlinks-bash",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "8e1ebb23c7c93a30314dbc1cf4542ebfac4f7292df3db12e182eed58b8c64abb",
+      "rpm_bytes": 16898,
+      "installed_header_bytes": 77
+    },
+    {
+      "name": "busybox-symlinks-coreutils",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "6e7b56b41869902d12976f871937899f984977bdcb5c5b2ed3eb8fea7d707bd6",
+      "rpm_bytes": 25165,
+      "installed_header_bytes": 1182
+    },
+    {
+      "name": "busybox-symlinks-dhcp",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "49b6d2b4f46b9b71e23830f2dc723df863cc598217b1d2da7272472d387f6fe2",
+      "rpm_bytes": 16683,
+      "installed_header_bytes": 336
+    },
+    {
+      "name": "busybox-symlinks-diffutils",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "55c877162a359d35408de40ecaeab39a736916946ddd20f86b99f8ed53d7bc07",
+      "rpm_bytes": 16444,
+      "installed_header_bytes": 14
+    },
+    {
+      "name": "busybox-symlinks-dosfstools",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "cf73a5e38e0a37c9709dcbc2d9396c3afb4bf64e727cfa10aa75b205dc80180c",
+      "rpm_bytes": 16502,
+      "installed_header_bytes": 64
+    },
+    {
+      "name": "busybox-symlinks-findutils",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "4d079c69356dd9ab32fbffdd5e311bdc33c1c97f67de5d4e4b0c7b57059d1e9f",
+      "rpm_bytes": 16547,
+      "installed_header_bytes": 32
+    },
+    {
+      "name": "busybox-symlinks-grep",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "5b2e01dd46412c256fac6b62a442563eca7a3748045d8cb0f4ff9e5fa8a2be19",
+      "rpm_bytes": 16785,
+      "installed_header_bytes": 75
+    },
+    {
+      "name": "busybox-symlinks-gzip",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "de1357f04f9680690ac4c39f677ed8b9c07440aca3236a2931269ad640ad8217",
+      "rpm_bytes": 16751,
+      "installed_header_bytes": 75
+    },
+    {
+      "name": "busybox-symlinks-procps",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "1a60704b14625e7f9e65b3d50e5617c00440bf71b59f08aa5f59f34bf42711b0",
+      "rpm_bytes": 17309,
+      "installed_header_bytes": 120
+    },
+    {
+      "name": "busybox-symlinks-psmisc",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "436577c246bb74a8465b7a3aa22beea1538a66e768ba2bcbb50daf537acb3fa2",
+      "rpm_bytes": 16772,
+      "installed_header_bytes": 64
+    },
+    {
+      "name": "busybox-symlinks-sed",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "e49e698bbf73fb37b34be5176f3665f0fd2bcdd7a2579edc8e22050eb00d0882",
+      "rpm_bytes": 16425,
+      "installed_header_bytes": 25
+    },
+    {
+      "name": "busybox-symlinks-which",
+      "evr": "1.36.1+git11-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "5b83d1a31d4ad2df82f2ffd5a0ea0943d3d3de5365daf99f0785e701bcf1e17a",
+      "rpm_bytes": 16264,
+      "installed_header_bytes": 7
+    },
+    {
+      "name": "buteo-mtp-qt5",
+      "evr": "0.9.14-1.12.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD and LGPLv2",
+      "sha256": "28a5f6597a1a8f093f67cd00d4224469a7f6737b695287a5cb32066c6b6336fe",
+      "rpm_bytes": 278191,
+      "installed_header_bytes": 961117
+    },
+    {
+      "name": "bzip2",
+      "evr": "1.0.8+git3-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "fdb8f4b5a4b045e0d45a0d0b5450ed776fa83401f88201941332ba50f81452c6",
+      "rpm_bytes": 31909,
+      "installed_header_bytes": 143579
+    },
+    {
+      "name": "bzip2-libs",
+      "evr": "1.0.8+git3-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "cb319ed72d27996251d10eeea9d761bf5d45cad102a4f1a0c35abce16cf8a62e",
+      "rpm_bytes": 43721,
+      "installed_header_bytes": 73031
+    },
+    {
+      "name": "ca-certificates",
+      "evr": "2025.2.80_v9.0.304-1.9.1.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "MIT AND GPLv2+",
+      "sha256": "ca073e9554ff48e3fd43803fb28dbedf995fc3d8403f2dc0ee5dbd711a540395",
+      "rpm_bytes": 958800,
+      "installed_header_bytes": 2777558
+    },
+    {
+      "name": "cairo",
+      "evr": "1.18.2+git1-1.9.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 or MPLv1.1",
+      "sha256": "056db42fccfe055da9dcfae6dfe248941b4bfa1f1f8b56c99153014c6089a2c8",
+      "rpm_bytes": 529778,
+      "installed_header_bytes": 1382538
+    },
+    {
+      "name": "connectionagent-qt5",
+      "evr": "0.12.6-1.10.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "e9946c9ba577f9f1e9aace8428091c5e1f7ed714fd7cf4a9a8e75227421852cc",
+      "rpm_bytes": 73935,
+      "installed_header_bytes": 162347
+    },
+    {
+      "name": "connectionagent-qt5-declarative",
+      "evr": "0.12.6-1.10.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "400539b0ca6f583d1544de51b1e1dc7a50d60440e5ffd5c8b7de3e484a0f5e39",
+      "rpm_bytes": 52389,
+      "installed_header_bytes": 137395
+    },
+    {
+      "name": "connman",
+      "evr": "1.40+git26.6-1.43.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "e9bfbf2b09a009134694adb1ebed2ccbc6a68b0f7b10a64baf0eed9a10fed90e",
+      "rpm_bytes": 702915,
+      "installed_header_bytes": 1792245
+    },
+    {
+      "name": "connman-configs-sailfish",
+      "evr": "0.11.21.3-1.20.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "35924098bf7c2b24bc416aadd9ce052dcc495dcf12361d03f052b46cfbb8a380",
+      "rpm_bytes": 49106,
+      "installed_header_bytes": 7479
+    },
+    {
+      "name": "connman-network-monitor",
+      "evr": "0.0.0+git3-1.6.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "f94056e30a8f43b9c8ee6eb1110946a7a7e7140d8a4ce18b78687d2eb27a1336",
+      "rpm_bytes": 15981,
+      "installed_header_bytes": 68152
+    },
+    {
+      "name": "connman-qt5",
+      "evr": "1.4.26-1.25.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "ASL 2.0",
+      "sha256": "b999ba69ec0ed2c35ac4f60fdd926f90810abd24f4d498196c44d9a427409fc9",
+      "rpm_bytes": 263064,
+      "installed_header_bytes": 863400
+    },
+    {
+      "name": "connman-qt5-declarative",
+      "evr": "1.4.26-1.25.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "ASL 2.0",
+      "sha256": "2bf15b81102be9fbf09e1d9ea2fe010ae99b8ad2ce588d2b8e53f0988c464861",
+      "rpm_bytes": 90862,
+      "installed_header_bytes": 307184
+    },
+    {
+      "name": "crda",
+      "evr": "4.14+git5-1.6.9.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "ISC",
+      "sha256": "1a075dd943eade9e10c4d34b16a1b46cb6aab43d7ab8b02cd1269dbf1b0e1fd5",
+      "rpm_bytes": 25706,
+      "installed_header_bytes": 205371
+    },
+    {
+      "name": "cryptsetup-libs",
+      "evr": "2.7.5+git1-1.6.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+ and LGPLv2+",
+      "sha256": "9956ce9597c743a40741470dcc38b8b66861ba4d986ee02fb2e14202b32ff8c7",
+      "rpm_bytes": 539735,
+      "installed_header_bytes": 2531526
+    },
+    {
+      "name": "curl",
+      "evr": "8.20.0+git1-1.14.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "71c2afd07f3d5665b02b64986bdca32e97d1dbf888b5eb8d3dc1c94e4a0e7dbc",
+      "rpm_bytes": 105540,
+      "installed_header_bytes": 211805
+    },
+    {
+      "name": "db4",
+      "evr": "4.8.30-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "80028459c00f3faf667222cc582f6ef73732ae5a6f242cdb8df9899c68672e1f",
+      "rpm_bytes": 611888,
+      "installed_header_bytes": 1461807
+    },
+    {
+      "name": "db4-utils",
+      "evr": "4.8.30-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "b7904a4a4a425a544d2304aaed750587ddd2b51870fd3d1737486f1d3fbf7e33",
+      "rpm_bytes": 120583,
+      "installed_header_bytes": 946536
+    },
+    {
+      "name": "dbus",
+      "evr": "1.16.2+git1-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+ or AFL",
+      "sha256": "beaf52b3d483412beb19be74bf6d8fe1ee5c5519061fd616d7fbb39e14efc9d2",
+      "rpm_bytes": 144052,
+      "installed_header_bytes": 896479
+    },
+    {
+      "name": "dbus-glib",
+      "evr": "0.114-1.5.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "AFL or GPLv2+",
+      "sha256": "88099100a199f081158a1a868a9d24d8dfff0d1f10a336a19b705b55ed759065",
+      "rpm_bytes": 104539,
+      "installed_header_bytes": 406598
+    },
+    {
+      "name": "dbus-libs",
+      "evr": "1.16.2+git1-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+ or AFL",
+      "sha256": "a5caed87f7773f2de166fd928dd3ca623909046c1f605cb3a571d0ddaf4d31af",
+      "rpm_bytes": 146898,
+      "installed_header_bytes": 401819
+    },
+    {
+      "name": "dconf",
+      "evr": "0.40.0+git5-1.9.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "02cf05f208b96a4648c619997f1fd21eb65261414c12e5aa81312fb9d47b2ae7",
+      "rpm_bytes": 96106,
+      "installed_header_bytes": 501683
+    },
+    {
+      "name": "declarative-transferengine-qt5",
+      "evr": "1.1.14-1.8.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "aa508061808f722325c9dbee563f0110f605dbf421f7c429479b39ad0396ba8c",
+      "rpm_bytes": 82087,
+      "installed_header_bytes": 244882
+    },
+    {
+      "name": "deltarpm",
+      "evr": "3.6.3+git1-1.6.15.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "7f0d2f9d3c0b24738c9dd261d380c26efde45d2aa15b7444b9c105aa47e8db9f",
+      "rpm_bytes": 76812,
+      "installed_header_bytes": 274352
+    },
+    {
+      "name": "desktop-file-utils",
+      "evr": "0.26+git4-1.7.7.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "06ee061e2d96bbdeee721fe5d48598486c1fcb95d3f565a4cd8034c07a54d4ba",
+      "rpm_bytes": 53263,
+      "installed_header_bytes": 293816
+    },
+    {
+      "name": "device-mapper",
+      "evr": "2.03.32+git1-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "a5a4852464f38df18e4e510b5cada96ed91a4502aead56e904057e0aa07ecf01",
+      "rpm_bytes": 73880,
+      "installed_header_bytes": 254654
+    },
+    {
+      "name": "device-mapper-event",
+      "evr": "2.03.32+git1-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "b76081077de0011842b0f69b8887c6c84abaa06d3a6ad78e69f0444b9fcdff74",
+      "rpm_bytes": 28558,
+      "installed_header_bytes": 67880
+    },
+    {
+      "name": "device-mapper-event-libs",
+      "evr": "2.03.32+git1-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "c6851f1e35f6eddfe149244447f994814fee562e0b9e3a8b98a397833ab5bcf4",
+      "rpm_bytes": 20877,
+      "installed_header_bytes": 67664
+    },
+    {
+      "name": "device-mapper-libs",
+      "evr": "2.03.32+git1-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "b28d9a382b302333d52f71a98e5d6d8830b913c85f6f9de0cc59a1aa5b7ec952",
+      "rpm_bytes": 150956,
+      "installed_header_bytes": 403768
+    },
+    {
+      "name": "dsme",
+      "evr": "0.84.9-1.14.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "45c6f29ce79b69db44406e5ca6218da57ecb23023313fbabccf06c5343325cd1",
+      "rpm_bytes": 199626,
+      "installed_header_bytes": 2008025
+    },
+    {
+      "name": "duktape",
+      "evr": "2.7.0-1.1.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "2232025970541e519667839b677f9b8104eae0c992e9ba0d61414318b3213be5",
+      "rpm_bytes": 147760,
+      "installed_header_bytes": 668613
+    },
+    {
+      "name": "e2fsprogs",
+      "evr": "1.47.2+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "db51fb0cbe9b93086b8bec9c9ed6dc75dca1318193ac6426a77adc71c7a8bfb9",
+      "rpm_bytes": 389212,
+      "installed_header_bytes": 1908147
+    },
+    {
+      "name": "e2fsprogs-libs",
+      "evr": "1.47.2+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2 and LGPLv2",
+      "sha256": "cb9fa16dae04b1ceccd9681a2fd70ddddbbab46ddcd32ddb695afd1f4c2655da",
+      "rpm_bytes": 223715,
+      "installed_header_bytes": 581446
+    },
+    {
+      "name": "exempi",
+      "evr": "2.5.2+git1-1.8.8.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "4c97a1ac4dd0a5dae0f7ef563c13b8d75759700d2c143551abd39bae2be7c8e9",
+      "rpm_bytes": 575263,
+      "installed_header_bytes": 1649916
+    },
+    {
+      "name": "expat",
+      "evr": "2.7.4+git1-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "d81a971aac7425fa2193a53fafb30601aaa2730ca506d963a3dac272e2bbd328",
+      "rpm_bytes": 81204,
+      "installed_header_bytes": 268458
+    },
+    {
+      "name": "ffmpeg",
+      "evr": "5.1.10+git1-1.14.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "8e790cbdd2e6bdb2553616d114239cbfdea4d53861f1b4c940d941423f176d80",
+      "rpm_bytes": 4970757,
+      "installed_header_bytes": 13122293
+    },
+    {
+      "name": "file",
+      "evr": "5.41+git1-1.6.9.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "841a503510ae53a31f07a9712b3c198dbdb62ab760ac12658a6a482a74f2cc01",
+      "rpm_bytes": 20346,
+      "installed_header_bytes": 70153
+    },
+    {
+      "name": "file-libs",
+      "evr": "5.41+git1-1.6.9.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "aa45dc1870ff23fdf7ae4b7cc7a6a2d62b9dddc7a19daef188f2b6ac7b4e4a3d",
+      "rpm_bytes": 620699,
+      "installed_header_bytes": 8770952
+    },
+    {
+      "name": "filesystem",
+      "evr": "3.16+git5-1.9.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "Public Domain",
+      "sha256": "a2512ccb5615cfcd9d400f4826df8e1c5b188ee73a8dcf0a1d46ef778ddee4e6",
+      "rpm_bytes": 1121910,
+      "installed_header_bytes": 107
+    },
+    {
+      "name": "firejail",
+      "evr": "0.9.78+git1-1.11.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "3f39de0206f8ed55219469b02dc610249e4622435c0f10216b112da845c213d5",
+      "rpm_bytes": 359555,
+      "installed_header_bytes": 2248472
+    },
+    {
+      "name": "flac",
+      "evr": "1.4.3+git1-1.6.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD and GPLv2+ and GFDL",
+      "sha256": "f75b17dd86b1ce9ca8f42a9a68da4de5e3a6483e889393dce722e869944eb77f",
+      "rpm_bytes": 213606,
+      "installed_header_bytes": 532740
+    },
+    {
+      "name": "fontconfig",
+      "evr": "2.13.96+git3-1.5.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "06d9e255ea7d3d4e61492e72c13a857293da0c6c49a839700bd9d6c81f0ea0b0",
+      "rpm_bytes": 197003,
+      "installed_header_bytes": 1085036
+    },
+    {
+      "name": "fontpackages-filesystem",
+      "evr": "1.44-1.5.2.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "Public Domain",
+      "sha256": "26a416ad7d63dc4ebe37c0f7870984ee7168abd21fb9aaf20676ea0fb2dee297",
+      "rpm_bytes": 11156,
+      "installed_header_bytes": 0
+    },
+    {
+      "name": "freetype",
+      "evr": "2.14.2+git1-1.7.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "FTL or GPLv2+",
+      "sha256": "d6c893a45da8d18be84294e3b2e3a60d50a00416512ab4d4f485804924aea1c0",
+      "rpm_bytes": 379544,
+      "installed_header_bytes": 817043
+    },
+    {
+      "name": "fribidi",
+      "evr": "1.0.12+git1-1.7.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+ and UCD",
+      "sha256": "c94156910ee0d8d9bc008ee947f782e0a3341bc7935ca6352bb108fa1ea1db12",
+      "rpm_bytes": 45435,
+      "installed_header_bytes": 228891
+    },
+    {
+      "name": "gawk",
+      "evr": "1:3.1.5-1.6.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "75f56b86203c45eae0c66176b68c78dd82299b7ddcfd050514cde50de9e0a2b8",
+      "rpm_bytes": 200728,
+      "installed_header_bytes": 966235
+    },
+    {
+      "name": "giflib",
+      "evr": "5.2.2+git1-1.8.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "c54a8eb2cb4554a15504c4842306e9af341d524eda6b3e75c6b9ccb96b5a8151",
+      "rpm_bytes": 27725,
+      "installed_header_bytes": 75615
+    },
+    {
+      "name": "glib2",
+      "evr": "2.86.4+git1-1.10.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "7c2577e4ea70917ac12dbb2e9e08d24bf7fec4c929f50d912e2a7d7cc28140e7",
+      "rpm_bytes": 1561769,
+      "installed_header_bytes": 5695485
+    },
+    {
+      "name": "glibc",
+      "evr": "2.41+git5-1.11.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+ and LGPLv2+ with exceptions and GPLv2+",
+      "sha256": "b976fefb6922924778e9c897bef2899eca9d1a750fcc2b13f32d4159c6e7d71f",
+      "rpm_bytes": 3116145,
+      "installed_header_bytes": 25024438
+    },
+    {
+      "name": "glibc-common",
+      "evr": "2.41+git5-1.11.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+ and LGPLv2+ with exceptions and GPLv2+",
+      "sha256": "8eb734c8ec5107c9527c29a921e5145b8844dff71a3d3fd6ca34dc7efd9be8a2",
+      "rpm_bytes": 5542399,
+      "installed_header_bytes": 22164122
+    },
+    {
+      "name": "gnupg2",
+      "evr": "1:2.0.4+git6-1.8.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "f3c1df90f05b6c8446770fef32296a8ab32eeccba56f381929c9a45216900f7c",
+      "rpm_bytes": 1176312,
+      "installed_header_bytes": 5919695
+    },
+    {
+      "name": "gpgme",
+      "evr": "1.2.0+git9-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "531fbd1b0d431f0e572e77ea8f8fab10733bb740e47ec38c94ff43237f9c1daa",
+      "rpm_bytes": 126097,
+      "installed_header_bytes": 583716
+    },
+    {
+      "name": "graphite2",
+      "evr": "1.3.14+git4-1.6.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2+ or GPLv2+ or MPLv1.1) and (Netscape or GPLv2+ or LGPLv2+)",
+      "sha256": "0cfa71000c80dabd477d1dbe2285a2b84805c33f1e0c68c56d08d10b6181c94d",
+      "rpm_bytes": 88349,
+      "installed_header_bytes": 229567
+    },
+    {
+      "name": "gstreamer1.0",
+      "evr": "1.26.11+git1-1.15.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "ac5f01fdff95fcb47ca3a634159e268fe37b7543bfef0b1d0d35907d676ef8c7",
+      "rpm_bytes": 1194743,
+      "installed_header_bytes": 3879202
+    },
+    {
+      "name": "gstreamer1.0-libav",
+      "evr": "1.26.11+git1-1.14.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "1e01fc3c9ef6c7e996ee6a6168bd181ddb8a69462f75315dd1c7f1f06305aa72",
+      "rpm_bytes": 116782,
+      "installed_header_bytes": 295877
+    },
+    {
+      "name": "gstreamer1.0-plugins-bad",
+      "evr": "1.26.11+git1-1.14.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "f8d4b3897e1fbf1a24bab1824e2768ae62c9cad2b5deaff57b3a4ead99347556",
+      "rpm_bytes": 2263962,
+      "installed_header_bytes": 9549764
+    },
+    {
+      "name": "gstreamer1.0-plugins-base",
+      "evr": "1.26.11+git1-1.14.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "6e170493f8cc4d5d98b725384b0d773a70ae8c26b236f53e301450f2f6ca5f61",
+      "rpm_bytes": 1867898,
+      "installed_header_bytes": 7238655
+    },
+    {
+      "name": "gstreamer1.0-plugins-good",
+      "evr": "1.26.11+git1-1.14.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "69b74fd787d28c9ee0df73573616fe0187479a26a8a24c8d24f3dcf23f4710c4",
+      "rpm_bytes": 2038959,
+      "installed_header_bytes": 8160332
+    },
+    {
+      "name": "harfbuzz",
+      "evr": "8.1.1+git1-1.5.7.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "0cbb5179915eea0a47637a68a937ad08b5b6e1775e1d36e4dde3bea4764b7826",
+      "rpm_bytes": 823004,
+      "installed_header_bytes": 2308568
+    },
+    {
+      "name": "iproute",
+      "evr": "6.9.0+git2-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "026367f421b17d78fc3f94812bff66847a4f69e75999d6ab23b499c333cf058c",
+      "rpm_bytes": 621212,
+      "installed_header_bytes": 2541626
+    },
+    {
+      "name": "iptables",
+      "evr": "1.8.11+git1-1.8.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "337cb453cf4128be0440247a3bdd25575356010655eb5346fad6f07d46deb358",
+      "rpm_bytes": 266712,
+      "installed_header_bytes": 6028225
+    },
+    {
+      "name": "iptables-ipv6",
+      "evr": "1.8.11+git1-1.8.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "eb4cb7c4ecebc25f928ce115e0395f73e926df5653616f60723afa1ffc172a81",
+      "rpm_bytes": 43722,
+      "installed_header_bytes": 1089239
+    },
+    {
+      "name": "iw",
+      "evr": "6.17+git1-1.7.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "ISC",
+      "sha256": "4f77d4d273c43859e15bfed09e63e9f9f873b2a0bd565a258be7ef7871aa8af9",
+      "rpm_bytes": 118123,
+      "installed_header_bytes": 279729
+    },
+    {
+      "name": "jolla-actdead-charging",
+      "evr": "0.13.14-1.3.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "b810a368e3b663706328b6a6db4d5a4212877394b68d0eb40717a4f9a0d216f9",
+      "rpm_bytes": 30313,
+      "installed_header_bytes": 78401
+    },
+    {
+      "name": "jolla-ambient-sound-theme",
+      "evr": "0.1.1-1.3.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "9bb79424dd84d8dfcc8a3cb6df459da2f40a919550aa5c4438ddb04d2bcaa55c",
+      "rpm_bytes": 744026,
+      "installed_header_bytes": 1568155
+    },
+    {
+      "name": "jolla-common-configurations",
+      "evr": "0.11.21.3-1.20.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "71f96927d9bf806d0387f1d8267efc9bcabc5937779f8e031f93ab57065cc6d3",
+      "rpm_bytes": 46228,
+      "installed_header_bytes": 3860
+    },
+    {
+      "name": "jolla-devicelock-daemon-encsfa",
+      "evr": "0.3.4-1.9.5.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "452b56044052b84108c96d64d7e9429ecbae75eb5baadc3a6f333fbdb99984cb",
+      "rpm_bytes": 28172,
+      "installed_header_bytes": 344
+    },
+    {
+      "name": "jolla-devicelock-plugin-encsfa",
+      "evr": "0.3.4-1.9.5.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "b2c3e2f275dcb9671340011d21823c553bdd76655ba380e0323fe55d8fb083c5",
+      "rpm_bytes": 153511,
+      "installed_header_bytes": 400400
+    },
+    {
+      "name": "jolla-keyboard",
+      "evr": "0.10.4-1.18.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary and BSD",
+      "sha256": "b8a11991cb201cd90416d97f569b6a2c811d67b65c45ed292a5902831c18fc59",
+      "rpm_bytes": 149166,
+      "installed_header_bytes": 553556
+    },
+    {
+      "name": "jolla-sessions-qt5",
+      "evr": "1.4.25-1.6.3.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "BSD",
+      "sha256": "e1cb7dc2b1054ac20865c79a6aa61acec6ce4d67b994102506d35387868ad8a4",
+      "rpm_bytes": 53911,
+      "installed_header_bytes": 113440
+    },
+    {
+      "name": "jolla-settings",
+      "evr": "1.2.5-1.14.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "c59d967f3935ed7068bc664f72d893f6d5dc1c5ff9c0af61426822ab3967aed2",
+      "rpm_bytes": 150016,
+      "installed_header_bytes": 387950
+    },
+    {
+      "name": "jolla-settings-layout",
+      "evr": "1.2.5-1.14.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "d482bcc3a8f510e8c4d134edd243dc7724ed215ac4a86c419c081253b1e1e1b1",
+      "rpm_bytes": 46212,
+      "installed_header_bytes": 560
+    },
+    {
+      "name": "jolla-settings-networking",
+      "evr": "1.0.75.1-1.32.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "bd2bb9094e13319e8ca2cdd978180275c5d803017db50d4ec6030fef5def5d5c",
+      "rpm_bytes": 110678,
+      "installed_header_bytes": 77140
+    },
+    {
+      "name": "jolla-settings-system",
+      "evr": "1.2.95.5-1.45.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "89c95f7d7377fd344edfc0c76356b0910905bd51b5343239c430d8dac3032fd1",
+      "rpm_bytes": 341308,
+      "installed_header_bytes": 795603
+    },
+    {
+      "name": "jolla-settings-system-about-eula-sailfish",
+      "evr": "1.2.95.5-1.45.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "3a10cea601df8582130635c26058c541334d0e00d420bacdd57130c96d4ff7b2",
+      "rpm_bytes": 166655,
+      "installed_header_bytes": 14137
+    },
+    {
+      "name": "jolla-settings-system-about-product-license-jolla",
+      "evr": "1.2.95.5-1.45.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "8db731b39887bed987764ee659fcdc91ea476992a03c1827af8228a7486064ba",
+      "rpm_bytes": 161939,
+      "installed_header_bytes": 899
+    },
+    {
+      "name": "jolla-settings-system-about-product-trademark-jolla",
+      "evr": "1.2.95.5-1.45.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "da604104b5464eba091649d7d151c37f7169828f1bfece932f680fcbb668b53e",
+      "rpm_bytes": 161765,
+      "installed_header_bytes": 516
+    },
+    {
+      "name": "jolla-settings-system-brightness",
+      "evr": "1.2.95.5-1.45.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "73bf4dc6e69c15c5ef73531ece03a2d3c45cf694e3f68880eebe679ee13c00e7",
+      "rpm_bytes": 161542,
+      "installed_header_bytes": 504
+    },
+    {
+      "name": "json-c",
+      "evr": "0.18+git1-1.5.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "e2d0001a30d1257e295a19591fb1b2a66ea60788c431f7037bad013a01b91f8e",
+      "rpm_bytes": 39996,
+      "installed_header_bytes": 70607
+    },
+    {
+      "name": "json-glib",
+      "evr": "1.6.0+git1-1.4.10.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "224d25002e63051bbfee8ce3bed9f098c9cf56943b5fd2e8078da9bfdd68a1da",
+      "rpm_bytes": 136786,
+      "installed_header_bytes": 528767
+    },
+    {
+      "name": "keyutils-libs",
+      "evr": "1.6.3+git3-1.2.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+ and LGPLv2+",
+      "sha256": "d32eadfe9a71754248e79e52722384c1c4acba84c243f5979988fd277471fc78",
+      "rpm_bytes": 26070,
+      "installed_header_bytes": 94469
+    },
+    {
+      "name": "kf5bluezqt-bluez5",
+      "evr": "5.112.0+git2-1.9.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "813d4adab2597cf42f44a5925f5e92d61ce44f47c59ce450f60b998fe1f2cf42",
+      "rpm_bytes": 244653,
+      "installed_header_bytes": 885542
+    },
+    {
+      "name": "kf5bluezqt-bluez5-declarative",
+      "evr": "5.112.0+git2-1.9.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "9c88552d9099fbb8896618f4f9cf70bc9ed4cc68a9d18b379d92e751f283a36f",
+      "rpm_bytes": 54435,
+      "installed_header_bytes": 225855
+    },
+    {
+      "name": "kmod-libs",
+      "evr": "29+git2-1.6.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "bb6efbe55ca7043e7f53f688888d537e3417ade19b5f9a95f91d555ac19be545",
+      "rpm_bytes": 60751,
+      "installed_header_bytes": 160728
+    },
+    {
+      "name": "libaccounts-glib",
+      "evr": "1.27+git3-1.6.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "a0cc11398d770d191c5394e532e25f55c7ed8d5b75f04446c3d2135864bb5c76",
+      "rpm_bytes": 68261,
+      "installed_header_bytes": 168207
+    },
+    {
+      "name": "libaccounts-qt5",
+      "evr": "1.17+git3-1.9.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "0b6d50717956f89fda6f1dca9ed859b7105fa97488418ff6a6be49759b9f518d",
+      "rpm_bytes": 62110,
+      "installed_header_bytes": 227818
+    },
+    {
+      "name": "libacl",
+      "evr": "2.3.1+git2-1.6.23.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "27d55d897ea68d11786bb0a2affa532cf8caf8dfce5e0789b550a316a4e458eb",
+      "rpm_bytes": 34747,
+      "installed_header_bytes": 94924
+    },
+    {
+      "name": "libaio",
+      "evr": "0.3.113+git1-1.1.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "1f7a9b15d91c43a5700137d2bcc69693c602fb2cc3753e34bb9d259f767ec741",
+      "rpm_bytes": 21861,
+      "installed_header_bytes": 94235
+    },
+    {
+      "name": "libarchive",
+      "evr": "3.8.7+git1-1.13.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "4dfb2aa7d789698f545db1b1d94754222ab9319de3f44c59385a9df802d69cec",
+      "rpm_bytes": 356155,
+      "installed_header_bytes": 861213
+    },
+    {
+      "name": "libasyncns",
+      "evr": "0.8-1.5.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "76cec789c600aa4690f928e0720772433c4f2c462490e550b32133966de756a5",
+      "rpm_bytes": 28221,
+      "installed_header_bytes": 94443
+    },
+    {
+      "name": "libblkid",
+      "evr": "2.40.2+git2-1.14.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "b3d436446ea1557371e04cc731f210bbce2db416543e2341ed821d536c6834dd",
+      "rpm_bytes": 168844,
+      "installed_header_bytes": 398770
+    },
+    {
+      "name": "libblockdev",
+      "evr": "3.3.1+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "2c977f3d11f9ead6d5f611ddae977b72e6f0bfa38d2f6106acc7614cf5eec14f",
+      "rpm_bytes": 97146,
+      "installed_header_bytes": 409498
+    },
+    {
+      "name": "libblockdev-crypto",
+      "evr": "3.3.1+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "62dbc5708545b2e9b4a4a9f7c87e65e697f009f79d7f6e41102457271f671d36",
+      "rpm_bytes": 29916,
+      "installed_header_bytes": 68605
+    },
+    {
+      "name": "libblockdev-fs",
+      "evr": "3.3.1+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "f214c0278abbdc37fd4158f99e3f06efeccf6b322946a3ffdf662e0338ee06ef",
+      "rpm_bytes": 47536,
+      "installed_header_bytes": 135425
+    },
+    {
+      "name": "libblockdev-loop",
+      "evr": "3.3.1+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "772c2824a0c5aec42415b7b3277c1cec2c6e9b90fc2e36d0c4d58169e8ad7b7a",
+      "rpm_bytes": 16027,
+      "installed_header_bytes": 68035
+    },
+    {
+      "name": "libblockdev-nvme",
+      "evr": "3.3.1+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "cbafaa1d43d0b8a81e989a98ed0afb07583c83f508d101120959316908aa3107",
+      "rpm_bytes": 28722,
+      "installed_header_bytes": 68811
+    },
+    {
+      "name": "libblockdev-part",
+      "evr": "3.3.1+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "fd05481411aff99c28927c092450a124979decd5d9edc823deca0e8c81e5ab1b",
+      "rpm_bytes": 25895,
+      "installed_header_bytes": 68891
+    },
+    {
+      "name": "libblockdev-swap",
+      "evr": "3.3.1+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "b77b8783f93b3d3aceaf9fe8ac219e16b025d4990b5bb3b21957298e8f57076a",
+      "rpm_bytes": 18984,
+      "installed_header_bytes": 68411
+    },
+    {
+      "name": "libblockdev-utils",
+      "evr": "3.3.1+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "3b715d8179b832ddc7caa97ae9f032a2b5b6d986c66050110d4cac370a95f7ed",
+      "rpm_bytes": 23390,
+      "installed_header_bytes": 68724
+    },
+    {
+      "name": "libcanberra",
+      "evr": "0.30+git3-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "890f72c32cab14521a9d22221512fd469db2739ea8d46385eab57717694ee1c3",
+      "rpm_bytes": 56214,
+      "installed_header_bytes": 298963
+    },
+    {
+      "name": "libcap",
+      "evr": "2.78+git1-1.9.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD OR GPLv2",
+      "sha256": "05e72274253af6cdb105f4404a87c184441817d55572205eb66005fccba1621d",
+      "rpm_bytes": 66699,
+      "installed_header_bytes": 499826
+    },
+    {
+      "name": "libcap-ng",
+      "evr": "0.8.5+git1-1.8.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "7f45a0c196e4c250036d672026de130b0015c066a8349055179e17031b9093ab",
+      "rpm_bytes": 30387,
+      "installed_header_bytes": 162232
+    },
+    {
+      "name": "libcom_err",
+      "evr": "1.47.2+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "e7638aca790644898ec4fb29facbf849ab51a057722351dbe7be164b3dde39d0",
+      "rpm_bytes": 17769,
+      "installed_header_bytes": 68025
+    },
+    {
+      "name": "libcontentaction-qt5",
+      "evr": "0.4.13-1.13.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "b65c6d5df85429d9d354ea988e6cca8538ad06e09b0789f8394d3ddcc9340792",
+      "rpm_bytes": 88272,
+      "installed_header_bytes": 297237
+    },
+    {
+      "name": "libcurl",
+      "evr": "8.20.0+git1-1.14.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "7eabb5d96bc2944b1df9384719ccff5186189a815c77145ce7bd55f25667c95d",
+      "rpm_bytes": 366849,
+      "installed_header_bytes": 861336
+    },
+    {
+      "name": "libdbus-qeventloop-qt5",
+      "evr": "1.33.0-1.11.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "8eb246f7e603e1a4fcf6633b98912f3f54055f8be7b1da8d1bc4daca3a8098bb",
+      "rpm_bytes": 22385,
+      "installed_header_bytes": 68456
+    },
+    {
+      "name": "libdbusaccess",
+      "evr": "1.0.20-1.7.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "cd7c0e0e4db4ea4e97b996fb26fede13022c1bb247e4e0b7c713394cd5829848",
+      "rpm_bytes": 28576,
+      "installed_header_bytes": 70027
+    },
+    {
+      "name": "libdbuslogserver-dbus",
+      "evr": "1.0.22-1.5.10.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "2bb7a36f49e251c95fdbf25aa04148ce007414fb485a678b51009d65beb35ee0",
+      "rpm_bytes": 29730,
+      "installed_header_bytes": 68891
+    },
+    {
+      "name": "libdrm",
+      "evr": "2.4.122+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "303c8fe9efb6726785f9f52c7709a4d3b6329b632baf7f63465e7d293490c11b",
+      "rpm_bytes": 44032,
+      "installed_header_bytes": 134103
+    },
+    {
+      "name": "libdsme",
+      "evr": "0.67.0-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "1fcdd0377bfc93c4504337bc46ddbfc974ead7c87d6507d4371693e7af23a035",
+      "rpm_bytes": 31669,
+      "installed_header_bytes": 230493
+    },
+    {
+      "name": "libexif",
+      "evr": "0.6.24+git1-1.5.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "b46007ba4d6367447ea3179ebc96d163d85a4c6ce2b191ef00a8713d7eb87607",
+      "rpm_bytes": 457696,
+      "installed_header_bytes": 2602393
+    },
+    {
+      "name": "libfdisk",
+      "evr": "2.40.2+git2-1.14.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "dafc508be09661f644fa65b49ffc3f085165679d47d14b773a355c1272be209d",
+      "rpm_bytes": 210211,
+      "installed_header_bytes": 529514
+    },
+    {
+      "name": "libffi",
+      "evr": "3.4.6+git1-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "7ddf08a49cf147dd9a11fdf7d1e7013e7b99a36df99c1728753d8ef6235791d0",
+      "rpm_bytes": 42789,
+      "installed_header_bytes": 170154
+    },
+    {
+      "name": "libgcc",
+      "evr": "13.4.0+git2-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD",
+      "sha256": "90a721e621af3b16509881424fda2876f64377691bf80cc153dc382b193cdfdb",
+      "rpm_bytes": 81796,
+      "installed_header_bytes": 160140
+    },
+    {
+      "name": "libgcrypt",
+      "evr": "1.10.3+git1-1.7.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "bf308a5a500cebc54a522b295269fcb4e2190bb5ba92b77024f6cca8ed259ae3",
+      "rpm_bytes": 436963,
+      "installed_header_bytes": 1028059
+    },
+    {
+      "name": "libglibutil",
+      "evr": "1.0.82-1.20.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "2139db06aeb3240846886ba17e8e6d83a3018707fd0e00cee8b681a55fc8c864",
+      "rpm_bytes": 52518,
+      "installed_header_bytes": 136511
+    },
+    {
+      "name": "libgofono",
+      "evr": "2.1.6-1.8.7.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "6f8db0fde147b3f88bd219e0f2a773fea38c83ab015c0352df50f054db641167",
+      "rpm_bytes": 60292,
+      "installed_header_bytes": 205473
+    },
+    {
+      "name": "libgofonoext",
+      "evr": "1.0.14-1.6.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "5eaea0b68ef0a472bb9667bbaa53916921b1b673e696b2779b6a69691a43b99a",
+      "rpm_bytes": 26797,
+      "installed_header_bytes": 69955
+    },
+    {
+      "name": "libgpg-error",
+      "evr": "1.42+git2-1.7.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "e1a9d0a832ee76299bfd7f1cf61b780d4be689040a80151b8e0037153120323b",
+      "rpm_bytes": 192857,
+      "installed_header_bytes": 830087
+    },
+    {
+      "name": "libgsf",
+      "evr": "1.14.52+git1-1.8.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "ebc5d10056e92cf4127dfcc2432ee34dd265f4ea10c8f8f2b4e1bc5d9111d6a4",
+      "rpm_bytes": 236973,
+      "installed_header_bytes": 1019332
+    },
+    {
+      "name": "libgsupplicant",
+      "evr": "1.0.31-1.12.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "bdafde01b945f6735da3863ee9e191d610c44c60106a9a695cdb3423fd3c4c59",
+      "rpm_bytes": 60272,
+      "installed_header_bytes": 202079
+    },
+    {
+      "name": "libgudev",
+      "evr": "237+git1-1.6.9.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "21414311f2bd314502fd1f682196d01fd487a683b86d0287ca79ef21c153db50",
+      "rpm_bytes": 33397,
+      "installed_header_bytes": 103683
+    },
+    {
+      "name": "libicu",
+      "evr": "73.2+git2-1.8.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT and UCD and Public Domain",
+      "sha256": "b9cefb44e0fe1ebd8c2e4337a566d73906f4fa9df91614561f5854cd405d631c",
+      "rpm_bytes": 10792921,
+      "installed_header_bytes": 37932639
+    },
+    {
+      "name": "libiodata-qt5",
+      "evr": "0.19.14-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "a34fb74f92d28d7c35675f17db54a52726bc9e47cdfc77f59a4db22b4540d224",
+      "rpm_bytes": 77422,
+      "installed_header_bytes": 228498
+    },
+    {
+      "name": "libiphb",
+      "evr": "1.2.8-1.5.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "edbf2551c40af7456eeb760a60092917d361188aa4a7d7f9d22b711f4947ad7a",
+      "rpm_bytes": 25144,
+      "installed_header_bytes": 94306
+    },
+    {
+      "name": "libiptcdata",
+      "evr": "1.0.5+git1-1.4.8.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "69b9915672d2df07ad38c4d4d5a01fe047d941b7094e2573edef069411670400",
+      "rpm_bytes": 53543,
+      "installed_header_bytes": 218094
+    },
+    {
+      "name": "libjpeg-turbo",
+      "evr": "3.0.3+git1-1.8.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "IJG",
+      "sha256": "331f00419d709d71a5f30bf7c162d981f4ad77be0806860543e52d92e00ba863",
+      "rpm_bytes": 288503,
+      "installed_header_bytes": 1204637
+    },
+    {
+      "name": "libkeepalive",
+      "evr": "1.8.13-1.10.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "5c4d93af79f3d166471ef96c271d83a42e680e0b829f50715f68d31eb5135b0b",
+      "rpm_bytes": 64104,
+      "installed_header_bytes": 232844
+    },
+    {
+      "name": "libkf5archive",
+      "evr": "5.111.0+git1-1.5.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+ and BSD",
+      "sha256": "e2da122e70f06aeb5de086b293617c0b33408ab36919eccb86a53bd2ce3e4ef0",
+      "rpm_bytes": 161106,
+      "installed_header_bytes": 600782
+    },
+    {
+      "name": "libksba",
+      "evr": "1.6.3+git1-1.8.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+ or LGPLv3+",
+      "sha256": "f56e9d17756bdfd6a924c497e699e403a9c82dad8a0318622bfcbc315103cea0",
+      "rpm_bytes": 119217,
+      "installed_header_bytes": 282909
+    },
+    {
+      "name": "liblua",
+      "evr": "5.4.6-1.7.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "261dc8b8bedd08419c39cedb8ff8fade920eed9895254f4ad02033ef7ca776f3",
+      "rpm_bytes": 203861,
+      "installed_header_bytes": 568816
+    },
+    {
+      "name": "libmce-glib",
+      "evr": "1.1.0-1.7.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "486523e82247d8848389b232e24a719c2c0a58b15ab511dcf832e647505e3386",
+      "rpm_bytes": 29319,
+      "installed_header_bytes": 70312
+    },
+    {
+      "name": "libmce-qt5",
+      "evr": "1.5.3-1.9.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "a770aa2ffb73f16844387388834bf8863bb9db50d3086ef325123927aebcaaaf",
+      "rpm_bytes": 68488,
+      "installed_header_bytes": 332494
+    },
+    {
+      "name": "libmce-qt5-declarative",
+      "evr": "1.5.3-1.9.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "15510ec1b9ffc1176c08cd3fd39e7d9ffba4653f1730be60e4a66679881d6df5",
+      "rpm_bytes": 27185,
+      "installed_header_bytes": 140132
+    },
+    {
+      "name": "libmlocale-qt5",
+      "evr": "0.8.3-1.11.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "597ed362303e6f9f3d1a020ce110aa19e12ab98bc13af2b670f322c9ed6f23dc",
+      "rpm_bytes": 163375,
+      "installed_header_bytes": 558874
+    },
+    {
+      "name": "libmnl",
+      "evr": "1.0.5+git2-1.1.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "8bb0fb1de48cf70b2391223fff9e6cb6026823a35ecccbd80da205c4022ba708",
+      "rpm_bytes": 27614,
+      "installed_header_bytes": 95830
+    },
+    {
+      "name": "libmount",
+      "evr": "2.40.2+git2-1.14.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "89848c767d7c1cd3649a9269ca795779ed8c277818428dc949378815b4941ab6",
+      "rpm_bytes": 186726,
+      "installed_header_bytes": 465356
+    },
+    {
+      "name": "libmpg123",
+      "evr": "1.33.4+git1-1.10.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "8dd87d2d89f91a0c2674dfaf02a073b5b2895fced8beafa4faa89d24eff7fa3d",
+      "rpm_bytes": 301598,
+      "installed_header_bytes": 640381
+    },
+    {
+      "name": "libnemotransferengine-qt5",
+      "evr": "2.1.0-1.15.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "2659cf2102ee9083acc1f615c8b6b7942bb4a98ea1735bc7b954e88a2a80b5b3",
+      "rpm_bytes": 87864,
+      "installed_header_bytes": 338150
+    },
+    {
+      "name": "libnetfilter_conntrack",
+      "evr": "1.1.0+git1-1.1.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "f3686255f6ba4c4f9c53f3632585f20c83585703083405b51caba4be617634a0",
+      "rpm_bytes": 56111,
+      "installed_header_bytes": 151837
+    },
+    {
+      "name": "libnfnetlink",
+      "evr": "1.0.2+git1-1.1.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "199d23490bafff77b992fc3d3b3538a84d0ae98b4012cea5439026fc7407f847",
+      "rpm_bytes": 28762,
+      "installed_header_bytes": 86960
+    },
+    {
+      "name": "libngf",
+      "evr": "0.29-1.5.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "350d1cec375eece3c6fadaee81521cbe12164416b75f49b88e81349c38f758c1",
+      "rpm_bytes": 27335,
+      "installed_header_bytes": 94535
+    },
+    {
+      "name": "libngf-qt5",
+      "evr": "0.9.2-1.14.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "e96c8bba823512920332331a3e7e19b3998a5e5ef19603f639aab353d1f54864",
+      "rpm_bytes": 37673,
+      "installed_header_bytes": 95336
+    },
+    {
+      "name": "libngf-qt5-declarative",
+      "evr": "0.9.2-1.14.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "c2a5ed34a8e3340e3480138c1bc9cb6e40bae563f516264ddc728a65e05079a6",
+      "rpm_bytes": 28846,
+      "installed_header_bytes": 70130
+    },
+    {
+      "name": "libnghttp2",
+      "evr": "1.58.0+git1-1.5.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "eebfc08992816f9146bb9142298c461da6283e3a7eb140e6692ac6e3c182d246",
+      "rpm_bytes": 79037,
+      "installed_header_bytes": 200417
+    },
+    {
+      "name": "libnice",
+      "evr": "0.1.21+git1-1.6.8.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 and MPLv1.1",
+      "sha256": "553e3bda5795c8727c3382f3148ec3750dafb04b1bf0b69333b2b9c262b29f7c",
+      "rpm_bytes": 182676,
+      "installed_header_bytes": 656095
+    },
+    {
+      "name": "libnl",
+      "evr": "3.7.0+git1-1.7.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "8ebd082f7b3cdfe5f6b312cecb2eb9356cbd7ab5b3a1b9b071b05a523d039357",
+      "rpm_bytes": 313219,
+      "installed_header_bytes": 1255211
+    },
+    {
+      "name": "libnvme",
+      "evr": "1.11.1+git1-1.1.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "fc5300ff705b4536b5ad0cb705d9b23c08b5814624c75784e4c72069ef43c645",
+      "rpm_bytes": 100656,
+      "installed_header_bytes": 303229
+    },
+    {
+      "name": "libogg",
+      "evr": "1.3.5+git1-1.6.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "ad52afdb24b2127c2fd780c6b792035f8c19d9ca18c686346f23f723e1e8a134",
+      "rpm_bytes": 29818,
+      "installed_header_bytes": 69393
+    },
+    {
+      "name": "libphonenumber",
+      "evr": "9.0.5+git1-1.10.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "ASL 2.0 and BSD and MIT",
+      "sha256": "b270948b7cedc841384b0615734415ea99d99a5cfffd79c751ff21a398b2c24a",
+      "rpm_bytes": 213530,
+      "installed_header_bytes": 732411
+    },
+    {
+      "name": "libphonenumber-geocoding",
+      "evr": "9.0.5+git1-1.10.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "ASL 2.0 and BSD and MIT",
+      "sha256": "8a30ae246ba99dd3d254ebf3d647819d5098b3c622dbc3997994ec76fe3dd265",
+      "rpm_bytes": 1951802,
+      "installed_header_bytes": 16248083
+    },
+    {
+      "name": "libpng",
+      "evr": "1.6.58+git1-1.8.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "zlib",
+      "sha256": "815be1c0b37c8f43d8d914b480530068b08ed0c2b89402c893c0970f6ed19e29",
+      "rpm_bytes": 116628,
+      "installed_header_bytes": 270948
+    },
+    {
+      "name": "libpsl",
+      "evr": "0.21.5+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "a4fe7384c13910d5a9ecd2761d68a8649df3db9b8213359fd26b2f1deec49832",
+      "rpm_bytes": 65165,
+      "installed_header_bytes": 134467
+    },
+    {
+      "name": "libqapk",
+      "evr": "0.5.1-1.2.5.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "ASL 2.0",
+      "sha256": "877ed6126f59c022e49b1acc3a1e12cbe6c991b8185b9a6f1bb654c751c95641",
+      "rpm_bytes": 74145,
+      "installed_header_bytes": 212310
+    },
+    {
+      "name": "libqofono-qt5",
+      "evr": "0.130-1.13.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "8f67ae3c6fb0ed8257534c0fde4b2ce2735d2fe5772994bee76899c04b7ea983",
+      "rpm_bytes": 270065,
+      "installed_header_bytes": 1019776
+    },
+    {
+      "name": "libqofono-qt5-declarative",
+      "evr": "0.130-1.13.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "d488ab8f18cc7890bfa777b5af3118fb0455de8f633626d87007cc1b90b52000",
+      "rpm_bytes": 80277,
+      "installed_header_bytes": 326841
+    },
+    {
+      "name": "libqofonoext",
+      "evr": "1.0.35-1.11.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "532f61c6fca77bbe8be7f7a0e9fe482c92f38605ec0a4d402d400306439c4c40",
+      "rpm_bytes": 94229,
+      "installed_header_bytes": 334429
+    },
+    {
+      "name": "libqofonoext-declarative",
+      "evr": "1.0.35-1.11.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "abee738ba4e2287198496182b24a90c02d264e63a440ad73bfa54b982e3acbc0",
+      "rpm_bytes": 45315,
+      "installed_header_bytes": 145933
+    },
+    {
+      "name": "libquillmetadata-qt5",
+      "evr": "2.0.0-1.5.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 or GPLv3 or Qt Commercial or LGPLv2 with Nokia Qt LGPL Exception v1.1",
+      "sha256": "35c98e91beb046962be814b349101175dbe264cdd90556a9ff48c0563da55ea1",
+      "rpm_bytes": 68032,
+      "installed_header_bytes": 227906
+    },
+    {
+      "name": "libresource",
+      "evr": "0.25.2-1.6.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "cfa11ca0e38e1f0af0d63279c52570a3cfd11bf512c7cc5bbe8e114242bcede4",
+      "rpm_bytes": 43007,
+      "installed_header_bytes": 163233
+    },
+    {
+      "name": "libresourceqt-qt5",
+      "evr": "1.33.0-1.11.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "754729dfffdcd72f82ccb54ef42660ee4257f6f9eade67abe65e9be0b417f7e4",
+      "rpm_bytes": 60706,
+      "installed_header_bytes": 227178
+    },
+    {
+      "name": "libsailfishapp",
+      "evr": "1.2.17-1.8.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "0edeb23ac80372481afb67539eaa5d1fc53f715fb230ae4d19442222836918cc",
+      "rpm_bytes": 34472,
+      "installed_header_bytes": 94818
+    },
+    {
+      "name": "libsailfishkeyprovider",
+      "evr": "1.0.10-1.6.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "83c7e4cd19ae2dd3cf6635f69a7c491d933b5075ba4b96c1c88be66f8f53af97",
+      "rpm_bytes": 34679,
+      "installed_header_bytes": 95227
+    },
+    {
+      "name": "libsbc",
+      "evr": "2.2+git1-1.8.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "a5ec58cd1790c4e5be39a56c20ca6d3b2d7c028bcefa6b09c8b5df8bd4c0a6f7",
+      "rpm_bytes": 45021,
+      "installed_header_bytes": 94230
+    },
+    {
+      "name": "libseccomp",
+      "evr": "2.5.2+git1-1.5.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "62c1a267f126bc84896764dc77047ccf066ebf4653b41ccc2bcf09750078561b",
+      "rpm_bytes": 62311,
+      "installed_header_bytes": 157967
+    },
+    {
+      "name": "libselinux",
+      "evr": "3.7+git3-1.8.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "Public Domain",
+      "sha256": "ea8b4a4b175d725699510a9c8efcaf8865121e92a7cd699e86e54be7843657b2",
+      "rpm_bytes": 86413,
+      "installed_header_bytes": 201976
+    },
+    {
+      "name": "libsepol",
+      "evr": "3.7+git1-1.6.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "af306cef59f9a6df0e72a61bdbede7f35ae1943c040d9c31b97b085d992a87d3",
+      "rpm_bytes": 291246,
+      "installed_header_bytes": 790521
+    },
+    {
+      "name": "libshadowutils",
+      "evr": "0.0.7-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD-3-Clause",
+      "sha256": "4026673f57d343cddf030f091879b681c80c5cce063919f9390df1d754f2a75d",
+      "rpm_bytes": 20808,
+      "installed_header_bytes": 71118
+    },
+    {
+      "name": "libsigc++20",
+      "evr": "2.10.4+git1-1.5.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "c91b1caf4463b4c79fd813386492e691294ab19bbe460d41f49491b16f3340cc",
+      "rpm_bytes": 27236,
+      "installed_header_bytes": 94560
+    },
+    {
+      "name": "libsmartcols",
+      "evr": "2.40.2+git2-1.14.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "49bb1238a2f9c20f08ea9910c86b4d8e168e1cba358af4c427507e0168c41417",
+      "rpm_bytes": 147542,
+      "installed_header_bytes": 359136
+    },
+    {
+      "name": "libsndfile",
+      "evr": "1.2.2+git2-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "ee653c0c2f50fd27fc210ec0285197384a6816bb6271930b6c7e9479e928a19e",
+      "rpm_bytes": 216118,
+      "installed_header_bytes": 555674
+    },
+    {
+      "name": "libsolv",
+      "evr": "0.7.32+git1-1.7.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "4cdaf1b2bfb05951e5f0eb51316cde0b34c37321b1a8cfa202d729695cc718fe",
+      "rpm_bytes": 398489,
+      "installed_header_bytes": 936773
+    },
+    {
+      "name": "libsolv-tools",
+      "evr": "0.7.32+git1-1.7.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "db5d84399e6478ce100486caee8990ac3eee7a0bdd9e8aaf9fe2a9c2ecd78072",
+      "rpm_bytes": 51443,
+      "installed_header_bytes": 953888
+    },
+    {
+      "name": "libsoup3",
+      "evr": "3.6.6+git1-1.2.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "259e57ce01367c6728acc933bc22cab5c9bd62ba28d13e816ee66603bbb5f4bb",
+      "rpm_bytes": 365102,
+      "installed_header_bytes": 1235006
+    },
+    {
+      "name": "libsrtp",
+      "evr": "2.3.0+git1-1.5.7.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "127d987a5c75808a1c221c8f59fea98ba8ab4a10aeb2fd37e0640368069a9c3b",
+      "rpm_bytes": 42339,
+      "installed_header_bytes": 136150
+    },
+    {
+      "name": "libss",
+      "evr": "1.47.2+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "0e90f02354b93cd59880854922b2292bca5cd9919e6def112142afbaedbd237d",
+      "rpm_bytes": 34357,
+      "installed_header_bytes": 112885
+    },
+    {
+      "name": "libstdc++",
+      "evr": "13.4.0+git2-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv3+ and GPLv3+ with exceptions and GPLv2+ with exceptions and LGPLv2+ and BSD",
+      "sha256": "937dd5e65a8bd93017561b4577420e9801dd45c925a60268bf5a0c5d6cbe5b10",
+      "rpm_bytes": 715451,
+      "installed_header_bytes": 2448433
+    },
+    {
+      "name": "libtasn1",
+      "evr": "4.21.0+git1-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "c4c48f5e41af2dfe8cd1002c82005431fe656c6a1fbc83f46d47f91cc654a2ec",
+      "rpm_bytes": 56864,
+      "installed_header_bytes": 160196
+    },
+    {
+      "name": "libtheora",
+      "evr": "1.2.0+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "9014a7b966773d957cf48424ffd17887bad897afba1be1a0bc5462040375b1a9",
+      "rpm_bytes": 151254,
+      "installed_header_bytes": 598762
+    },
+    {
+      "name": "libtiff",
+      "evr": "4.7.1+git1-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "libtiff",
+      "sha256": "84b4470c3cdd062ab6dbe5e31b6201f73f1ffc3248ab3ad8e68f1812b7652710",
+      "rpm_bytes": 192067,
+      "installed_header_bytes": 663802
+    },
+    {
+      "name": "libtool-ltdl",
+      "evr": "2.4.7-1.5.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "e30bae82c7b6573f6dfbf908989f854c135b9def5b9306aa67335f266095d52a",
+      "rpm_bytes": 49537,
+      "installed_header_bytes": 94818
+    },
+    {
+      "name": "libtrace",
+      "evr": "1.1.9-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "a4665347ba36f56ef3337b9a331f94c8d75dfff3fa1a12c5974a98ff7fcc8943",
+      "rpm_bytes": 30398,
+      "installed_header_bytes": 94418
+    },
+    {
+      "name": "libudisks2",
+      "evr": "2.10.2+git1-1.12.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "4d73704ab6afebd003e60deba75ad1a9e8a97377f969bc16d856c01e0d698432",
+      "rpm_bytes": 156475,
+      "installed_header_bytes": 787791
+    },
+    {
+      "name": "libusb",
+      "evr": "1:0.1.7+git3-1.6.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "a78f2baafa3e41caef508a11e6400a64e5d488dc07f09554aa0082b230430b94",
+      "rpm_bytes": 26990,
+      "installed_header_bytes": 94407
+    },
+    {
+      "name": "libusb-moded-qt5",
+      "evr": "1.13-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "c0c3e0e9fe3bf7c5c67f0bdce2ea70cf3e068c211ccfffd7724fcce7ac4ddc0a",
+      "rpm_bytes": 41662,
+      "installed_header_bytes": 136271
+    },
+    {
+      "name": "libusb1",
+      "evr": "1.0.26+git2-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "d4c6a3aa522b3f426897319335a29e867a18b81dda9c318ad6d05cbefa92380a",
+      "rpm_bytes": 66658,
+      "installed_header_bytes": 160815
+    },
+    {
+      "name": "libuser",
+      "evr": "0.64+git1-1.7.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "6c03fffe63c376ce8a48c93f5790aab201e2789f4279b04af9e9dffd876a6da3",
+      "rpm_bytes": 317693,
+      "installed_header_bytes": 2469324
+    },
+    {
+      "name": "libutempter",
+      "evr": "1.1.5+git3-1.6.15.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "c6067039b16cc2fe315aa9167ac4a8eba08b299839c7c7138e7f5589810acb39",
+      "rpm_bytes": 25163,
+      "installed_header_bytes": 162147
+    },
+    {
+      "name": "libuuid",
+      "evr": "2.40.2+git2-1.14.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "3d0c03d89c1864954730a47439f65b320c0a56df2681ba52ec5af1c350078d53",
+      "rpm_bytes": 29431,
+      "installed_header_bytes": 68504
+    },
+    {
+      "name": "libvorbis",
+      "evr": "1.3.7-1.4.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "f172d4d155906e2f016038a11c4c28440e22a65346ae4e8a8b95b396a601982d",
+      "rpm_bytes": 189611,
+      "installed_header_bytes": 992428
+    },
+    {
+      "name": "libvpx",
+      "evr": "1.16.0+git1-1.9.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "38ca62d785791855e5348516cccdbcc5a259c54da190445358c44c8020cdc88c",
+      "rpm_bytes": 1230815,
+      "installed_header_bytes": 2691393
+    },
+    {
+      "name": "libwebp",
+      "evr": "1.6.0+git1-1.12.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "528418c29a409f2bd9a4e42aa17786aaebd553a4b9f0dc9929a1e041bb22a771",
+      "rpm_bytes": 232383,
+      "installed_header_bytes": 734860
+    },
+    {
+      "name": "libwspcodec",
+      "evr": "2.2.7-1.7.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "9eda10dd0c1873cabea12396287cc6c66d83361ed94db96e24a3956a61b21864",
+      "rpm_bytes": 24715,
+      "installed_header_bytes": 86556
+    },
+    {
+      "name": "libxcrypt",
+      "evr": "4.5.2+git1-1.4.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+ and BSD and Public Domain",
+      "sha256": "47492d4f394eaaa544a56633b821c19e199850e55309ddb1e474a1705a291b15",
+      "rpm_bytes": 132080,
+      "installed_header_bytes": 342513
+    },
+    {
+      "name": "libxkbcommon",
+      "evr": "1.3.1+git1-1.6.8.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "c3b601963653f53922f4922ba7cfe2caf45deceadc72995b40e9b22f98371db1",
+      "rpm_bytes": 123503,
+      "installed_header_bytes": 340715
+    },
+    {
+      "name": "libxml2",
+      "evr": "2.13.9+git1-1.11.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "144db4659d898fe040bf60719fb09c074fb5386a48a836c18a035166f683f445",
+      "rpm_bytes": 560238,
+      "installed_header_bytes": 1526578
+    },
+    {
+      "name": "libzstd",
+      "evr": "1.5.7+git1-1.3.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD and GPLv2",
+      "sha256": "3d6892dd662c7913571b73bbe7fa9051ea2e8e824ecc068024c65335443e9210",
+      "rpm_bytes": 290064,
+      "installed_header_bytes": 743704
+    },
+    {
+      "name": "libzypp",
+      "evr": "17.31.28+git1-1.7.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "1ede57aa4915b5a4653153c53468f2131d731e270ec89fa392eb72ff6edc4718",
+      "rpm_bytes": 2792328,
+      "installed_header_bytes": 10572516
+    },
+    {
+      "name": "lipstick-jolla-home-qt5",
+      "evr": "1.27.18.2-1.58.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "7ddca2ed04b4561fb91d016058418c473839f97d78c10a666a06c29066acb35d",
+      "rpm_bytes": 1373597,
+      "installed_header_bytes": 2476962
+    },
+    {
+      "name": "lipstick-jolla-home-qt5-components",
+      "evr": "1.27.18.2-1.58.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "ef547e28e158ca1620177bf701eb201ebbc78724a1dc0a818f85f04b2bec92de",
+      "rpm_bytes": 1004728,
+      "installed_header_bytes": 516203
+    },
+    {
+      "name": "lipstick-jolla-home-qt5-weather-widget-settings",
+      "evr": "1.27.18.2-1.58.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "f5172610c460e474ef11d68dcb49552189a149a74b464a2397751e2c766277a4",
+      "rpm_bytes": 873447,
+      "installed_header_bytes": 585
+    },
+    {
+      "name": "lipstick-qt5",
+      "evr": "0.37.6.2-1.32.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "432af51b854964615a763ca07f4e6b4f9941f0a62ca75a882b88f87f7348a9e3",
+      "rpm_bytes": 488543,
+      "installed_header_bytes": 1495080
+    },
+    {
+      "name": "localsearch",
+      "evr": "3.9.0+git5-1.2.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+ and GPLv2+",
+      "sha256": "69b056170898145b02b2b6be6eb151a1612b6ad58fd6bc2a52a5ab580104d51e",
+      "rpm_bytes": 715002,
+      "installed_header_bytes": 4335964
+    },
+    {
+      "name": "lsof",
+      "evr": "4.99.4+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "zlib",
+      "sha256": "46cfd50c7bd44a0eed316f71cdd65751a579458747912fa14274da9e5e115b09",
+      "rpm_bytes": 111258,
+      "installed_header_bytes": 257645
+    },
+    {
+      "name": "lvm2",
+      "evr": "2.03.32+git1-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "693449b92473328d1f2bb8e72a1f1d5cd9fb18ff8e20f99a204e21fb8cc8b378",
+      "rpm_bytes": 934461,
+      "installed_header_bytes": 2633675
+    },
+    {
+      "name": "lvm2-libs",
+      "evr": "2.03.32+git1-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "7c98997882e2a7cb8824262735686058fe7abaa47bfd3b20f303fba1131b26b1",
+      "rpm_bytes": 866515,
+      "installed_header_bytes": 2724769
+    },
+    {
+      "name": "maliit-framework-wayland",
+      "evr": "2.3.0+git4-1.13.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "f19e5fec745d23e307803100711c45810f5b5dee471269c28cf80b342348543f",
+      "rpm_bytes": 234184,
+      "installed_header_bytes": 891391
+    },
+    {
+      "name": "maliit-framework-wayland-inputcontext",
+      "evr": "2.3.0+git4-1.13.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "1f202548ec069b63e8a666e83e464a39f99c5abe4b05a188bb8f0c3ecb268324",
+      "rpm_bytes": 108149,
+      "installed_header_bytes": 399776
+    },
+    {
+      "name": "mapplauncherd",
+      "evr": "4.3.0-1.14.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "f364935195d609933f6cfbac1eb3f1c11de2a40858136ac3f2eb1c5fab46e5dc",
+      "rpm_bytes": 98028,
+      "installed_header_bytes": 368068
+    },
+    {
+      "name": "mapplauncherd-booster-silica-qt5",
+      "evr": "0.5.7-1.2.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "50255367dfe7b1f0c0e8f7381fd222d8798cde708a37bffb8dccacb68652d35f",
+      "rpm_bytes": 42557,
+      "installed_header_bytes": 164907
+    },
+    {
+      "name": "mapplauncherd-qt5",
+      "evr": "1.2.0-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "8dff3c0a3e5b5084ea34a85252024c20761ecb4cfcf70a7cb8a96e1328caf620",
+      "rpm_bytes": 34834,
+      "installed_header_bytes": 163670
+    },
+    {
+      "name": "mce",
+      "evr": "1.117.6-1.29.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "cbf7e8ac3daf5bac2ffb2937672db6ad4b26d846291f4fe325918e6e8cd434a7",
+      "rpm_bytes": 459632,
+      "installed_header_bytes": 2669244
+    },
+    {
+      "name": "mesa-llvmpipe-libEGL",
+      "evr": "24.1.3+git1-1.9.7.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "024927a78f9cab053308088cffd02f150ab30ccf8d08d821263e913551e05ba7",
+      "rpm_bytes": 109493,
+      "installed_header_bytes": 332055
+    },
+    {
+      "name": "mesa-llvmpipe-libGLESv2",
+      "evr": "24.1.3+git1-1.9.7.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "ecabd8c5f62e36340a1edf72e46c477d9ca03f2637a4238c989b2dc1faf73afa",
+      "rpm_bytes": 23441,
+      "installed_header_bytes": 67434
+    },
+    {
+      "name": "mesa-llvmpipe-libgbm",
+      "evr": "24.1.3+git1-1.9.7.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "ccb904ffaa1a75583bd06c78d58c3a7fca998ed378a5e281526af101c90c04d3",
+      "rpm_bytes": 38225,
+      "installed_header_bytes": 68735
+    },
+    {
+      "name": "mesa-llvmpipe-libglapi",
+      "evr": "24.1.3+git1-1.9.7.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "d6bd07437a2b19fbd0fcfdce18a350e901eff4d0580899195f62ecd44e746048",
+      "rpm_bytes": 49068,
+      "installed_header_bytes": 330065
+    },
+    {
+      "name": "mlite-qt5",
+      "evr": "0.5.5-1.15.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "27701d9a3227e7d7cbaba698ade953a922b3526b4c747b8d1b279dbbb1262f3d",
+      "rpm_bytes": 123077,
+      "installed_header_bytes": 428663
+    },
+    {
+      "name": "mobile-broadband-provider-info",
+      "evr": "20251101+git1-1.11.1.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "Public Domain",
+      "sha256": "b21952aa480815016ec5305eff2ceed9d3629862d38efa34e278fe275089e9b2",
+      "rpm_bytes": 89854,
+      "installed_header_bytes": 573499
+    },
+    {
+      "name": "mtp-vendor-configuration-sailfish",
+      "evr": "0.11.21.3-1.20.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "5668f6eb25ae8c23d3bc457ec29d35b1c2619de0cd4124158c5f94abeee2f8e5",
+      "rpm_bytes": 51814,
+      "installed_header_bytes": 111553
+    },
+    {
+      "name": "ncurses-base",
+      "evr": "6.6+git1-1.9.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "a4b8ad5a0ca84e603c8da86018fba58c7652ae99af279fad4b48f9bccf26eee6",
+      "rpm_bytes": 63095,
+      "installed_header_bytes": 321221
+    },
+    {
+      "name": "ncurses-libs",
+      "evr": "6.6+git1-1.9.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "f4a68f3c953af5536d2a5ac563189e7b382a86e2adaf87c957bbe8250bab4036",
+      "rpm_bytes": 297954,
+      "installed_header_bytes": 1279168
+    },
+    {
+      "name": "nemo-gstreamer1.0-interfaces",
+      "evr": "0.20211122.0-1.5.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "508af997ff6d83d13818f99542affa5d445f14206f088061ad985cb2dca44429",
+      "rpm_bytes": 25454,
+      "installed_header_bytes": 161878
+    },
+    {
+      "name": "nemo-password-manager",
+      "evr": "0.1.5-1.5.7.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "e91ff82b5b840cbb5c3dc070c829ce5343d50f44a37473fdabc7d522816b38f6",
+      "rpm_bytes": 42698,
+      "installed_header_bytes": 88327
+    },
+    {
+      "name": "nemo-qml-plugin-configuration-qt5",
+      "evr": "0.2.10-1.11.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "19d9084784818768081cd3599eed62ef0f21f44aefa427d02e60cffb61c34452",
+      "rpm_bytes": 29560,
+      "installed_header_bytes": 72535
+    },
+    {
+      "name": "nemo-qml-plugin-connectivity",
+      "evr": "0.3.3-1.19.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "61b5a56452040904071d2dc6ce6e7a976a2660269092e356e35c948c16f62abd",
+      "rpm_bytes": 104008,
+      "installed_header_bytes": 344201
+    },
+    {
+      "name": "nemo-qml-plugin-dbus-qt5",
+      "evr": "2.1.39-1.11.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD and LGPLv2",
+      "sha256": "731a9a3746a195612f68e75c57b6e64fb865daf8b057be9f561b14dac5f51887",
+      "rpm_bytes": 111252,
+      "installed_header_bytes": 368401
+    },
+    {
+      "name": "nemo-qml-plugin-devicelock",
+      "evr": "0.4.8-1.14.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD and LGPLv2",
+      "sha256": "65450260258d4b091d688972819f363e2034752b25c758f94b8cd8efe667757b",
+      "rpm_bytes": 112212,
+      "installed_header_bytes": 381059
+    },
+    {
+      "name": "nemo-qml-plugin-filemanager",
+      "evr": "0.1.46-1.16.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "57bfc05caeacb765de9152eb20906541d7f2147bfccca2d5295afb2969d455a7",
+      "rpm_bytes": 138007,
+      "installed_header_bytes": 490190
+    },
+    {
+      "name": "nemo-qml-plugin-models-qt5",
+      "evr": "0.2.9-1.11.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD and LGPLv2+",
+      "sha256": "3328e08b7392afeda062c2367aab416a75e0c4a88eaa17e75b333e212a653167",
+      "rpm_bytes": 116428,
+      "installed_header_bytes": 371909
+    },
+    {
+      "name": "nemo-qml-plugin-notifications-qt5",
+      "evr": "1.2.33-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "b263b906470c55a2985ce09a35f4f42622f5ac17f50e92f31a437ed66521a35e",
+      "rpm_bytes": 79068,
+      "installed_header_bytes": 277199
+    },
+    {
+      "name": "nemo-qml-plugin-policy-qt5",
+      "evr": "0.1.5-1.7.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "a99ea8f1e2fae303ff22739d66a3587f7991ff72f588facfccc7cf0b833ee4fb",
+      "rpm_bytes": 27062,
+      "installed_header_bytes": 72155
+    },
+    {
+      "name": "nemo-qml-plugin-systemsettings",
+      "evr": "0.10.21-1.22.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "4b9cd948669d09e6cfa943b5ca19546f8542c1b4d20d400e6d168616e44d5ebc",
+      "rpm_bytes": 345849,
+      "installed_header_bytes": 1165900
+    },
+    {
+      "name": "nemo-qml-plugin-thumbnailer-qt5",
+      "evr": "1.0.12-1.10.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "87c2e293c7e8df6fb3815b5d2371e32d7bc7c2f7204ef8bdfb4a4736e5f08947",
+      "rpm_bytes": 54717,
+      "installed_header_bytes": 141783
+    },
+    {
+      "name": "nemo-qml-plugin-time-qt5",
+      "evr": "0.1.9-1.10.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "38249a088223a2380069563d6bd54f34e24c0375876701679081450db585c514",
+      "rpm_bytes": 31983,
+      "installed_header_bytes": 71723
+    },
+    {
+      "name": "nemo-qtmultimedia-plugins-gstvideotexturebackend",
+      "evr": "0.1.5-1.6.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "45beffa12cc4f1e9a06cd7e45b51034ec4b39bf5773c2119900d3e7e0f42bbed",
+      "rpm_bytes": 40734,
+      "installed_header_bytes": 136347
+    },
+    {
+      "name": "nemo-transferengine-qt5",
+      "evr": "2.1.0-1.15.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "cdaac43ddd42156d5dbf8c62ac072eae2eaf03a37399e8d4d7ba5a5406fbe248",
+      "rpm_bytes": 88912,
+      "installed_header_bytes": 229024
+    },
+    {
+      "name": "net-tools",
+      "evr": "2.10-1.6.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "724ce56b84e9118306f20c60fd39f9aecc4ce148cbb34b4fafa95815322c5826",
+      "rpm_bytes": 118592,
+      "installed_header_bytes": 572807
+    },
+    {
+      "name": "ngfd",
+      "evr": "1.4.13-1.13.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "5ae95ca0b106593b18d874f2ba987416ef7c7230ad16d6d80514846a7308f820",
+      "rpm_bytes": 147622,
+      "installed_header_bytes": 1116452
+    },
+    {
+      "name": "ngfd-settings-sailfish",
+      "evr": "0.11.21.3-1.20.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "ede4a81600921bee697c48f9cd12c4f5afe03e734ad1b14c071224db318eb55c",
+      "rpm_bytes": 51742,
+      "installed_header_bytes": 29384
+    },
+    {
+      "name": "nspr",
+      "evr": "4.38.2+git1-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MPLv2.0",
+      "sha256": "27891dd262010207032126e4c5570e56611a49b441fe7c1bad2d2ef60dbb59dd",
+      "rpm_bytes": 131312,
+      "installed_header_bytes": 421830
+    },
+    {
+      "name": "nss",
+      "evr": "3.121+git1-1.9.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MPLv2.0",
+      "sha256": "27ffab30a394bbc550c8caec2d591091a305a94a05855ec1d4b0f41cfafeee9f",
+      "rpm_bytes": 654784,
+      "installed_header_bytes": 1928125
+    },
+    {
+      "name": "nss-softokn",
+      "evr": "3.121+git1-1.9.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MPLv2.0",
+      "sha256": "7578b5ab5dba9754f9c05345e087e854c95f522c0b27d4f83b927f6284ac0d51",
+      "rpm_bytes": 416327,
+      "installed_header_bytes": 2220904
+    },
+    {
+      "name": "nss-softokn-freebl",
+      "evr": "3.121+git1-1.9.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MPLv2.0",
+      "sha256": "3b5362ce8f80ef9031976f7288947666f195ad86e26158509fdb291604f18cd0",
+      "rpm_bytes": 311881,
+      "installed_header_bytes": 809896
+    },
+    {
+      "name": "nss-sysinit",
+      "evr": "3.121+git1-1.9.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MPLv2.0",
+      "sha256": "f42b4f3ae05629b9747e110cf64b4f7f3efbfce86d28f2592dfc61d678bba2ce",
+      "rpm_bytes": 20666,
+      "installed_header_bytes": 69470
+    },
+    {
+      "name": "nss-util",
+      "evr": "3.121+git1-1.9.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MPLv2.0",
+      "sha256": "12230ffa5b6350b934e1258e41d6e4ca2cdf85fc1def1b16ea8b00cdbc03e6b8",
+      "rpm_bytes": 90239,
+      "installed_header_bytes": 283988
+    },
+    {
+      "name": "obex-capability",
+      "evr": "0.0.5-1.7.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "ee60fda3090181cd8f4f2c285403bf328f277264d2652ea84dba7bc09c8dd4fb",
+      "rpm_bytes": 26334,
+      "installed_header_bytes": 86540
+    },
+    {
+      "name": "ofono",
+      "evr": "1.29+git13.1-1.19.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "89075c5b8fd2b38b4ff13ccd1ccc60d1205bc85c56eaa1d377114de4d51e3971",
+      "rpm_bytes": 586463,
+      "installed_header_bytes": 1452802
+    },
+    {
+      "name": "ohm",
+      "evr": "1.3.2-1.6.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "7a5119d67e57cdc5e735e63bbc4a5cdcb68bc12e089382f0d2a50cc2ccad5344",
+      "rpm_bytes": 48865,
+      "installed_header_bytes": 97535
+    },
+    {
+      "name": "ohm-configs-default",
+      "evr": "1.3.2-1.6.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "1e9dd9dde6c01cacde4ea77e11c3d8d3466bc74592db09d0ab30408011820083",
+      "rpm_bytes": 14671,
+      "installed_header_bytes": 269
+    },
+    {
+      "name": "ohm-plugin-core",
+      "evr": "1.3.2-1.6.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "789935f4433d4ae3814cf9e050d67f22de46c9537e8568af27c3e49a254ef63d",
+      "rpm_bytes": 36851,
+      "installed_header_bytes": 136880
+    },
+    {
+      "name": "ohm-plugin-mdm",
+      "evr": "1.11.0-1.11.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "9ef0b99c469c2f2201ecefb6df561eb5d38356b774748ae91147dac846cf3834",
+      "rpm_bytes": 28911,
+      "installed_header_bytes": 70152
+    },
+    {
+      "name": "ohm-plugin-route",
+      "evr": "1.11.0-1.11.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "07ef72fe82fbf31e00c80058f2c160607b3f0bd274674480998a4ebc815403ca",
+      "rpm_bytes": 31635,
+      "installed_header_bytes": 68875
+    },
+    {
+      "name": "ohm-plugins-misc",
+      "evr": "1.11.0-1.11.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "8bda6357e1efa6e518e08f7602780d4e9871a5a57a1eb174513496f04488d624",
+      "rpm_bytes": 76415,
+      "installed_header_bytes": 436809
+    },
+    {
+      "name": "oneshot",
+      "evr": "0.6.12-1.6.2.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "b724fb984001ea99afe50ea1b4301d9784f5cacdbd7d2b50258c16871d2a093a",
+      "rpm_bytes": 28423,
+      "installed_header_bytes": 33157
+    },
+    {
+      "name": "openjpeg",
+      "evr": "2.5.4+git2-1.9.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "af40c45e28c14433342dcc248f70793310d359ea4e78c8b39c57367700131c92",
+      "rpm_bytes": 165021,
+      "installed_header_bytes": 399339
+    },
+    {
+      "name": "openssl-libs",
+      "evr": "3.5.7+git1-1.15.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "ASL 2.0",
+      "sha256": "33677fe9c694e2b0ff9323a08491ecfd9602c9fa5b9eeb9437a0ab16646e3145",
+      "rpm_bytes": 2123859,
+      "installed_header_bytes": 6496244
+    },
+    {
+      "name": "openssl1.1",
+      "evr": "1.1.1w+git1-1.1.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "OpenSSL",
+      "sha256": "d4b0e91cb773bc7f1989fd2ef5f717322a5966b41ab8c0544a6e4fd165f7bd91",
+      "rpm_bytes": 1329820,
+      "installed_header_bytes": 3589838
+    },
+    {
+      "name": "opus",
+      "evr": "1.6.1+git1-1.7.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "034878ead5f8d2f5cf1e71bd69a515d65004353d8a5cfd562ca108e0445f1c25",
+      "rpm_bytes": 235534,
+      "installed_header_bytes": 397834
+    },
+    {
+      "name": "orc",
+      "evr": "0.4.42+git1-1.12.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "f148630f4dea35d2f28c18ad139eaeb783944b4488db3cd322245e9102d44c34",
+      "rpm_bytes": 284501,
+      "installed_header_bytes": 1217969
+    },
+    {
+      "name": "p11-kit",
+      "evr": "0.26.2+git1-1.7.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "538ab1fcda92aa24d211f934759955bb18c456694f0a153b77912763a1c1096c",
+      "rpm_bytes": 331690,
+      "installed_header_bytes": 2233465
+    },
+    {
+      "name": "p11-kit-nss-ckbi",
+      "evr": "0.26.2+git1-1.7.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "5d188247d41de0fc0a6f06b10cb8e8f822b5db535e9655dc6e2d67b844b994e9",
+      "rpm_bytes": 10391,
+      "installed_header_bytes": 23
+    },
+    {
+      "name": "p11-kit-trust",
+      "evr": "0.26.2+git1-1.7.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "8143da4d9fc83fb45f7590a6e2c42dd3d82283e676b01861bea9ab94b5c1a67e",
+      "rpm_bytes": 139797,
+      "installed_header_bytes": 598788
+    },
+    {
+      "name": "pacrunner",
+      "evr": "0.18+git2-1.7.7.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "df6fb589346fa541ba46f52edf3d2c783770ff3abdbd9bf393b73db908ea9c48",
+      "rpm_bytes": 244967,
+      "installed_header_bytes": 712122
+    },
+    {
+      "name": "pam",
+      "evr": "1.7.1+git1-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD and GPLv2+",
+      "sha256": "210345efad87b7900943bf81a4d1eb0367e3a7fbfef98ee97f5d706a8f095bd8",
+      "rpm_bytes": 327668,
+      "installed_header_bytes": 3922150
+    },
+    {
+      "name": "pango",
+      "evr": "1.51.1+git1-1.7.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "cda1f9ee01c6c5f8e12ca6730eeec0bfa6735ed472150c69b7700bcc9d2ea0e1",
+      "rpm_bytes": 225658,
+      "installed_header_bytes": 688540
+    },
+    {
+      "name": "passwd",
+      "evr": "0.80+git2-1.6.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD or GPLv2+",
+      "sha256": "be391f66e03b4d8be628e39acae404c1b8f298e37ac97d8bd8419be71ef98103",
+      "rpm_bytes": 97913,
+      "installed_header_bytes": 458237
+    },
+    {
+      "name": "patterns-sailfish-api-3",
+      "evr": "3.0.2-1.5.2.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "3da7960d4906df5036c7e8a9f933685f53cc28438af34352d186ca1c7e59868b",
+      "rpm_bytes": 17871,
+      "installed_header_bytes": 18092
+    },
+    {
+      "name": "patterns-sailfish-app-blacklist",
+      "evr": "1.1.34-1.17.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "095f61079d22940904d5b88bd8674d943e91e5075d9ddae1660b744eb8f14784",
+      "rpm_bytes": 61149,
+      "installed_header_bytes": 0
+    },
+    {
+      "name": "patterns-sailfish-core",
+      "evr": "1.1.34-1.17.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "372f3cce291a17347a5671e85ab6a79993bd451d17ee59338c0300a421989470",
+      "rpm_bytes": 61441,
+      "installed_header_bytes": 0
+    },
+    {
+      "name": "patterns-sailfish-core-device",
+      "evr": "1.1.34-1.17.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "f4d382feb38410a42d7889b7af62de9f6f77072dcdb9afd30104a9d3daaa7ce3",
+      "rpm_bytes": 61517,
+      "installed_header_bytes": 0
+    },
+    {
+      "name": "patterns-sailfish-mw",
+      "evr": "1.1.34-1.17.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "5cefcccaf08897bf60ffa4ece6446c77e6d76d90f786881ced2eb751911c1090",
+      "rpm_bytes": 61405,
+      "installed_header_bytes": 0
+    },
+    {
+      "name": "patterns-sailfish-ui",
+      "evr": "1.1.34-1.17.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "48f880775d0e1e10406ef11950af0df7cb642c4147fc3445ded9d604c5596c82",
+      "rpm_bytes": 61413,
+      "installed_header_bytes": 0
+    },
+    {
+      "name": "pcre2",
+      "evr": "10.46+git1-1.2.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD-3-Clause",
+      "sha256": "dbd4a3b1a5ada378575e00dba8c626cb9dcce4a07e30d5e7e609f24f7d9a2a08",
+      "rpm_bytes": 242377,
+      "installed_header_bytes": 729919
+    },
+    {
+      "name": "pixman",
+      "evr": "0.44.2+git1-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "ca973ffa7b2eac6d8bdb16a8e8eac51d78975f474e774234c8be46789ae0733c",
+      "rpm_bytes": 199122,
+      "installed_header_bytes": 660420
+    },
+    {
+      "name": "polkit",
+      "evr": "125+git1-1.8.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "ac73041e5cbc2113bc48cb98759efa81a0adea4c2f82e6244ac5bace5dd88c0b",
+      "rpm_bytes": 155603,
+      "installed_header_bytes": 842674
+    },
+    {
+      "name": "poppler",
+      "evr": "25.12.0+git1-1.10.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT",
+      "sha256": "275b64fc4bf45939dd1073d0bb4c7c2a0fa587b743d537c902ed6c9e91e099e2",
+      "rpm_bytes": 1229340,
+      "installed_header_bytes": 4195263
+    },
+    {
+      "name": "poppler-glib",
+      "evr": "25.12.0+git1-1.10.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT",
+      "sha256": "e07bd0ff10e826eadefb0561de13d5a9bc0713df6793c0c08a0e9e93e3838190",
+      "rpm_bytes": 201571,
+      "installed_header_bytes": 685153
+    },
+    {
+      "name": "poppler-qt5",
+      "evr": "25.12.0+git1-1.10.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT",
+      "sha256": "57b0909b60a5b9d848facb9bb35398280deeba154e8cf09254abdd18adb4be9d",
+      "rpm_bytes": 221934,
+      "installed_header_bytes": 732120
+    },
+    {
+      "name": "popt",
+      "evr": "1.18+git1-1.4.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "723375d6943758c4ff6c8b1d2b66541c4d63cd4850d53c285663379b7f11f928",
+      "rpm_bytes": 34479,
+      "installed_header_bytes": 70133
+    },
+    {
+      "name": "profiled",
+      "evr": "1.0.15-1.7.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "1ed8d3c17990ffde4b8d09edc82b2a1dad6bea206bc3602e56e34953c0ed7cb7",
+      "rpm_bytes": 43780,
+      "installed_header_bytes": 139240
+    },
+    {
+      "name": "profiled-settings-default",
+      "evr": "1.0.15-1.7.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "3b4f23515c14d09d69fdfd1b4147a3b73ffc0d74bfb5bdbeff434fa9ee208a67",
+      "rpm_bytes": 12999,
+      "installed_header_bytes": 2691
+    },
+    {
+      "name": "protobuf-lite",
+      "evr": "25.1+git1-1.8.8.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "795100f0c928069b732a92776a28f47e262e0a8be0dd8293510737f962f8dd33",
+      "rpm_bytes": 209984,
+      "installed_header_bytes": 728636
+    },
+    {
+      "name": "pth",
+      "evr": "2.0.7-1.6.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "cb7e7bebf49c96cfb397cc437ff03885dbb434ce8eece6cfc2c7754eeae03b4c",
+      "rpm_bytes": 55710,
+      "installed_header_bytes": 161459
+    },
+    {
+      "name": "pulseaudio",
+      "evr": "17.0+git2-1.13.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "6f5116a1d544d8ac6e6a927cde7e40ce19f708f00b492044a0085b29b6ee985a",
+      "rpm_bytes": 1578939,
+      "installed_header_bytes": 11366819
+    },
+    {
+      "name": "pulseaudio-modules-nemo-common",
+      "evr": "14.2.33-1.7.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "9a47ff0d82254ae9e0084e31ef2af6863217749d6f174df089faeaae38a5dc8a",
+      "rpm_bytes": 50687,
+      "installed_header_bytes": 94727
+    },
+    {
+      "name": "pulseaudio-modules-nemo-mainvolume",
+      "evr": "14.2.33-1.7.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "c35782447436a97ec1e0176d09cb97851796db5ff7c64923d027042ec4eb7090",
+      "rpm_bytes": 38011,
+      "installed_header_bytes": 69072
+    },
+    {
+      "name": "pulseaudio-modules-nemo-stream-restore",
+      "evr": "14.2.33-1.7.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "7323745524527a8614ac20bb4b9b587ee36a4f098c3530f69df52738e949fea5",
+      "rpm_bytes": 47744,
+      "installed_header_bytes": 135432
+    },
+    {
+      "name": "qr-filter-qml-plugin",
+      "evr": "1.2.0-1.8.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "ASL 2.0",
+      "sha256": "90696a5d75922cf15f81a65d3bee3ef9d87a5673ec004722a3401d49105e28af",
+      "rpm_bytes": 51944,
+      "installed_header_bytes": 220282
+    },
+    {
+      "name": "qt5-plugin-bearer-connman",
+      "evr": "5.6.3+git60-1.19.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+      "sha256": "36e7be25b31429ea6899867cdd94f71d166be8a0d28d8ec2b01ef19e7abd1b69",
+      "rpm_bytes": 85748,
+      "installed_header_bytes": 266200
+    },
+    {
+      "name": "qt5-plugin-imageformat-gif",
+      "evr": "5.6.3+git60-1.19.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+      "sha256": "2a8f8b41b9aa99569cdbca1b22396a0618ff88f16855646f4bb5d0a6e798aac1",
+      "rpm_bytes": 31320,
+      "installed_header_bytes": 68280
+    },
+    {
+      "name": "qt5-plugin-imageformat-ico",
+      "evr": "5.6.3+git60-1.19.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+      "sha256": "922d85f98c292bbe94bbbe982e3539c926d2ab82be2cb260943942b147cb8694",
+      "rpm_bytes": 31073,
+      "installed_header_bytes": 68440
+    },
+    {
+      "name": "qt5-plugin-imageformat-jpeg",
+      "evr": "5.6.3+git60-1.19.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+      "sha256": "c284c38b2826f7082a74035107eacdbad7fc07426cce1616bc468e364309dcc4",
+      "rpm_bytes": 36513,
+      "installed_header_bytes": 68936
+    },
+    {
+      "name": "qt5-plugin-sqldriver-sqlite",
+      "evr": "5.6.3+git60-1.19.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+      "sha256": "fab296dceee65d59100a8c74f0c513232a6f7ec60dd630f0ef9495905f2fbd74",
+      "rpm_bytes": 38265,
+      "installed_header_bytes": 69312
+    },
+    {
+      "name": "qt5-qtconcurrent",
+      "evr": "5.6.3+git60-1.19.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+      "sha256": "acd3fe9566e5515e58b9b52814469823aeef428ca81169499e74972aa8c2d5ce",
+      "rpm_bytes": 28958,
+      "installed_header_bytes": 68330
+    },
+    {
+      "name": "qt5-qtcore",
+      "evr": "5.6.3+git60-1.19.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+      "sha256": "bead0a1375cb4d130a672bc33105b6859aa56fdbde08a04958d1b61426c30adf",
+      "rpm_bytes": 1980971,
+      "installed_header_bytes": 5341085
+    },
+    {
+      "name": "qt5-qtdbus",
+      "evr": "5.6.3+git60-1.19.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+      "sha256": "5586378305d468296a3b6484b3fff41edb8a09e8722f7aa187ca60b33cbf5bec",
+      "rpm_bytes": 199944,
+      "installed_header_bytes": 597286
+    },
+    {
+      "name": "qt5-qtdeclarative",
+      "evr": "5.6.3+git28-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "d059edb70bc978cbc1d396602ffb441b3a62f8bc769264a55dc4ae781f4d9a4c",
+      "rpm_bytes": 1290102,
+      "installed_header_bytes": 4236939
+    },
+    {
+      "name": "qt5-qtdeclarative-import-folderlistmodel",
+      "evr": "5.6.3+git28-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "8dacdfd62244ba28677de8e588304ccf7d17b7deaed519df0e0f6787bd7b58f9",
+      "rpm_bytes": 36944,
+      "installed_header_bytes": 81420
+    },
+    {
+      "name": "qt5-qtdeclarative-import-localstorageplugin",
+      "evr": "5.6.3+git28-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "9755a3469950104734d69faf4ad533785804150f0b41db886b6322aade787551",
+      "rpm_bytes": 32698,
+      "installed_header_bytes": 69897
+    },
+    {
+      "name": "qt5-qtdeclarative-import-models2",
+      "evr": "5.6.3+git28-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "6eecdc94f795482818a2a90f60bafc792017193350b920b4934dbac60678b7ae",
+      "rpm_bytes": 20735,
+      "installed_header_bytes": 89283
+    },
+    {
+      "name": "qt5-qtdeclarative-import-multimedia",
+      "evr": "5.6.2+git34-1.13.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "ed0c6ce398914ed9527ba8d79dc790ad47bd002a963c1eb7f8bdeacd1fce0945",
+      "rpm_bytes": 99092,
+      "installed_header_bytes": 410374
+    },
+    {
+      "name": "qt5-qtdeclarative-import-particles2",
+      "evr": "5.6.3+git28-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "d4019edf214d36364814165c6a8bd0305bcef10966a7c2e6f4a34d251668fcca",
+      "rpm_bytes": 22599,
+      "installed_header_bytes": 116103
+    },
+    {
+      "name": "qt5-qtdeclarative-import-positioning",
+      "evr": "5.4.2+git3-1.6.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "141a08bc5ccfc4d1c4f306fc70ea500cfde6477fb2bc47f43e76ed487d33982d",
+      "rpm_bytes": 39157,
+      "installed_header_bytes": 143263
+    },
+    {
+      "name": "qt5-qtdeclarative-import-qtquick2plugin",
+      "evr": "5.6.3+git28-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "f6e02cc2cd49e9a0110c4f439dab231d0149b294f4d4df3d6c38698ba3f32739",
+      "rpm_bytes": 33044,
+      "installed_header_bytes": 240864
+    },
+    {
+      "name": "qt5-qtdeclarative-import-sensors",
+      "evr": "5.6.3+git4-1.6.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "5e66ba3f20efc22086de3a4acbea7e1129aac521a9c6ec498cd9b0e68b2258a4",
+      "rpm_bytes": 61235,
+      "installed_header_bytes": 285460
+    },
+    {
+      "name": "qt5-qtdeclarative-import-window2",
+      "evr": "5.6.3+git28-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "90bcba0a746f0a7364d442a8dcb9c65cad92fab20944aec905f7536fc915c360",
+      "rpm_bytes": 20350,
+      "installed_header_bytes": 78212
+    },
+    {
+      "name": "qt5-qtdeclarative-import-xmllistmodel",
+      "evr": "5.6.3+git28-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "5f2e079d54fb04a739431dd191e838ef11bb339bd1dbb05c37eb77b43c346689",
+      "rpm_bytes": 47580,
+      "installed_header_bytes": 146876
+    },
+    {
+      "name": "qt5-qtdeclarative-qtquick",
+      "evr": "5.6.3+git28-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "3eeabf501f97931bc641ce66e79c29e1d6fa10344c735cd41eb1af90705f2e23",
+      "rpm_bytes": 1173094,
+      "installed_header_bytes": 4166736
+    },
+    {
+      "name": "qt5-qtdeclarative-qtquickparticles",
+      "evr": "5.6.3+git28-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "01d8a88cc6d5cf81e39ae16215be06718228c51397092417fb1962d802517855",
+      "rpm_bytes": 175060,
+      "installed_header_bytes": 594962
+    },
+    {
+      "name": "qt5-qtdocgallery",
+      "evr": "5.3.1+git2-1.10.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 or GPLv3 or Qt Commercial",
+      "sha256": "81b88f137c0970fbc232c8500f595d04a53afb4e708a00a01caa91aee5a324a9",
+      "rpm_bytes": 170137,
+      "installed_header_bytes": 674520
+    },
+    {
+      "name": "qt5-qtfeedback",
+      "evr": "5.2.0+git10-1.6.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or GPLv3 or Qt Commercial",
+      "sha256": "39fe917c5cbf846a09f5165801653c00d4aa9bbb2b47e63544325454b68a2ba2",
+      "rpm_bytes": 65437,
+      "installed_header_bytes": 205595
+    },
+    {
+      "name": "qt5-qtgraphicaleffects",
+      "evr": "5.6.2+git4-1.5.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD and ((LGPLv2 or LGPLv3) with exception or Qt Commercial)",
+      "sha256": "0e46d6b4da78991769791e9666865b72a432bad36162fe2cbbee1d5aca716adc",
+      "rpm_bytes": 70873,
+      "installed_header_bytes": 436108
+    },
+    {
+      "name": "qt5-qtgui",
+      "evr": "5.6.3+git60-1.19.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+      "sha256": "c87e3beabee79e59d8d1c7c863c6f145ea305e521a7b832ec2b155d769d45f3e",
+      "rpm_bytes": 1958504,
+      "installed_header_bytes": 5555684
+    },
+    {
+      "name": "qt5-qtmultimedia",
+      "evr": "5.6.2+git34-1.13.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "8b34902bd0ff81f396a43e69c254da4a830337cefc385a03af5815c758e336f6",
+      "rpm_bytes": 358035,
+      "installed_header_bytes": 1355962
+    },
+    {
+      "name": "qt5-qtmultimedia-gsttools",
+      "evr": "5.6.2+git34-1.13.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "40e298ffe311907a36def01650ea7c861e599a78edee09d93f20e73327b0b8a0",
+      "rpm_bytes": 75258,
+      "installed_header_bytes": 268494
+    },
+    {
+      "name": "qt5-qtmultimedia-plugin-audio-pulseaudio",
+      "evr": "5.6.2+git34-1.13.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "0291101281a370020a513365e3e5614d811160c3f0d569e2e8315646105bab16",
+      "rpm_bytes": 43467,
+      "installed_header_bytes": 135000
+    },
+    {
+      "name": "qt5-qtmultimedia-plugin-resourcepolicy-resourceqt",
+      "evr": "5.6.2+git34-1.13.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "01bbcce010d045e4aca98c5f213ba2e9c5cc5f49486ed047d9ed2f112342d87f",
+      "rpm_bytes": 25005,
+      "installed_header_bytes": 68280
+    },
+    {
+      "name": "qt5-qtnetwork",
+      "evr": "5.6.3+git60-1.19.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+      "sha256": "81080864f5775d000654ec01ee0e3dad2ed1e412601eb6a58e71f515c7e03c5b",
+      "rpm_bytes": 464014,
+      "installed_header_bytes": 1455524
+    },
+    {
+      "name": "qt5-qtpositioning",
+      "evr": "5.4.2+git3-1.6.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "cf0653aedf1b7bb959567c09f4a65f2a695018158a41f40024c0ad6fb2fe45bf",
+      "rpm_bytes": 121563,
+      "installed_header_bytes": 377103
+    },
+    {
+      "name": "qt5-qtquickcontrols-layouts",
+      "evr": "5.2.1+git4-1.4.7.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or GPLv3 or Qt Commercial",
+      "sha256": "42d343ca134a95e232826c084edbbc88bb0a35e8aeaa82d017c0da62456a6ea0",
+      "rpm_bytes": 77245,
+      "installed_header_bytes": 266322
+    },
+    {
+      "name": "qt5-qtsensors",
+      "evr": "5.6.3+git4-1.6.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "5138fe1f42d0cb8848c61d7c1251451853669f0c7eb5d368639b195952fbf222",
+      "rpm_bytes": 101281,
+      "installed_header_bytes": 361508
+    },
+    {
+      "name": "qt5-qtsensors-plugin-sensorfw",
+      "evr": "5.6.3+git4-1.6.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "e746e606aef46f6d2c6eacbf95dbe34330a83ed95b029295429b14e1632685f3",
+      "rpm_bytes": 42213,
+      "installed_header_bytes": 134944
+    },
+    {
+      "name": "qt5-qtsql",
+      "evr": "5.6.3+git60-1.19.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+      "sha256": "ecba3622062fdc44e61f8f07ae540b7a8cbe0c94547889161043264aff075b6e",
+      "rpm_bytes": 111264,
+      "installed_header_bytes": 333244
+    },
+    {
+      "name": "qt5-qtsvg",
+      "evr": "5.6.2+git3-1.4.10.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "2af2e0eb4588fabaab77c789e35ffd2f6328bbc7e3da47dff841c889f446ba9d",
+      "rpm_bytes": 128600,
+      "installed_header_bytes": 370634
+    },
+    {
+      "name": "qt5-qtsvg-plugin-imageformat-svg",
+      "evr": "5.6.2+git3-1.4.10.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or GPLv3 or Qt Commercial",
+      "sha256": "17d29c230b773e18b9645b0572c3d8e98adfd1c47948d219c5954ef4662e481e",
+      "rpm_bytes": 29731,
+      "installed_header_bytes": 137008
+    },
+    {
+      "name": "qt5-qtwayland-wayland_egl",
+      "evr": "5.6.3+git6-1.11.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or GPLv3 or Qt Commercial",
+      "sha256": "da78accaa9292527370719b56438d883d476f86314c90e6018e192cc15c7a49a",
+      "rpm_bytes": 470048,
+      "installed_header_bytes": 2237786
+    },
+    {
+      "name": "qt5-qtxml",
+      "evr": "5.6.3+git60-1.19.6.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 with exception or LGPLv3 or GPLv3 or Qt Commercial",
+      "sha256": "02f9385b221f4928fe13408d5f9bb91847d091adc1290ac610374d263319eb2e",
+      "rpm_bytes": 106368,
+      "installed_header_bytes": 331724
+    },
+    {
+      "name": "qt5-qtxmlpatterns",
+      "evr": "5.6.3+git6-1.7.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "(LGPLv2 or LGPLv3) with exception or Qt Commercial",
+      "sha256": "be044d2765cd2a0dfd3f412c989c9222e71b777519343b357ce85d98aa3aa671",
+      "rpm_bytes": 1040159,
+      "installed_header_bytes": 4242530
+    },
+    {
+      "name": "quazip",
+      "evr": "1.2+git2-1.5.9.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "823dbdc29e5445c211096996521e61bc230fa2cc12e3584da778652cd6855bff",
+      "rpm_bytes": 93892,
+      "installed_header_bytes": 293514
+    },
+    {
+      "name": "quota-minimal",
+      "evr": "4.05+git3-1.6.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD and GPLv2 and GPLv2+",
+      "sha256": "1cfab2848b095161fc54c88635d08754c7ee93ccd51abafc470d184ebb236f8e",
+      "rpm_bytes": 69125,
+      "installed_header_bytes": 220632
+    },
+    {
+      "name": "quota-nld",
+      "evr": "4.05+git3-1.6.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2 and GPLv2+",
+      "sha256": "9f555b419d46954bcc4a7eb13c6ccbe974f52ddf1c63f5b816ac26424fe92710",
+      "rpm_bytes": 46043,
+      "installed_header_bytes": 84681
+    },
+    {
+      "name": "rootfiles",
+      "evr": "8.1+git3-1.5.3.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "Public Domain",
+      "sha256": "68bab949716609c086f3882dbccc95a7d195d78026d4a8679041fc08632f72f6",
+      "rpm_bytes": 10551,
+      "installed_header_bytes": 599
+    },
+    {
+      "name": "rpm",
+      "evr": "4.16.1.3+git20-1.13.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "1d3a5a3558e62528373b939a51922058de4acf87ff1a99e4ad565eb9a028a213",
+      "rpm_bytes": 660098,
+      "installed_header_bytes": 3216301
+    },
+    {
+      "name": "sailfish-access-control",
+      "evr": "0.0.12-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "5075f5e4e56831d38e8f874ddf43321f07d5d1a6eddb6529b1e9367fbc07603b",
+      "rpm_bytes": 23029,
+      "installed_header_bytes": 94210
+    },
+    {
+      "name": "sailfish-access-control-qml-plugin",
+      "evr": "0.0.12-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "d1cb4102d9d9d53512fe3d8b879a4d0140e157566c219086dab1a3f5abfc85a5",
+      "rpm_bytes": 28651,
+      "installed_header_bytes": 95753
+    },
+    {
+      "name": "sailfish-components-bluetooth-qt5",
+      "evr": "0.2.32-1.10.3.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "8bffdb963109ab61f084ec9871cdd77511b201064720430a6dfaa28ccdbaf308",
+      "rpm_bytes": 97678,
+      "installed_header_bytes": 238356
+    },
+    {
+      "name": "sailfish-components-filemanager",
+      "evr": "0.2.27-1.1.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "33d58fe10f9dc65995590fdd124fc1710f6f44b3d18b49922aa8ee687ecb37af",
+      "rpm_bytes": 37066,
+      "installed_header_bytes": 142739
+    },
+    {
+      "name": "sailfish-components-gallery-qt5",
+      "evr": "1.3.2-1.6.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD-3-Clause",
+      "sha256": "a7fbaaad3860fa85884cf746e352206fe61a5deecf97cfd78a37fc8d405954db",
+      "rpm_bytes": 899918,
+      "installed_header_bytes": 3144657
+    },
+    {
+      "name": "sailfish-components-media-qt5",
+      "evr": "0.9.18-1.7.3.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "2b570e742442e1f2a1f1dad91dd00b28aeba4c3f63e36e6528702e7eb9740fe1",
+      "rpm_bytes": 43769,
+      "installed_header_bytes": 91859
+    },
+    {
+      "name": "sailfish-components-pickers-qt5",
+      "evr": "1.0.31-1.11.3.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "7b57262241ef7d51ba3f31df4f2178aff7c8e37a69a18fd296dd8024da852706",
+      "rpm_bytes": 242363,
+      "installed_header_bytes": 870077
+    },
+    {
+      "name": "sailfish-components-store",
+      "evr": "0.1.0-1.4.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "59329671528fcbe19c6a9416402cb8d69bf189f37d0c1cd97139e35a77fee5d1",
+      "rpm_bytes": 49614,
+      "installed_header_bytes": 135401
+    },
+    {
+      "name": "sailfish-components-telephony-qt5",
+      "evr": "0.2.10-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "6bb8ba6d1571e67aafce323e8b6110f7d87a37d7e215e76fb61c10dafcc56736",
+      "rpm_bytes": 64128,
+      "installed_header_bytes": 237842
+    },
+    {
+      "name": "sailfish-components-textlinking",
+      "evr": "0.1.7-1.3.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "d70bf292942dec732829a5d0ab786389b9c5a040649d7ee4a168e3a0a05860f0",
+      "rpm_bytes": 17134,
+      "installed_header_bytes": 8419
+    },
+    {
+      "name": "sailfish-components-timezone-qt5",
+      "evr": "0.2.7-1.7.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "15e19967e2b34b45ac41307962b240a24e50b7badeb87eacd88aa3b2d8d5d220",
+      "rpm_bytes": 74006,
+      "installed_header_bytes": 264396
+    },
+    {
+      "name": "sailfish-content-graphics-closed",
+      "evr": "0.7.1-1.4.2.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "31fc9d1c22999ebfbfb04dc9688c0de70adb258d170bfd7577e066b3e3fc86b0",
+      "rpm_bytes": 21132,
+      "installed_header_bytes": 0
+    },
+    {
+      "name": "sailfish-content-graphics-closed-z1.0",
+      "evr": "0.7.1-1.4.2.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "719df26ef3920db81bf727a5f1f0b921ac54c03abbd3cd9e12e979c80bc429d0",
+      "rpm_bytes": 414438,
+      "installed_header_bytes": 384057
+    },
+    {
+      "name": "sailfish-content-graphics-default",
+      "evr": "1.4.6-1.10.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "a4b34191ba4f4d1a076e4c31a5b97e763d1f42b11e49a5525378559c0d15a826",
+      "rpm_bytes": 955393,
+      "installed_header_bytes": 1038776
+    },
+    {
+      "name": "sailfish-content-graphics-default-z1.0",
+      "evr": "1.4.6-1.10.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "307aa2968d1275cc4ca9df5e728baf12e45de3e94276b41f5a061b33d47889ca",
+      "rpm_bytes": 2744700,
+      "installed_header_bytes": 2603777
+    },
+    {
+      "name": "sailfish-content-tones-default",
+      "evr": "0.16.2-1.2.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "a8f82a6492c19843d71ddf3d927ebc65a8360dc2ff852cef4e4a72a742442193",
+      "rpm_bytes": 23362413,
+      "installed_header_bytes": 23957899
+    },
+    {
+      "name": "sailfish-device-encryption-unlock-ui-resources-z1.0",
+      "evr": "0.11.13-1.14.7.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "efa37257621381a264ecf0be5d074401360dc8976e30f7242fe4d31be37babe9",
+      "rpm_bytes": 1271845,
+      "installed_header_bytes": 1272875
+    },
+    {
+      "name": "sailfish-fonts",
+      "evr": "0.4.0-1.3.1.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "OFL (Sail Sans Pro, Lohit, Liberation, Amiri, Noto Color Emoji, Noto Emoji), GPLv2 (WenQuanYi Zen Hei), GPLv2+font exception(Umpush), Bitstream Vera Fonts (DejaVu), Public Domain (Symbola)",
+      "sha256": "7c5e5c3cc63ab9db76df3bc114389d579fa73ec60586ea7c9bd10c54d43c6981",
+      "rpm_bytes": 16993397,
+      "installed_header_bytes": 41231898
+    },
+    {
+      "name": "sailfish-homescreen-services",
+      "evr": "0.1.13-1.10.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "4d2aad983a350afe2ce62b9a1037806c1a7422029f6a956723f494b08a13e545",
+      "rpm_bytes": 44836,
+      "installed_header_bytes": 135607
+    },
+    {
+      "name": "sailfish-homescreen-services-libs",
+      "evr": "0.1.13-1.10.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "dfabbf5fe0976ac69a010f8c46b53a8962ffc6b15840745f3d98e6ff437e8673",
+      "rpm_bytes": 33338,
+      "installed_header_bytes": 134744
+    },
+    {
+      "name": "sailfish-installationhandler",
+      "evr": "1.0.14-1.9.4.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "68e4575d126e2989821e806a96cc459b6ed3b7d27a2b185614f5831c549679c8",
+      "rpm_bytes": 55503,
+      "installed_header_bytes": 139192
+    },
+    {
+      "name": "sailfish-minui-resources-z1.0",
+      "evr": "0.1.9-1.9.6.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "BSD",
+      "sha256": "5083a73a22d88a40c46fc01a4bdc41006f3ada2f4007fd422fe0f30f67dffcd5",
+      "rpm_bytes": 80791,
+      "installed_header_bytes": 60869
+    },
+    {
+      "name": "sailfish-policy",
+      "evr": "0.4.26.1-1.7.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "Proprietary",
+      "sha256": "37fe4f1b2a1d23459be53b9239a7a6e573032fa9d603734dfcc805b31ee503d1",
+      "rpm_bytes": 50346,
+      "installed_header_bytes": 277130
+    },
+    {
+      "name": "sailfish-settings-networking",
+      "evr": "1.0.75.1-1.32.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "80a670f4bd8020ec9d565bab54fd49e9907a69065484e626083e0af87af3e20e",
+      "rpm_bytes": 165061,
+      "installed_header_bytes": 292769
+    },
+    {
+      "name": "sailfish-setup",
+      "evr": "0.3.4-1.6.2.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "Public Domain",
+      "sha256": "2b38881e3b361b15a99df3d910880c5f00a0669f567e1ed8a08500bb6b9a5c68",
+      "rpm_bytes": 16307,
+      "installed_header_bytes": 3301
+    },
+    {
+      "name": "sailfish-silica-background-qt5",
+      "evr": "0.9.16-1.2.3.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "62af5473590b398a9642e10c078623baaa7585fc5fdfd1023c4d9735d1523aa7",
+      "rpm_bytes": 30026,
+      "installed_header_bytes": 68890
+    },
+    {
+      "name": "sailfish-upgrade-ui-resources-logo-z1.0",
+      "evr": "0.1.19-1.4.7.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "b48712a75688b4469b822692e12a7f19e694bd2ae61395fbbc634d7e9354d4db",
+      "rpm_bytes": 15522,
+      "installed_header_bytes": 3070
+    },
+    {
+      "name": "sailfish-upgrade-ui-resources-z1.0",
+      "evr": "0.1.19-1.4.7.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "817d05bd73f08cbe7615b60f371191933174a5ff60821ba0eb3b1af721a4f2ba",
+      "rpm_bytes": 1042891,
+      "installed_header_bytes": 1048936
+    },
+    {
+      "name": "sailfish-version",
+      "evr": "5.2.0-1.14.22.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "BSD",
+      "sha256": "9d9d82c4f11ef57e6aa73394418dd3b231dd3b78e63f076e7cb0187f8f446736",
+      "rpm_bytes": 23646,
+      "installed_header_bytes": 3094
+    },
+    {
+      "name": "sailfish-version-variant",
+      "evr": "5.2.0-1.14.22.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "BSD",
+      "sha256": "64e84e8f143b8700c73e879d4bd2c523079d578d291c816ddb85e903b88c61bc",
+      "rpm_bytes": 21724,
+      "installed_header_bytes": 121
+    },
+    {
+      "name": "sailfish-wayland-libs",
+      "evr": "0.1.5-1.6.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "874280fe316cbf7bf9bfb3d86905f4c7bd9dc07ea46953187e0379ab5451b2a1",
+      "rpm_bytes": 17624,
+      "installed_header_bytes": 67922
+    },
+    {
+      "name": "sailfishshare-components",
+      "evr": "1.1.14-1.8.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "4b97226a72bfb4108849ee62a2ec896641b375f3fa7c35108471dcda1e534f58",
+      "rpm_bytes": 108331,
+      "installed_header_bytes": 436002
+    },
+    {
+      "name": "sailfishsilica-qt5",
+      "evr": "1.2.157-1.39.1.jolla",
+      "arch": "aarch64",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "422b375a1fac463f488b20fa0c3b3c287d21130c0f3a69820e593faddf2855f3",
+      "rpm_bytes": 911025,
+      "installed_header_bytes": 2898594
+    },
+    {
+      "name": "sailjail",
+      "evr": "1.2.0-1.20.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "eb600fa7155ae758bd340e003c56ffc5e384494eab570e54a765b71f123637d0",
+      "rpm_bytes": 38338,
+      "installed_header_bytes": 70411
+    },
+    {
+      "name": "sailjail-daemon",
+      "evr": "1.2.0-1.20.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "23d8e5038ce63f3c4639460d63a17c26c315301565fe34683d8565ee9fa2f5fc",
+      "rpm_bytes": 60564,
+      "installed_header_bytes": 137597
+    },
+    {
+      "name": "sailjail-permissions",
+      "evr": "1.1.22-1.38.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "5a53aaebb182afc6bd539f51103925b63bde535a3bbdd5980500568551fcef96",
+      "rpm_bytes": 48431,
+      "installed_header_bytes": 50725
+    },
+    {
+      "name": "sensorfw-qt5",
+      "evr": "0.15.2-1.17.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "824ce6cd6c3c0b0ccf41b79f0b62762c2422df76ab9321a34dcded7dd792601c",
+      "rpm_bytes": 681267,
+      "installed_header_bytes": 5509959
+    },
+    {
+      "name": "sensorfw-qt5-configs",
+      "evr": "0.15.2-1.17.1.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "9b1fd15fd1c0c237f1f2adc9d04a4346cb47fb28108bbd15678519f746878979",
+      "rpm_bytes": 35132,
+      "installed_header_bytes": 2141
+    },
+    {
+      "name": "setup",
+      "evr": "2.13.6+git6-1.10.3.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "Public Domain",
+      "sha256": "2e9e6051d0c70239927bf501e196ab5906861dfd43af29bfd15d64d93ef3926e",
+      "rpm_bytes": 146540,
+      "installed_header_bytes": 719344
+    },
+    {
+      "name": "shadow-utils",
+      "evr": "4.16+git2-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD and GPLv2+",
+      "sha256": "82f64309fbdfee5e51dba06414d8b327c3e25c6d18d7fdde71aadb3dc4244d0d",
+      "rpm_bytes": 251581,
+      "installed_header_bytes": 2254312
+    },
+    {
+      "name": "shared-mime-info",
+      "evr": "2.4+git3-1.9.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "33e53d52f897a13aa7c2c3949c6ee03ec21a324e8ccdbe9e4e6b2924cecd431a",
+      "rpm_bytes": 373765,
+      "installed_header_bytes": 5398181
+    },
+    {
+      "name": "sound-theme-freedesktop",
+      "evr": "0.8+git1-1.6.2.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "GPLv2+ and LGPLv2+ and CC-BY-SA and CC-BY",
+      "sha256": "aa34775fbfa4fc856cb0828ca758ae22cda653893b459707512a67ab3c03398b",
+      "rpm_bytes": 389722,
+      "installed_header_bytes": 473888
+    },
+    {
+      "name": "speex",
+      "evr": "1.2.1+git2-1.7.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "d15b089c41b843c5a4b6cc1ad90d08b3f078835931d26e296fc5863feb3ee8ac",
+      "rpm_bytes": 64138,
+      "installed_header_bytes": 135262
+    },
+    {
+      "name": "speexdsp",
+      "evr": "1.2.1+git1-1.6.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "428b32d03ef96f7752079eedd25ce70bd0bd60825e18a8b6cb62c589e3b84db5",
+      "rpm_bytes": 52891,
+      "installed_header_bytes": 135249
+    },
+    {
+      "name": "sqlite-libs",
+      "evr": "3.50.4+git1-1.10.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "Public Domain",
+      "sha256": "aa27a7ef6993c3ce77cdf0d450088ff143ffe21206f63ed8b49db6b66192a96a",
+      "rpm_bytes": 685058,
+      "installed_header_bytes": 1401100
+    },
+    {
+      "name": "ssu",
+      "evr": "1.6.6-1.16.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+ and LGPLv2+ and BSD",
+      "sha256": "cee661186f79b84aae84e7b0c2174f3a65d9a6e9385cb225465160f2ac3dc530",
+      "rpm_bytes": 219497,
+      "installed_header_bytes": 854273
+    },
+    {
+      "name": "ssu-declarative",
+      "evr": "1.6.6-1.16.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+ and LGPLv2+ and BSD",
+      "sha256": "eaa196900f89e7b059762c1bbf33dbac286aa92b571fcd2ed6f06999aac958fe",
+      "rpm_bytes": 47763,
+      "installed_header_bytes": 73787
+    },
+    {
+      "name": "ssu-sysinfo",
+      "evr": "1.5.0-1.8.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+ and BSD",
+      "sha256": "7b859adf1a46c38aaade6ceba6096af0f6a35d3216be7ff77d1bf1ded987a8a7",
+      "rpm_bytes": 43862,
+      "installed_header_bytes": 164801
+    },
+    {
+      "name": "systemd",
+      "evr": "238+git26-1.16.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+ and MIT and GPLv2+",
+      "sha256": "0ac36b32bfbde1a1b94ddcee422c3f432dba82291d3d175d6be40efb522cdb71",
+      "rpm_bytes": 2924286,
+      "installed_header_bytes": 17707437
+    },
+    {
+      "name": "systemd-config-sailfish",
+      "evr": "0.11.21.3-1.20.1.jolla",
+      "arch": "noarch",
+      "distribution": "non-oss",
+      "license": "Proprietary",
+      "sha256": "bad99eee647ea8cf01cd9af34e9bec4e483d32247f83b3713dc50faf3b2e66d3",
+      "rpm_bytes": 44041,
+      "installed_header_bytes": 5632
+    },
+    {
+      "name": "systemd-libs",
+      "evr": "238+git26-1.16.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+ and MIT",
+      "sha256": "93e0bc0adb5ad738cecd9b41d8362bd37aeb903b40c7feb250c6c4fe4965c1ea",
+      "rpm_bytes": 430334,
+      "installed_header_bytes": 1991157
+    },
+    {
+      "name": "systemd-user-session-targets",
+      "evr": "0.0.2-1.6.3.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "ced0c5d5c0f3d7d8f594bbc9c640d5cbf0d1de13ab9bdb9286020aef8c6bbd65",
+      "rpm_bytes": 11320,
+      "installed_header_bytes": 1298
+    },
+    {
+      "name": "taglib",
+      "evr": "2.0.2+git1-1.6.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2 or MPLv1.1",
+      "sha256": "3e5f9554a2c65178dd4ddb72ad7af3435f2563dcc4b532fee84e05e8fc52ef1b",
+      "rpm_bytes": 373077,
+      "installed_header_bytes": 1418346
+    },
+    {
+      "name": "tayga",
+      "evr": "0.9.2+git3-1.1.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "dd41e8ef7a0a566144fc2549d55fb495887fc1d927bf70832933d575d62e4caf",
+      "rpm_bytes": 38413,
+      "installed_header_bytes": 93878
+    },
+    {
+      "name": "thumbnaild",
+      "evr": "0.1.2-1.8.4.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD and GPLv2+",
+      "sha256": "1a18dca0f597259835719f4cd8f083dbfba3b110479064ab86aa0e6050080b88",
+      "rpm_bytes": 51555,
+      "installed_header_bytes": 226595
+    },
+    {
+      "name": "timed-qt5",
+      "evr": "3.6.24-1.14.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "339bc21aef844a519c16efaecf2cef31cd7d2cccf77571d0fddf354ed1d130c2",
+      "rpm_bytes": 360406,
+      "installed_header_bytes": 1157004
+    },
+    {
+      "name": "tinysparql",
+      "evr": "3.9.2+git1-1.1.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+ and GPLv2+",
+      "sha256": "d4f0c2e23709d902c34c98d545c0f1b45e4a2d46e37749eaab2983ccadbcee0d",
+      "rpm_bytes": 1012489,
+      "installed_header_bytes": 3341686
+    },
+    {
+      "name": "totem-pl-parser",
+      "evr": "3.26.6+git3-1.6.9.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "5564a84c69c35d84070c90da9a9635e228a949c29ccb8e2c62e9543bd7bfac36",
+      "rpm_bytes": 124764,
+      "installed_header_bytes": 405234
+    },
+    {
+      "name": "tzdata",
+      "evr": "2025b+git1-1.7.2.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "Public Domain",
+      "sha256": "fc269ee3bc019247a24e98dd14850e6894fa75abf3b96062f2ed3da09bcaa3ef",
+      "rpm_bytes": 324492,
+      "installed_header_bytes": 632989
+    },
+    {
+      "name": "tzdata-timed",
+      "evr": "2025b+git2-1.9.2.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "Public Domain",
+      "sha256": "937fc7d51c53bac3364849734ef989bf3ccd79e6b13573240af2996b9865660b",
+      "rpm_bytes": 21887,
+      "installed_header_bytes": 36613
+    },
+    {
+      "name": "udisks2",
+      "evr": "2.10.2+git1-1.12.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2+",
+      "sha256": "49ff2f051f2ba64c6a97e42928e96b1b1ce95229a5852a6b5dbec5301d5cffde",
+      "rpm_bytes": 447224,
+      "installed_header_bytes": 2682217
+    },
+    {
+      "name": "usb-moded",
+      "evr": "0.86.0+mer70-1.18.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "3dfca730b9e566e99b4214edbb1cbf8e2da8565b308f21f7cb28001ae90f68ff",
+      "rpm_bytes": 138033,
+      "installed_header_bytes": 298802
+    },
+    {
+      "name": "usb-moded-defaults",
+      "evr": "0.86.0+mer70-1.18.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "fdf8fbfe0e544bd74bc3d15ab57bfffac094ee995dd8759a8672ff74a1bf5598",
+      "rpm_bytes": 52705,
+      "installed_header_bytes": 0
+    },
+    {
+      "name": "usb-moded-developer-mode",
+      "evr": "0.86.0+mer70-1.18.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2",
+      "sha256": "274dec54ca3af0733b5efdc278f9affd3718c50ceee188884466d4e8b2359070",
+      "rpm_bytes": 53424,
+      "installed_header_bytes": 110
+    },
+    {
+      "name": "user-managerd",
+      "evr": "0.8.9-1.9.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "aa3845728f085c1faad35f7582a24186a889c096f525ec2b0e5925e19d48006e",
+      "rpm_bytes": 73754,
+      "installed_header_bytes": 205199
+    },
+    {
+      "name": "util-linux",
+      "evr": "2.40.2+git2-1.14.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2 and GPLv2+ and BSD with advertising and Public Domain",
+      "sha256": "07b10c91c3c715c35e61274462f8d0c1a2ca75253a7ea0543d53ffea75c23fec",
+      "rpm_bytes": 1083530,
+      "installed_header_bytes": 10548712
+    },
+    {
+      "name": "wayland",
+      "evr": "1.24.0+git1-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "8c8b3fcd9e9f09b52e990fc3757853acf471c3c55f7bf55c874fc925f899a665",
+      "rpm_bytes": 83403,
+      "installed_header_bytes": 420197
+    },
+    {
+      "name": "wayland-egl",
+      "evr": "1.24.0+git1-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "57dd46198f62ef1e4ae396644738e7e51152464f1b47b3be27a20990c5c156a0",
+      "rpm_bytes": 15120,
+      "installed_header_bytes": 68956
+    },
+    {
+      "name": "wireless-regdb",
+      "evr": "2025.02.20+git1-1.7.1.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "ISC",
+      "sha256": "b47a8b8ec3b133838ced8b6ee22afe321621a0416965b28a8e0ac9212c1879ae",
+      "rpm_bytes": 18673,
+      "installed_header_bytes": 16720
+    },
+    {
+      "name": "wpa_supplicant",
+      "evr": "2.11+git5-1.13.5.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "BSD",
+      "sha256": "8fedf9a526dbf648a4b49d5f1dbec09be938c1201908c3d2931dd58216724f8e",
+      "rpm_bytes": 1097020,
+      "installed_header_bytes": 2841198
+    },
+    {
+      "name": "xdg-dbus-proxy",
+      "evr": "0.1.7+git1-1.8.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "LGPLv2+",
+      "sha256": "cb07426ffd92ff3e82a39c184229663599fa23369853e3e5ff05f65cb1bc0662",
+      "rpm_bytes": 42685,
+      "installed_header_bytes": 97411
+    },
+    {
+      "name": "xdg-user-dirs",
+      "evr": "0.20+git1-1.7.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "GPLv2",
+      "sha256": "7e338c27ea52331ca4a204d3cc048f8316eb9f73bd9a3a170149a5de065e8374",
+      "rpm_bytes": 66395,
+      "installed_header_bytes": 288926
+    },
+    {
+      "name": "xdg-utils",
+      "evr": "1.2.1+git1-1.9.1.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "10292ad2b9eaa88db11ce113df3a93e8b0465623790470bdb0ebb134159f5842",
+      "rpm_bytes": 50352,
+      "installed_header_bytes": 295806
+    },
+    {
+      "name": "xkeyboard-config",
+      "evr": "2.37+git2-1.7.1.jolla",
+      "arch": "noarch",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "9fd8603b8f988df812901eeece7620c3716b87cd3ae370ce67daa41826b33187",
+      "rpm_bytes": 909373,
+      "installed_header_bytes": 6800220
+    },
+    {
+      "name": "xz-libs",
+      "evr": "5.8.3+git1-1.7.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "Public Domain",
+      "sha256": "51e60b8b2524c8d9a79df8d9f56d174f59da00db675d77ecfc485ec5d32262a4",
+      "rpm_bytes": 104121,
+      "installed_header_bytes": 202695
+    },
+    {
+      "name": "yaml-cpp",
+      "evr": "0.9.0+git3-1.7.2.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "MIT",
+      "sha256": "6ec880b8f455e2c9db820061d52f313098e790c5524056e32193fc24a9b569e2",
+      "rpm_bytes": 184805,
+      "installed_header_bytes": 798845
+    },
+    {
+      "name": "zlib",
+      "evr": "1.3.1+git1-1.9.3.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "zlib and Boost",
+      "sha256": "c55c466bd8c4689b06679f234f8949a5822e1f9783f953896a74b3af993da386",
+      "rpm_bytes": 59494,
+      "installed_header_bytes": 134247
+    },
+    {
+      "name": "zxing-cpp",
+      "evr": "3.0.2+git1-1.9.1.jolla",
+      "arch": "aarch64",
+      "distribution": "oss",
+      "license": "ASL 2.0",
+      "sha256": "4b198922e6c44f16b74f510ad61764d4ee0dbf1171ef8cdd34628946721cd026",
+      "rpm_bytes": 700965,
+      "installed_header_bytes": 1396191
+    }
+  ]
+}
