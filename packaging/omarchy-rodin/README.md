@@ -78,3 +78,17 @@ habilitam Disconnect e Speed test. DNS/IP/esquecimento exigem o perfil ativo.
 A falha de leitura invalida a antiga lista e fecha o teste de velocidade.
 O mesmo predicado governa os botões e o despacho, inclusive a rejeição de
 callbacks de outra interface ou UUID. Isso não mede a rede nem prova throughput.
+
+### #39 · Uma única lista de apps para Home, gaveta e busca
+
+`daily.json` é a fonte dos IDs usados no layout inicial e na lista QML.
+Remover **um** sufixo `.desktop` do arquivo não significa remover outro do ID:
+`org.telegram.desktop.desktop` vira `org.telegram.desktop`. A grafia do ID
+também se conserva, inclusive `org.ladybird.Ladybird`. Na busca, só o texto
+digitado e os rótulos comparados ignoram maiúsculas. Entradas ocultas/sem
+comando e aliases redundantes não viram ícones, e uma busca não ressuscita
+uma calculadora ausente da gaveta. Nenhum pacote é desinstalado.
+
+O [leitor de desktop entries do Quickshell](https://github.com/quickshell-mirror/quickshell/blob/9b0f339b19057f4731bf3b48293307d7ef241671/src/core/desktopentry.cpp)
+usa `completeBaseName()` no nome do arquivo; os [IDs de desktop do freedesktop.org](https://specifications.freedesktop.org/desktop-entry/latest-single/)
+também distinguem a identidade do nome apresentado na interface.
