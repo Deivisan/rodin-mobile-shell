@@ -1,0 +1,28 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"org.rodin.host-capabilities/1: snapshot and its fresh visible projection",
+  "type":"object",
+  "required":["schema","view","scope","observed_utc","epoch","sampled_boottime_ms","expires_boottime_ms"],
+  "properties":{
+    "schema":{"const":"org.rodin.host-capabilities/1"},"view":{"enum":["snapshot","cards"]},
+    "scope":{"const":"host-readonly"},"observed_utc":{"type":"string","format":"date-time"},
+    "epoch":{"type":["null","string"]},"sampled_boottime_ms":{"type":"integer","minimum":0},
+    "expires_boottime_ms":{"type":"integer","minimum":0}
+  },
+  "oneOf":[
+    {"properties":{"view":{"const":"snapshot"},"identity":{"type":["null","object"]},"allows_actions":{"const":false},
+      "capabilities":{"type":"object","additionalProperties":{"type":"object",
+        "required":["title","state","visible","reason","unit","source","value","quality","catalog_status","evidence"],
+        "properties":{"title":{"type":"string"},"reason":{"type":"string"},"visible":{"type":"boolean"},
+          "evidence":{"type":"array","items":{"type":"string"}},"catalog_status":{"enum":["pass","partial","unsupported","unverified","blocked"]}},
+        "oneOf":[
+          {"properties":{"state":{"const":"measured"},"visible":{"const":true},"quality":{"enum":["provider_reported","association_observed"]},"unit":{"type":"string"},"source":{"type":"string"},"value":{"type":["boolean","number"]}}},
+          {"properties":{"state":{"enum":["unsupported","unavailable"]},"visible":{"const":false},"quality":{"const":"no_reading"},"unit":{"type":"null"},"source":{"type":"null"},"value":{"type":"null"}}}
+        ],"unevaluatedProperties":false}}},
+      "required":["identity","allows_actions","capabilities"]},
+    {"properties":{"view":{"const":"cards"},"items":{"type":"array","items":{"type":"object","required":["id","title","text","source"],
+      "properties":{"id":{"type":"string"},"title":{"type":"string"},"text":{"type":"string"},"source":{"type":"string"}},"additionalProperties":false}}},
+      "required":["items"]}
+  ],
+  "unevaluatedProperties":false
+}

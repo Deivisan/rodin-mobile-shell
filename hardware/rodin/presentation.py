@@ -40,7 +40,12 @@ def nonnegative_int(n):
     return type(n) is int and n >= 0
 
 
-def classify(catalog, snapshot, *, now_ms, epoch):
+# Host readings can be displayed in an isolated shell on this device; they never
+# prove that the shell is driving a physical seat, powering a panel or doing 3D.
+HOST_READOUTS = frozenset({"display.brightness_read", "power.battery_level", "thermal.sensor", "wifi.link"})
+
+
+def classify(catalog, snapshot, *, now_ms, epoch, host_readonly=False):
     """snapshot normalizado do mediador; now_ms e epoch independentes (mesmo relógio de boot)."""
     if not nonnegative_int(now_ms) or not isinstance(epoch, str) or not epoch.strip():
         raise ValueError("relógio/contexto do consumidor inválidos")
@@ -52,14 +57,15 @@ def classify(catalog, snapshot, *, now_ms, epoch):
     right_target = isinstance(identity, dict) and all(
         identity.get(k) == target[k] for k in ("codename", "soc", "kernel_base", "cohort_tag"))
     right_boot = (right_target and identity.get("platform") == "arch-native"
-                  and snapshot.get("epoch") == epoch and snapshot.get("seat") == "physical")
+                  and snapshot.get("epoch") == epoch)
+    host = host_readonly is True and snapshot.get("seat") == "host-readonly"
     rows = snapshot.get("observations")
     results = []
     for cap in catalog["capabilities"]:
         cid, state = cap["id"], cap["native_status"]
         result = {"id":cid, "show":False, "reason":"unknown_target"}
         results.append(result)
-        if not right_boot:
+        if not right_boot or (not host and snapshot.get("seat") != "physical"):
             continue
         if state == "unsupported":
             result["reason"] = ("absent_by_design" if identity.get("product") == "poco-x7-pro-global"
@@ -71,6 +77,9 @@ def classify(catalog, snapshot, *, now_ms, epoch):
             continue
         if state != "pass":
             result["reason"] = state
+            continue
+        if host and cid not in HOST_READOUTS:
+            result["reason"] = "no_host_readonly_provider"
             continue
         obs = rows.get(cid) if isinstance(rows, dict) else None
         if not isinstance(obs, dict) or obs.get("epoch") != epoch or obs.get("origin") != "native":
