@@ -80,3 +80,13 @@ O frame 15 comprova duas janelas diferentes lado a lado no eixo vertical (visual
 - 14 capturas desta rodada inspecionadas visualmente e distintas por SHA. [Manifesto de hashes](../visual-qa/plasma-native-20261231/screenshots.sha256). O wallpaper comum foi derivado de `arch-linux-rodin/docs/assets/archlinux.svg` blob 5a80cc4dcb8ffbe68c3ae1b058f88f1efddcf278, sem geração de UI.
 
 Ainda faltam DSI física, gestos/teclado funcional com toque, áudio/rede/sensores reais, aparência clara confirmada, mais configurações. Não se usam screenshots de QEMU como prova nativa.
+
+## DSI física — tentativa nested reversível
+
+Usuário autorizou teste curto de Plasma fullscreen sobre o Umbriel já ativo, não troca de driver/DRM direto. O monitor físico DSI-1 estava desligado, Virtual-1 focado. A preparação validou os dois outputs e preservou IDs/workspaces.
+
+- Ação direcional `output-focus-left` falhou com `no output to the left`, antes de iniciar o filho. Rollback confirmado: Virtual-1 focado, DSI-1 desligado, ws-1/ws-2 preservados, 0 janelas filhas.
+- Correção específica `output-focus-next` com exatamente dois outputs: foco/power DSI confirmado. Em seguida, KWin nested tentou `--wayland-display /lab-runtime/parent-wayland --fullscreen --socket rodin-plasma-dsi --width 813 --height 1740`, com bind de apenas um socket Wayland do Umbriel, HOME/DBus separados, sem DRM/Mali/input.
+- A unidade terminou com **exit1 em 2,119 s**, 631 ms CPU e pico 113,9 MiB; único aviso gráfico registrado foi `MESA-EGL: warning: Not allowed to force software rendering when API explicitly selects a hardware device.` Nenhum socket filho/janela/captura DSI confirmado. Não atribuir causa definitiva apenas ao aviso.
+- Rollback exato novamente PASS: Virtual-1 focado, DSI desligado, ws-1/ws-2 intactos, 0 janelas nested. Unidade inactive/MainPID0. SoC 48,501→46,028 °C, bateria36,6 °C, sem parada térmica. Não se encerrou Umbriel ou alterou driver/slot/kernel.
+- **Conclusão:** a sessão nativa em saída virtual funciona e tem 15 capturas reais; interação física nested continua BLOCKED. Não há contador DSI positivo. KWin DRM standalone também não foi lançado, pois seat/renderD e retorno seguro ainda não foram comprovados. A próxima hipótese deve investigar o backend nested Wayland/EGL e disponibilidade de formato de buffer, não repetir a mesma tentativa ou desligar Umbriel às cegas.
