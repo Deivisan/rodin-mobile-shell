@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.18)
+project(RodinQtSensorsProbe LANGUAGES CXX)
+find_package(Qt5 5.15.19 EXACT REQUIRED COMPONENTS Core Sensors)
+add_executable(qtsensors-probe-arm64 probe.cpp)
+target_link_libraries(qtsensors-probe-arm64 PRIVATE Qt5::Core Qt5::Sensors)
