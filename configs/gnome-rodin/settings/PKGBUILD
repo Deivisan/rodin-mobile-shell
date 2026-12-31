@@ -28,7 +28,7 @@ depends=(
   gnome-desktop-4
   gnome-online-accounts
   gnome-settings-daemon
-  gnome-shell
+  gnome-rodin-runtime=51.2.mobile.27.r129-1
   gnutls
   graphene
   gsettings-desktop-schemas
