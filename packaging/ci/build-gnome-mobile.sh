@@ -8,17 +8,37 @@ install_deps "mutter gnome-shell" meson ninja git glib2-devel gobject-introspect
 fetch mutter-mobile
 fetch gnome-shell-mobile
 bundle=gnome-mobile
+note "recipe=$(git -C "$ROOT" rev-parse HEAD)"
 if [[ ${GNOME_RODIN:-0} == 1 ]]; then
     test "$(git -C "$WORK/mutter-mobile" rev-parse HEAD)" = de2880b1d52ed13ab6db3492738be6cb8d3ca683
     # The .27 pin knows top/bottom halves but its resize path assumes X/width.
     patch="$ROOT/configs/gnome-rodin/patch/mutter-portrait-split.patch"
     git -C "$WORK/mutter-mobile" apply --check "$patch"
     git -C "$WORK/mutter-mobile" apply "$patch"
-    "$ROOT/configs/gnome-rodin/apply.sh" "$WORK/gnome-shell-mobile" "$STAGE"
+    profile_stage="$STAGE"
     bundle=GNOME-Rodin
+    if [[ ${GNOME_RODIN_SPLIT_PROFILE:-0} == 1 ]]; then
+        profile_stage="$WORK/gnome-rodin-profile-stage"
+        # The runtime tar can be made into an ALPM provider only after ABI,
+        # dependency and stock-file ownership audit. Never install the tar in /.
+        bundle=GNOME-Rodin-runtime
+        note "profile=separate-stage"
+    fi
+    "$ROOT/configs/gnome-rodin/apply.sh" "$WORK/gnome-shell-mobile" "$profile_stage"
 fi
 meson_build mutter-mobile -Ddocs=false -Dinstalled_tests=false -Dtests=disabled
 # O shell precisa enxergar o mutter recém-compilado no sistema (container descartável).
 meson install -C "$WORK/mutter-mobile/build" --no-rebuild
 meson_build gnome-shell-mobile -Dtests=false -Dman=false
+if [[ "${bundle}" == GNOME-Rodin-runtime ]]; then
+    # A reused STAGE from the legacy combined build or an upstream collision
+    # must not be silently exported as a separate runtime provider.
+    while IFS= read -r -d '' file; do
+        path="${file#"$profile_stage"/}"
+        if [[ -e "$STAGE/$path" || -L "$STAGE/$path" ]]; then
+            echo "Runtime/perfil possuem o mesmo arquivo: $path" >&2
+            exit 2
+        fi
+    done < <(find "$profile_stage" -type f -print0)
+fi
 package "$bundle"

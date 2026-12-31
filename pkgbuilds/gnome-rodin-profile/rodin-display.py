@@ -1,0 +1,1 @@
+../../configs/gnome-rodin/rodin-display.py
