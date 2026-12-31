@@ -48,3 +48,35 @@ A hipótese corrigida usou `setpriv --reuid=1001 --regid=990 --clear-groups` par
 ![Plasma Mobile Home nativo em monitor virtual no Rodin](../visual-qa/plasma-native-20261231/01-home.png)
 
 [PNG](../visual-qa/plasma-native-20261231/01-home.png) · [SHA256](../visual-qa/plasma-native-20261231/screenshots.sha256) · [metadados ScreenShot2](../visual-qa/plasma-native-20261231/01-home.json). Contagem agora: **1 captura nativa**; apps, tiling, gestos, KCMs e DSI continuam pendentes.
+
+## Galeria nativa C — apps/KCMs reais e tiling
+
+**15 capturas nativas únicas acumuladas.** Lote C: 15 PNGs capturados na saída virtual real do próprio Rodin, 14 aceitos; tentativa Light ficou byte-a-byte idêntica ao frame anterior, logo excluída. A navegação foi acionada por APIs/exec do compositor, não por toque físico — não implica que os gestos já foram testados em DSI.
+
+| Evidência real | Imagem |
+|---|---|
+| Home escuro Arch | [01](../visual-qa/plasma-native-20261231/01-home.png) |
+| Launcher com aplicativos disponíveis | [02](../visual-qa/plasma-native-20261231/02-launcher.png) |
+| Hub de configurações | [03](../visual-qa/plasma-native-20261231/03-settings.png) |
+| Navegação: botões / swipe gestures / toggle teclado | [04](../visual-qa/plasma-native-20261231/04-navigation.png) |
+| Shell: animações, ocultação do painel, status / atalhos | [05](../visual-qa/plasma-native-20261231/05-shell-settings.png) |
+| Teclado virtual: feedback, idiomas, navegação | [06](../visual-qa/plasma-native-20261231/06-keyboard-settings.png) |
+| Informações de sistema nativas, Arch Linux ARM/Plasma 6.8.4/.166 | [07](../visual-qa/plasma-native-20261231/07-device-info.png) |
+| Config de energia, sem alterar estado físico | [08](../visual-qa/plasma-native-20261231/08-power.png) |
+| Notificações | [09](../visual-qa/plasma-native-20261231/09-notifications.png) |
+| Hora e data | [10](../visual-qa/plasma-native-20261231/10-time.png) |
+| Cores Breeze | [11](../visual-qa/plasma-native-20261231/11-colors.png) |
+| Dolphin, documentos do laboratório | [12](../visual-qa/plasma-native-20261231/12-file-manager.png) |
+| Konsole ARM64, saída real (inclui aviso de locale) | [13](../visual-qa/plasma-native-20261231/13-terminal.png) |
+| Kalk | [14](../visual-qa/plasma-native-20261231/14-calculator.png) |
+| Dolphin em cima e Konsole embaixo, KWin quick tile nativo | [15](../visual-qa/plasma-native-20261231/15-top-bottom-tiling.png) |
+
+O frame 15 comprova duas janelas diferentes lado a lado no eixo vertical (visual top/bottom) depois da solicitação de docked mode/quick tile pelo script KWin; não comprova arraste por toque nem redimensionamento físico. A saída de Konsole exibe mensagens de locale/RT do sandbox; não confundir com falha de kernel ou de app em sessão diária.
+
+![Dolphin e Konsole empilhados, capturados no Rodin](../visual-qa/plasma-native-20261231/15-top-bottom-tiling.png)
+
+- Galeria C executada em unidade dedicada cgroup CPU0/50%, 1min43,230s; CPU 17,059s, pico 833,7 MiB, swap 0. Não é PSS exclusivo.
+- 52 amostras: SoC 44,787–56,163 °C, bateria ≤36,4 °C, sem parada. Unidade inactive/MainPID0, mount privado encerrado. [Amostras](../visual-qa/plasma-native-20261231/gallery-c-thermal.csv).
+- 14 capturas desta rodada inspecionadas visualmente e distintas por SHA. [Manifesto de hashes](../visual-qa/plasma-native-20261231/screenshots.sha256). O wallpaper comum foi derivado de `arch-linux-rodin/docs/assets/archlinux.svg` blob 5a80cc4dcb8ffbe68c3ae1b058f88f1efddcf278, sem geração de UI.
+
+Ainda faltam DSI física, gestos/teclado funcional com toque, áudio/rede/sensores reais, aparência clara confirmada, mais configurações. Não se usam screenshots de QEMU como prova nativa.
