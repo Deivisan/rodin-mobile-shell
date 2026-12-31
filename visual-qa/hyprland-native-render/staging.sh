@@ -1,6 +1,7 @@
 set -euo pipefail; umask 077
 [[ "$(hostname)" == rodin-arch && $(uname -r) == 6.6.166-android15-8-maybe-dirty-rodin-arch1 && $(uname -m) == aarch64 ]]
 tr '\0' '\n' </proc/device-tree/compatible|grep -qx 'mediatek,MT6899'
+[[ $(findmnt -n -o FSTYPE /run) == tmpfs ]]
 awk '/MemAvailable:/{exit !($2>2097152)}' /proc/meminfo
 stage=$(mktemp -d /run/rodin-hypr-stage.XXXXXX); chmod 755 "$stage"
 run=/run/rodin-hypr-proof.${stage##*.}
