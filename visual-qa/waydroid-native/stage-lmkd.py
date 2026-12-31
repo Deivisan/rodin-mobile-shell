@@ -12,7 +12,12 @@ PIN = "f0efa130377e7e067e203e66c17d8ef87b9e6768"
 SRC = "5f6e31ed4217f279919c325ad7e522f3f966566b29c000a538dabd638e616563"
 BP = "e98b5b313461c7df27fa16ee47ed87fa6fc059ce470d581d3654697483cd12c6"
 UP_PATCH = "8ea00be66473202315ded8f8987bc484084dd6169e0d50884ad7056dee83ab4d"
-COMBINED = "483b7e8762a18d60f58060102f20e2e5cf70e936f23741813e8db11b92a342d3"
+COMBINED = "068aff8427f1ca7ee69bf0a7efc24d3342c8e51c76dfa274212c11eafdfc2968"
+HEADER_PINS = {
+    'memcg-monitor.h': '8e37d52e44d28ca8303acaf8fe3b7ca1e805d4c20a30fd0bd2c1ab4b989afd13',
+    'memcg-events.h': 'ec329aac3b6622a46804a69fce06174348d8a960b35c3531a7e61cfef5c33c61',
+}
+BP_OUT = "c59838ca7117d1922b5e4a8a9ad63d1a5ce9cd478164a6f7074beaaa80fb93a6"
 HERE = Path(__file__).resolve().parent
 
 def digest(p: Path) -> str:
@@ -59,12 +64,14 @@ def stage(source: Path, patch: Path, out: Path) -> None:
                 subprocess.run(["git","-c","apply.whitespace=error-all","apply",*args,str(diff)],
                                cwd=out,env={"PATH":"/usr/bin:/bin","GIT_CEILING_DIRECTORIES":str(out.parent)},check=True)
         check(digest(cpp)==COMBINED,"patch result differs")
-        for h in ["memcg-monitor.h","memcg-events.h"]:
+        for h, pin in HEADER_PINS.items():
             shutil.copyfile(HERE/h,out/h)
+            check(digest(out/h)==pin,"monitor source differs: "+h)
         text=bp.read_text()
         needle='        "-DLMKD_TRACE_KILLS"'
         check(text.count(needle)==1,"unexpected module flags")
         bp.write_text(text.replace(needle,'        "-DRODIN_LMKD_MEMCG2_LOCAL",\n'+needle))
+        check(digest(bp)==BP_OUT,"Soong module differs")
         print("stage=PASS; module=lmkd; Android=13; arm64_only; source="+PIN)
         print("lmkd.cpp="+digest(cpp)+"; Android.bp="+digest(bp))
         print("original_OTA_unchanged=true; Soong_build=NOT_RUN; boot=NOT_TESTED")

@@ -2,10 +2,25 @@
 #include <cstdlib>
 #include "memcg-monitor.h"
 int main(){
+  // Kernel ABI: hierarchical memory.events includes subgroups. Given
+  // budget and child counters, choose the actual source used by open_group().
+  assert(!strcmp(RODIN_BUDGET_EVENTS, "memory.events.local"));
+  assert(rodin_budget_notification(EPOLLPRI));
+  assert(rodin_budget_notification(EPOLLPRI|EPOLLERR));
+  assert(!rodin_budget_notification(EPOLLERR));
+  assert(!rodin_budget_notification(EPOLLHUP|EPOLLPRI|EPOLLERR));
+  assert(!rodin_budget_notification(0));
   constexpr wd_u64 mib=1024*1024;
   RodinMemcgSnapshot a{{0,0,0,0},200*mib,700*mib,900*mib}, b=a;
   assert(rodin_pressure_decision(a,b)==WD_MEM_NONE);
   b.current=750*mib;assert(rodin_pressure_decision(a,b)==WD_MEM_NONE);
+  // Same aggregate usage, same cgroup, two *different* counter files.
+  // A child-only max event would be misclassified as CRITICAL by the old
+  // hierarchical source even though no limit on the parent budget fired.
+  RodinMemcgSnapshot subtree=b; subtree.counters.max++;
+  const auto &selected=strcmp(RODIN_BUDGET_EVENTS,"memory.events.local")?subtree:b;
+  assert(rodin_pressure_decision(a,subtree)==WD_MEM_CRITICAL);
+  assert(rodin_pressure_decision(a,selected)==WD_MEM_NONE);
   b.counters.high=1;assert(rodin_pressure_decision(a,b)==WD_MEM_HIGH);
   b.counters.max=1;assert(rodin_pressure_decision(a,b)==WD_MEM_CRITICAL);
   b.current=500*mib;assert(rodin_pressure_decision(a,b)==WD_MEM_NONE);

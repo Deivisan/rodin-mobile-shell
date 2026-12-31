@@ -6,6 +6,7 @@ flash/reboot, host sysctl, driver, public network, ADB, playback or DSI.
 """
 import base64, fcntl, hashlib, json, os, platform, re, signal, struct, subprocess as sp, sys, tempfile, time, threading, select
 from pathlib import Path
+from cgroup_private import isolate_cgroup
 UEVENTD_RC_PIN="85b38f6ba8ab92b866e0138dbd2c8f99ba8f3e935ee55155b610c10f983e8f2e"
 def check(ok,why):
     if not ok: raise RuntimeError(why)

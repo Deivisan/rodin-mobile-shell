@@ -42,7 +42,7 @@ int main() {
     need(high==8*MiB && max==32*MiB,"wrong-unit-limits");
     // If swap controller is absent there is no safe per-unit no-swap guarantee.
     need(num(root+"/memory.swap.max")==0,"no-swap-required");
-    const int events=open((root+"/memory.events").c_str(),O_RDONLY|O_NOFOLLOW|O_CLOEXEC);
+    const int events=open((root+"/"+RODIN_BUDGET_EVENTS).c_str(),O_RDONLY|O_NOFOLLOW|O_CLOEXEC);
     need(events>=0,"events-open");
     const int ep=epoll_create1(EPOLL_CLOEXEC); need(ep>=0,"epoll");
     epoll_event ev{};ev.events=EPOLLPRI|EPOLLERR;ev.data.fd=events;
@@ -65,7 +65,7 @@ int main() {
         int n=epoll_wait(ep,&ev,1,0); need(n>=0,"epoll-step"); woke=n==1;
     }
     if(!woke) woke=epoll_wait(ep,&ev,1,1000)==1;
-    need(woke&&ev.data.fd==events&&(ev.events&EPOLLPRI),"no-real-notification");
+    need(woke&&ev.data.fd==events&&rodin_budget_notification(ev.events),"no-real-notification");
     auto during=snapshot(); need(rodin_pressure_decision(before,during)==WD_MEM_HIGH,"no-local-high");
     need(during.counters.high>before.counters.high && !during.counters.oom && !during.counters.max && !during.counters.oom_kill,"max-or-oom");
     need(!munmap(p,limit),"unmap");
@@ -76,7 +76,7 @@ int main() {
         std::this_thread::sleep_for(std::chrono::milliseconds(50));}
     need(after.current<high && rodin_pressure_decision(during,after)==WD_MEM_NONE,"not-recovered");
     need(!after.counters.oom&&!after.counters.oom_kill&&!after.counters.max,"unexpected-oom");
-    std::printf("PASS cold_poll=quiet pollpri=true soft_high_delta=%llu max=0 oom=0 oom_kill=0 decision=HIGH recovered=NONE\n"
+    std::printf("PASS source=memory.events.local cold_poll=quiet pollpri=true soft_high_delta=%llu max=0 oom=0 oom_kill=0 decision=HIGH recovered=NONE\n"
                 "private_bounds_bytes=%llu/%llu touched_bytes=%zu current_before_during_after=%llu/%llu/%llu\n",
                 during.counters.high-before.counters.high,high,max,touched,before.current,during.current,after.current);
     close(ep);close(events);return 0;
