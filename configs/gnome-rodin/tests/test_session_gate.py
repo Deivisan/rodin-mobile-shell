@@ -28,8 +28,8 @@ mark=lambda k,s='pass':k+':'+s+':'+'3'*64
 
 class TestGate(unittest.TestCase):
     def test_dsi_required(self):
-        self.assertEqual(gate.display_evidence(display)['logical'],[407,904])
-        for change in ('virt','wrongmode','two','mirror','rotated','notinternal','unselected'):
+        self.assertEqual(gate.display_evidence(display)['expected_logical_px'],[407,904])
+        for change in ('virt','wrongmode','two','mirror','rotated','notinternal','unselected','physical-layout'):
             st=copy.deepcopy(display)
             if change=='virt': st[1][0][0][0]='Meta-0'
             if change=='wrongmode': st[1][0][1][0][1]=1080
@@ -38,6 +38,7 @@ class TestGate(unittest.TestCase):
             if change=='rotated': st[2][0][3]=1
             if change=='notinternal': st[1][0][2]['is-builtin']=False
             if change=='unselected': st[1][0][1][0][6].clear()
+            if change=='physical-layout': st[3]['layout-mode']=2
             self.assertIsNone(gate.display_evidence(st),change)
 
     def test_announced_scale_and_geometry(self):
@@ -45,13 +46,61 @@ class TestGate(unittest.TestCase):
             st=copy.deepcopy(display); st[2][0][2]=bad
             self.assertIsNone(gate.display_evidence(st),bad)
         st=copy.deepcopy(display); st[2][0][2]=3.125; st[1][0][1][0][5]=[3,3.125]
-        self.assertEqual(gate.display_evidence(st)['logical'],[390,868])
-        for bad in (None,{},dict(session['display'],logical=[1,3]),
+        self.assertEqual(gate.display_evidence(st)['expected_logical_px'],[390,868])
+        for bad in (None,{},dict(session['display'],expected_logical_px=[1,3]),
                     dict(session['display'],scale=True),dict(session['display'],native_px=[1080,2400]),
                     dict(session['display'],announced_scales=[4]),dict(session['display'],announced_scales=None)):
             with self.assertRaises(ValueError):
                 gate.review(dict(session,display=bad),dict(after,display=bad,lock_hint_cycle=True),
                             [mark(k) for k in gate.CASES])
+
+    def test_expected_not_observed_viewport(self):
+        st=copy.deepcopy(display); st[2][0][2]=2.75; st[1][0][1][0][5]=[2.75]
+        result=gate.display_evidence(st)
+        self.assertEqual(result['expected_logical_px'],[444,986])
+        self.assertNotIn('logical', result)
+        self.assertEqual(result['viewport'], {'state':'NOT_OBSERVED','logical_px':None,'source':None})
+        self.assertEqual(result['output_connector'],'DSI-1')
+        self.assertEqual((result['transform'],result['layout_mode']),(0,1))
+        self.assertEqual(result['layout_mode_source'],'DISPLAYCONFIG')
+        unspecified=copy.deepcopy(st); unspecified[3].clear()
+        self.assertEqual(gate.display_evidence(unspecified)['layout_mode_source'],'DEFAULT_IF_UNSPECIFIED')
+        # Synthetic viewport supplied to the shared projection to expose the
+        # rounding distinction. It is not measured by this gate or on the panel.
+        module=FILE.parents[3]/'hardware/rodin/panel_geometry.py'
+        geo_spec=importlib.util.spec_from_file_location('geometry',module)
+        geo=importlib.util.module_from_spec(geo_spec);geo_spec.loader.exec_module(geo)
+        profile=json.loads(geo.PROFILE.read_text())
+        projected=geo.project(profile,board=profile['board'],output='internal',
+                              panel=[1220,2712],logical=[444,986],clockwise=0)
+        import math
+        self.assertEqual(projected,{'state':'projected','rect_logical':[207,0,237,38]})
+        self.assertEqual(math.ceil(profile['cutout_envelope_xyxy_px'][2]/2.75),236)
+        # Nothing upgrades the synthetic viewport into a capture.
+        for bad in (dict(result,viewport={'state':'OBSERVED','logical_px':[444,986],'source':'fixture'}),
+                    dict(result,output_connector='Meta-0'),dict(result,transform=1),
+                    dict(result,layout_mode=2),dict(result,layout_mode_source='measured'),dict(result,logical=[444,986])):
+            self.assertFalse(gate.valid_display(bad))
+
+    def test_legacy_receipts_and_same_output(self):
+        legacy={k:session['display'][k] for k in ('scale','announced_scales','native_px')}
+        legacy['logical']=session['display']['expected_logical_px']
+        first=dict(session,display=legacy); last=dict(after,display=legacy)
+        reviewed=gate.review(first,dict(last,lock_hint_cycle=True),[mark(k) for k in gate.CASES])
+        self.assertTrue(reviewed['complete'])
+        ev=reviewed['display_evidence']
+        self.assertEqual(ev['expected_logical_px'],legacy['logical'])
+        self.assertEqual(ev['output_identity'],'UNRECORDED_LEGACY')
+        self.assertEqual(ev['geometry_acceptance'],'NOT_OBSERVED')
+        self.assertIsNone(ev['viewport']['logical_px'])
+        with self.assertRaises(ValueError): gate.review(first,after,[])
+        with self.assertRaises(ValueError):
+            gate.review(session,dict(after,display=dict(session['display'],output_connector='DSI-2')),[])
+        reviewed=gate.review(session,dict(after,lock_hint_cycle=True),[mark(k) for k in gate.CASES])
+        self.assertTrue(reviewed['complete'])
+        self.assertEqual(reviewed['display_evidence']['output_identity'],'MATCHED_DISPLAYCONFIG')
+        self.assertEqual(reviewed['display_evidence']['geometry_acceptance'],'NOT_OBSERVED')
+        self.assertIsNone(reviewed['display_evidence']['viewport']['logical_px'])
 
     def test_owner_and_caller_logind_binding(self):
         self.assertEqual(gate.bound_session(lambda pid:'/session/c17',3,7),'/session/c17')
