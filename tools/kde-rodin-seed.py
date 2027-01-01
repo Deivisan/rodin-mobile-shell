@@ -23,7 +23,20 @@ def has_launch_entry(desktop):
         return False
     return bool(command and shutil.which(command[0]))
 
-def seed_mime_defaults(config, data, apps, found):
+def desktop_inventory(apps, overlay=None):
+    """Resolve desktop-file IDs once, in the same order as private XDG dirs."""
+    chosen={}
+    for root in (overlay, apps):
+        if root is None:
+            continue
+        for f in sorted(root.rglob('*.desktop')):
+            name='-'.join(f.relative_to(root).parts)
+            # Even Hidden/NoDisplay or invalid higher-priority entries shadow
+            # a lower ID. Visibility/launch checks belong after resolution.
+            chosen.setdefault(name,f)
+    return chosen
+
+def seed_mime_defaults(config, data, apps, found, entries=None):
     # XDG MIME Apps: user's generic/desktop-specific associations (including
     # deprecated data-dir defaults) take precedence over a first-use proposal.
     for directory in (config,data):
@@ -31,11 +44,12 @@ def seed_mime_defaults(config, data, apps, found):
                 [directory/'mimeapps.list',directory/'defaults.list',*directory.glob('*-mimeapps.list')]):
             return
     inventory={}
-    for entry in sorted(apps.rglob('*.desktop')):
+    if entries is None:
+        entries=desktop_inventory(apps)
+    for name,entry in entries.items():
         desktop=read_desktop(entry)
         if desktop.get('Type')!='Application' or desktop.get('Hidden','false').lower()=='true':
             continue
-        name='-'.join(entry.relative_to(apps).parts)
         if not re.fullmatch(r'[A-Za-z0-9_.+-]+\.desktop',name):
             continue
         inventory[name]=(desktop,mime_claims(desktop))
@@ -100,16 +114,18 @@ def desktop_visible(d):
     exclude=set(d.get('NotShowIn','').split(';'))-{''}
     return (not only or bool(desktops & only)) and not desktops & exclude and has_launch_entry(d)
 
-def seed_folio_home(config, found, apps):
+def seed_folio_home(config, found, apps, entries=None):
     """Order only the real, curated desktop IDs; create no fake apps or widgets."""
     target = config/'rodin-folio-home.ini'
     if target.exists() or target.is_symlink():
         return
     # The first-use Home must not materialize a false-positive app or a hidden
     # desktop's TryExec failure even when its role matched the drawer catalog.
-    entries={'-'.join(p.relative_to(apps).parts): read_desktop(p) for p in apps.rglob('*.desktop')}
+    if entries is None:
+        entries=desktop_inventory(apps)
+    desktops={name:read_desktop(p) for name,p in entries.items()}
     def usable(id, kind):
-        d=entries.get(id,{})
+        d=desktops.get(id,{})
         return desktop_visible(d) and role(id,d)==kind
     found={kind:[id for id in ids if usable(id,kind)] for kind,ids in found.items()}
     browsers = found['browser']
@@ -175,14 +191,15 @@ def seed_settings_window(config):
     dest.write_text(original+('\n' if original else '')+SETTINGS_RULE)
     return 'seeded'
 
-def kit(home, apps):
+def kit(home, apps, overlay=None):
     config=home/'.config'; config.mkdir(exist_ok=True)
     data=home/'.local/share/applications'; data.mkdir(parents=True,exist_ok=True)
     found={x:[] for x in ('browser','telegram','opencode','vlc','settings')}; masked=[]
-    for f in sorted(apps.rglob('*.desktop')):
+    entries=desktop_inventory(apps,overlay)
+    for name,f in entries.items():
         d=read_desktop(f)
         if not desktop_visible(d): continue
-        name='-'.join(f.relative_to(apps).parts);kind=role(name,d)
+        kind=role(name,d)
         if kind:
             found[kind].append(name);continue
         # NoDisplay, not Hidden: named D-Bus and MIME activation remains intact.
@@ -193,10 +210,10 @@ def kit(home, apps):
         rows[start+1:end]=['NoDisplay=true\n']+[row for row in rows[start+1:end] if row.partition('=')[0].strip()!='NoDisplay']
         (data/name).write_text(''.join(rows));masked.append(name)
     if Path('/lab-profile-config/kde-rodin-folio-home.enabled').is_file():
-        seed_folio_home(config, found, apps)
+        seed_folio_home(config, found, apps, entries)
     # No fictitious mail/calendar/editor. Explicit negative associations avoid
     # accidental fallback to Firefox/Vim in a desktop preseed (issue 13).
-    seed_mime_defaults(config,data,apps,found)
+    seed_mime_defaults(config,data,apps,found,entries)
     (config/'kxkbrc').write_text('[Layout]\nUse=true\nModel=abnt2\nLayoutList=br\n')
     (config/'plasmakeyboardrc').write_text('[General]\nenabledLocales=pt_BR\npanelFillScreenWidth=true\n')
     # PowerDevil 6.8.4: exact KConfig groups, seconds, PowerButtonAction::NoAction=0.
@@ -215,5 +232,15 @@ def main():
     if a.ephemeral_home.resolve()!=Path('/home/lab') or os.environ.get('XDG_RUNTIME_DIR')!='/lab-runtime' or a.applications!=Path('/usr/share/applications'):
         parser.error('requires disposable isolated /home/lab with /lab-runtime')
     if not Path('/lab-profile-config/kde-rodin.enabled').is_file(): parser.error('not KDE-Rodin private profile')
-    print(json.dumps(kit(a.ephemeral_home,a.applications),ensure_ascii=False))
+    # The outer launcher verified the exact optional overlay before bwrap.
+    # Do not accept arbitrary inherited XDG paths or re-read the host HOME.
+    dirs=os.environ.get('XDG_DATA_DIRS','/usr/share')
+    overlay=None
+    if dirs=='/usr/share/rodin-mobile:/usr/share':
+        overlay=Path('/usr/share/rodin-mobile/applications')
+        if not overlay.is_dir() or {p.name for p in overlay.iterdir()}!={'vlc.desktop'}:
+            parser.error('private VLC overlay unavailable')
+    elif dirs!='/usr/share':
+        parser.error('unexpected private XDG data order')
+    print(json.dumps(kit(a.ephemeral_home,a.applications,overlay),ensure_ascii=False))
 if __name__=='__main__':main()

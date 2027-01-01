@@ -15,6 +15,10 @@ width=${RODIN_LOGICAL_WIDTH:?measured child width};height=${RODIN_LOGICAL_HEIGHT
 [[ $width =~ ^[0-9]+$ && $height =~ ^[0-9]+$ && -S $parent && -d $mesa/lib && -c /dev/dri/card0 && -c /dev/mali0 && -c /dev/dma_heap/system ]] || exit 66
 for p in "$root" "$usr"; do mountpoint -q "$p"; findmnt -n -o OPTIONS --target "$p" | grep -Eq '(^|,)ro(,|$)'; done
 python3 "$bundle/tools/plasma-rodin-profile-assemble.py" verify "$bundle" --baseline-usr "$usr" --mesa-lib "$mesa/lib"
+# Only the optional complete, verified VLC profile may precede the stock
+# application entry. This data root is confined to the child below.
+xdg_data_dirs=$(python3 "$bundle/tools/plasma-vlc-xdg.py" "$usr")
+[[ $xdg_data_dirs == /usr/share || $xdg_data_dirs == /usr/share/rodin-mobile:/usr/share ]] || exit 66
 # The external coordinator still owns hardware lease, parent focus, thermal/fault
 # stop and rollback. This passive local check is secondary, never a thermal policy change.
 read_thermal(){
@@ -113,7 +117,7 @@ timeout -k 5 150 taskset -c 0-7 bwrap --unshare-all --die-with-parent --new-sess
     --ro-bind "$bundle/tools/plasma-private-activation-env.sh" /lab-activate-env.sh \
     --chdir /home/lab --clearenv --setenv HOME /home/lab --setenv USER "$(id -un)" --setenv PATH /usr/bin:/bin \
     --setenv XDG_RUNTIME_DIR /lab-runtime --setenv XDG_CONFIG_HOME /home/lab/.config --setenv XDG_CACHE_HOME /home/lab/.cache --setenv XDG_DATA_HOME /home/lab/.local/share \
-    --setenv XDG_CONFIG_DIRS /home/lab/.config/plasma-mobile:/etc/xdg --setenv XDG_DATA_DIRS /usr/share --setenv XDG_MENU_PREFIX plasma- \
+    --setenv XDG_CONFIG_DIRS /home/lab/.config/plasma-mobile:/etc/xdg --setenv XDG_DATA_DIRS "$xdg_data_dirs" --setenv XDG_MENU_PREFIX plasma- \
     --setenv XDG_CURRENT_DESKTOP KDE --setenv KDE_FULL_SESSION true --setenv XDG_SESSION_TYPE wayland --setenv PLASMA_PLATFORM phone:handset \
     --setenv PLASMA_DEFAULT_SHELL org.kde.plasma.mobileshell --setenv QT_QPA_PLATFORMTHEME KDE --setenv QT_QPA_PLATFORM offscreen \
     --setenv QML_DISABLE_DISK_CACHE 1 --setenv QT_QUICK_CONTROLS_MOBILE true --setenv QT_QUICK_CONTROLS_STYLE org.kde.breeze \
