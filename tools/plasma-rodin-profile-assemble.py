@@ -118,6 +118,7 @@ def assemble(a):
           'configs/plasma-mobile-device-presets/xiaomi,rodin.conf',
           'tools/plasma-device-preset-normalize.py','tools/plasma-nm-readonly-proxy.sh',
           'tools/plasma-private-activation-env.sh','tools/plasma-rodin-profile-assemble.py',
+          'tools/plasma-private-wayland.py',
           'tools/plasma-rodin-profile-session.sh','tools/plasma-rodin-profile-child.sh',
           'tools/plasma-vlc-xdg.py',
           'packaging/experimental/vlc/qt-profile/vlc-rodin',
