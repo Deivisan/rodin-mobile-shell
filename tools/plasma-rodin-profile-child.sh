@@ -4,6 +4,7 @@ set -euo pipefail
 ulimit -c 0
 [[ $HOME == /home/lab && $XDG_RUNTIME_DIR == /lab-runtime && $QT_QPA_PLATFORM == offscreen && ${PAN_MESA_DEBUG:-} == sync && ${KWIN_RENDER_NODES:-} == /dev/dri/card0 ]]
 [[ -c /dev/dri/card0 && -c /dev/mali0 && ! -e /dev/dri/card1 && ! -e /dev/input/event0 ]]
+[[ ! -v WAYLAND_SOCKET ]] || { echo PRIVATE_WAYLAND_FD_REJECTED >&2; exit 2; }
 LD_BIND_NOW=1 /usr/lib/ld-linux-aarch64.so.1 --list /usr/bin/kwin_wayland >/dev/null
 export DBUS_SESSION_BUS_ADDRESS=unix:path=/lab-runtime/plasma-bus
 bus_pid=$(dbus-daemon --session --address="$DBUS_SESSION_BUS_ADDRESS" --fork --print-pid)
@@ -49,31 +50,25 @@ QT_QPA_PLATFORM=wayland kwin_wayland --wayland-display /lab-runtime/parent-wayla
     --socket rodin-plasma-dsi --width "$RODIN_LOGICAL_WIDTH" --height "$RODIN_LOGICAL_HEIGHT" --output-count 1 \
     --no-lockscreen --inputmethod /usr/bin/plasma-keyboard 'plasmashell -p org.kde.plasma.mobileshell' &
 server=$!
+server_start=$(python3 /lab-private-wayland.py start "$server")
+listener=
 for _ in {1..40}; do
     kill -0 "$server"
-    if [[ ! -e /lab-runtime/rodin-plasma-dsi && -S /lab-runtime/wayland-0 ]]; then
-        python3 - "$server" <<'PY' || true
-import os,pathlib,stat,sys
-p=pathlib.Path('/proc')/sys.argv[1];r=pathlib.Path('/lab-runtime');a=r/'wayland-0'
-assert r.stat().st_uid==os.getuid() and (r.stat().st_mode&0o777)==0o700
-assert stat.S_ISSOCK(a.stat().st_mode) and a.stat().st_uid==os.getuid()
-xs=[l.split() for l in (p/'net/unix').read_text().splitlines()]
-inodes={x[6] for x in xs if len(x)==8 and x[5]=='01' and x[7]==str(a)}
-assert len(inodes)==1
-fds=set()
-for f in (p/'fd').iterdir():
- try:fds.add(os.readlink(f))
- except OSError:pass
-assert 'socket:['+next(iter(inodes))+']' in fds
-os.symlink('wayland-0',r/'rodin-plasma-dsi')
-PY
+    if listener=$(python3 /lab-private-wayland.py resolve "$server" "$server_start"); then
+        break
+    else
+        rc=$?
+        [[ $rc == 3 ]] || exit "$rc"
     fi
-    [[ -S /lab-runtime/rodin-plasma-dsi ]] && break
     sleep 1
 done
-[[ -S /lab-runtime/rodin-plasma-dsi ]]
-export WAYLAND_DISPLAY=rodin-plasma-dsi QT_QPA_PLATFORM=wayland
-/lab-activate-env.sh
+[[ $listener == rodin-plasma-dsi || $listener == wayland-0 ]] || {
+    echo PRIVATE_WAYLAND_LISTENER_TIMEOUT >&2; exit 2
+}
+# Publish the exact real listener. In particular, never synthesize a display
+# alias through a symlink (the VLC profile deliberately rejects those).
+export WAYLAND_DISPLAY="$listener" QT_QPA_PLATFORM=wayland
+/lab-activate-env.sh "$server" "$server_start"
 info=$(busctl --timeout=5 --address="$DBUS_SESSION_BUS_ADDRESS" call org.kde.KWin /KWin org.kde.KWin supportInformation)
 grep -q 'Mali-G720' <<< "$info"
 # A KWin window alone is insufficient; the Plasma shell must be resident.

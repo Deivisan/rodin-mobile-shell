@@ -115,6 +115,7 @@ timeout -k 5 150 taskset -c 0-7 bwrap --unshare-all --die-with-parent --new-sess
     --bind "$rt" /lab-runtime --ro-bind "$parent" /lab-runtime/parent-wayland --bind "$h" /home/lab \
     --ro-bind "$bundle/config" /lab-profile-config --ro-bind "$bundle/tools/plasma-rodin-profile-child.sh" /lab-session-native.sh \
     --ro-bind "$bundle/tools/plasma-private-activation-env.sh" /lab-activate-env.sh \
+    --ro-bind "$bundle/tools/plasma-private-wayland.py" /lab-private-wayland.py \
     --chdir /home/lab --clearenv --setenv HOME /home/lab --setenv USER "$(id -un)" --setenv PATH /usr/bin:/bin \
     --setenv XDG_RUNTIME_DIR /lab-runtime --setenv XDG_CONFIG_HOME /home/lab/.config --setenv XDG_CACHE_HOME /home/lab/.cache --setenv XDG_DATA_HOME /home/lab/.local/share \
     --setenv XDG_CONFIG_DIRS /home/lab/.config/plasma-mobile:/etc/xdg --setenv XDG_DATA_DIRS "$xdg_data_dirs" --setenv XDG_MENU_PREFIX plasma- \
