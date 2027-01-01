@@ -72,20 +72,52 @@ def valid_scale(s):
     return type(s) in (int, float) and 1 <= s <= 5 and math.isfinite(s)
 
 
+# Preserve parsing of the existing v2 receipts, but the old "logical" value
+# was a computation, not an observation. Never relabel it as an observed viewport.
+LEGACY_DISPLAY_KEYS = {'scale', 'announced_scales', 'native_px', 'logical'}
+CURRENT_DISPLAY_KEYS = {'scale', 'announced_scales', 'native_px', 'expected_logical_px',
+                        'output_connector', 'transform', 'layout_mode', 'layout_mode_source', 'viewport'}
+NOT_OBSERVED = {'state': 'NOT_OBSERVED', 'logical_px': None, 'source': None}
+
+
 def valid_display(value):
     if not isinstance(value, dict):
         return False
+    keys = set(value)
+    if keys not in (LEGACY_DISPLAY_KEYS, CURRENT_DISPLAY_KEYS):
+        return False
+    legacy = keys == LEGACY_DISPLAY_KEYS
     s = value.get('scale')
     choices = value.get('announced_scales')
     native = value.get('native_px')
-    logical = value.get('logical')
-    return (valid_scale(s) and isinstance(choices, list) and 0 < len(choices) <= 128
+    expected = value.get('logical' if legacy else 'expected_logical_px')
+    if not (valid_scale(s) and isinstance(choices, list) and 0 < len(choices) <= 128
             and all(valid_scale(n) for n in choices) and choices == sorted(set(choices))
             and any(math.isclose(s, n, rel_tol=0, abs_tol=1e-6) for n in choices)
             and isinstance(native, list) and all(type(n) is int for n in native)
-            and native == [1220, 2712] and isinstance(logical, list)
-            and all(type(n) is int for n in logical)
-            and logical == [round(n/s) for n in native])
+            and native == [1220, 2712] and isinstance(expected, list)
+            and all(type(n) is int for n in expected)
+            and expected == [round(n/s) for n in native]):
+        return False
+    if legacy:
+        return True
+    connector = value.get('output_connector')
+    # This reader only calls DisplayConfig.GetCurrentState. It has no independent
+    # viewport measurement and must not accept a caller-injected OBSERVED record.
+    return (isinstance(connector, str) and re.fullmatch(r'DSI(-[0-9]+)?', connector) is not None
+            and type(value.get('transform')) is int and value['transform'] == 0
+            and type(value.get('layout_mode')) is int and value['layout_mode'] == 1
+            and value.get('layout_mode_source') in ('DISPLAYCONFIG', 'DEFAULT_IF_UNSPECIFIED')
+            and value.get('viewport') == NOT_OBSERVED)
+
+
+def display_review(value):
+    legacy = set(value) == LEGACY_DISPLAY_KEYS
+    return dict(expected_logical_px=value['logical' if legacy else 'expected_logical_px'],
+                output_connector=value.get('output_connector'), transform=value.get('transform'),
+                layout_mode=value.get('layout_mode'), layout_mode_source=value.get('layout_mode_source'),
+                output_identity='UNRECORDED_LEGACY' if legacy else 'MATCHED_DISPLAYCONFIG',
+                viewport=dict(NOT_OBSERVED), geometry_acceptance='NOT_OBSERVED')
 
 
 def bound_session(lookup, caller, compositor):
@@ -97,10 +129,11 @@ def bound_session(lookup, caller, compositor):
 
 def display_evidence(state):
     _, monitors, logical, props = state
-    if len(logical) != 1 or props.get('layout-mode',1) != 1:
+    layout_mode = props.get('layout-mode', 1)
+    if len(logical) != 1 or type(layout_mode) is not int or layout_mode != 1:
         return None
     _,_,scale,transform,primary,specs,_ = logical[0]
-    if not primary or transform != 0 or len(specs) != 1 or not valid_scale(scale):
+    if not primary or type(transform) is not int or transform != 0 or len(specs) != 1 or not valid_scale(scale):
         return None
     spec = specs[0]
     if len(spec) != 4 or not re.fullmatch(r'DSI(-[0-9]+)?',spec[0]):
@@ -112,9 +145,14 @@ def display_evidence(state):
     if len(modes)!=1 or tuple(modes[0][1:3])!=(1220,2712):
         return None
     # No display serial, model, manufacturer or other connectors in the output.
+    # DisplayConfig's native mode and scale establish an expected size only;
+    # round(native / scale) does not read the compositor's actual viewport.
     choices=sorted({s for s in modes[0][5] if valid_scale(s)})
     evidence=dict(native_px=[1220,2712],scale=scale,announced_scales=choices,
-                  logical=[round(1220/scale),round(2712/scale)])
+                  expected_logical_px=[round(1220/scale),round(2712/scale)],
+                  output_connector=spec[0],transform=transform,layout_mode=layout_mode,
+                  layout_mode_source='DISPLAYCONFIG' if 'layout-mode' in props else 'DEFAULT_IF_UNSPECIFIED',
+                  viewport=dict(NOT_OBSERVED))
     return evidence if valid_display(evidence) else None
 
 
@@ -258,6 +296,7 @@ def review(first, last, marks):
         tests[k]=dict(result='OPERATOR_PASS' if status=='pass' else 'OPERATOR_FAIL', evidence_sha256=digest)
     return dict(schema=SCHEMA, kind='review', artifact_sha256=first['artifact_sha256'],
         session_tag=first['session_tag'], physical_tests=tests,
+        display_evidence=display_review(first['display']),
         complete=all(t['result']=='OPERATOR_PASS' for t in tests.values()))
 
 
