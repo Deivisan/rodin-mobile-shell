@@ -62,6 +62,16 @@ def live_sockets():
                 pending(resolve)  # bind is not listen
                 s.listen(1)
                 assert resolve() == name
+                # KWin's clients can connect before the readiness probe. The
+                # queued and accepted server-side sockets share its pathname,
+                # but only s has the listening flag.
+                client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                client.connect(str(path))
+                assert resolve() == name
+                accepted, _ = s.accept()
+                assert resolve() == name
+                accepted.close()
+                client.close()
                 argv, env = WRAP["prepare"]([], {"WAYLAND_DISPLAY": name,
                     "XDG_RUNTIME_DIR": str(root)})
                 assert "--wl-display=" + str(path) in argv
@@ -244,6 +254,27 @@ def offline_cases():
                 row = f"000: 00000002 00000000 00010000 0001 01 987 {path}\n"
                 net = p / "net/unix"; net.write_text(row)
                 assert resolve() == name
+                # Linux unix_stream_connect copies the listener's address.
+                # unix_seq_show exposes queued/accepted/closing connections
+                # under that same path, without __SO_ACCEPTCON.
+                queued = f"000: 00000002 00000000 00000000 0001 02 0 {path}\n"
+                accepted = f"000: 00000003 00000000 00000000 0001 03 988 {path}\n"
+                closing = f"000: 00000002 00000000 00000000 0001 04 0 {path}\n"
+                (p / "fd/5").symlink_to("socket:[988]")
+                net.write_text(accepted + row + queued + closing)
+                assert resolve() == name
+                net.write_text(queued + accepted + closing)
+                pending(resolve)  # owned accepted FD alone is not listening
+                net.write_text(row + accepted + row.replace("987", "989"))
+                expect_error(resolve, "ambiguous socket inode")
+                net.write_text(row + accepted + row.replace("00010000", "00000000")
+                               .replace("987", "989"))
+                expect_error(resolve, "ambiguous socket inode")  # distinct bound socket
+                net.write_text(accepted + row); (p / "fd/4").unlink()
+                expect_error(resolve, "not held by the child")
+                (p / "fd/4").symlink_to("socket:[987]")
+                (p / "fd/5").unlink()
+                net.write_text(row)
                 statfile=p/"stat"; oldstat=statfile.read_text()
                 statfile.write_text(oldstat.replace("kwin_wayland", "notkwin"))
                 pending(resolve); statfile.write_text(oldstat)

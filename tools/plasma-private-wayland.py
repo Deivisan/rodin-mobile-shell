@@ -71,7 +71,15 @@ def listener_name(pid, start, runtime=RUNTIME, proc=Path("/proc")):
     # exact server's FD table, as distinct from the connected parent socket.
     p = proc / str(pid)
     rows = [line.split(maxsplit=7) for line in (p / "net/unix").read_text().splitlines()]
-    matches = [r for r in rows if len(r) == 8 and r[7] == str(path)]
+    # Linux 6.6 af_unix.c: unix_stream_connect copies the listener's
+    # address to its connection socket; unix_seq_show prints that address
+    # even for queued/accepted/closing connections (states 02/03/04).
+    # Exclude only these non-listening stream rows. A second listener or
+    # separately bound/unconnected socket (state 01) remains ambiguous.
+    # Rodin source: a0cfbbf00a8c, lines 1628-1662 and 3356-3394.
+    matches = [r for r in rows if len(r) == 8 and r[7] == str(path)
+               and not (r[3] == "00000000" and r[4] == "0001"
+                        and r[5] in ("02", "03", "04"))]
     need(len(matches) <= 1, "ambiguous socket inode")
     if not matches:
         raise Pending()  # pathname creation/listen may still be in progress
